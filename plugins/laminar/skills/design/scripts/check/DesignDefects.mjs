@@ -22,6 +22,7 @@ import { findExitReachDefects } from "./ExitReach.mjs";
 import { findAbsentResult, findExitFailureResult, findFailureHandlingDefects } from "./FailureHandling.mjs";
 import { findFieldListResult } from "./FieldListCheck.mjs";
 import { findMethodListResult } from "./MethodListCheck.mjs";
+import { findNameFindingOnKeptNameDefects } from "./NameFindingsOnKeptNames.mjs";
 import { findOpenQuestionDefects } from "./OpenQuestions.mjs";
 import { listMigrationSteps } from "../migration/MigrationSteps.mjs";
 import { findGroupOrderDefects } from "../migration/GroupOrder.mjs";
@@ -109,8 +110,8 @@ const readBaseTree = (repositoryRoot, commits, currentTree) => {
   return readCurrentTree(repositoryRoot, commits.baseCommit);
 };
 
-// With a tree commit, the current tree is that commit, never the working folder, which may hold the files of a writer. Each shape review may hold the classes and the shape model of its run, the round models are the copies of the model of each round in order, the decided list is the list of the input as given, the ceiling is the ceiling of shape runs that the input states, else null, and the plan models are the models of the plans of the results folder beside the model.
-export const checkDesignModel = (model, repositoryRoot = null, reviewText = null, shapeReviews = [], commits = { treeCommit: null, baseCommit: null }, roundModels = [], decidedList = [], ceiling = null, planModels = []) => {
+// With a tree commit, the current tree is that commit, never the working folder, which may hold the files of a writer. Each shape review may hold the classes and the shape model of its run, the round models are the copies of the model of each round in order, the decided list is the list of the input as given, the ceiling is the ceiling of shape runs that the input states, else null, the plan models are the models of the plans of the results folder beside the model, and the finding entries are the entries of the findings.json that the finish command writes from the run folder of the input, else none.
+export const checkDesignModel = (model, repositoryRoot = null, reviewText = null, shapeReviews = [], commits = { treeCommit: null, baseCommit: null }, roundModels = [], decidedList = [], ceiling = null, planModels = [], findingEntries = []) => {
   const currentTree = repositoryRoot ? readCurrentTree(repositoryRoot, commits.treeCommit) : null;
   const baseTree = readBaseTree(repositoryRoot, commits, currentTree);
   const zoneOrder = readZoneOrder(model.decisions.conventions?.zoneOrder, currentTree, model.listScopeFolderPaths());
@@ -152,6 +153,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
+    ...findNameFindingOnKeptNameDefects(model, findingEntries),
     ...findConventionOverrideDefects(model, currentTree),
     ...(fieldList ? fieldList.defects : []),
     ...(methodList ? methodList.defects : []),

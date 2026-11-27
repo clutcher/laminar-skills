@@ -265,9 +265,10 @@ function checkDesign() {
 
   const repositoryRoot = options.repo ? path.resolve(options.repo) : null;
   const commits = repositoryRoot ? { treeCommit: readTreeCommit(options), baseCommit: readBaseCommit(options) } : undefined;
-  const result = runOrExitOnTreeStop(() => checkDesignModel(model, repositoryRoot, reviewText, shapeReviews, commits, readRoundModelsOrExit(options.model), readDecidedList(options), ceiling, readPlanModelsOrExit(options.model)));
+  const findingEntries = options.findings ? readFindingEntriesOrExit(options.findings) : [];
+  const result = runOrExitOnTreeStop(() => checkDesignModel(model, repositoryRoot, reviewText, shapeReviews, commits, readRoundModelsOrExit(options.model), readDecidedList(options), ceiling, readPlanModelsOrExit(options.model), findingEntries));
   const autonomousDefects = options[AUTONOMOUS_SWITCH] ? findAutonomousReasonDefects(model, reviewText, shapeReviews).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
-  const findingStepDefects = options.findings ? findDecisionStepWithoutBodyDefects(model, readFindingEntriesOrExit(options.findings)).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
+  const findingStepDefects = findDecisionStepWithoutBodyDefects(model, findingEntries).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false }));
   const defects = [...result.defects, ...decidedDefects, ...findingStepDefects, ...autonomousDefects];
   for (const headLine of result.headLines) console.log(headLine);
   for (const defect of defects) console.log(formatDefect(defect));
