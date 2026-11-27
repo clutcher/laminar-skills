@@ -39,6 +39,7 @@ import { findRepresentedKindDefects } from "./RepresentedKinds.mjs";
 import { findRequestAndResultTypeDefects } from "./RequestAndResultTypes.mjs";
 import { findSimplestFormDefects, isAnAnswerOfTheCollectionCase, namesAMethodWithARule } from "./SimplestForm.mjs";
 import { findTestFileBehaviorDefects } from "./TestFileBehaviors.mjs";
+import { findTestOfChangedClassDefects } from "./TestsOfChangedClasses.mjs";
 import { findTriedNameDefects } from "./TriedNames.mjs";
 import { findUnchangedCopyDefects } from "./UnchangedCopies.mjs";
 import { findUnknownKeyDefects } from "./UnknownKeys.mjs";
@@ -46,7 +47,7 @@ import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
   ? `current tree: read from ${currentTree.describe()}`
-  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names and each shape-run item left outside the change are not checked");
+  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names and each shape-run item left outside the change are not checked");
 
 const describeResponseTypes = libraryTypeNames => (libraryTypeNames.length
   ? `response types: library type, not checked: ${libraryTypeNames.join(", ")}`
@@ -150,6 +151,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findNameOfRenamedClassDefects(model, planModels, currentTree),
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
+    ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
     ...findConventionOverrideDefects(model, currentTree),
     ...(fieldList ? fieldList.defects : []),
     ...(methodList ? methodList.defects : []),

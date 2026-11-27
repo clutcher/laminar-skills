@@ -108,6 +108,10 @@ export const DEFECT_CODES = Object.freeze({
   DECISION_STEP_WITHOUT_BODY: "decision-step-without-body",
   NAME_KEEPS_RENAMED_CLASS: "name-keeps-renamed-class",
   SECOND_CALL_UNSTATED: "second-call-unstated",
+  TEST_OF_CHANGED_CLASS_UNPLACED: "test-of-changed-class-unplaced",
+  NAME_FINDING_ON_KEPT_NAME: "name-finding-on-kept-name",
+  DECIDED_VISIBILITY_NOT_IN_MODEL: "decided-visibility-not-in-model",
+  SHARED_MEMBER_WITHOUT_VISIBILITY: "shared-member-without-visibility",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });

@@ -87,7 +87,7 @@ const readFileWithoutExtension = file => file.replace(/\.[^./]*$/, "");
 // The source sets of the Maven and Gradle layout, which every JVM language shares: a class of src/test/java and 1 of src/main/java in the same folders share a package.
 const SOURCE_SET = /(^|\/)src\/[\w-]+\/(java|kotlin|scala|groovy)\//;
 
-const readPackageFolder = file => path.posix.dirname(file).replace(SOURCE_SET, "$1src/*/$2/");
+export const readPackageFolder = file => path.posix.dirname(file).replace(SOURCE_SET, "$1src/*/$2/");
 
 // The path an import names before the class name, as com.example.billing in Java or ../billing in a script.
 const QUALIFIED_IMPORT = /([\w$./@-]+?)[./]([A-Za-z_$][\w$]*)\b/g;
@@ -236,6 +236,10 @@ class CurrentTree {
 
   describe() {
     return this.source.label;
+  }
+
+  listSourceFiles() {
+    return [...this.files];
   }
 
   holdsTheFile(file) {
