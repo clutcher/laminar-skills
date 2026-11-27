@@ -38,7 +38,7 @@ Order a class as constants, then fields, then constructors, then public methods,
 
 ## 7. Explicit imports
 
-Name each imported class; write no wildcard import and no static import, also in a test, where a test library shows its assertions and its request builders as static imports: call them through their class. Import the outer type of a nested type, never the nested type alone, and write the outer name at each use, such as the outer exception and then its kind, because a nested name used alone loses what the outer name says (naming, section 2). Order the imports as the classes of the application, then other libraries, then the standard library. The reader then sees in 1 place every class the file depends on (modules, section 12).
+Name each imported class; write no wildcard import, and no static import in production code. A test may import the assertions and the request builders of its test library as static imports. Import the outer type of a nested type, never the nested type alone, and write the outer name at each use, such as the outer exception and then its kind, because a nested name used alone loses what the outer name says (naming, section 2). Order the imports as the classes of the application, then other libraries, then the standard library. The reader then sees in 1 place every class the file depends on (modules, section 12).
 
 ## 8. Small forms of the language
 
