@@ -81,7 +81,7 @@ const DECISIONS_FORM = createObjectOf({
   })),
   exits: createListOf(createObjectOf({
     exit: TEXT, from: TEXT, does: TEXT,
-    failure: createObjectOf({ absent: TEXT, failed: TEXT, handledAt: TEXT, question: TEXT }),
+    failure: createObjectOf({ absent: TEXT, failed: TEXT, handledAt: TEXT, question: TEXT, secondCall: TEXT }),
   })),
   tests: createObjectOf({
     integration: createListOf(createObjectOf({ entry: TEXT, file: TEXT, substitutes: TEXTS, tests: TEXTS })),

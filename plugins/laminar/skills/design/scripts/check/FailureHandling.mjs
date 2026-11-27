@@ -216,8 +216,33 @@ export const findAbsentResult = model => {
   return { defects, headLines: existingCount ? [describeTheExistingExits(existingCount)] : [] };
 };
 
+// An entry that reads no outside data is started by a scheduler or a job, which runs it again after a failure or at its next time.
+const runsAgain = entry => isAText(entry.entry) && Array.isArray(entry.reads) && !entry.reads.length;
+
+const writesOrSends = method => isAText(method.name) && !READING_VERBS.has(readFirstWord(method.name));
+
+const findEntryThatRunsTheExitAgain = (model, exit) => {
+  if (!isAText(exit.from)) return null;
+  const fromName = model.normalizeName(exit.from);
+  return readList(model.decisions.entries).find(entry => runsAgain(entry) && reachesTheMethod(model, model.normalizeName(entry.entry), fromName)) || null;
+};
+
+// An exit that writes or sends runs a second time where the entry on its path runs again, so its failure line states what that second call does; an exit of existing code is not checked, because a cause the change did not write is no defect of the change. An entry that a broker starts reads its message, so this check cannot see it.
+export const findSecondCallDefects = model => {
+  const defects = [];
+  readList(model.decisions.exits).forEach((exit, at) => {
+    if (!exit.failure || isAText(exit.failure.secondCall) || !isAText(exit.exit)) return;
+
+    const exitMethod = model.findMethod(exit.exit);
+    if (!exitMethod || !writesOrSends(exitMethod) || !isWrittenByTheChange(model, model.findClass(exit.exit), exitMethod)) return;
+    const entry = findEntryThatRunsTheExitAgain(model, exit);
+    if (entry) defects.push(createDefect(DEFECT_CODES.SECOND_CALL_UNSTATED, `decisions.exits[${at}].failure.secondCall`, `the exit ${exit.exit} writes or sends on the path of the entry ${entry.entry}, which reads no outside data, so a scheduler or a job starts it and runs it again after a failure or at its next time, and its failure states no secondCall; write what a second call of the exit does, such as what it changes again and what makes it safe`));
+  });
+  return defects;
+};
+
 export const findFailureHandlingDefects = model => {
   const exits = readList(model.decisions.exits);
   const handlerDefects = exits.map((exit, at) => (exit.failure ? findHandlerTypeDefect(model, exit, at) : null)).filter(Boolean);
-  return [...handlerDefects, ...findFrameworkResponseDefects(model, exits), ...findFrameworkHandlerDefects(model)];
+  return [...handlerDefects, ...findFrameworkResponseDefects(model, exits), ...findFrameworkHandlerDefects(model), ...findSecondCallDefects(model)];
 };

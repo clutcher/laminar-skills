@@ -218,6 +218,7 @@ const writeFailureLine = failure => {
   const failureTexts = [];
   if (isAText(failure.absent)) failureTexts.push(`absent: ${failure.absent}`);
   failureTexts.push(`failed: ${failure.failed}, handled at ${writeCode(failure.handledAt)}`);
+  if (isAText(failure.secondCall)) failureTexts.push(`second call: ${failure.secondCall}`);
   if (isAText(failure.question)) failureTexts.push(`decided by question ${writeCode(failure.question)}`);
   return failureTexts.join("; ");
 };
