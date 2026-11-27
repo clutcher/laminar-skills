@@ -98,6 +98,16 @@ const readDecidedList = options => {
   }
 };
 
+// The model of each plan of the results folder beside the model, so a rename that a committed group of an earlier plan made still names its old name.
+const readPlanModelsOrExit = modelPath => {
+  const plansFolder = getPlansFolder(path.dirname(path.resolve(modelPath)));
+  if (!fs.existsSync(plansFolder)) return [];
+  return fs.readdirSync(plansFolder)
+    .filter(name => RUN_FOLDER_NAME.test(name) && fs.existsSync(path.join(plansFolder, name, MODEL_FILE)))
+    .sort((first, second) => Number(first) - Number(second))
+    .map(name => readDesignModelOrExit(path.join(plansFolder, name, MODEL_FILE)));
+};
+
 // The entries of findings.json, which the finish command writes from the run folder of --review before it runs this check.
 const readFindingEntriesOrExit = findingsPath => {
   try {
@@ -255,7 +265,7 @@ function checkDesign() {
 
   const repositoryRoot = options.repo ? path.resolve(options.repo) : null;
   const commits = repositoryRoot ? { treeCommit: readTreeCommit(options), baseCommit: readBaseCommit(options) } : undefined;
-  const result = runOrExitOnTreeStop(() => checkDesignModel(model, repositoryRoot, reviewText, shapeReviews, commits, readRoundModelsOrExit(options.model), readDecidedList(options), ceiling));
+  const result = runOrExitOnTreeStop(() => checkDesignModel(model, repositoryRoot, reviewText, shapeReviews, commits, readRoundModelsOrExit(options.model), readDecidedList(options), ceiling, readPlanModelsOrExit(options.model)));
   const autonomousDefects = options[AUTONOMOUS_SWITCH] ? findAutonomousReasonDefects(model, reviewText, shapeReviews).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
   const findingStepDefects = options.findings ? findDecisionStepWithoutBodyDefects(model, readFindingEntriesOrExit(options.findings)).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
   const defects = [...result.defects, ...decidedDefects, ...findingStepDefects, ...autonomousDefects];
