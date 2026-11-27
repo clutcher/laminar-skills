@@ -1,5 +1,6 @@
 import { readList } from "../model/DesignModel.mjs";
 import { readCurrentTree } from "../migration/CurrentTree.mjs";
+import { findCodeStyleNameDefects } from "./CodeStyleNames.mjs";
 import { findCollectionNameDefects } from "./CollectionNames.mjs";
 import { findCompletenessDefects } from "./CompletenessCheck.mjs";
 import { findCurrentTreeDefects } from "./CurrentTreeCheck.mjs";
@@ -128,6 +129,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findSimplestFormDefects(model),
     ...findPassedOnCallDefects(model),
     ...findCollectionNameDefects(model, currentTree),
+    ...findCodeStyleNameDefects(model, currentTree),
     ...findRegistryNameDefects(model),
     ...findRepresentedKindDefects(model, zoneOrder),
     ...findRequestAndResultTypeDefects(model, zoneOrder, currentTree),

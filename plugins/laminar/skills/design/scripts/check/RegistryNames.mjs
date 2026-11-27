@@ -30,13 +30,13 @@ const listTheTextsOfTheClass = theClass => [
 ].filter(isAText);
 
 // The design uses Spring where its project conventions list a file for Spring, or where a text of a class of the model holds a marker or a package of Spring.
-const usesSpring = model => readList(model.decisions.conventions?.files).some(file => isAText(file) && SPRING_CONVENTIONS_FILE.test(path.posix.basename(file)))
+export const usesSpring = model => readList(model.decisions.conventions?.files).some(file => isAText(file) && SPRING_CONVENTIONS_FILE.test(path.posix.basename(file)))
   || model.classes.some(theClass => listTheTextsOfTheClass(theClass).some(text => SPRING_MARK.test(text)));
 
 // The change writes the name of a class of a created or moved file, or of a class it renames.
 const writesTheName = (model, theClass) => KINDS_THAT_WRITE_THE_NAME.has(model.getKindOfClass(theClass)) || isAText(theClass.oldName);
 
-const isAJvmFile = file => JVM_EXTENSIONS.has(path.posix.extname(String(file || "")));
+export const isAJvmFile = file => JVM_EXTENSIONS.has(path.posix.extname(String(file || "")));
 
 const offersAnAdd = theClass => readList(theClass.methods)
   .some(method => (!isAText(method.visibility) || method.visibility === PUBLIC_VISIBILITY) && ADDING_VERB.test(String(method.name || "")));

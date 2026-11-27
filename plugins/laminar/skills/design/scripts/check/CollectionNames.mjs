@@ -29,7 +29,7 @@ const NAMING_RULE_ID = /^code-style\s+naming\.md\s+§10$/;
 
 const KINDS_THAT_WRITE_EVERY_NAME = new Set([KINDS.CREATED, KINDS.MOVED]);
 
-const NAME_STATES = Object.freeze({ WRITTEN: "written", KEPT: "kept", UNKNOWN: "unknown" });
+export const NAME_STATES = Object.freeze({ WRITTEN: "written", KEPT: "kept", UNKNOWN: "unknown" });
 
 export const isAMapType = type => {
   const text = String(type || "").trim();
@@ -57,7 +57,7 @@ const findTheNameStateInTheTree = (model, theClass, method, currentTree) => {
 };
 
 // The change writes the name of a method of a created or moved file, or with an oldName; another name stands in the base where the current file declares it, and is unknown with no current tree.
-const findTheNameState = (model, theClass, method, currentTree) => {
+export const findTheNameState = (model, theClass, method, currentTree) => {
   if (KINDS_THAT_WRITE_EVERY_NAME.has(model.getKindOfClass(theClass)) || isAText(method.oldName)) return NAME_STATES.WRITTEN;
   if (!currentTree) return NAME_STATES.UNKNOWN;
   return findTheNameStateInTheTree(model, theClass, method, currentTree);

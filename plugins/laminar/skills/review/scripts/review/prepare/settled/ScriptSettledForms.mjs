@@ -166,7 +166,7 @@ const RELATING_WORDS_THAT_END = new Set([
   "up", "out", "off", "down", "back",
 ]);
 
-const NAMES_A_LANGUAGE_FIXES = new Set([
+export const NAMES_A_LANGUAGE_FIXES = new Set([
   "toString", "ToString", "toLocaleString", "toJSON", "valueOf", "compareTo", "CompareTo",
   "to_s", "to_str", "to_a", "to_ary", "to_h", "to_hash", "to_i", "to_int", "to_f", "to_sym", "to_proc",
   "to_string", "to_owned", "as_ref", "as_mut", "from_str", "from_iter", "try_from", "try_into",
@@ -191,7 +191,7 @@ const isAMethodTheMethodJudgeNames = abstraction => abstraction.scale === Scale.
   && abstraction.changeKind !== CHANGE_KINDS.REMOVED
   && (!abstraction.isTest || abstraction.testKind === TEST_KINDS.HELPER);
 
-const findTheRelatingWord = words => {
+export const findTheRelatingWord = words => {
   if (RELATING_WORDS_THAT_LEAD.has(words[0])) return { word: words[0], position: RELATING_WORD_POSITIONS.FIRST };
   const last = words[words.length - 1];
   if (words.length > 1 && RELATING_WORDS_THAT_END.has(last)) return { word: last, position: RELATING_WORD_POSITIONS.LAST };
