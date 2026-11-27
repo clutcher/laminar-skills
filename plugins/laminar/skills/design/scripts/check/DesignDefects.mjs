@@ -19,6 +19,7 @@ import { findIoBodyTextDefects } from "./IoBodyTexts.mjs";
 import { findLoosePieceDefects } from "./LoosePieces.mjs";
 import { findNameOfRenamedClassDefects } from "./NamesOfRenamedClasses.mjs";
 import { findExitListResult } from "./ExitList.mjs";
+import { findAddedIoExecutionDefects } from "./AddedIoExecutions.mjs";
 import { findExitReachDefects } from "./ExitReach.mjs";
 import { findAbsentResult, findExitFailureResult, findFailureHandlingDefects } from "./FailureHandling.mjs";
 import { findFieldListResult } from "./FieldListCheck.mjs";
@@ -169,6 +170,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findGroupOrderDefects(model, listMigrationSteps(model, currentTree), currentTree),
     ...dataFlow.defects,
     ...exitList.defects,
+    ...findAddedIoExecutionDefects(model, currentTree, reviewText),
     ...findReferencesReadDefects(model),
   ];
   const markedDefects = markTheScriptCases(model, defects, baseTree);
