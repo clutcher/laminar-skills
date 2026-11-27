@@ -40,6 +40,13 @@ const MERGE_RETURN_WORKFLOW_FILE = 'merge-return.workflow.js'
 
 const SELF_CHECK_ITEMS_SCRIPT = 'selfCheckItems.mjs'
 
+const KEPT_BEHAVIOR_SCRIPT = 'checkKeptBehavior.mjs'
+
+const KEPT_BEHAVIOR_STEP = 'kept behavior'
+
+// A fix that loses a log text, a failure text or a narrowing step changes behavior that no finding asked for, so the designer decides it.
+const LOST_BEHAVIOR_REASON = 'behavior-the-design-did-not-decide'
+
 const OUTCOMES = { FINISHED: 'finished', STOPPED: 'stopped', NOT_STARTED: 'not started', NO_ANSWER: 'no answer' }
 
 const STOP_REASONS = [
@@ -424,7 +431,9 @@ async function writtenGroup(group) {
     log(`the ${options.label} call returned nothing usable, so its group is not written and no later group it touches starts`)
     return notWrittenOf(group, OUTCOMES.NO_ANSWER, { stop: stopWithoutAReasonOf(group) })
   }
-  const written = withAFailedBuildOrTestStopped(group, writtenOf(group, returned))
+  const built = withAFailedBuildOrTestStopped(group, writtenOf(group, returned))
+  if (built.outcome !== OUTCOMES.FINISHED) return built
+  const written = await keptBehaviorCheckedGroup(group, built)
   if (written.outcome !== OUTCOMES.FINISHED) return written
   const notReadyReason = findWhyNotReadyForTheSelfCheck(written)
   if (notReadyReason) return withTheSelfCheckNotRun(group, written, notReadyReason)
@@ -442,6 +451,29 @@ async function writtenAfterItsEarlierGroups(group) {
     return notWrittenOf(group, OUTCOMES.NOT_STARTED, { waitedOn: unfinishedNumbers })
   }
   return writtenGroup(group)
+}
+
+function readResultObject(resultLine) {
+  return JSON.parse(resultLine.startsWith(RESULT_MARK) ? resultLine.slice(RESULT_MARK.length) : resultLine)
+}
+
+function keptBehaviorCommand(written) {
+  const planned = theArguments.planned
+  return `node ${quoted(`${planned.designScripts}/${KEPT_BEHAVIOR_SCRIPT}`)} --repo ${quoted(planned.repository)} --files ${quoted(written.files.join(','))}`
+}
+
+// Only a plan from a run folder fixes findings, and a fix keeps each log text, failure text and narrowing step of the production code it changes, so a loss stops the group before its self-check; a check that does not run never fails the group.
+async function keptBehaviorCheckedGroup(group, written) {
+  const planned = theArguments.planned
+  if (!theArguments.roundReview || !planned.designScripts || !planned.repository || !written.files.length) return written
+  try {
+    const lost = readResultObject(await helperResultOf(group, KEPT_BEHAVIOR_STEP, [], [keptBehaviorCommand(written)])).lost || []
+    if (!lost.length) return { ...written, keptBehavior: { lost } }
+    return stoppedGroupOf(group, { ...written, keptBehavior: { lost } }, { reason: LOST_BEHAVIOR_REASON, at: lost[0].at, says: lost.map(item => item.says).join('; ') })
+  } catch (error) {
+    log(`the kept behavior check of group ${group.group} did not run: ${error.message}`)
+    return { ...written, keptBehavior: { notRun: error.message } }
+  }
 }
 
 // A build that did not run is no reason, because a project with no build step, such as plain JavaScript, builds nothing; where the call builds after the last group, the writer runs no test, and the self-check reads source text that needs no build.
@@ -518,7 +550,7 @@ async function reviewedSelfCheckOf(group, written) {
     reviewCommand('render', `--run ${quoted(run)} --verdicts ${quoted(verdictsFiles.map(([file]) => file).join(','))}${planned.decidedReview ? ` --decided-review ${quoted(planned.decidedReview)}` : ''}`),
     `node ${quoted(`${planned.designScripts}/${SELF_CHECK_ITEMS_SCRIPT}`)} --run ${quoted(run)}`,
   ])
-  const items = JSON.parse(itemsLine.startsWith(RESULT_MARK) ? itemsLine.slice(RESULT_MARK.length) : itemsLine)
+  const items = readResultObject(itemsLine)
   return { run, judgeCalls, kept: items.kept || [], toConsider: items.toConsider || [], ...(items.decided ? { decided: items.decided } : {}), ...(items.changedSince ? { changedSince: items.changedSince } : {}) }
 }
 
