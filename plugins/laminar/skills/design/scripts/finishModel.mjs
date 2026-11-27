@@ -56,7 +56,7 @@ const listCutArguments = (options, plan, paths) => {
 
 // The 3 scripts of the finish command, in that order, each with the options it takes.
 const listFinishSteps = (options, paths, plan) => [
-  { name: "check", script: "checkDesign.mjs", arguments: [...listOptionArguments(options, ["model", "repo", "tree", "base", "review", "decided", "ceiling"]), ...listShapeReviewArguments(options), ...(options[AUTONOMOUS_SWITCH] ? [`--${AUTONOMOUS_SWITCH}`] : [])] },
+  { name: "check", script: "checkDesign.mjs", arguments: [...listOptionArguments(options, ["model", "repo", "tree", "base", "review", "decided", "ceiling"]), ...(paths.findings ? ["--findings", paths.findings] : []), ...listShapeReviewArguments(options), ...(options[AUTONOMOUS_SWITCH] ? [`--${AUTONOMOUS_SWITCH}`] : [])] },
   { name: "render", script: "renderDesign.mjs", arguments: [...listOptionArguments(options, ["model", "rounds", "review", "repo", "tree"]), ...listShapeReviewArguments(options), "--out", paths.design] },
   { name: "migration", script: "planMigration.mjs", arguments: [...listOptionArguments(options, ["model", "repo", "tree"]), ...(paths.findings ? ["--findings", paths.findings, ...listOptionArguments(options, ["review"])] : []), ...listCutArguments(options, plan, paths), "--out", paths.migration] },
 ];

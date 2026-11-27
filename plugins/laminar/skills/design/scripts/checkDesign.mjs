@@ -5,6 +5,7 @@ import { findAutonomousReasonDefects } from "./check/AutonomousReasons.mjs";
 import { findDecidedDefects, findShapeDecidedDefects } from "./check/DecidedCheck.mjs";
 import { findDecidedKeyLeftOpenDefects } from "./check/DecidedKeysLeftOpen.mjs";
 import { findDecidedNotGivenDefects } from "./check/DecidedNotGiven.mjs";
+import { findDecisionStepWithoutBodyDefects } from "./check/DecisionStepsWithoutBody.mjs";
 import { findNameOfThePath } from "./check/DefectNames.mjs";
 import { findTakenCodeDefects } from "./check/TakenCode.mjs";
 import { listClassesOfTheAbstractions } from "./check/TriedNames.mjs";
@@ -17,7 +18,7 @@ import { DECIDED_REVIEW_FILE, getPlansFolder, getShapeRunFolder } from "./plan/P
 import { RoundStop, SHAPE_MODEL_FILE, createFinderOfTheRunHoldingTheKey, findTheRoundOfTheRun, readJsonOrStop, readRunFolder, readShapeRunFolders } from "./round/RunFolder.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
 
-const USAGE = "usage: node checkDesign.mjs --model <design-model.json> [--repo <repository root> [--tree <commit>] [--base <commit>]] [--review <review.md>] [--decided <decided list>] [--shape-review <results>/shape-runs/<n>/review.md]... [--ceiling <shape runs>] [--autonomous]";
+const USAGE = "usage: node checkDesign.mjs --model <design-model.json> [--repo <repository root> [--tree <commit>] [--base <commit>]] [--review <review.md>] [--findings <findings.json>] [--decided <decided list>] [--shape-review <results>/shape-runs/<n>/review.md]... [--ceiling <shape runs>] [--autonomous]";
 
 const STOP_EXIT_CODE = 2;
 
@@ -94,6 +95,16 @@ const readDecidedList = options => {
     return readDecidedEntries(JSON.parse(fs.readFileSync(path.resolve(options.decided), "utf8")));
   } catch {
     return [];
+  }
+};
+
+// The entries of findings.json, which the finish command writes from the run folder of --review before it runs this check.
+const readFindingEntriesOrExit = findingsPath => {
+  try {
+    const entries = JSON.parse(fs.readFileSync(path.resolve(findingsPath), "utf8"));
+    return Array.isArray(entries) ? entries : exitWith(`findings: ${findingsPath} holds no list of entries`);
+  } catch (error) {
+    return exitWith(`findings: cannot read ${findingsPath}: ${error.message}`);
   }
 };
 
@@ -235,7 +246,7 @@ const findTakenCodeDefectsOrExit = (model, options) => {
 };
 
 function checkDesign() {
-  const options = readOptionsOrExit(USAGE, ["model", "repo", "tree", "base", "review", "decided", "ceiling"], ["model"], [SHAPE_REVIEW_OPTION], [AUTONOMOUS_SWITCH]);
+  const options = readOptionsOrExit(USAGE, ["model", "repo", "tree", "base", "review", "findings", "decided", "ceiling"], ["model"], [SHAPE_REVIEW_OPTION], [AUTONOMOUS_SWITCH]);
   const ceiling = readWholeNumberOrExit(USAGE, options.ceiling, "ceiling");
   const model = readDesignModelOrExit(options.model);
   const reviewText = options.review ? readTextOrExit("review", options.review) : null;
@@ -246,7 +257,8 @@ function checkDesign() {
   const commits = repositoryRoot ? { treeCommit: readTreeCommit(options), baseCommit: readBaseCommit(options) } : undefined;
   const result = runOrExitOnTreeStop(() => checkDesignModel(model, repositoryRoot, reviewText, shapeReviews, commits, readRoundModelsOrExit(options.model), readDecidedList(options), ceiling));
   const autonomousDefects = options[AUTONOMOUS_SWITCH] ? findAutonomousReasonDefects(model, reviewText, shapeReviews).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
-  const defects = [...result.defects, ...decidedDefects, ...autonomousDefects];
+  const findingStepDefects = options.findings ? findDecisionStepWithoutBodyDefects(model, readFindingEntriesOrExit(options.findings)).map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false })) : [];
+  const defects = [...result.defects, ...decidedDefects, ...findingStepDefects, ...autonomousDefects];
   for (const headLine of result.headLines) console.log(headLine);
   for (const defect of defects) console.log(formatDefect(defect));
   for (const scriptCase of result.unmatchedScriptCases) console.log(formatUnmatchedScriptCase(scriptCase));

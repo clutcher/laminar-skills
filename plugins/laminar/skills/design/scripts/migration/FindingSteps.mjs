@@ -17,7 +17,7 @@ export const findGroupOfTheTestFile = (steps, file) => {
 };
 
 // The method of the model that the finding names, under its name in the model, so a method the model renames by oldName is found by its old name too.
-const findMethodOfTheFinding = (theClass, methodName) => {
+export const findMethodOfTheFinding = (theClass, methodName) => {
   if (!theClass || !methodName) return null;
   const methods = readList(theClass.methods);
   return methods.find(method => method.name === methodName) || methods.find(method => method.oldName === methodName) || null;
