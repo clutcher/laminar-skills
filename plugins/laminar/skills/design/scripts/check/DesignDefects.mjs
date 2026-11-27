@@ -166,7 +166,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findOpenQuestionDefects(model),
     ...exitAbsent.defects,
     ...exitFailure.defects,
-    ...findGroupOrderDefects(model, listMigrationSteps(model, currentTree)),
+    ...findGroupOrderDefects(model, listMigrationSteps(model, currentTree), currentTree),
     ...dataFlow.defects,
     ...exitList.defects,
     ...findReferencesReadDefects(model),

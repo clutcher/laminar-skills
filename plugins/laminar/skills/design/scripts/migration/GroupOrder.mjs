@@ -1,6 +1,7 @@
 import { readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createDefect } from "../check/DesignDefect.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
+import { listReplacements } from "./Replacements.mjs";
 
 // The stages whose step writes the classes of its first file, so the step needs every class those classes name.
 const STAGES_THAT_WRITE_A_CLASS = new Set([MIGRATION_STAGES.CREATED_CLASSES, MIGRATION_STAGES.CHANGED_MEMBERS, MIGRATION_STAGES.BODIES]);
@@ -46,9 +47,29 @@ const findLaterClassDefects = (model, step, createStepOfFileMap, reportedPairs) 
   return defects;
 };
 
-// A step of 1 group that needs a file or a class a later group creates cannot build; the order is the designer's to change, so the plan only reports it.
-export const findGroupOrderDefects = (model, steps) => {
+const REMOVED_NAMES = /^removes (.+?) from \S+, once no caller uses them/;
+
+const isTheFileRemoval = (step, removedFile) => step.stage === MIGRATION_STAGES.REMOVALS && step.files[0] === removedFile && step.says.startsWith(`removes the file ${removedFile}`);
+
+const isTheMemberRemoval = (step, { theClass, member }) => step.stage === MIGRATION_STAGES.REMOVALS && step.files[0] === theClass.file
+  && (REMOVED_NAMES.exec(step.says)?.[1] || "").split(", ").includes(member);
+
+const createSplitDefect = (model, replacement, step, removedName) => createDefect(DEFECT_CODES.REPLACEMENT_SPLIT_ACROSS_GROUPS, model.getClassPath(replacement.replacement), `step ${step.number} of migration group ${step.group} removes ${removedName}, and ${model.getClassDisplayName(replacement.replacement)}, which replaces ${replacement.removedClassName} as ${replacement.sharedInterface}, is created in group ${replacement.group}, so a stop between the 2 groups leaves 2 implementations of ${replacement.sharedInterface}; give the classes of both files the same group`);
+
+// A replacement and the removal of what it replaces stand in 1 group: the removal of the file and of each method that builds its class, read from the steps of the migration.
+export const findReplacementSplitDefects = (model, steps, replacements) => replacements.flatMap(replacement => [
+  ...steps.filter(step => isTheFileRemoval(step, replacement.removedFile) && step.group !== replacement.group).map(step => createSplitDefect(model, replacement, step, replacement.removedFile)),
+  ...replacement.factoryRemovals.flatMap(factoryRemoval => steps
+    .filter(step => isTheMemberRemoval(step, factoryRemoval) && step.group !== replacement.group)
+    .map(step => createSplitDefect(model, replacement, step, `${model.getClassDisplayName(factoryRemoval.theClass)}#${factoryRemoval.member}`))),
+]);
+
+// A step of 1 group that needs a file or a class a later group creates cannot build, and a replacement whose removal stands in another group leaves 2 implementations of 1 interface after a stop between them; the order is the designer's to change, so the plan only reports it.
+export const findGroupOrderDefects = (model, steps, currentTree = null) => {
   const createStepOfFileMap = buildCreateStepOfFileMap(steps);
   const reportedPairs = new Set();
-  return steps.flatMap(step => [...findLaterFileDefects(step, createStepOfFileMap), ...findLaterClassDefects(model, step, createStepOfFileMap, reportedPairs)]);
+  return [
+    ...steps.flatMap(step => [...findLaterFileDefects(step, createStepOfFileMap), ...findLaterClassDefects(model, step, createStepOfFileMap, reportedPairs)]),
+    ...findReplacementSplitDefects(model, steps, listReplacements(model, currentTree)),
+  ];
 };

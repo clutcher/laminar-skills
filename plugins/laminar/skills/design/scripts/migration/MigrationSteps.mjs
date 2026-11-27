@@ -2,6 +2,7 @@ import path from "node:path";
 import { KINDS, getFileOfTheChild, getFolderPath, isAText, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readList, readOldTypeName, readTypeNames } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { IntegrationTestPlacement } from "./IntegrationTestPlacement.mjs";
+import { listReplacements } from "./Replacements.mjs";
 
 export const MIGRATION_STAGES = Object.freeze({
   FOLDERS: "folders",
@@ -65,6 +66,8 @@ class MigrationPlan {
       .filter(({ child }) => child.kind === KINDS.CREATED && isAText(child.oldPath) && this.removedFiles.has(child.oldPath))
       .map(({ child, file }) => [child.oldPath, file]));
     this.lastGroup = Math.max(FIRST_GROUP, ...model.classes.map(getGroupOfTheClass));
+    this.replacements = listReplacements(model, currentTree);
+    this.replacementOfRemovedFileMap = new Map(this.replacements.map(replacement => [replacement.removedFile, replacement]));
     this.existingDefects = readList(model.decisions.existingDefects).filter(existingDefect => Number.isFinite(existingDefect.group) && !isLeftUnfixed(existingDefect));
     this.integrationTestPlacement = new IntegrationTestPlacement(model, currentTree, removedFile => this.getGroupOfTheRemoval(removedFile));
   }
@@ -162,10 +165,20 @@ class MigrationPlan {
       || readList(other.methods).some(method => readList(method.parameters).some(parameter => namesTheType(parameter.type)) || (isAText(method.body) && classWord.test(method.body)));
   }
 
-  // The group of the step that removes a file of the model: the group of the class created from it, or else the group of its own classes.
+  // The group of the step that removes a file of the model: the group of the class created from it, else the group of the class that replaces it where the model gives its own classes no group, or else the group of its own classes.
   getGroupOfTheRemoval(removedFile) {
     const createdFile = this.createdFileOfRemovedFileMap.get(removedFile);
-    return createdFile ? this.getGroupOfTheFile(createdFile) : this.getGroupOfTheFile(removedFile, this.lastGroup);
+    if (createdFile) return this.getGroupOfTheFile(createdFile);
+
+    const replacement = this.replacementOfRemovedFileMap.get(removedFile);
+    const holdsAGivenGroup = this.listClassesOfTheFile(removedFile).some(theClass => Number.isFinite(theClass.group));
+    return replacement && !holdsAGivenGroup ? replacement.group : this.getGroupOfTheFile(removedFile, this.lastGroup);
+  }
+
+  // A removed method that builds a replaced class leaves with that class, in the group of its replacement, so no group ends with 2 implementations of 1 interface.
+  getGroupOfTheMemberRemoval(theClass, memberName) {
+    const replacement = this.replacements.find(other => other.factoryRemovals.some(factoryRemoval => factoryRemoval.theClass === theClass && factoryRemoval.member === memberName));
+    return replacement ? replacement.group : getGroupOfTheClass(theClass);
   }
 
   // The reader files of a member of the class: in the tree, each file that names the class and the member by its current name; in the model, the file of each class that reads it. A file that a later group removes still exists at the end of the group of the change, so it stays a reader file.
@@ -473,17 +486,28 @@ class MigrationPlan {
     });
   }
 
+  // The removed members of the class by the group of their removal, in the order of the model; a class with no removed member gives none.
+  readRemovedNamesByGroupMap(theClass) {
+    const removedNamesByGroupMap = new Map();
+    for (const removedName of readList(theClass.removed)) {
+      const group = this.getGroupOfTheMemberRemoval(theClass, removedName);
+      removedNamesByGroupMap.set(group, [...(removedNamesByGroupMap.get(group) || []), removedName]);
+    }
+    return removedNamesByGroupMap;
+  }
+
   listRemovalSteps() {
     const steps = [];
     for (const theClass of this.model.classes) {
-      if (!readList(theClass.removed).length) continue;
-      // A removed public member breaks each reader file, so the step of the removal updates them in its own group.
-      const readerFiles = [...new Set(readList(theClass.removed).flatMap(removedName => this.listReaderFiles(theClass, removedName, getGroupOfTheClass(theClass))))];
-      steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, getGroupOfTheClass(theClass), `removes ${readList(theClass.removed).join(", ")} from ${theClass.name}, once no caller uses them${this.describeReaderUpdate(readerFiles)}`, [theClass.file, ...readerFiles]));
+      for (const [group, removedNames] of this.readRemovedNamesByGroupMap(theClass)) {
+        // A removed public member breaks each reader file, so the step of the removal updates them in its own group.
+        const readerFiles = [...new Set(removedNames.flatMap(removedName => this.listReaderFiles(theClass, removedName, group)))];
+        steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, group, `removes ${removedNames.join(", ")} from ${theClass.name}, once no caller uses them${this.describeReaderUpdate(readerFiles)}`, [theClass.file, ...readerFiles]));
+      }
     }
     for (const { child, file } of this.children) {
       if (readList(child.removedClasses).length) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheFile(file), `removes the classes ${readList(child.removedClasses).join(", ")} from ${file}`, [file]));
-      if (child.kind === KINDS.REMOVED && !this.createdFileOfRemovedFileMap.has(file)) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheFile(file, this.lastGroup), `removes the file ${file}`, [file]));
+      if (child.kind === KINDS.REMOVED && !this.createdFileOfRemovedFileMap.has(file)) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheRemoval(file), `removes the file ${file}`, [file]));
     }
     for (const folderPath of this.model.listRemovedFolderPaths()) {
       steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.lastGroup, `removes the folder ${folderPath}`, [folderPath]));
