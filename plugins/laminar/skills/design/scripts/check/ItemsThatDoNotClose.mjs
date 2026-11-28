@@ -7,6 +7,8 @@ import { DEFECT_CODES, createDefect, createQuestionDefect } from "./DesignDefect
 // The shape loop ends on an item only after this many changes of the tree aimed at it, each judged by a shape run that still kept it, because a stop after 1 change ends loops that the next change closes.
 export const CHANGES_TRIED = 2;
 
+const OUTSIDE_THE_CHANGE = "outside the change";
+
 const holdsDoesNotClose = finding => finding.run !== undefined && isAText(finding.doesNotClose);
 
 const describeTheItem = finding => `the item ${finding.number}${isAText(finding.check) ? ` (${finding.check})` : ""} of shape run ${finding.run}`;
@@ -96,10 +98,10 @@ export const listItemsThatDoNotClose = (model, shapeRuns) => listObjectsWithTheE
 
 const listKeysOfTheItem = item => [...new Map(item.findings.map(itemFinding => [`${itemFinding.displayName}\t${itemFinding.check}`, { displayName: itemFinding.displayName, check: itemFinding.check }])).values()];
 
-// An object answers a proven item where it holds a decided reason, or where it ends the loop with doesNotClose in the last shape run.
+// An object answers a proven item where it holds a decided reason, where it leaves the item outside the change, which the findings check verifies against the current tree, or where it ends the loop with doesNotClose in the last shape run; a cause the change did not add is no item the change can close.
 const isAnsweredOnTheObject = (model, run, number, key, lastShapeRun) => readList(model.decisions.findings)
   .filter(object => object.run === run && object.number === number && (object.check === undefined || object.check === key.check))
-  .some(object => holdsADecidedReason(object) || (run === lastShapeRun && holdsDoesNotClose(object)));
+  .some(object => holdsADecidedReason(object) || object.reason === OUTSIDE_THE_CHANGE || (run === lastShapeRun && holdsDoesNotClose(object)));
 
 // Every item of a shape run whose proof is complete, so the designer never judges convergence itself: the plan ends on it with item-does-not-close, and a plan ready or a later shape run over it, unanswered, is a defect.
 export const findProvenItemDefects = (model, shapeRuns) => {
@@ -112,7 +114,7 @@ export const findProvenItemDefects = (model, shapeRuns) => {
         const { changesTried } = traceTheChangesTried(model, key, shapeRunOfNumberMap, shapeRun.number);
         if (!changesTried || isAnsweredOnTheObject(model, shapeRun.number, item.number, key, lastShapeRun)) continue;
         const later = shapeRun.number < lastShapeRun ? `, and shape run ${lastShapeRun} judged a later tree over it` : "";
-        defects.push(createDefect(DEFECT_CODES.PROVEN_ITEM_NOT_STOPPED, `shape run ${shapeRun.number} item ${item.number}`, `the item ${item.number} of shape run ${shapeRun.number} keeps ${describeTheKey(key)} after ${CHANGES_TRIED} changes of the tree, ${describeTheChangesTried(changesTried)}${later}, so the plan ends with item-does-not-close: write doesNotClose on its object and run no further shape run on it, or in the mode with a user ask the user with the changes tried`));
+        defects.push(createDefect(DEFECT_CODES.PROVEN_ITEM_NOT_STOPPED, `shape run ${shapeRun.number} item ${item.number}`, `the item ${item.number} of shape run ${shapeRun.number} keeps ${describeTheKey(key)} after ${CHANGES_TRIED} changes of the tree, ${describeTheChangesTried(changesTried)}${later}, so the plan ends with item-does-not-close: write doesNotClose on its object and run no further shape run on it, or ${OUTSIDE_THE_CHANGE} where the cause of its claim stands in the base commit, or in the mode with a user ask the user with the changes tried`));
       }
     }
   }
