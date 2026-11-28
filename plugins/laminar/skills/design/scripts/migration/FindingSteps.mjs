@@ -1,5 +1,6 @@
 import { KINDS, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { findClassOfTheFinding, readFindingNamePieces } from "../plan/FindingList.mjs";
+import { isAReadExtension } from "../model/SourceLanguages.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
 
 export const FINDING_DEFECT_CODES = Object.freeze({ FINDING_WITHOUT_GROUP: "finding-without-group", FINDING_ON_UNCHANGED_METHOD: "finding-on-unchanged-method", FINDING_ON_ANOTHER_ITEM: "finding-on-another-item" });
@@ -15,6 +16,19 @@ export const findGroupOfTheTestFile = (steps, file) => {
   const testStep = steps.find(step => step.stage === MIGRATION_STAGES.TESTS && step.files.includes(file));
   return testStep ? testStep.group : null;
 };
+
+// A file with no class of the model, such as a config file whose key a finding names, is changed by its not modelled step, so its findings join the group of that step.
+const findGroupOfTheNotModelledFile = (model, steps, file) => {
+  if (!file || !model.isANotModelledFile(file)) return null;
+
+  const notModelledStep = steps.find(step => step.stage === MIGRATION_STAGES.BODIES && step.files.includes(file));
+  return notModelledStep ? notModelledStep.group : null;
+};
+
+// A file in no language the scripts read holds no class to list, so the model lists the file itself.
+const describeTheFixOfNoGroup = file => (file && !isAReadExtension(file)
+  ? "list the file as a modified child of its folder, with the group of the class whose change goes with it"
+  : "add its class to the model as modified");
 
 // The method of the model that the finding names, under its name in the model, so a method the model renames by oldName is found by its old name too.
 export const findMethodOfTheFinding = (theClass, methodName) => {
@@ -98,14 +112,14 @@ export const listFindingSteps = (model, steps, entries, itemChecks = null, curre
       defects.push(createFindingDefect(FINDING_DEFECT_CODES.FINDING_ON_UNCHANGED_METHOD, entry, `names ${model.getMethodDisplayName(theClass, method)}, which the model marks unchanged, so its step would change a method the model keeps as it is`));
       continue;
     }
-    const group = Number.isFinite(entry.group) ? entry.group : findGroupOfTheTestFile(steps, entry.file);
+    const group = Number.isFinite(entry.group) ? entry.group : findGroupOfTheTestFile(steps, entry.file) ?? findGroupOfTheNotModelledFile(model, steps, entry.file);
     // A finding on a file the plan commit no longer holds names code no writer can change, such as a file an earlier committed group deleted or moved away.
     if (group === null && currentTree && entry.file && !currentTree.holdsThePath(entry.file)) {
       noStepLines.push(createNoStepLine(entry, `${entry.file} is not in the plan commit`));
       continue;
     }
     if (group === null) {
-      defects.push(createFindingDefect(FINDING_DEFECT_CODES.FINDING_WITHOUT_GROUP, entry, `stands in ${entry.file || "no file"}, which no class of the model and no test step of the plan holds; add its class to the model as modified`));
+      defects.push(createFindingDefect(FINDING_DEFECT_CODES.FINDING_WITHOUT_GROUP, entry, `stands in ${entry.file || "no file"}, which no class of the model, no test step and no not modelled step of the plan holds; ${describeTheFixOfNoGroup(entry.file)}`));
       continue;
     }
     const itemDefect = findItemDefect(itemChecks, entry);

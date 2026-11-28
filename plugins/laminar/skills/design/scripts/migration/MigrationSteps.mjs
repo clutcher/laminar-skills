@@ -709,14 +709,20 @@ class MigrationPlan {
     return [...this.listTestUpdateSteps(), ...this.listRemovedClassTestSteps(), ...this.listNewOutsideCallTestSteps(), ...removedTestSteps, ...unitTestSteps, ...integrationSteps];
   }
 
-  // A modified file in no language the scripts read and with no class of the model, such as the XML wiring of a framework, gets 1 step that the writer does by hand, and so does a modified folder child that no folder lists and that holds a class file.
+  // A file with no class of the model takes the group its child gives, such as the group of the class that reads a key of a config file, and else the lowest group of the classes under its folder.
+  getGroupOfTheNotModelledFile(folder, child) {
+    return Number.isFinite(child.group) ? child.group : this.getGroupOfTheFolder(`${getFolderPath(folder)}/`);
+  }
+
+  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step that the writer does by hand, and so does a modified folder child that no folder lists and that holds a class file.
   listNotModelledSteps() {
-    const notModelledFiles = this.children.filter(({ child, file }) => child.kind === KINDS.MODIFIED && !isAReadExtension(file) && !this.listClassesOfTheFile(file).length);
-    const notModelledFolderChildren = this.unlistedFolderChildren.filter(({ child, folderPath }) => child.kind === KINDS.MODIFIED && this.model.classes.some(theClass => isAText(theClass.file) && theClass.file.startsWith(folderPath)));
-    return [...notModelledFiles, ...notModelledFolderChildren].map(({ folder, file }) => {
-      const parentFolderPath = `${getFolderPath(folder)}/`;
-      return this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheFolder(parentFolderPath), `not modelled: edit ${file} by hand (framework wiring)`, [file]);
-    });
+    const notModelledFileSteps = this.children
+      .filter(({ file }) => this.model.isANotModelledFile(file))
+      .map(({ folder, child, file }) => this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheNotModelledFile(folder, child), `not modelled: edit ${file} by hand (no class of the model)`, [file]));
+    const notModelledFolderSteps = this.unlistedFolderChildren
+      .filter(({ child, folderPath }) => child.kind === KINDS.MODIFIED && this.model.classes.some(theClass => isAText(theClass.file) && theClass.file.startsWith(folderPath)))
+      .map(({ folder, file }) => this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheFolder(`${getFolderPath(folder)}/`), `not modelled: edit ${file} by hand (framework wiring)`, [file]));
+    return [...notModelledFileSteps, ...notModelledFolderSteps];
   }
 
   listSteps() {

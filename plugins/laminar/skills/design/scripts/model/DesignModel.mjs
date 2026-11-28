@@ -248,6 +248,14 @@ export class DesignModel {
     return this.listScopeFolderPaths().some(folderPath => folderPath === childFile || folderPath.startsWith(`${childFile}/`));
   }
 
+  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step the writer does by hand, in the group its child gives.
+  isANotModelledFile(file) {
+    const child = this.findChildOfTheFile(file);
+    if (!child || child.kind !== KINDS.MODIFIED || isAReadExtension(file) || this.isAFolderChild(file)) return false;
+
+    return !this.classes.some(theClass => theClass.file === file);
+  }
+
   getExitNames() {
     return new Set(readList(this.decisions.exits).map(exit => exit.exit).filter(isAText).map(exitName => this.normalizeName(exitName)));
   }

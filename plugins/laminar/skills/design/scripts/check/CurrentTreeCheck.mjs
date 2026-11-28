@@ -1,6 +1,6 @@
 import path from "node:path";
 import { KINDS, getFileOfTheChild, getFolderPath, isAText, isATestFileOfTheModel, isMarkedUnchanged, readList, readOldTypeName } from "../model/DesignModel.mjs";
-import { readParsedLanguage } from "../model/SourceLanguages.mjs";
+import { isADocumentFile, readParsedLanguage } from "../model/SourceLanguages.mjs";
 import { readDeclaredTypes, isInsideTheBody } from "./DeclaredTypes.mjs";
 import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.mjs";
 import { describeTheChangeOfTheMember } from "./MemberChange.mjs";
@@ -127,6 +127,8 @@ const findUnaccountedNameDefects = (model, currentTree) => {
       if (child.kind !== KINDS.MODIFIED) return;
 
       const file = getFileOfTheChild(folder, child);
+      // A document quotes code, so the class names of its examples are no classes of the tree.
+      if (isADocumentFile(file)) return;
       const currentText = currentTree.readFileText(file);
       if (currentText === null) return;
 

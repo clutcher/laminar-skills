@@ -44,10 +44,14 @@ export const findClassOfTheFinding = (model, displayName, scale, file) => {
 
 export const getGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theClass.group : FIRST_GROUP);
 
+// A finding on a key of a file with no class of the model, such as a config file, takes the group the child of that file gives; the migration places it where the child gives none.
 const findGroupOfTheFinding = (model, theClass, file) => {
   if (theClass) return getGroupOfTheClass(theClass);
   const classOfTheFile = model.classes.find(other => other.file === file);
-  return classOfTheFile ? getGroupOfTheClass(classOfTheFile) : null;
+  if (classOfTheFile) return getGroupOfTheClass(classOfTheFile);
+
+  const child = model.findChildOfTheFile(file);
+  return child && model.isANotModelledFile(file) && Number.isFinite(child.group) ? child.group : null;
 };
 
 // The file of a finding, from its first place with a line, so a finding on a class that the model does not hold, such as a test class, still names its file.

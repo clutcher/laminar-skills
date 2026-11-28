@@ -77,6 +77,7 @@ export const DEFECT_CODES = Object.freeze({
   FRAMEWORK_AS_RESPONSE_TYPE: "framework-as-response-type",
   FRAMEWORK_HANDLER_RESPONSE_UNLISTED: "framework-handler-response-unlisted",
   GROUP_ON_UNCHANGED_CLASS: "group-on-unchanged-class",
+  GROUP_ON_MODELLED_CHILD: "group-on-modelled-child",
   EXIT_UNLISTED: "exit-unlisted",
   IO_EXECUTIONS_ADDED_BY_A_FIX: "io-executions-added-by-a-fix",
   EXISTING_DEFECT_FIXED_AND_NOT_FIXED: "existing-defect-fixed-and-not-fixed",

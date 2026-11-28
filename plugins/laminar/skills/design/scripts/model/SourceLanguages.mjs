@@ -24,4 +24,9 @@ const TABLE_EXTENSIONS = new Set([...READ_EXTENSIONS, ".py"]);
 
 export const isATableExtension = file => TABLE_EXTENSIONS.has(path.extname(String(file || "")));
 
+// The formats of documentation in the common stacks: Markdown, AsciiDoc, reStructuredText and plain text. A document quotes code in its examples, so a class name in it declares no class of the tree.
+const DOCUMENT_EXTENSIONS = new Set([".md", ".markdown", ".mdx", ".adoc", ".asciidoc", ".rst", ".txt"]);
+
+export const isADocumentFile = file => DOCUMENT_EXTENSIONS.has(path.extname(String(file || "")).toLowerCase());
+
 export const isATestFile = file => TEST_FOLDER.test(file) || TEST_FILE_NAME.test(path.posix.basename(file));

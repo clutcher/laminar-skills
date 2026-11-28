@@ -56,7 +56,7 @@ const CLASS_FORM = createObjectOf({
 
 const FOLDER_FORM = createObjectOf({
   path: TEXT, kind: createTextOf(Object.values(KINDS)),
-  children: createListOf(createObjectOf({ name: TEXT, kind: createTextOf(Object.values(KINDS)), oldPath: TEXT, removedClasses: TEXTS })),
+  children: createListOf(createObjectOf({ name: TEXT, kind: createTextOf(Object.values(KINDS)), oldPath: TEXT, removedClasses: TEXTS, group: NUMBER })),
 });
 
 const FORECAST_FORM = createObjectOf({

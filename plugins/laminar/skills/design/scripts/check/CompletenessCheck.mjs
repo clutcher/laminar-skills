@@ -94,6 +94,14 @@ const checkGroupOfTheTestFile = (check, file, child, childPath) => {
   check.addDefect(DEFECT_CODES.TEST_WITHOUT_GROUP, childPath, `the test file ${file} holds no class of the model, so no migration group takes its step; name its tests under decisions.tests, or list the class it holds`);
 };
 
+// The group of a class file stands on its classes, so only a file the model shows by no class, a modified file outside the read languages, takes the group on its child.
+const checkGroupOfTheChild = (check, file, child, childPath) => {
+  if (!Number.isFinite(child.group)) return;
+  if (check.model.isANotModelledFile(file)) return;
+
+  check.addDefect(DEFECT_CODES.GROUP_ON_MODELLED_CHILD, `${childPath}.group`, `${file} holds group ${child.group} on its child, and only a modified file in no language the scripts read and with no class of the model takes a group there; the group of a class file stands on its classes`);
+};
+
 const checkFolders = check => {
   check.model.folders.forEach((folder, folderAt) => {
     const path = `folders[${folderAt}]`;
@@ -106,6 +114,7 @@ const checkFolders = check => {
       if (child.kind === KINDS.MOVED) check.requireKey("child.oldPath", child, "oldPath", childPath);
       checkOldFile(check, child, childPath);
       checkGroupOfTheTestFile(check, getFileOfTheChild(folder, child), child, childPath);
+      checkGroupOfTheChild(check, getFileOfTheChild(folder, child), child, childPath);
     });
   });
 };
