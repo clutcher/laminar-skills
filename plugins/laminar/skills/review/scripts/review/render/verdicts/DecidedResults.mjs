@@ -122,10 +122,12 @@ const isOfTheKey = (decision, finding) => readCheckIds(finding).includes(decisio
 
 const FOLDER_SCALES = new Set(["application", "module"]);
 
-// The 2 expiries: outside the change holds only while the change does not touch the result, and a kind the plan left holds only while the review reads it unchanged. A lines fingerprint of the decision's own lines guards closer than either, because any change of those lines reads changed since, so such a decision never expires. The fingerprint of a folder holds only its child names, so a folder decision expires as one without a fingerprint, and its fingerprint only reads changed since where a child joins or leaves.
+// The 2 expiries: outside the change holds only while the change does not touch the result, and a kind the plan left holds only while the review reads it unchanged. A lines fingerprint of the decision's own lines guards closer than either, because any change of those lines reads changed since, so such a decision never expires. The fingerprint of a folder holds only its child names, so it guards a folder against the expiry of outside the change only: a change inside an existing child leaves the child names as they were, and the decision stays while no child joins or leaves, which reads changed since. A folder decision with no fingerprint, and a folder decision on a kind the plan left, expire as before.
+const isAFolderDecisionWithAFingerprint = decision => decision.linesFingerprint && FOLDER_SCALES.has(decision.scale);
+
 const findExpiry = (decision, finding, changeKinds) => {
   if (decision.linesFingerprint && !FOLDER_SCALES.has(decision.scale)) return "";
-  if (decision.reason === OUTSIDE_THE_CHANGE && finding.inChange !== false) return "the change touches it";
+  if (decision.reason === OUTSIDE_THE_CHANGE && finding.inChange !== false && !isAFolderDecisionWithAFingerprint(decision)) return "the change touches it";
   const reviewedKind = changeKinds.readKindOfTheFinding(finding);
   if (KINDS_THE_PLAN_LEAVES.has(decision.plannedKind) && KINDS_OF_A_CHANGE.has(reviewedKind)) return `the plan leaves it ${decision.plannedKind} and the review reads it ${reviewedKind}`;
   return "";
