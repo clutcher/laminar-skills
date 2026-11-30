@@ -24,14 +24,52 @@ export class CurrentTreeStop extends Error {}
 
 const isAWordIn = (text, word) => new RegExp(`(^|[^\\w$])${word.replace(/[$]/g, "\\$")}([^\\w$]|$)`).test(text);
 
-// The parameter list of a method by its name: a call or a declaration, name(a, b), in every language the scripts read; and a JavaScript or TypeScript function assigned to the name, as a const or a class property, name = (a: A): R =>, name = async (a) =>, name = function (a), or name = a =>.
-const createParameterListsPattern = escapedName => {
+// The start of each parameter list of a method by its name, up to its opening parenthesis: a call or a declaration, name(a, b), in every language the scripts read; and a JavaScript or TypeScript function assigned to the name, as a const or a class property, name = (a: A): R =>, name = async (a) =>, name = function (a), or name = a =>. The groups tell the form: 1 direct, 2 function, 3 arrow, 4 the single parameter of an arrow with no parentheses.
+const createParameterListStartsPattern = escapedName => {
   const nameStart = `(?:^|[^\\w$])${escapedName}`;
-  const direct = `${nameStart}\\s*\\(([^()]*)\\)`;
-  const assigned = `${nameStart}\\s*(?::[^=;(){}]*)?=\\s*(?:async\\s+)?(?:(?:function\\s*\\*?\\s*(?:[\\w$]+\\s*)?(?:<[^<>()]*>\\s*)?\\(([^()]*)\\))|(?:(?:<[^<>()]*>\\s*)?\\(([^()]*)\\)\\s*(?::[^;{}]*?)?=>))`;
-  const single = `${nameStart}\\s*(?::[^=;(){}]*)?=\\s*(?:async\\s+)?([\\w$]+)\\s*=>`;
-  return new RegExp(`${direct}|${assigned}|${single}`, "gd");
+  const assignedStart = `${nameStart}\\s*(?::[^=;(){}]*)?=\\s*(?:async\\s+)?`;
+  const direct = `${nameStart}\\s*\\(`;
+  const functionForm = `${assignedStart}function\\s*\\*?\\s*(?:[\\w$]+\\s*)?(?:<[^<>()]*>\\s*)?\\(`;
+  const arrow = `${assignedStart}(?:<[^<>()]*>\\s*)?\\(`;
+  const single = `${assignedStart}([\\w$]+)\\s*=>`;
+  return new RegExp(`(${direct})|(${functionForm})|(${arrow})|${single}`, "gd");
 };
+
+const QUOTES = new Set(["\"", "'", "`"]);
+
+// The index after the string that starts at the quote; a quote of 1 line ends at its line, because a stray apostrophe in a comment must not swallow the code after it.
+const findEndOfTheString = (text, quoteAt) => {
+  const quote = text[quoteAt];
+  for (let at = quoteAt + 1; at < text.length; at += 1) {
+    if (text[at] === "\\") at += 1;
+    else if (text[at] === quote) return at + 1;
+    else if (text[at] === "\n" && quote !== "`") return at;
+  }
+  return text.length;
+};
+
+// The index of the parenthesis that closes the one at openAt, with parentheses of annotations and decorators counted and strings skipped, such as @Value("${a.b}") or @Pattern(regexp = "[)]"); -1 where a statement ends first or the text ends.
+const findClosingParenthesis = (text, openAt) => {
+  let depth = 0;
+  let at = openAt;
+  while (at < text.length) {
+    const character = text[at];
+    if (QUOTES.has(character)) {
+      at = findEndOfTheString(text, at);
+      continue;
+    }
+    if (character === ";") return -1;
+    if (character === "(") depth += 1;
+    else if (character === ")") {
+      depth -= 1;
+      if (depth === 0) return at;
+    }
+    at += 1;
+  }
+  return -1;
+};
+
+const ARROW_AFTER_THE_PARAMETERS = /^\s*(?::[^;{}]*?)?=>/;
 
 // The words before a method name that declare it and name no type it returns: the modifiers and the declaring words of the common stacks.
 const DECLARING_WORDS = new Set(["public", "private", "protected", "internal", "static", "final", "abstract", "override", "open", "suspend", "default", "synchronized", "native", "export", "declare", "readonly", "async", "fun", "function", "def", "const", "let", "var", "val", "get", "set", "operator", "inline", "infix", "tailrec", "external", "sealed", "virtual", "extern"]);
@@ -281,11 +319,17 @@ class CurrentTree {
   listSignatureTextsOf(file, methodName) {
     const text = this.readFileText(file);
     if (text === null) return [];
-    const parameterLists = createParameterListsPattern(methodName.replace(/[$]/g, "\\$"));
-    return [...text.matchAll(parameterLists)].map(match => {
-      const group = match.slice(1).findIndex(parameterText => parameterText !== undefined) + 1;
+    const parameterListStarts = createParameterListStartsPattern(methodName.replace(/[$]/g, "\\$"));
+    return [...text.matchAll(parameterListStarts)].flatMap(match => {
       const nameStart = text.startsWith(methodName, match.index) ? match.index : match.index + 1;
-      return { parameterText: match[group], returnTypeText: readDeclaredReturnType(text, nameStart, match.indices[group][1]) };
+      if (match[4] !== undefined) return [{ parameterText: match[4], returnTypeText: readDeclaredReturnType(text, nameStart, match.indices[4][1]) }];
+
+      const openAt = match.index + match[0].length - 1;
+      const closeAt = findClosingParenthesis(text, openAt);
+      if (closeAt < 0) return [];
+      if (match[3] !== undefined && !ARROW_AFTER_THE_PARAMETERS.test(text.slice(closeAt + 1))) return [];
+
+      return [{ parameterText: text.slice(openAt + 1, closeAt), returnTypeText: readDeclaredReturnType(text, nameStart, closeAt) }];
     });
   }
 
