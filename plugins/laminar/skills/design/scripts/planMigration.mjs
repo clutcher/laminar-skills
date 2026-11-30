@@ -99,7 +99,7 @@ function planMigration() {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   const selfCheckLineOfGroup = group => formatSelfCheckCostLine(estimateSelfCheckCost(model, steps, group));
   fs.writeFileSync(outPath, outPath.endsWith(JSON_SUFFIX) ? `${JSON.stringify(steps, null, 2)}\n` : writeMigrationText(steps, describeCurrentTree(currentTree), orderDefects, { line: cutLine, defects: planDefects }, noStepLines, selfCheckLineOfGroup));
-  const workflowFilePath = writeMigrationWorkflowFile(model, steps, { migrationPath: outPath, repositoryRoot, defectCount: defects.length, plan: readPlanNumberOrExit(options.plan) });
+  const workflowFilePath = writeMigrationWorkflowFile(model, steps, { migrationPath: outPath, modelPath: path.resolve(options.model), repositoryRoot, defectCount: defects.length, plan: readPlanNumberOrExit(options.plan) });
   for (const defect of defects) console.log(`defect\t${defect.code}\t${defect.sentence}`);
   for (const line of noStepLines) console.log(["no step", line.number, line.check, line.displayName, line.why].join("\t"));
   console.log(`RESULT ${JSON.stringify({ migration: outPath, steps: steps.length, groups: new Set(steps.map(step => step.group)).size, defects: defects.length, findingSteps: findingSteps.length, noSteps: noStepLines.length, workflowFile: workflowFilePath })}`);

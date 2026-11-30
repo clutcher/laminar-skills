@@ -48,7 +48,7 @@ const METHOD_FORM = createObjectOf({
 
 const CLASS_FORM = createObjectOf({
   file: TEXT, kindWord: TEXT, name: TEXT, zone: TEXT, does: createTextOf(Object.values(DOES)), exposed: TRUE_OR_FALSE, oldName: TEXT, group: NUMBER,
-  extends: TEXTS, implements: TEXTS, removed: TEXTS, addedForFindings: createListOf(NUMBER),
+  extends: TEXTS, implements: TEXTS, removed: TEXTS, replacedBy: createListOf(createObjectOf({ removed: TEXT, by: TEXT })), addedForFindings: createListOf(NUMBER),
   represents: TEXT, for: TEXTS, madeWhen: TEXT, partOf: TEXT, typeParameters: TEXTS,
   fields: createListOf(createObjectOf({ visibility: TEXT, name: TEXT, type: TEXT, oldName: TEXT })),
   methods: createListOf(METHOD_FORM),

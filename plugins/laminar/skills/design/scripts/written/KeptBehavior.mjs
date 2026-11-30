@@ -1,6 +1,8 @@
 import path from "node:path";
 import { findEndOfTheString, readQuoteAt } from "../check/CodeText.mjs";
+import { isAText, readList } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
+import { readTreeFileOfTheClass } from "../check/LiteralTables.mjs";
 
 // The head of a method that an access word opens, as Java and the classes of TypeScript and Kotlin declare it; a method with no access word is not read.
 const ACCESS_HEAD = /^[ \t]*(?:public|protected|private)\b[^=;(]*\s([A-Za-z_$][\w$]*)\s*\(/gm;
@@ -112,7 +114,7 @@ const readDisplayName = (file, methodName) => `${path.posix.basename(file).repla
 
 const describeLostText = statementText => `${statementText.kind === STATEMENT_KINDS.LOG ? LOST_KINDS.LOG_TEXT : LOST_KINDS.FAILURE_TEXT} "${statementText.words}"`;
 
-const listLostTextsOfTheMethod = (file, methodName, oldBody, writtenStatementTexts) => listStatementTexts(oldBody)
+const listLostTextsOfTheMethod = (file, methodName, oldStatementTexts, writtenStatementTexts) => oldStatementTexts
   .filter(statementText => statementText.kind !== STATEMENT_KINDS.OTHER && !isKeptBy(statementText, writtenStatementTexts))
   .map(statementText => ({
     at: readDisplayName(file, methodName),
@@ -120,6 +122,26 @@ const listLostTextsOfTheMethod = (file, methodName, oldBody, writtenStatementTex
     kind: statementText.kind === STATEMENT_KINDS.LOG ? LOST_KINDS.LOG_TEXT : LOST_KINDS.FAILURE_TEXT,
     says: `${readDisplayName(file, methodName)} lost the ${describeLostText(statementText)}`,
   }));
+
+const describeLostTextOfARemoval = lostText => ({ ...lostText, says: `${lostText.says}; the model removes the method and names no method or check that replaces it` });
+
+// A method that throws a failure keeps the text of the failure in a statement of its own as often as in the throw, so each text of its body is a failure text.
+const listStatementTextsOfARemovedMethod = body => listStatementTexts(body)
+  .map(statementText => (statementText.kind === STATEMENT_KINDS.OTHER && FAILURE_MARK.test(body) ? { ...statementText, kind: STATEMENT_KINDS.FAILURE } : statementText));
+
+// The failure texts and log texts of a method the model removes, which the written file no longer declares, and which no statement of the written production code keeps, unless the model names what replaces the method.
+const listLostTextsOfTheRemovals = ({ removedMethods, changedFiles, readOldText, readWrittenText, writtenStatementTexts }) => {
+  const lost = [];
+  for (const { file, oldFile, name } of removedMethods.filter(removed => !removed.replacedBy && isAProductionSourceFile(removed.file) && changedFiles.includes(removed.file))) {
+    const oldText = readOldText(oldFile);
+    const writtenText = readWrittenText(file);
+    if (oldText === null || writtenText === null || readMethodBodyOfNameMap(writtenText).has(name)) continue;
+
+    const oldBody = readMethodBodyOfNameMap(oldText).get(name);
+    if (oldBody !== undefined) lost.push(...listLostTextsOfTheMethod(file, name, listStatementTextsOfARemovedMethod(oldBody), writtenStatementTexts).map(describeLostTextOfARemoval));
+  }
+  return lost;
+};
 
 const findLostNarrowingOfTheMethod = (file, methodName, oldBody, writtenBody) => {
   const oldCount = countNarrowingSteps(oldBody);
@@ -129,10 +151,20 @@ const findLostNarrowingOfTheMethod = (file, methodName, oldBody, writtenBody) =>
   return [{ at: readDisplayName(file, methodName), file, kind: LOST_KINDS.NARROWING_STEPS, says: `${readDisplayName(file, methodName)} keeps fewer items: its filter calls and query conditions fall from ${oldCount} to ${writtenCount}` }];
 };
 
+// Each name that a class of the model removes, with the file of the class now, the file it came from in the tree, and what the model names as its replacement.
+export const listRemovedMethods = model => model.classes
+  .filter(theClass => isAText(theClass.file))
+  .flatMap(theClass => readList(theClass.removed).map(name => ({
+    file: theClass.file,
+    oldFile: readTreeFileOfTheClass(model, theClass),
+    name,
+    replacedBy: readList(theClass.replacedBy).find(replacement => replacement.removed === name)?.by,
+  })));
+
 export const isAProductionSourceFile = file => isAReadExtension(file) && !isATestFile(file);
 
 // The behavior that the written files lost against the old tree, method by method for each production file that both trees hold: a log text or a failure text of an old body that no statement of the written production code keeps, and a method that both trees declare whose filter calls and query conditions fall. A method that the written file no longer declares is not read, because its code may stand in another method.
-export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, writtenProductionTexts }) => {
+export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, writtenProductionTexts, removedMethods = [] }) => {
   const writtenStatementTexts = writtenProductionTexts.flatMap(listStatementTexts);
   const lost = [];
   for (const file of changedFiles.filter(isAProductionSourceFile)) {
@@ -144,8 +176,8 @@ export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, w
     for (const [methodName, oldBody] of readMethodBodyOfNameMap(oldText)) {
       const writtenBody = writtenBodyOfNameMap.get(methodName);
       if (writtenBody === undefined) continue;
-      lost.push(...listLostTextsOfTheMethod(file, methodName, oldBody, writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody));
+      lost.push(...listLostTextsOfTheMethod(file, methodName, listStatementTexts(oldBody), writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody));
     }
   }
-  return lost;
+  return [...lost, ...listLostTextsOfTheRemovals({ removedMethods, changedFiles, readOldText, readWrittenText, writtenStatementTexts })];
 };

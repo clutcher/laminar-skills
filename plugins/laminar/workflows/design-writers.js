@@ -459,7 +459,7 @@ function readResultObject(resultLine) {
 
 function keptBehaviorCommand(written) {
   const planned = theArguments.planned
-  return `node ${quoted(`${planned.designScripts}/${KEPT_BEHAVIOR_SCRIPT}`)} --repo ${quoted(planned.repository)} --files ${quoted(written.files.join(','))}`
+  return `node ${quoted(`${planned.designScripts}/${KEPT_BEHAVIOR_SCRIPT}`)} --repo ${quoted(planned.repository)} --files ${quoted(written.files.join(','))}${planned.model ? ` --model ${quoted(planned.model)}` : ''}`
 }
 
 // Only a plan from a run folder fixes findings, and a fix keeps each log text, failure text and narrowing step of the production code it changes, so a loss stops the group before its self-check; a check that does not run never fails the group.

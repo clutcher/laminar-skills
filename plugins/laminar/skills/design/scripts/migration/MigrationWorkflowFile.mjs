@@ -21,12 +21,13 @@ const listOpenQuestionIds = model => readList(model.decisions.questions)
   .map(question => question.id);
 
 // The writer workflow cannot read a file, so it loads this file as a workflow that returns the migration groups beside the migration.
-export const writeMigrationWorkflowFile = (model, steps, { migrationPath, repositoryRoot, defectCount, plan }) => {
+export const writeMigrationWorkflowFile = (model, steps, { migrationPath, modelPath, repositoryRoot, defectCount, plan }) => {
   const resultsFolder = path.dirname(migrationPath);
   const workflowFilePath = path.join(resultsFolder, MIGRATION_WORKFLOW_FILE);
   writeWorkflowReturnFile(workflowFilePath, MIGRATION_RETURN_META, {
     design: path.join(resultsFolder, DESIGN_FILE),
     migration: migrationPath,
+    model: modelPath,
     repository: repositoryRoot,
     openQuestions: listOpenQuestionIds(model),
     defects: defectCount,
