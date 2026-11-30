@@ -56,7 +56,7 @@ const readSimpleName = theClass => String(theClass.name || "").split(".").pop();
 
 const capitalizeTheFirstLetter = name => name.charAt(0).toUpperCase() + name.slice(1);
 
-const listOverriddenRuleIds = model => new Set(readList(model.decisions.conventions?.overrides)
+export const listOverriddenRuleIds = model => new Set(readList(model.decisions.conventions?.overrides)
   .filter(override => override.kind === OVERRIDE_KINDS.OVERRIDE)
   .map(override => String(override.codeStyle || "").trim().replace(CODE_STYLE_PREFIX, "").replace(/\s+/g, " ")));
 

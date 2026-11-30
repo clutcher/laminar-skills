@@ -31,6 +31,7 @@ import { listMigrationSteps } from "../migration/MigrationSteps.mjs";
 import { findGroupOrderDefects } from "../migration/GroupOrder.mjs";
 import { findOwnerValueDefects } from "./OwnerValues.mjs";
 import { findOwnerWithoutPartsDefects } from "./OwnersWithoutParts.mjs";
+import { findParameterCountDefects } from "./ParameterCounts.mjs";
 import { findPassedOnCallDefects } from "./PassedOnCalls.mjs";
 import { findFindingsDefects } from "./FindingsCheck.mjs";
 import { findRenamesWithoutFindingDefects } from "./RenamesWithoutFinding.mjs";
@@ -137,6 +138,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findCollectionNameDefects(model, currentTree),
     ...findCodeStyleNameDefects(model, currentTree),
     ...findAndNameThatJoinsActionsDefects(model, currentTree),
+    ...findParameterCountDefects(model, currentTree),
     ...findRegistryNameDefects(model),
     ...findRepresentedKindDefects(model, zoneOrder),
     ...findRequestAndResultTypeDefects(model, zoneOrder, currentTree),

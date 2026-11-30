@@ -42,7 +42,7 @@ const listTheApiCalls = (model, zoneOrder, method) => readList(method.calls).fil
 });
 
 // The default zone order names no config zone, so a class with no zone key stands in config by a folder of that name.
-const standsInConfig = theClass => (isAText(theClass.zone) ? theClass.zone === CONFIG_ZONE : String(theClass.file || "").split("/").includes(CONFIG_ZONE));
+export const standsInConfig = theClass => (isAText(theClass.zone) ? theClass.zone === CONFIG_ZONE : String(theClass.file || "").split("/").includes(CONFIG_ZONE));
 
 const isReadForTheApiCalls = (model, theClass) => model.isChangedClass(theClass)
   && standsInConfig(theClass)

@@ -1,5 +1,6 @@
 import { isAText, isAnInterface, isATestFileOfTheModel, isMarkedUnchanged, KINDS, readHeadTypeName, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createDefect } from "../check/DesignDefect.mjs";
+import { MEMBER_WRITES, findTheMemberWrite } from "../check/WrittenMembers.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
 
 // The stages whose step writes the classes of its first file, so the step needs every class those classes name.
@@ -16,24 +17,6 @@ const readGroup = theClass => (Number.isFinite(theClass.group) ? theClass.group 
 const isWrittenInAGroup = (model, theClass) => model.isChangedClass(theClass) && !model.isRemovedClass(theClass);
 
 const findWritingStep = (steps, theClass, group) => steps.find(step => STAGES_THAT_WRITE_A_CLASS.has(step.stage) && step.group === group && step.files[0] === theClass.file);
-
-const readCurrentFile = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
-};
-
-// Whether the later group writes the member in a form the tree does not hold yet: a renamed method, a file the tree lacks, a signature or a word the tree lacks.
-const isWrittenNewInTheTree = (model, currentTree, calleeClass, memberName) => {
-  const method = readList(calleeClass.methods).find(listed => listed.name === memberName);
-  const field = readList(calleeClass.fields).find(listed => listed.name === memberName);
-  if (!method && !field) return false;
-  if (method && isMarkedUnchanged(method)) return false;
-  if (method && isAText(method.oldName)) return true;
-
-  const currentFile = readCurrentFile(model, calleeClass);
-  if (currentTree.readFileText(currentFile) === null) return true;
-  return method ? !currentTree.holdsTheSignature(currentFile, method) : !currentTree.holdsTheWord(currentFile, field.name);
-};
 
 const listCalledMembers = (model, method) => readList(method.calls)
   .filter(call => isAText(call) && call.includes(MEMBER_MARK))
@@ -63,7 +46,7 @@ export const findLaterMemberDefects = (model, steps, currentTree) => {
         const callee = `${model.getClassPath(calleeClass)}${MEMBER_MARK}${memberName}`;
         const isInTheLaterGroup = calleeClass !== theClass && isWrittenInAGroup(model, calleeClass) && readGroup(calleeClass) > readGroup(theClass);
         if (!isInTheLaterGroup || model.getKindOfClass(calleeClass) === KINDS.CREATED || reportedCallees.has(callee)) continue;
-        if (!isWrittenNewInTheTree(model, currentTree, calleeClass, memberName)) continue;
+        if (findTheMemberWrite(model, currentTree, calleeClass, memberName) !== MEMBER_WRITES.WRITTEN) continue;
         reportedCallees.add(callee);
         const defect = createLaterMemberDefect(model, steps, { theClass, method, calleeClass, memberName });
         if (defect) defects.push(defect);
