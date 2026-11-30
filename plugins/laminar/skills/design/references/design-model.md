@@ -26,7 +26,7 @@ The designer writes the 2 halves in this order:
 2. Pass 2, the decisions on the tree that passed: record the project conventions under `decisions.conventions`, write the `placement` of each owner, then write `entries`, `tests` and `questions`. Run the design check again, fix each defect it prints, and write each recheck case that the model shows wrong under `scriptCases`.
 3. A later plan starts from the model of the plan before, which the start command carries onto the plan commit and into which it writes each stop of the writers under `stops` (`SKILL.md`, section 3). A re-plan, where the plan before wrote no group, starts from that model with nothing carried. On a new change in the same results folder, the start command removes the `group` of each class that the plan commit holds, so the designer numbers the groups of the new change anew.
 
-A depth change after the shape check passed, such as an interface with 2 implementations in place of 1 class, is the exception: it runs the shape check again on the changed part only, never on the whole tree. A change to the shape half after pass 2 also runs the shape check again on the changed part, and the design check then reports each decision that names a display name the shape half no longer holds.
+A depth change after the shape check passed, such as an interface with 2 implementations in place of 1 class, is the exception: it runs the shape check again on the changed part only, never on the whole tree, by the paths that the paths command prints (`SKILL.md`, section 4, step 5). A change to the shape half after pass 2 also runs the shape check again on the changed part, and the design check then reports each decision that names a display name the shape half no longer holds.
 
 ## 3. The shape half
 
