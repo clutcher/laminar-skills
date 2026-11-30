@@ -102,6 +102,7 @@ export const DEFECT_CODES = Object.freeze({
   NAME_BREAKS_CODE_STYLE: "name-breaks-code-style",
   AND_NAME_JOINS_ACTIONS: "and-name-joins-actions",
   METHOD_TAKES_MORE_THAN_4_PARAMETERS: "method-takes-more-than-4-parameters",
+  RENAMED_FIELD_HAS_STORED_NAME: "renamed-field-has-stored-name",
   REGISTRY_NAME_WITHOUT_ADD: "registry-name-without-add",
   TEST_FILE_OF_SEVERAL_BEHAVIORS: "test-file-of-several-behaviors",
   KIND_DOES_NOT_FIT: "kind-does-not-fit",
