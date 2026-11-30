@@ -1,10 +1,8 @@
 import { readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createDefect } from "../check/DesignDefect.mjs";
+import { findLaterImplementationDefects, findLaterMemberDefects, STAGES_THAT_WRITE_A_CLASS } from "./GroupOrderMembers.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
 import { listReplacements } from "./Replacements.mjs";
-
-// The stages whose step writes the classes of its first file, so the step needs every class those classes name.
-const STAGES_THAT_WRITE_A_CLASS = new Set([MIGRATION_STAGES.CREATED_CLASSES, MIGRATION_STAGES.CHANGED_MEMBERS, MIGRATION_STAGES.BODIES]);
 
 const MIGRATION_PATH = "migration";
 
@@ -64,12 +62,14 @@ export const findReplacementSplitDefects = (model, steps, replacements) => repla
     .map(step => createSplitDefect(model, replacement, step, `${model.getClassDisplayName(factoryRemoval.theClass)}#${factoryRemoval.member}`))),
 ]);
 
-// A step of 1 group that needs a file or a class a later group creates cannot build, and a replacement whose removal stands in another group leaves 2 implementations of 1 interface after a stop between them; the order is the designer's to change, so the plan only reports it.
+// A step of 1 group that needs a file, a class, a member or an implementation that a later group writes cannot build, and a replacement whose removal stands in another group leaves 2 implementations of 1 interface after a stop between them; the order is the designer's to change, so the plan only reports it.
 export const findGroupOrderDefects = (model, steps, currentTree = null) => {
   const createStepOfFileMap = buildCreateStepOfFileMap(steps);
   const reportedPairs = new Set();
   return [
     ...steps.flatMap(step => [...findLaterFileDefects(step, createStepOfFileMap), ...findLaterClassDefects(model, step, createStepOfFileMap, reportedPairs)]),
+    ...findLaterMemberDefects(model, steps, currentTree),
+    ...findLaterImplementationDefects(model, steps),
     ...findReplacementSplitDefects(model, steps, listReplacements(model, currentTree)),
   ];
 };

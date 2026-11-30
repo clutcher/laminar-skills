@@ -63,6 +63,7 @@ export const DEFECT_CODES = Object.freeze({
   REASON_NOT_AUTONOMOUS: "reason-not-autonomous",
   METHOD_CHANGED_BUT_MARKED_UNCHANGED: "method-changed-but-marked-unchanged",
   GROUP_ORDER_BROKEN: "group-order-broken",
+  GROUP_ORDER_IMPLEMENTATION_LATER: "group-order-implementation-later",
   REPLACEMENT_SPLIT_ACROSS_GROUPS: "replacement-split-across-groups",
   STEP_ON_UNCHANGED_FILE: "step-on-unchanged-file",
   STEP_ON_UNLISTED_FILE: "step-on-unlisted-file",
