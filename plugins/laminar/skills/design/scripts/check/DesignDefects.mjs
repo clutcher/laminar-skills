@@ -43,7 +43,7 @@ import { findRepresentedKindDefects } from "./RepresentedKinds.mjs";
 import { findRequestAndResultTypeDefects } from "./RequestAndResultTypes.mjs";
 import { findSimplestFormDefects, isAnAnswerOfTheCollectionCase, namesAMethodWithARule } from "./SimplestForm.mjs";
 import { findTestFileBehaviorDefects } from "./TestFileBehaviors.mjs";
-import { findTestOfChangedClassDefects } from "./TestsOfChangedClasses.mjs";
+import { findCreatedClassWithoutTestDefects, findTestOfChangedClassDefects } from "./TestsOfChangedClasses.mjs";
 import { findTriedNameDefects } from "./TriedNames.mjs";
 import { findUnchangedCopyDefects } from "./UnchangedCopies.mjs";
 import { findUnknownKeyDefects } from "./UnknownKeys.mjs";
@@ -157,6 +157,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
+    ...findCreatedClassWithoutTestDefects(model),
     ...findNameFindingOnKeptNameDefects(model, findingEntries),
     ...findDecidedVisibilityDefects(model, decidedList),
     ...findSharedMemberDefects(model, currentTree),

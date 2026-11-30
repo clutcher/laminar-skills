@@ -121,8 +121,13 @@ const listSingleConditions = tokens => {
   return unwrapped.length ? [normalizeTheCondition(unwrapped)] : [];
 };
 
+const joinsConditions = tokens => splitAtTheJoiningWords(tokens).length > 1;
+
 // A returned expression is a condition where it joins conditions or negates 1, because a return of a plain value decides nothing.
-const isAReturnedCondition = tokens => isANegatingWord(tokens[0]) || splitAtTheJoiningWords(tokens).length > 1;
+const isAReturnedCondition = tokens => isANegatingWord(tokens[0]) || joinsConditions(tokens);
+
+// A return that joins 2 or more conditions with && or ||, or with and or or, picks its result by a branch.
+export const isAJoinedReturnAt = (tokens, at) => isTheName(tokens[at], RETURN_WORD) && joinsConditions(readReturnedExpressionAt(tokens, at));
 
 const listConditionHeads = tokens => {
   const heads = [];

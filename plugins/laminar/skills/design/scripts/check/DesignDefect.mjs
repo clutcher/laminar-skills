@@ -114,6 +114,7 @@ export const DEFECT_CODES = Object.freeze({
   NAME_KEEPS_RENAMED_CLASS: "name-keeps-renamed-class",
   SECOND_CALL_UNSTATED: "second-call-unstated",
   TEST_OF_CHANGED_CLASS_UNPLACED: "test-of-changed-class-unplaced",
+  CREATED_CLASS_BRANCH_UNTESTED: "created-class-branch-untested",
   NAME_FINDING_ON_KEPT_NAME: "name-finding-on-kept-name",
   DECIDED_VISIBILITY_NOT_IN_MODEL: "decided-visibility-not-in-model",
   SHARED_MEMBER_WITHOUT_VISIBILITY: "shared-member-without-visibility",
