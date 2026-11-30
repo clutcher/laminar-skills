@@ -121,7 +121,7 @@ const readTheRunOrExit = (options, model) => {
     const run = readRunFolder(runFolder, false);
     const decidedList = options.decided ? checkDecidedListForm(readJsonOrStop(path.resolve(options.decided), "decided")) : NO_DECIDED_LIST;
     const roundOfTheRun = findTheRoundOfTheRun(path.join(path.resolve(options.results), ROUNDS_FOLDER), runFolder);
-    const { decisionOfFindingMap, decisionOfFindingCheckMap, refreshed, notRefreshedLines, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(runFolder), roundOfTheRun);
+    const { decisionOfFindingMap, decisionOfFindingCheckMap, refreshed, notRefreshedLines, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(runFolder), roundOfTheRun, readShapeRunFolders(options[SHAPE_REVIEW_OPTION]));
     const allDefects = [...defects, ...findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(runFolder), { run, decisionOfFindingCheckMap, model })];
     if (allDefects.length) stopOnTheDecidedDefects(allDefects);
     return { run, decisionOfFindingMap, decisionOfFindingCheckMap, refreshed, notRefreshedLines };

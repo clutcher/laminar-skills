@@ -148,8 +148,8 @@ const findDecidedDefectsOrExit = (model, options) => {
     const run = readRunFolder(path.dirname(path.resolve(options.review)), false);
     const roundOfTheRun = findTheRoundOfTheRun(path.join(path.dirname(path.resolve(options.model)), ROUNDS_FOLDER), run.runFolder);
     const decidedList = checkDecidedListForm(readJsonOrStop(path.resolve(options.decided), "decided"));
-    const { decisionOfFindingCheckMap, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(run.runFolder), roundOfTheRun);
-    return [...defects, ...findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(run.runFolder), { run, decisionOfFindingCheckMap, model }), ...findDecidedDefects(model, run, decisionOfFindingCheckMap)].map(asAnOpenDefect);
+    const { decisionOfFindingCheckMap, decidedShapeItems, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(run.runFolder), roundOfTheRun, readShapeRunFolders(options[SHAPE_REVIEW_OPTION]));
+    return [...defects, ...findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(run.runFolder), { run, decisionOfFindingCheckMap, model }), ...findDecidedDefects(model, run, decisionOfFindingCheckMap), ...findShapeDecidedDefects(model, decidedShapeItems)].map(asAnOpenDefect);
   } catch (error) {
     if (error instanceof DecidedListStop) return stopOnTheMalformedList(error.defects);
     if (!(error instanceof RoundStop)) throw error;

@@ -175,15 +175,20 @@ const formatNoResultChangedSinceLine = finding => formatNotRefreshedLine(finding
 
 const describeTheRunHoldingTheKey = runFolder => (runFolder ? `; the run ${runFolder} holds it` : "");
 
+// With a run folder of --review, a finding key that the run folder does not hold also decides the items of the shape runs that raise it, with decidedBy as the list gives it; an item number names an item of the run folder only.
+const listShapeItemsOfTheKeyOfTheRunFolder = (decided, shapeRuns) => (Number.isInteger(decided.number) ? [] : listShapeItemsOfTheDecided(decided, shapeRuns)
+  .map(shapeItem => ({ ...shapeItem, decision: { reason: decided.reason, says: decided.says, decidedBy: decided.decidedBy || DECIDED_BY_DEFAULT } })));
+
 // Each object of the decided list applies to every finding its item number or its finding key names, with decidedBy as the list gives it, else caller. A result the run set apart as decided but changed since, named by an entry of the round of the run that carries the lines fingerprint this run gives it, is refreshed: the plan exports it again as its own decision; every other entry on such a result, and an entry with a lines fingerprint on no such result, gives 1 not refreshed line with its reason. The round of the run is the one the rounds folder gives, null where it holds no round.
-export const resolveDecidedList = (given, run, findRunHoldingTheKey = () => "", roundOfTheRun = null) => {
+export const resolveDecidedList = (given, run, findRunHoldingTheKey = () => "", roundOfTheRun = null, shapeRuns = []) => {
   const { decidedList, problems } = readTheFormOfTheList(given);
-  if (problems.length) return { decisionOfFindingMap: new Map(), decisionOfFindingCheckMap: new Map(), defects: problems.map(createMalformedDefect), refreshed: [], notRefreshedLines: [] };
+  if (problems.length) return { decisionOfFindingMap: new Map(), decisionOfFindingCheckMap: new Map(), defects: problems.map(createMalformedDefect), refreshed: [], notRefreshedLines: [], decidedShapeItems: [] };
 
   const decisionOfFindingCheckMap = new Map();
   const defects = listRoundDefectsOfTheList(decidedList, roundOfTheRun);
   const refreshed = [];
   const notRefreshedLines = [];
+  const decidedShapeItems = [];
   const changedSinceIndexes = new Set((run.changedSinceFindings || []).map(finding => finding.index));
   const roundToRefresh = readTheRoundToRefresh(decidedList, roundOfTheRun);
   const lastRound = roundOfTheRun ?? decidedList.round;
@@ -195,6 +200,12 @@ export const resolveDecidedList = (given, run, findRunHoldingTheKey = () => "", 
 
     const findings = listFindingsOfTheDecided(decided, run);
     if (!findings.length) {
+      const shapeItems = listShapeItemsOfTheKeyOfTheRunFolder(decided, shapeRuns);
+      if (shapeItems.length) {
+        decidedShapeItems.push(...shapeItems);
+        continue;
+      }
+
       const holdingRun = Number.isInteger(decided.number) ? "" : findRunHoldingTheKey(decided.displayName, decided.check);
       defects.push({ code: DECIDED_DEFECT_CODES.DECIDED_KEY_UNKNOWN, name: decided.displayName || "", sentence: `the decided list names ${describeTheKey(decided)}, and no finding of the run holds it${describeTheRunHoldingTheKey(holdingRun)}` });
       continue;
@@ -214,7 +225,7 @@ export const resolveDecidedList = (given, run, findRunHoldingTheKey = () => "", 
       else refreshed.push(...decidedChecksOfTheFinding(finding).map(check => ({ finding: { ...finding, check }, decision, round: roundToRefresh })));
     }
   }
-  return { decisionOfFindingMap: buildDecisionOfFindingMap(run, decisionOfFindingCheckMap), decisionOfFindingCheckMap, defects, refreshed, notRefreshedLines };
+  return { decisionOfFindingMap: buildDecisionOfFindingMap(run, decisionOfFindingCheckMap), decisionOfFindingCheckMap, defects, refreshed, notRefreshedLines, decidedShapeItems };
 };
 
 const createShapeItemCheckKey = (shapeRunNumber, itemNumber, check) => `${shapeRunNumber}\t${itemNumber}\t${check}`;
