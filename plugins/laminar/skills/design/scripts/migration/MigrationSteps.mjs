@@ -46,6 +46,8 @@ const getGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theCla
 
 const readPathOfTheChild = file => file.replace(/\/+$/, "");
 
+const readNameOfTheFile = file => path.posix.basename(file).replace(/\.[^.]*$/, "");
+
 const namesTheRenamedMember = (existingDefect, member) => existingDefect.member === member.oldName || existingDefect.member === member.name;
 
 class MigrationPlan {
@@ -68,6 +70,7 @@ class MigrationPlan {
     this.lastGroup = Math.max(FIRST_GROUP, ...model.classes.map(getGroupOfTheClass));
     this.replacements = listReplacements(model, currentTree);
     this.replacementOfRemovedFileMap = new Map(this.replacements.map(replacement => [replacement.removedFile, replacement]));
+    this.lastCallerGroupOfRemovedFileMap = new Map();
     this.existingDefects = readList(model.decisions.existingDefects).filter(existingDefect => Number.isFinite(existingDefect.group) && !isLeftUnfixed(existingDefect));
     this.integrationTestPlacement = new IntegrationTestPlacement(model, currentTree, removedFile => this.getGroupOfTheRemoval(removedFile), (theClass, method) => this.changesTheMethodSignature(this.readCurrentFileOf(theClass.file), method));
   }
@@ -165,14 +168,33 @@ class MigrationPlan {
       || readList(other.methods).some(method => readList(method.parameters).some(parameter => namesTheType(parameter.type)) || (isAText(method.body) && classWord.test(method.body)));
   }
 
-  // The group of the step that removes a file of the model: the group of the class created from it, else the group of the class that replaces it where the model gives its own classes no group, or else the group of its own classes.
+  // The group of the step that removes a file of the model: the group of the class created from it, else the group of the class that replaces it where the model gives its own classes no group, else the group of its own classes, or else, where the model holds none, the group of its last caller.
   getGroupOfTheRemoval(removedFile) {
     const createdFile = this.createdFileOfRemovedFileMap.get(removedFile);
     if (createdFile) return this.getGroupOfTheFile(createdFile);
 
     const replacement = this.replacementOfRemovedFileMap.get(removedFile);
-    const holdsAGivenGroup = this.listClassesOfTheFile(removedFile).some(theClass => Number.isFinite(theClass.group));
-    return replacement && !holdsAGivenGroup ? replacement.group : this.getGroupOfTheFile(removedFile, this.lastGroup);
+    const ownClasses = this.listClassesOfTheFile(removedFile);
+    if (replacement && !ownClasses.some(theClass => Number.isFinite(theClass.group))) return replacement.group;
+
+    return ownClasses.length ? this.getGroupOfClasses(ownClasses) : this.getGroupOfTheLastCaller(removedFile);
+  }
+
+  getGroupOfTheLastCaller(removedFile) {
+    if (!this.lastCallerGroupOfRemovedFileMap.has(removedFile)) this.lastCallerGroupOfRemovedFileMap.set(removedFile, this.findGroupOfTheLastCaller(removedFile));
+    return this.lastCallerGroupOfRemovedFileMap.get(removedFile);
+  }
+
+  // The latest group of the changed production classes of the model whose file in the tree, or whose file before its move, names the class of the removed file: once that group stops naming it, the old file goes, so a stop after that group leaves no second owner of what moved out of it; the last group where no such class exists.
+  findGroupOfTheLastCaller(removedFile) {
+    if (!this.currentTree || !isAReadExtension(removedFile)) return this.lastGroup;
+
+    const className = readNameOfTheFile(removedFile);
+    const callerFiles = new Set(this.currentTree.listFilesThatReferToTheClass([className], className, removedFile).map(file => this.newFileOfOldPathMap.get(file) || file));
+    const callerGroups = this.model.classes
+      .filter(theClass => callerFiles.has(theClass.file) && !isATestFile(theClass.file) && !this.removedFiles.has(theClass.file) && this.model.isChangedClass(theClass))
+      .map(getGroupOfTheClass);
+    return callerGroups.length ? Math.max(...callerGroups) : this.lastGroup;
   }
 
   // A removed method that builds a replaced class leaves with that class, in the group of its replacement, so no group ends with 2 implementations of 1 interface.
