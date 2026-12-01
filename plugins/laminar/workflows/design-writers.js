@@ -59,7 +59,7 @@ const STOP_REASONS = [
   'model-breaks-code-style',
 ]
 
-const RECORD_REASONS = { CHANGES_THE_MODEL: 'changes-the-model', OUTSIDE_THE_GROUP: 'outside-the-group', RULE_SAYS_OTHERWISE: 'rule-says-otherwise', FIX_BREAKS_THE_BUILD: 'fix-breaks-the-build' }
+const RECORD_REASONS = { CHANGES_THE_MODEL: 'changes-the-model', OUTSIDE_THE_GROUP: 'outside-the-group', OUTSIDE_THE_CHANGE: 'outside-the-change', RULE_SAYS_OTHERWISE: 'rule-says-otherwise', FIX_BREAKS_THE_BUILD: 'fix-breaks-the-build' }
 
 const ANSWERS = { FIXED: 'fixed', RECORDED: 'recorded' }
 
