@@ -6,6 +6,8 @@ const METHOD_MARK = "#";
 
 const readSignatureKey = method => JSON.stringify([readList(method.parameters).map(parameter => parameter.type || ""), method.returns || ""]);
 
+const readFieldTypeKey = field => field.type || "";
+
 const readMethodNamesKey = theClass => readList(theClass.methods).map(method => method.name).sort().join(",");
 
 // The 1 pair of a gone and an added item that match, where each side has exactly 1 match; an item with 2 matches is no rename, because the script cannot tell which.
@@ -30,15 +32,23 @@ export const listClassPairs = (classesBefore, classesNow) => {
   return pairTheUniqueMatches(goneClasses, addedClasses, isTheSameClass);
 };
 
-const listMethodPairs = (classBefore, classNow) => {
-  const namesNow = new Set(readList(classNow.methods).map(method => method.name));
-  const namesBefore = new Set(readList(classBefore.methods).map(method => method.name));
-  const goneMethods = readList(classBefore.methods).filter(method => !namesNow.has(method.name));
-  const addedMethods = readList(classNow.methods).filter(method => !namesBefore.has(method.name) && !method.oldName);
-  return pairTheUniqueMatches(goneMethods, addedMethods, (gone, added) => readSignatureKey(gone) === readSignatureKey(added));
+// Each member gone from the first list with its 1 added member of the second list whose match key is the same; a member with an oldName is a rename the model records, so it is no added member.
+const listMemberPairs = (membersBefore, membersNow, readMatchKey) => {
+  const namesNow = new Set(membersNow.map(member => member.name));
+  const namesBefore = new Set(membersBefore.map(member => member.name));
+  const goneMembers = membersBefore.filter(member => !namesNow.has(member.name));
+  const addedMembers = membersNow.filter(member => !namesBefore.has(member.name) && !member.oldName);
+  return pairTheUniqueMatches(goneMembers, addedMembers, (gone, added) => readMatchKey(gone) === readMatchKey(added));
 };
 
-// The renames the designer made between 2 rounds, which no oldName records because the base never held the old name: a class gone from the model of the round before with 1 added class of the same file or the same methods, and a method gone from a class with 1 added method of the same parameter types and return. Each maps the old display name to the new one.
+const listMethodPairs = (classBefore, classNow) => listMemberPairs(readList(classBefore.methods), readList(classNow.methods), readSignatureKey);
+
+const listFieldPairs = (classBefore, classNow) => listMemberPairs(readList(classBefore.fields), readList(classNow.fields), readFieldTypeKey);
+
+const listMembersThatKeepTheirNames = (classBefore, classNow) => ["methods", "fields"]
+  .flatMap(kind => readList(classBefore[kind]).filter(memberBefore => readList(classNow[kind]).some(memberNow => memberNow.name === memberBefore.name)));
+
+// The renames the designer made between 2 rounds, which no oldName records because the base never held the old name: a class gone from the model of the round before with 1 added class of the same file or the same methods, a method gone from a class with 1 added method of the same parameter types and return, and a field gone from a class with 1 added field of the same type. Each maps the old display name to the new one.
 const listRenamesOfTheModels = (modelBefore, model) => {
   const newNameOfOldNameMap = new Map();
   if (!modelBefore || !model) return newNameOfOldNameMap;
@@ -49,13 +59,13 @@ const listRenamesOfTheModels = (modelBefore, model) => {
   for (const classBefore of modelBefore.classes) {
     const classNow = classNowOfBeforeMap.get(classBefore) || model.classes.find(theClass => theClass.name === classBefore.name);
     if (!classNow) continue;
+    const classNameBefore = modelBefore.getClassDisplayName(classBefore);
+    const classNameNow = model.getClassDisplayName(classNow);
     if (classNow.name !== classBefore.name) {
-      for (const method of readList(classBefore.methods).filter(methodBefore => readList(classNow.methods).some(methodNow => methodNow.name === methodBefore.name))) {
-        newNameOfOldNameMap.set(`${modelBefore.getClassDisplayName(classBefore)}${METHOD_MARK}${method.name}`, `${model.getClassDisplayName(classNow)}${METHOD_MARK}${method.name}`);
-      }
+      for (const member of listMembersThatKeepTheirNames(classBefore, classNow)) newNameOfOldNameMap.set(`${classNameBefore}${METHOD_MARK}${member.name}`, `${classNameNow}${METHOD_MARK}${member.name}`);
     }
-    for (const [methodBefore, methodNow] of listMethodPairs(classBefore, classNow)) {
-      newNameOfOldNameMap.set(`${modelBefore.getClassDisplayName(classBefore)}${METHOD_MARK}${methodBefore.name}`, `${model.getClassDisplayName(classNow)}${METHOD_MARK}${methodNow.name}`);
+    for (const [memberBefore, memberNow] of [...listMethodPairs(classBefore, classNow), ...listFieldPairs(classBefore, classNow)]) {
+      newNameOfOldNameMap.set(`${classNameBefore}${METHOD_MARK}${memberBefore.name}`, `${classNameNow}${METHOD_MARK}${memberNow.name}`);
     }
   }
   return newNameOfOldNameMap;

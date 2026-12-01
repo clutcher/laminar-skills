@@ -87,7 +87,7 @@ export const findRenamesWithoutFindingDefects = (model, given) => {
     if (reportedKeys.has(key)) continue;
 
     reportedKeys.add(key);
-    defects.push(createRecheckDefect(DEFECT_CODES.RENAMED_WITHOUT_FINDING, findPathOfTheName(model, pair.newName), `${pair.oldName} became ${pair.newName} in ${pair.where}, and no item of the run folder, of a shape run or of the decided list names ${pair.oldName}; say in 1 line why ${pair.newName} is the better name`));
+    defects.push(createRecheckDefect(DEFECT_CODES.RENAMED_WITHOUT_FINDING, findPathOfTheName(model, pair.newName), `${pair.oldName} became ${pair.newName} in ${pair.where}, and no item of the run folder, of a shape run or of the decided list names ${pair.oldName}; say in 1 line why ${pair.newName} is the better name, and name each class, method or field that holds it`));
   }
   return defects;
 };
