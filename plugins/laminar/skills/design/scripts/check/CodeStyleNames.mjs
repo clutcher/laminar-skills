@@ -1,8 +1,10 @@
-import { splitNameWords } from "../../../review/scripts/code/index.mjs";
+import { isUpperSnakeName, splitNameWords } from "../../../review/scripts/code/index.mjs";
 import { NAMES_A_LANGUAGE_FIXES, RELATING_WORD_POSITIONS, findTheRelatingWord } from "../../../review/scripts/review/prepare/settled/ScriptSettledForms.mjs";
 import { KINDS, OVERRIDE_KINDS, isAnInterface, isATestFileOfTheModel, isAText, isMarkedUnchanged, readHeadTypeName, readList } from "../model/DesignModel.mjs";
+import { MEMBER_LANGUAGES, readClassDeclaration, readMemberLanguage } from "./ClassDeclaration.mjs";
 import { NAME_STATES, findTheNameState } from "./CollectionNames.mjs";
 import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.mjs";
+import { readTreeFileOfTheClass } from "./LiteralTables.mjs";
 import { isAJvmFile, usesSpring } from "./RegistryNames.mjs";
 
 // The sections of the skill code-style that hold the rules, as an object of decisions.conventions.overrides names them.
@@ -12,6 +14,7 @@ const RULE_IDS = Object.freeze({
   STORAGE_VERB: "spring.md §10",
   BOOLEAN_OF_A_CATEGORY: "classes.md §6",
   BASE_CLASS: "classes.md §12",
+  STATIC_FUNCTIONS_NAME: "java.md §9",
 });
 
 const CODE_STYLE_PREFIX = /^code-style\s+/;
@@ -51,6 +54,11 @@ const NAME_IN_A_SUPERTYPE = Object.freeze({ DECLARED: "declared", OUTSIDE_THE_MO
 const ACCESSOR_PREFIXES = ["get", "is"];
 
 const BUILDER_WORD = "builder";
+
+const CLASS_KIND_WORD = "class";
+
+// The last word of the name of a Java class of static functions, by code-style java.md section 9.
+const STATIC_FUNCTIONS_WORD = "Utils";
 
 const readSimpleName = theClass => String(theClass.name || "").split(".").pop();
 
@@ -163,6 +171,38 @@ const listWrittenBaseClasses = (model, theClass) => readList(theClass.extends)
 const listBaseClassDefects = (model, theClass) => listWrittenBaseClasses(model, theClass)
     .map(supertype => createRecheckDefect(DEFECT_CODES.NAME_BREAKS_CODE_STYLE, model.getClassPath(theClass), `${theClass.name} extends ${supertype.name}, a class the change creates; give the behavior through a field of another type, or answer under scriptCases that ${supertype.name} is 1 abstract base for the variants of 1 shape that extends no class of the project, with only final subclasses that override no concrete method, by code-style ${RULE_IDS.BASE_CLASS}`));
 
+const isAConstructor = (theClass, method) => CONSTRUCTOR_NAMES.has(method.name) || method.name === readSimpleName(theClass);
+
+// A Java class, no enum, record or interface, with at least 1 method besides its constructor, every such method static, and every field a constant, which the model names in upper snake case as the prepare command reads it.
+const isAJavaClassOfStaticFunctions = theClass => {
+  if (theClass.kindWord !== CLASS_KIND_WORD || readMemberLanguage(String(theClass.file || "")) !== MEMBER_LANGUAGES.JAVA) return false;
+
+  const methods = readList(theClass.methods).filter(method => !isAConstructor(theClass, method));
+  return methods.length > 0 && methods.every(method => method.static === true) && readList(theClass.fields).every(field => isUpperSnakeName(String(field.name || "")));
+};
+
+// The change writes the name of a class of a created or moved file, or of a class with an oldName; another name stands in the base where the current file declares the class, and is unknown with no current tree.
+const findTheClassNameState = (model, theClass, currentTree) => {
+  if (writesTheClass(model, theClass) || isAText(theClass.oldName)) return NAME_STATES.WRITTEN;
+  if (!currentTree) return NAME_STATES.UNKNOWN;
+
+  const text = currentTree.readFileText(readTreeFileOfTheClass(model, theClass));
+  return isAText(text) && readClassDeclaration(text, theClass.name) ? NAME_STATES.KEPT : NAME_STATES.WRITTEN;
+};
+
+// A Java class of static functions is named with its subject before the word Utils; a class whose name stands in the base is left as it is, and one the check cannot place is a recheck case.
+const listStaticFunctionsNameDefects = (model, theClass, currentTree) => {
+  if (!isAJavaClassOfStaticFunctions(theClass) || readSimpleName(theClass).endsWith(STATIC_FUNCTIONS_WORD)) return [];
+
+  const nameState = findTheClassNameState(model, theClass, currentTree);
+  if (nameState === NAME_STATES.KEPT) return [];
+
+  const namePath = `${model.getClassPath(theClass)}.name`;
+  const sentence = `${theClass.name} holds only static functions and its name does not end in ${STATIC_FUNCTIONS_WORD}; name it with its subject before the word ${STATIC_FUNCTIONS_WORD}, such as PriceUtils, by code-style ${RULE_IDS.STATIC_FUNCTIONS_NAME}`;
+  if (nameState === NAME_STATES.UNKNOWN) return [createRecheckDefect(DEFECT_CODES.NAME_BREAKS_CODE_STYLE, namePath, `${sentence}; the name may stand in the current code, which the check did not read`)];
+  return [createDefect(DEFECT_CODES.NAME_BREAKS_CODE_STYLE, namePath, sentence)];
+};
+
 // The rules of the skill code-style, narrower than the book, that a script decides on the names and the type forms the change writes, in production code and in test code alike; a project override of the section of a rule clears that rule. A name that starts with a noun and a boolean field of a record stay with the judges of the review, because no list of words decides them in every language.
 export const findCodeStyleNameDefects = (model, currentTree) => {
   const overriddenRuleIds = listOverriddenRuleIds(model);
@@ -173,6 +213,7 @@ export const findCodeStyleNameDefects = (model, currentTree) => {
     defects.push(...listMethodDefects(model, theClass, overriddenRuleIds, currentTree));
     if (!overriddenRuleIds.has(RULE_IDS.BOOLEAN_OF_A_CATEGORY)) defects.push(...listBooleanFieldDefects(model, theClass));
     if (!overriddenRuleIds.has(RULE_IDS.BASE_CLASS)) defects.push(...listBaseClassDefects(model, theClass));
+    if (!overriddenRuleIds.has(RULE_IDS.STATIC_FUNCTIONS_NAME)) defects.push(...listStaticFunctionsNameDefects(model, theClass, currentTree));
   }
   return defects;
 };
