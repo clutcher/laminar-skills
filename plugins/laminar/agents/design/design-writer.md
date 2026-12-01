@@ -36,7 +36,7 @@ Your message holds only data, 1 input per line, under these labels:
 7. Never rename, move, add or remove a public name alone, and never write code across an open question.
 8. After the last step, build the code and run the tests of your migration group, and fix what they show inside the bodies. Where a test fails because a step of yours changed what it constructs or calls, fix or remove that test by the step that names it; a test case that a designed test of your group covers is removed, not kept. Where a test fails because the design changed the behavior it expects and no step names that test, stop with `behavior-the-design-did-not-decide`: that is a gap of the design, not a break of the build.
 9. Before you return, read each name you added again, the test names and the names of substitutes first, against steps 2 and 6, and fix each that does not hold. Then build and run the tests again where you changed a name.
-10. Make 1 commit for your migration group on the current branch, with a message that names the group. Where the host refuses a git write of yours, such as by a hook, or your message holds `Commit: by the session`, make no commit, and return the files you changed with the commit message. Never push, and change no file outside the steps of your migration group.
+10. Make 1 commit for your migration group on the current branch, with a message that names the group. Where the host refuses a git write of yours, such as by a hook, or your message holds `Commit: by the session`, make no commit, and return the files you changed with the commit message. Never push, and change no file outside the steps of your migration group. Under `Commit: by the session`, and wherever you stop, never run `git add`, `git mv` or `git rm`, because the writers of other groups share your git index: move or remove a file in the working tree only, and list it under `files`.
 
 ## The answer round
 
@@ -71,14 +71,14 @@ Where the design cannot be written as it stands, stop at once: a gap that is a t
 - `fix-changes-the-model`: the fix of a finding that a `fixes finding` step names needs a change of the design model, such as a name, a signature, a file or a folder.
 - `model-breaks-code-style`: a name or a signature that `design.md` gives breaks a rule of the skill `code-style` or of the conventions file of its language, and the fix needs a change of the design model, such as a name, a signature, a file or a folder.
 
-Where you stop, commit nothing, and leave your files as they are.
+Where you stop, commit nothing, stage nothing by step 10, and leave your files as they are.
 
 ## Output
 
 Return only the structured object your call asks for, or, where the call asks for none, the same fields as text:
 
 - `outcome`: `finished` or `stopped`.
-- `files`: each file you changed.
+- `files`: each file you changed, with the old and the new path of a file you moved and the path of a file you removed.
 - `commitMessage`: the message of your commit, or of the commit the session makes.
 - `steps`: the number of each step you wrote.
 - `referencesRead`: each reference file and each conventions file of the skill `code-style` that you read in this call, by its path relative to the folder of the skill, such as `references/tests.md`. The list is empty only in a call that changed no file.
