@@ -1,6 +1,6 @@
 # Laminar Skills
 
-A Claude Code plugin that reviews code against the 3 qualities of high-quality code that the book *Laminar Software Design* defines: simple to understand and change, correct in behavior, and fast enough for its purpose.
+A Claude Code plugin that reviews code against the book [*Laminar Software Design*](https://clutcher.dev/book/laminar-software-design/). The book defines [laminar code](https://clutcher.dev/post/laminar/laminar_and_turbulent_code/) as code that is simple to understand and change, correct in behavior, and fast enough for its purpose, which are the 3 qualities of high-quality code. The review checks each scale on its own, from methods and classes to modules and distributed systems, because laminar software requires laminar structure and the 3 qualities at every scale.
 
 Simplicity is judged from how people read code: each Simplicity and Design finding names the cognitive failure behind it and what it costs the next reader. Correctness is judged as prevention, the design decisions that exclude errors, and as detection, the tests that verify behavior. Performance is judged as waste: extra data movement that a known alternative avoids, such as I/O in a loop. The 2 principles of the book, encapsulation and single level of abstraction, give the fixed direction of a simplicity fix, and they are not the measure the review judges by.
 
