@@ -26,7 +26,7 @@ const REPEATED_SHARE = 0.8;
 const readFolderNames = theClass => String(theClass.file || "").split("/").slice(0, -1);
 
 // The module of a class is the folder above its first app, in, out or src folder, or its first folder where its path holds none.
-const readModuleOfTheClass = theClass => {
+export const readModuleOfTheClass = theClass => {
   const folderNames = readFolderNames(theClass);
   const innerAt = folderNames.findIndex(folderName => MODULE_INNER_FOLDER_NAMES.has(folderName));
   return innerAt >= 0 ? folderNames.slice(0, innerAt).join("/") : folderNames[0] || "";

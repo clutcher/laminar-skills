@@ -33,6 +33,7 @@ import { findOwnerValueDefects } from "./OwnerValues.mjs";
 import { findOwnerWithoutPartsDefects } from "./OwnersWithoutParts.mjs";
 import { findParameterCountDefects } from "./ParameterCounts.mjs";
 import { findStoredNameDefects } from "./StoredNames.mjs";
+import { findPartialRenameDefects } from "./PartialRenames.mjs";
 import { findPassedOnCallDefects } from "./PassedOnCalls.mjs";
 import { findFindingsDefects } from "./FindingsCheck.mjs";
 import { findRenamesWithoutFindingDefects } from "./RenamesWithoutFinding.mjs";
@@ -158,6 +159,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findIoBodyTextDefects(model),
     ...findRenamesWithoutFindingDefects(model, { shapeRuns: shapeReviews, roundModels, reviewText, decidedList }),
     ...findNameOfRenamedClassDefects(model, planModels, currentTree),
+    ...findPartialRenameDefects(model, zoneOrder, roundModels),
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
