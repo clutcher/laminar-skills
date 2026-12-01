@@ -124,6 +124,7 @@ export const DEFECT_CODES = Object.freeze({
   NAME_FINDING_ON_KEPT_NAME: "name-finding-on-kept-name",
   DECIDED_VISIBILITY_NOT_IN_MODEL: "decided-visibility-not-in-model",
   SHARED_MEMBER_WITHOUT_VISIBILITY: "shared-member-without-visibility",
+  CLASS_LEFT_WITHOUT_CALLER: "class-left-without-caller",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });

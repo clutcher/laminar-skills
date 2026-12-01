@@ -4,6 +4,7 @@ import { findAndNameThatJoinsActionsDefects } from "./AndNamesThatJoinActions.mj
 import { findCodeStyleNameDefects } from "./CodeStyleNames.mjs";
 import { findCollectionNameDefects } from "./CollectionNames.mjs";
 import { findCompletenessDefects } from "./CompletenessCheck.mjs";
+import { findClassLeftWithoutCallerDefects } from "./ClassesLeftWithoutCaller.mjs";
 import { findCurrentTreeDefects } from "./CurrentTreeCheck.mjs";
 import { findDomainObjectCopyDefects } from "./DomainObjectCopies.mjs";
 import { findConventionOverrideDefects } from "./ConventionOverrides.mjs";
@@ -54,7 +55,7 @@ import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
   ? `current tree: read from ${currentTree.describe()}`
-  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names and each shape-run item left outside the change are not checked");
+  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
 
 const describeResponseTypes = libraryTypeNames => (libraryTypeNames.length
   ? `response types: library type, not checked: ${libraryTypeNames.join(", ")}`
@@ -162,6 +163,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findPartialRenameDefects(model, zoneOrder, roundModels),
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
+    ...(currentTree ? findClassLeftWithoutCallerDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
     ...findCreatedClassWithoutTestDefects(model),
     ...findNameFindingOnKeptNameDefects(model, findingEntries),
