@@ -39,6 +39,12 @@ export class ExistingTypeHeads {
       .map(found => this.listDeclaringLines(found));
   }
 
+  findTheFileOfTheType(typeName, usedFrom) {
+    if (this.namesDeclaredByTheShape.has(typeName)) return null;
+    const found = this.findTheNearestDeclaration(typeName, usedFrom);
+    return found ? found.filePath : null;
+  }
+
   findTheNearestDeclaration(typeName, usedFrom) {
     const family = readLanguageFamily(usedFrom);
     const filesOfTheName = (this.pathsByStemMap.get(typeName) || []).filter(filePath => readLanguageFamily(filePath) === family).sort(compareByNearness(usedFrom));

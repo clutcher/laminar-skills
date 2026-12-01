@@ -175,7 +175,8 @@ Where no other skill called the skill `design`, the session runs the plan itself
 
 This version does not yet do the following:
 
-- Run a judge in the shape check other than the Simplicity judges of the module, class, method and variable scales. So no decision judge and no Design, correctness or performance judge reads the planned tree.
+- Run a judge in the shape check other than the Simplicity judges of the module, class, method and variable scales, the decision judge and the performance judge. So no Design or correctness judge reads the planned tree.
+- Show the decision judge the value of a constant that the planned tree creates, because the design model holds no value of a constant.
 - Check the data flow and the exits of a body in a language other than Java, JavaScript and TypeScript, such as Kotlin.
 - Give an API schema in GraphQL a form in the design model.
 - Give the files that wire a framework, such as bean definitions in XML, a form in the design model. So the migration writes only a step to edit such a file by hand.

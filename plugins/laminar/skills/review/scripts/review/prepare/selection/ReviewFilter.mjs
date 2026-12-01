@@ -32,8 +32,8 @@ const resolveScaleNamed = name => {
   return scale.name;
 };
 
-// Out until the next version: the slice of a shape names a shared constant and not its value, so the decision judge cannot see that 2 lists are 1.
-const DECISION_JUDGE_IN_SHAPE_MODE = false;
+// The decision judge of a shape reads the values of the constants a body names and the bodies of the methods of its class that it calls, so it can see that 2 lists are 1.
+const DECISION_JUDGE_IN_SHAPE_MODE = true;
 
 const VARIABLE_JUDGE = JUDGE_TYPE_BY_SCALE_MAP[Scale.VARIABLE.name];
 

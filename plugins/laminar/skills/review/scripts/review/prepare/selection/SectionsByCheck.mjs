@@ -5,6 +5,8 @@ import { CHECKS_BY_ID_MAP, TRACKS } from "../../../checks/CheckCatalog.mjs";
 import { TEST_METHOD_CHECKS } from "./TrackSelection.mjs";
 import { JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "../../../checks/JudgeType.mjs";
 import { EXISTING_TYPE_HEADS, SHAPE_TYPE_HEADS } from "../abstractions/shape/TypeHeads.mjs";
+import { SHAPE_CONSTANT_VALUES } from "../abstractions/shape/ShapeConstantValues.mjs";
+import { SHAPE_CALLED_BODIES } from "../abstractions/shape/ShapeCalledBodies.mjs";
 
 const EVERY_SECTION = () => true;
 
@@ -63,6 +65,8 @@ export const READERS_BY_SECTION_MAP = Object.freeze({
   [FIELD_READING_SECTIONS.SAME_NAME]: FIELD_READING_READERS,
   [EXISTING_TYPE_HEADS]: SHAPE_RUN_TYPE_HEADS_READERS,
   [SHAPE_TYPE_HEADS]: SHAPE_RUN_TYPE_HEADS_READERS,
+  [SHAPE_CONSTANT_VALUES]: [readBy(DECISION_JUDGE, CHECKS_BY_ID_MAP.S1)],
+  [SHAPE_CALLED_BODIES]: [readBy(DECISION_JUDGE, CHECKS_BY_ID_MAP.S1)],
 });
 
 const THE_CODE_OF_A_GONE_ABSTRACTION = SLICE_NEEDS.THE_REFERENCES_AND_TYPE_HEADS;

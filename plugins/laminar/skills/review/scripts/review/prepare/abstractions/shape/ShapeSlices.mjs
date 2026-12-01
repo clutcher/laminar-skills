@@ -32,9 +32,13 @@ export class ShapeSlices {
   }
 
   buildSliceOfTheLines(abstraction, ownLines, typeHeadSections) {
-    const slice = cutTheSlice(abstraction, { ownLines });
-    if (!typeHeadSections.length) return slice;
-    const typeHeadBytes = typeHeadSections.reduce((sum, section) => sum + section.lines.join("\n").length, 0);
-    return { ...slice, sections: [...slice.sections, ...typeHeadSections], bytes: slice.bytes + typeHeadBytes };
+    return addTheSections(cutTheSlice(abstraction, { ownLines }), typeHeadSections);
   }
+}
+
+export function addTheSections(slice, sections) {
+  const added = sections.filter(section => section.lines.length);
+  if (!added.length) return slice;
+  const addedBytes = added.reduce((sum, section) => sum + section.lines.join("\n").length, 0);
+  return { ...slice, sections: [...slice.sections, ...added], bytes: slice.bytes + addedBytes };
 }

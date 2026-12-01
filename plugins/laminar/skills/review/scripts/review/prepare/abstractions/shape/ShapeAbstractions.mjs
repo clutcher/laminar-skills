@@ -1,8 +1,10 @@
 import { BOUNDARY_RANKS, CHANGE_KINDS, CHANGE_MODES, collectTypeNames, createModuleReadingFromTheFiles, CreatedFolders, FILE_STATUS, findDeployableRoots, findDriver, formatDisplayName, formatTheShapeLines, isTestPath, isUpperSnakeName, PUBLIC_CHANGE_KINDS, PUBLIC_METHOD_VISIBILITY, readBasePaths, readBoundaryRank, readLanguageFamily, readRepositoryFileLines, renamesTheFile, restatesTheTypeText, Scale, SHAPE_KINDS, ShapeFiles, TestLayout, TestPlacements, VISIBILITIES } from "../../../../code/index.mjs";
 import { readFolderPath } from "../../../../files/paths.mjs";
 import { numberLines } from "../../formats/SliceFormat.mjs";
-import { ShapeSlices } from "./ShapeSlices.mjs";
+import { addTheSections, ShapeSlices } from "./ShapeSlices.mjs";
 import { ExistingTypeHeads } from "./ExistingTypeHeads.mjs";
+import { SHAPE_CONSTANT_VALUES, ShapeConstantValues } from "./ShapeConstantValues.mjs";
+import { listTheCalledBodyLines, SHAPE_CALLED_BODIES } from "./ShapeCalledBodies.mjs";
 import { ShapeTypeHeads } from "./ShapeTypeHeads.mjs";
 import { namesTheOwnType, TypeHeads } from "./TypeHeads.mjs";
 import { ShapeDecisionSearch } from "./ShapeDecisionSearch.mjs";
@@ -142,9 +144,20 @@ export class ShapeAbstractions {
     const change = { mode: CHANGE_MODES.SHAPE, repository, files: this.changedFiles.map(file => ({ ...file, hunks: [] })) };
     this.slices = new ShapeSlices(change, this.pathsAfterTheShape, applicationRoots, filePath => this.readLinesOf(filePath));
     this.testLayout = this.readTheTestLayout();
-    this.typeHeads = new TypeHeads({ shapeTypeHeads: this.readTheShapeTypeHeads(), existingTypeHeads: this.readTheExistingTypeHeads() });
+    const existingTypeHeads = this.readTheExistingTypeHeads();
+    this.typeHeads = new TypeHeads({ shapeTypeHeads: this.readTheShapeTypeHeads(), existingTypeHeads });
     this.decisionSearch = new ShapeDecisionSearch(this.shapeFiles.listClassPlacements(), filePath => this.shapeFiles.readRenderedLinesOf(filePath));
+    this.constantValues = this.readTheConstantValues(existingTypeHeads);
     this.nextNumber = 0;
+  }
+
+  readTheConstantValues(existingTypeHeads) {
+    return new ShapeConstantValues({
+      classPlacements: this.shapeFiles.listClassPlacements().filter(isPlacedInAChangedFile),
+      readRenderedLinesOf: filePath => this.shapeFiles.readRenderedLinesOf(filePath),
+      readTreeLinesOf: filePath => readRepositoryFileLines(this.repository, this.shapeFiles.readOldPathOf(filePath) || filePath),
+      findTheFileOfAnExistingType: (typeName, usedFrom) => existingTypeHeads.findTheFileOfTheType(typeName, usedFrom),
+    });
   }
 
   readTheExistingTypeHeads() {
@@ -449,8 +462,29 @@ export class ShapeAbstractions {
     const typeHeadSections = this.listTypeHeadSections(shapeMethod, renderedLines);
     shapeMethod.slice = this.slices.buildOwnLinesSlice(shapeMethod, renderedLines, typeHeadSections);
     shapeMethod.children = this.buildTheLocals(shapeMethod, renderedLines, typeHeadSections);
-    if (!shapeMethod.isTest) this.placeTheSameDecisions(shapeMethod, this.decisionSearch.findSameDecisionPlaces(placement, methodPlacement));
+    if (shapeMethod.isTest) return shapeMethod;
+    this.placeTheSameDecisions(shapeMethod, this.decisionSearch.findSameDecisionPlaces(placement, methodPlacement));
+    if (shapeMethod.sameDecisionAt.length) shapeMethod.slice = addTheSections(shapeMethod.slice, this.listTheDecisionSections(shapeMethod, placement, methodPlacement, renderedLines));
     return shapeMethod;
+  }
+
+  listTheDecisionSections(shapeMethod, placement, methodPlacement, renderedLines) {
+    const ownLines = renderedLines.slice(methodPlacement.lines.from - 1, methodPlacement.lines.to).map(text => ({ placement, text }));
+    const placeLines = shapeMethod.sameDecisionAt.flatMap(occurrence => occurrence.places).map(place => this.readTheLinesOfThePlace(place)).filter(Boolean);
+    return [
+      { section: SHAPE_CONSTANT_VALUES, lines: this.constantValues.listLines([...ownLines, ...placeLines]) },
+      { section: SHAPE_CALLED_BODIES, lines: listTheCalledBodyLines(placement, methodPlacement, renderedLines) },
+    ];
+  }
+
+  readTheLinesOfThePlace(place) {
+    const holdsThePlace = placed => placed.path === place.path && placed.lines.from <= place.line && place.line <= placed.lines.to;
+    const placement = this.shapeFiles.listClassPlacements().find(holdsThePlace);
+    if (!placement) return null;
+    const renderedLines = this.shapeFiles.readRenderedLinesOf(place.path);
+    const methodOfThePlace = placement.methods.find(({ lines }) => lines.from <= place.line && place.line <= lines.to);
+    const { from, to } = methodOfThePlace ? methodOfThePlace.lines : { from: place.line, to: place.line };
+    return { placement, text: renderedLines.slice(from - 1, to).join("\n") };
   }
 
   createTheMethod(shapeClass, { method, lines }) {

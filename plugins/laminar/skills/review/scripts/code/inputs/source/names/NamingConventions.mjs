@@ -10,7 +10,7 @@ export const isTheSameNameAcrossConventions = (left, right) => readNameAcrossCon
 
 export const FILE_NAMES_SET_BY_THE_LANGUAGE = new Set(["index", "__init__"]);
 
-const UPPER_SNAKE_SHAPE_PATTERN_SOURCE = "[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*";
+export const UPPER_SNAKE_SHAPE_PATTERN_SOURCE ="[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*";
 
 const UPPER_SNAKE_WHOLE_NAME_PATTERN = new RegExp(`^(?:${UPPER_SNAKE_SHAPE_PATTERN_SOURCE})$`);
 
