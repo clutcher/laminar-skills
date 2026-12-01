@@ -53,8 +53,22 @@ const writeClassMarks = theClass => {
   return details.length ? `${marks.join(" ")} · ${details.join(" · ")}` : marks.join(" ");
 };
 
+// The UML mark of each visibility the model names, both words for package visibility among them; a visibility with no UML mark, such as internal, prints as its word.
+const VISIBILITY_MARKS = new Map([["public", "+"], ["protected", "#"], ["package", "~"], ["package-private", "~"], ["private", "-"]]);
+
+const writeVisibilityMark = visibility => VISIBILITY_MARKS.get(visibility) ?? visibility;
+
+// A field takes a visibility only where the design decides it, so a field with none prints no mark and keeps the visibility of the current tree.
+const writeFieldLine = (field, indent) => {
+  const visibility = isAText(field.visibility) ? `${writeVisibilityMark(field.visibility)} ` : "";
+  const type = field.type ? `: ${field.type}` : "";
+  const renamed = isAText(field.oldName) ? ` (renamed from ${field.oldName})` : "";
+  return `${indent}${visibility}${field.name}${type}${renamed}`;
+};
+
+// A method with no visibility is public, as the shape model reads it.
 const writeMethodLines = (method, indent) => {
-  const visibilityMark = method.visibility === "private" ? "-" : "+";
+  const visibilityMark = isAText(method.visibility) ? writeVisibilityMark(method.visibility) : VISIBILITY_MARKS.get("public");
   const renamed = isAText(method.oldName) ? ` (renamed from ${method.oldName})` : "";
   const returns = isAText(method.returns) ? `: ${method.returns}` : "";
   const lines = [`${indent}${visibilityMark} ${method.name}(${writeParameters(method.parameters)})${returns}${renamed}`];
@@ -120,7 +134,7 @@ const writeImplementedByLine = (model, theClass, indent, currentTree) => {
 
 const writeClassLines = (model, theClass, userNamesOfClassMap, indent, currentTree = null) => {
   const lines = [`${indent}${writeClassMarks(theClass)}`, ...writeUsedByLine(model, theClass, userNamesOfClassMap, indent), ...writeImplementedByLine(model, theClass, indent, currentTree), ...writeKindLine(theClass, indent), ...writeAddedForFindingsLine(theClass, indent)];
-  for (const field of readList(theClass.fields)) lines.push(`${indent}  ${field.name}${field.type ? `: ${field.type}` : ""}${isAText(field.oldName) ? ` (renamed from ${field.oldName})` : ""}`);
+  for (const field of readList(theClass.fields)) lines.push(writeFieldLine(field, `${indent}  `));
   for (const method of readList(theClass.methods)) lines.push(...writeMethodLines(method, `${indent}  `));
   if (readList(theClass.removed).length) lines.push(`${indent}  removes ${readList(theClass.removed).join(", ")}`);
   return lines;
