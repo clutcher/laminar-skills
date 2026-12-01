@@ -464,17 +464,16 @@ export class ShapeAbstractions {
     shapeMethod.children = this.buildTheLocals(shapeMethod, renderedLines, typeHeadSections);
     if (shapeMethod.isTest) return shapeMethod;
     this.placeTheSameDecisions(shapeMethod, this.decisionSearch.findSameDecisionPlaces(placement, methodPlacement));
-    if (shapeMethod.sameDecisionAt.length) shapeMethod.slice = addTheSections(shapeMethod.slice, this.listTheDecisionSections(shapeMethod, placement, methodPlacement, renderedLines));
+    const constantValueSections = shapeMethod.sameDecisionAt.length ? [this.buildTheConstantValueSection(shapeMethod, placement, methodPlacement, renderedLines)] : [];
+    const calledBodySection = { section: SHAPE_CALLED_BODIES, lines: listTheCalledBodyLines(placement, methodPlacement, renderedLines) };
+    shapeMethod.slice = addTheSections(shapeMethod.slice, [...constantValueSections, calledBodySection]);
     return shapeMethod;
   }
 
-  listTheDecisionSections(shapeMethod, placement, methodPlacement, renderedLines) {
+  buildTheConstantValueSection(shapeMethod, placement, methodPlacement, renderedLines) {
     const ownLines = renderedLines.slice(methodPlacement.lines.from - 1, methodPlacement.lines.to).map(text => ({ placement, text }));
     const placeLines = shapeMethod.sameDecisionAt.flatMap(occurrence => occurrence.places).map(place => this.readTheLinesOfThePlace(place)).filter(Boolean);
-    return [
-      { section: SHAPE_CONSTANT_VALUES, lines: this.constantValues.listLines([...ownLines, ...placeLines]) },
-      { section: SHAPE_CALLED_BODIES, lines: listTheCalledBodyLines(placement, methodPlacement, renderedLines) },
-    ];
+    return { section: SHAPE_CONSTANT_VALUES, lines: this.constantValues.listLines([...ownLines, ...placeLines]) };
   }
 
   readTheLinesOfThePlace(place) {

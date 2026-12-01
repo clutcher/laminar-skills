@@ -60,6 +60,9 @@ const formatTestNameListFile = codeUnderReview => formatFilePath(codeUnderReview
 
 const readAtListFileOf = codeUnderReview => formatFilePath(codeUnderReview).replace(/\.md$/, "-read-at.md");
 
+// A folder of a shape shows only the heads of its children, which the items of its classes already hold, so the prevention judge of a shape reads classes and bodies.
+const SCALES_A_SHAPE_RUN_LEAVES_OUT_BY_TRACK_MAP = Object.freeze({ [TRACKS.PREVENTION]: Object.freeze([Scale.MODULE.name]) });
+
 const ABSTRACTION_ID_PATTERN = /^A(\d+)$/;
 
 const readNumber = id => Number(String(id).replace(/^[A-Z]+/, ""));
@@ -264,8 +267,13 @@ export class PrepareStep {
 
   findKeptTracks(abstraction) {
     return listTracks(abstraction)
+      .filter(track => !this.isLeftOutOfTheShapeRun(track, abstraction))
       .map(track => ({ track, checks: listChecks(abstraction, track) }))
       .filter(({ track, checks }) => checks.length && this.filter.keepsJudgeType(readJudgeType({ track, scale: abstraction.scale })));
+  }
+
+  isLeftOutOfTheShapeRun(track, abstraction) {
+    return this.extracted.mode === CHANGE_MODES.SHAPE && (SCALES_A_SHAPE_RUN_LEAVES_OUT_BY_TRACK_MAP[track] || []).includes(abstraction.scale);
   }
 
   isLeftOutByThePaths(abstraction) {

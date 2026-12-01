@@ -2,13 +2,14 @@ import { NO_CHANGED_LINES_TEXT } from "../formats/ChangedLinesText.mjs";
 import { listPlacesShownInSections, readSliceSections } from "../formats/SliceFormat.mjs";
 import { CALLING_METHODS_SECTION, FIELD_TYPE_HEADS, MODULE_BOUNDARY_FACT_SECTIONS } from "../abstractions/slices/CodeSlice.mjs";
 import { isACoreOperation, isAnInOutOperation } from "../relations/DesignRelationCodeUnderReview.mjs";
+import { SHAPE_CALLED_BODIES } from "../abstractions/shape/ShapeCalledBodies.mjs";
 
 export const ABSTRACTIONS_PER_SCREEN_BATCH = 12;
 
 export const holdsAScreenedCheck = codeUnderReview => !codeUnderReview.isTest
   && (codeUnderReview.checks || []).some(check => (check.fields || []).length > 0);
 
-const SLICE_SECTIONS_THE_SCREEN_SKIPS = new Set(["calledBodies", FIELD_TYPE_HEADS, ...Object.values(MODULE_BOUNDARY_FACT_SECTIONS)]);
+const SLICE_SECTIONS_THE_SCREEN_SKIPS = new Set(["calledBodies", SHAPE_CALLED_BODIES, FIELD_TYPE_HEADS, ...Object.values(MODULE_BOUNDARY_FACT_SECTIONS)]);
 
 const isACallingMethodInsideOneApplication = section => section.section === CALLING_METHODS_SECTION && !section.joinsAnotherApplication;
 
