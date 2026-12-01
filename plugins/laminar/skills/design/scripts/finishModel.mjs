@@ -11,6 +11,7 @@ import { readDesignModelOrExit, readOptionsOrExit } from "./command/CommandLine.
 import { carryTheFixedFindings, listUnfinishedGroupsOfThePlanBefore } from "./plan/FixedFindings.mjs";
 import { DecidedListStop, checkDecidedListForm, findReachDefects, formatDecidedKeyNotRaisedLine, formatDecidedThroughInterfaceMethodLine, resolveDecidedList, resolveDecidedListOnShapeRuns } from "./plan/DecidedList.mjs";
 import { listFindingEntries } from "./plan/FindingList.mjs";
+import { findDecidedListNotTheInputDefects } from "./plan/InputDecidedList.mjs";
 import { buildDecidedReview, readCommitOfThePlan } from "./plan/DecidedReview.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
 import { BASE_COMMIT_FILE, DECIDED_REVIEW_FILE, DISPOSITIONS_FILE, FINDINGS_FILE, MODEL_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, copyFileIfPresent, findLastPlan, SHAPE_RUN_NOT_JUDGED, createShapeRunReader, describeTheShapeRunNotJudged, formatPlanLine, getPlanFolder, holdsAModelOfAPlanBefore, isAReplanOfThePlanBefore, listFindingsThatStopThePlan, listQuestionsThatStopThePlan, listShapeQuestionsThatStopThePlan, listShapeRunsNotJudged, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
@@ -90,7 +91,7 @@ const NO_DECIDED_LIST = Object.freeze({ round: null, decided: [] });
 
 const ROUNDS_FOLDER = "rounds";
 
-// A decided list that names a key no finding of the run holds, a round that is not the round of the run, or a reach key the run cannot guard, was written for another run or cannot be applied, so the finish stops before it writes findings.json or a plan folder; a list whose form is refused stops with exit 2.
+// A decided list that is not the list of the input, that names a key no finding of the run holds, a round that is not the round of the run, or a reach key the run cannot guard, was written for another run or cannot be applied, so the finish stops before it writes findings.json or a plan folder; a list whose form is refused stops with exit 2.
 const stopOnTheDecidedDefects = (defects, exitCode = DEFECT_EXIT_CODE) => {
   for (const defect of defects) console.log(`${DEFECT_PREFIX}${defect.code}\t${defect.name}\t${defect.sentence}`);
   console.log(`stopped\tdecided\tthe decided list holds ${defects.length} defect(s)`);
@@ -243,6 +244,8 @@ function finishModel() {
   const resultsFolder = path.resolve(options.results);
   const model = readDesignModelOrExit(options.model);
   const plan = Math.max(findLastPlan(resultsFolder), 1);
+  const listNotTheInputDefects = findDecidedListNotTheInputDefects(resultsFolder, options.decided, plan);
+  if (listNotTheInputDefects.length) stopOnTheDecidedDefects(listNotTheInputDefects);
   const runInput = readTheRunOrExit(options, model);
   const shapeDecisions = !options.review && options.decided ? readTheShapeDecisionsOrExit(options, model) : null;
   // The groups that waited on a stopped group are planned again also with no run folder, because the writer workflow plans only the groups of the migration.

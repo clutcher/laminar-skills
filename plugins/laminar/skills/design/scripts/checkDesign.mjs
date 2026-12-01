@@ -14,6 +14,7 @@ import { readBaseCommit, readDesignModelOrExit, readOptionsOrExit, readTreeCommi
 import { DecidedListStop, checkDecidedListForm, findReachDefects, readDecidedEntries, resolveDecidedList, resolveDecidedListOnShapeRuns } from "./plan/DecidedList.mjs";
 import { buildDecidedReview, listMethodsThatTakeCode } from "./plan/DecidedReview.mjs";
 import { listFindingEntries } from "./plan/FindingList.mjs";
+import { findDecidedListNotTheInputDefects } from "./plan/InputDecidedList.mjs";
 import { DECIDED_REVIEW_FILE, getPlansFolder, getShapeRunFolder } from "./plan/PlanFolder.mjs";
 import { RoundStop, SHAPE_MODEL_FILE, createFinderOfTheRunHoldingTheKey, findTheRoundOfTheRun, readJsonOrStop, readRunFolder, readShapeRunFolders } from "./round/RunFolder.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
@@ -135,6 +136,16 @@ const stopOnTheMalformedList = defects => {
   for (const defect of defects) console.log(formatDefect(asAnOpenDefect(defect)));
   console.log(`RESULT ${JSON.stringify({ defects: defects.length, recheck: 0, foundWrong: 0, keys: 0, stopped: "decided" })}`);
   process.exit(STOP_EXIT_CODE);
+};
+
+// A decided list that is not the list the input gave the start command of the plan decides nothing, so the check stops with exit 1 before it reads the list; the plan is the last plan of the results folder beside the model.
+const stopOnTheListNotTheInput = options => {
+  const defects = findDecidedListNotTheInputDefects(path.dirname(path.resolve(options.model)), options.decided);
+  if (!defects.length) return;
+
+  for (const defect of defects) console.log(formatDefect(asAnOpenDefect(defect)));
+  console.log(`RESULT ${JSON.stringify({ defects: defects.length, recheck: 0, foundWrong: 0, keys: 0, stopped: "decided" })}`);
+  process.exit(1);
 };
 
 // The decided list names findings of the run folder that holds review.md, and with no --review the items of the shape runs by their finding key; a list that is refused stops the check. The round of the run is read from the rounds folder beside the model, the results folder.
@@ -261,6 +272,7 @@ function checkDesign() {
   const model = readDesignModelOrExit(options.model);
   const reviewText = options.review ? readTextOrExit("review", options.review) : null;
   const shapeReviews = options[SHAPE_REVIEW_OPTION].map(readShapeReviewOrExit);
+  stopOnTheListNotTheInput(options);
   const decidedDefects = [...findDecidedDefectsOrExit(model, options), ...findDecidedNotGivenDefectsOrExit(model, options), ...findTakenCodeDefectsOrExit(model, options), ...findItemsThatDoNotCloseDefectsOrExit(model, options), ...findDecidedKeyLeftOpenDefectsOrExit(model, options, reviewText, shapeReviews)];
 
   const repositoryRoot = options.repo ? path.resolve(options.repo) : null;

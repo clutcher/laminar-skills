@@ -8,8 +8,9 @@ import { listUnfinishedGroups, readPlannedGroups } from "./plan/FixedFindings.mj
 import { readList } from "./model/DesignModel.mjs";
 import { BASE_COMMIT_FILE, MODEL_FILE, OUTCOME_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, findLastPlan, formatPlanLine, getPlanFolder, isAReplanOfThePlanBefore, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
 import { StopListStop, checkStopListForm, recordTheStops } from "./plan/StopList.mjs";
+import { writeTheInputDecidedList } from "./plan/InputDecidedList.mjs";
 
-const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--autonomous]";
+const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--decided <decided list>] [--autonomous]";
 
 const STOP_EXIT_CODE = 2;
 
@@ -96,6 +97,14 @@ const resolveTheBaseOrEnd = (options, repositoryRoot, headCommit, resultsFolder,
   return exitWith(`base: ${says}`);
 };
 
+const writeTheInputDecidedListOrExit = (planFolder, decidedPath) => {
+  try {
+    writeTheInputDecidedList(planFolder, decidedPath);
+  } catch (error) {
+    exitWith(`decided: cannot read ${decidedPath}: ${error.message}`);
+  }
+};
+
 const writeTheCommits = (resultsFolder, planFolder, baseCommit, headCommit) => {
   for (const folder of [resultsFolder, planFolder]) {
     fs.writeFileSync(path.join(folder, BASE_COMMIT_FILE), `${baseCommit}\n`);
@@ -104,7 +113,7 @@ const writeTheCommits = (resultsFolder, planFolder, baseCommit, headCommit) => {
 };
 
 function startPlan() {
-  const options = readOptionsOrExit(USAGE, ["results", "repo", "base", "run", "stop"], ["results", "repo"], [], ["autonomous"]);
+  const options = readOptionsOrExit(USAGE, ["results", "repo", "base", "run", "stop", "decided"], ["results", "repo"], [], ["autonomous"]);
   const resultsFolder = path.resolve(options.results);
   const repositoryRoot = path.resolve(options.repo);
   const modelPath = path.join(resultsFolder, MODEL_FILE);
@@ -123,6 +132,7 @@ function startPlan() {
   const planFolder = getPlanFolder(resultsFolder, plan);
   fs.mkdirSync(planFolder, { recursive: true });
   writeTheCommits(resultsFolder, planFolder, baseCommit, headCommit);
+  writeTheInputDecidedListOrExit(planFolder, options.decided);
   console.log(`plan: ${plan}`);
   console.log(`base commit: ${baseCommit}`);
   console.log(`plan commit: ${headCommit}`);

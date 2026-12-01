@@ -11,6 +11,7 @@ export const DECIDED_DEFECT_CODES = Object.freeze({
   DECIDED_ROUND_NOT_OF_THE_RUN: "decided-round-not-of-the-run",
   DECIDED_KEY_LEFT_OPEN: "decided-key-left-open",
   DECIDED_LIST_MALFORMED: "decided-list-malformed",
+  DECIDED_LIST_NOT_THE_INPUT: "decided-list-not-the-input",
   REACH_KEY_UNKNOWN: "reach-key-unknown",
   REACH_KEY_WITHOUT_FINGERPRINT: "reach-key-without-fingerprint",
   REACH_KEY_AMBIGUOUS: "reach-key-ambiguous",
