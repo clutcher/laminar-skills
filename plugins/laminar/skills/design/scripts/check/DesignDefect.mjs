@@ -60,6 +60,7 @@ export const DEFECT_CODES = Object.freeze({
   ITEM_DOES_NOT_CLOSE: "item-does-not-close",
   DOES_NOT_CLOSE_WITHOUT_PROOF: "does-not-close-without-proof",
   PROVEN_ITEM_NOT_STOPPED: "proven-item-not-stopped",
+  STOP_WITH_UNJUDGED_CHANGE: "stop-with-unjudged-change",
   REASON_NOT_AUTONOMOUS: "reason-not-autonomous",
   METHOD_CHANGED_BUT_MARKED_UNCHANGED: "method-changed-but-marked-unchanged",
   GROUP_ORDER_BROKEN: "group-order-broken",

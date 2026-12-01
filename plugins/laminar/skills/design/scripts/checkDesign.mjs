@@ -9,7 +9,7 @@ import { findDecisionStepWithoutBodyDefects } from "./check/DecisionStepsWithout
 import { findNameOfThePath } from "./check/DefectNames.mjs";
 import { findTakenCodeDefects } from "./check/TakenCode.mjs";
 import { listClassesOfTheAbstractions } from "./check/TriedNames.mjs";
-import { CHANGES_TRIED, findItemsThatDoNotCloseDefects, findProvenItemDefects, holdsAnItemThatDoesNotClose } from "./check/ItemsThatDoNotClose.mjs";
+import { CHANGES_TRIED, findItemsThatDoNotCloseDefects, findProvenItemDefects, findUnjudgedChangeDefects, holdsAnItemThatDoesNotClose } from "./check/ItemsThatDoNotClose.mjs";
 import { readBaseCommit, readDesignModelOrExit, readOptionsOrExit, readTreeCommit, readWholeNumberOrExit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
 import { DecidedListStop, checkDecidedListForm, findReachDefects, readDecidedEntries, resolveDecidedList, resolveDecidedListOnShapeRuns } from "./plan/DecidedList.mjs";
 import { buildDecidedReview, listMethodsThatTakeCode } from "./plan/DecidedReview.mjs";
@@ -237,7 +237,7 @@ const findItemsThatDoNotCloseDefectsOrExit = (model, options) => {
   if (!holdsAnItemThatDoesNotClose(model) && options[SHAPE_REVIEW_OPTION].length <= CHANGES_TRIED) return [];
   try {
     const shapeRuns = readShapeRunFolders(options[SHAPE_REVIEW_OPTION]);
-    return [...findItemsThatDoNotCloseDefects(model, shapeRuns), ...findProvenItemDefects(model, shapeRuns)].map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false }));
+    return [...findItemsThatDoNotCloseDefects(model, shapeRuns), ...findProvenItemDefects(model, shapeRuns), ...findUnjudgedChangeDefects(model, shapeRuns, options[AUTONOMOUS_SWITCH])].map(defect => ({ ...defect, name: findNameOfThePath(model, defect.path) || defect.path, foundWrong: false }));
   } catch (error) {
     if (!(error instanceof RoundStop)) throw error;
     return exitWith(error.message);
