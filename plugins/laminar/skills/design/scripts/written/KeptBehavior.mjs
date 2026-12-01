@@ -110,6 +110,32 @@ const listQueryTexts = body => [...body.matchAll(TEXT_OR_TEXT_BLOCK)].map(match 
 export const countNarrowingSteps = body => (body.match(NARROWING_CALL) || []).length
   + listQueryTexts(body).reduce((count, queryText) => count + (queryText.match(QUERY_CONDITION) || []).length, 0);
 
+const COMMENT_OR_TEXT = /"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\/\/[^\n]*|\/\*[\s\S]*?\*\//g;
+
+// The code of a body with no comment and no space, a text block read as a text, so a body that the model gives compares with a written body whatever its layout and its comments.
+const readCodeWithoutComments = code => code.replace(/"""/g, "\"").replace(COMMENT_OR_TEXT, found => (found.startsWith("/") ? "" : found)).replace(/\s+/g, "");
+
+const readInnerOfTheMethod = methodText => methodText.slice(methodText.indexOf("{") + 1, methodText.lastIndexOf("}"));
+
+// The bodies that the model gives for the methods of its classes, by the file and the name of the method; a method name that the class declares twice holds both bodies.
+export const listModelBodiesOfMethodMap = model => {
+  const modelBodiesOfMethodMap = new Map();
+  for (const theClass of model.classes.filter(modelClass => isAText(modelClass.file))) {
+    for (const method of readList(theClass.methods).filter(modelMethod => isAText(modelMethod.body))) {
+      const key = `${theClass.file}#${method.name}`;
+      modelBodiesOfMethodMap.set(key, [...(modelBodiesOfMethodMap.get(key) ?? []), method.body]);
+    }
+  }
+  return modelBodiesOfMethodMap;
+};
+
+// A written body that is the body the model gives, word for word, has the conditions the design decided, also where they moved into another method that the design creates.
+// The model gives a body with its head or without it, so a written method equals it by its whole text or by its inner text.
+const isTheBodyTheModelGives = (writtenBody, modelBodies) => {
+  const writtenCodes = [writtenBody, readInnerOfTheMethod(writtenBody)].map(readCodeWithoutComments);
+  return modelBodies.some(modelBody => writtenCodes.includes(readCodeWithoutComments(modelBody)));
+};
+
 const readDisplayName = (file, methodName) => `${path.posix.basename(file).replace(/\.[^.]*$/, "")}#${methodName}`;
 
 const describeLostText = statementText => `${statementText.kind === STATEMENT_KINDS.LOG ? LOST_KINDS.LOG_TEXT : LOST_KINDS.FAILURE_TEXT} "${statementText.words}"`;
@@ -143,10 +169,10 @@ const listLostTextsOfTheRemovals = ({ removedMethods, changedFiles, readOldText,
   return lost;
 };
 
-const findLostNarrowingOfTheMethod = (file, methodName, oldBody, writtenBody) => {
+const findLostNarrowingOfTheMethod = (file, methodName, oldBody, writtenBody, modelBodies) => {
   const oldCount = countNarrowingSteps(oldBody);
   const writtenCount = countNarrowingSteps(writtenBody);
-  if (writtenCount >= oldCount) return [];
+  if (writtenCount >= oldCount || isTheBodyTheModelGives(writtenBody, modelBodies)) return [];
 
   return [{ at: readDisplayName(file, methodName), file, kind: LOST_KINDS.NARROWING_STEPS, says: `${readDisplayName(file, methodName)} keeps fewer items: its filter calls and query conditions fall from ${oldCount} to ${writtenCount}` }];
 };
@@ -163,8 +189,8 @@ export const listRemovedMethods = model => model.classes
 
 export const isAProductionSourceFile = file => isAReadExtension(file) && !isATestFile(file);
 
-// The behavior that the written files lost against the old tree, method by method for each production file that both trees hold: a log text or a failure text of an old body that no statement of the written production code keeps, and a method that both trees declare whose filter calls and query conditions fall. A method that the written file no longer declares is not read, because its code may stand in another method.
-export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, writtenProductionTexts, removedMethods = [] }) => {
+// The behavior that the written files lost against the old tree, method by method for each production file that both trees hold: a log text or a failure text of an old body that no statement of the written production code keeps, and a method that both trees declare whose filter calls and query conditions fall, unless its written body is the body the model gives for it. A method that the written file no longer declares is not read, because its code may stand in another method.
+export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, writtenProductionTexts, removedMethods = [], modelBodiesOfMethodMap = new Map() }) => {
   const writtenStatementTexts = writtenProductionTexts.flatMap(listStatementTexts);
   const lost = [];
   for (const file of changedFiles.filter(isAProductionSourceFile)) {
@@ -176,7 +202,7 @@ export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, w
     for (const [methodName, oldBody] of readMethodBodyOfNameMap(oldText)) {
       const writtenBody = writtenBodyOfNameMap.get(methodName);
       if (writtenBody === undefined) continue;
-      lost.push(...listLostTextsOfTheMethod(file, methodName, listStatementTexts(oldBody), writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody));
+      lost.push(...listLostTextsOfTheMethod(file, methodName, listStatementTexts(oldBody), writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody, modelBodiesOfMethodMap.get(`${file}#${methodName}`) ?? []));
     }
   }
   return [...lost, ...listLostTextsOfTheRemovals({ removedMethods, changedFiles, readOldText, readWrittenText, writtenStatementTexts })];
