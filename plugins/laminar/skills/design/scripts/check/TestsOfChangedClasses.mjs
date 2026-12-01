@@ -104,7 +104,7 @@ const isABranchAt = (tokens, at) => isABranchWordAt(tokens, at)
   || isATernaryMarkAt(tokens, at)
   || isAJoinedReturnAt(tokens, at);
 
-const holdsABranch = (body, file) => {
+export const holdsABranch = (body, file) => {
   const tokens = readCodeTokens(body, file);
   return tokens.some((_token, at) => isABranchAt(tokens, at));
 };

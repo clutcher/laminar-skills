@@ -18,6 +18,7 @@ export const DEFECT_CODES = Object.freeze({
   INTEGRATION_WITHOUT_ENTRY: "integration-without-entry",
   EXIT_NOT_REACHED_FROM: "exit-not-reached-from",
   UNIT_TESTS_OF_A_COORDINATOR: "unit-tests-of-a-coordinator",
+  COORDINATOR_KEEPS_A_TESTED_DECISION: "coordinator-keeps-a-tested-decision",
   TEST_NAME_FORM: "test-name-form",
   QUESTION_OPTIONS_TOO_FEW: "question-options-too-few",
   QUESTION_UNKNOWN: "question-unknown",

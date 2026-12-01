@@ -3,8 +3,11 @@ import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.
 import { joinNameOfTheTwoKeys } from "./DefectNames.mjs";
 import { createTestNameForm } from "./TestNameForm.mjs";
 import { isAStopOnItsGroup } from "../plan/StopList.mjs";
+import { holdsABranch } from "./TestsOfChangedClasses.mjs";
 
 const HIGH = "high";
+
+const PRIVATE_VISIBILITY = "private";
 
 const QUESTION_OPTIONS_AT_LEAST = 2;
 
@@ -346,14 +349,31 @@ const checkIntegrationTests = (check, integrations) => {
   });
 };
 
+// A private static part whose body branches reads only its inputs and decides, so it computes inside a class that coordinates.
+const listDecidingPrivateParts = (model, theClass) => readList(theClass.methods)
+  .filter(method => method.visibility === PRIVATE_VISIBILITY && method.static === true && !isMarkedUnchanged(method) && isAText(method.body) && holdsABranch(method.body, theClass.file))
+  .map(method => model.getMethodDisplayName(theClass, method));
+
+// A unit test of a coordinator that keeps a deciding private part tests that part through substitutes, so only a move of the part into a class that computes, or the removal of the test, fixes it; every other unit test of a coordinator is a recheck case.
+const checkUnitTestOfACoordinator = (check, unitTest, path) => {
+  const theClass = check.model.findClass(unitTest.class);
+  if (!theClass || theClass.does !== DOES.COORDINATES) return;
+
+  const decidingPartNames = listDecidingPrivateParts(check.model, theClass);
+  if (decidingPartNames.length) {
+    check.addDefect(DEFECT_CODES.COORDINATOR_KEEPS_A_TESTED_DECISION, `${path}.class`, `${unitTest.class} coordinates and has a unit test of its own, and its private static parts ${decidingPartNames.join(", ")} branch on their inputs alone, so they decide, and the test reaches them only through a substitute for each part the class calls; move each such part into a class that computes and give that class the unit test, or remove the unit test`);
+    return;
+  }
+  check.defects.push(createRecheckDefect(DEFECT_CODES.UNIT_TESTS_OF_A_COORDINATOR, `${path}.class`, `${unitTest.class} coordinates, so a unit test of it needs a substitute for each part it calls; its branches belong to integration tests`));
+};
+
 const checkUnitTests = (check, unitTests) => {
   unitTests.forEach((unitTest, at) => {
     const path = `decisions.tests.unit[${at}]`;
     if (check.requireKey("unit.class", unitTest, "class", path)) check.requireName(unitTest.class, `${path}.class`);
     check.requireKey("unit.file", unitTest, "file", path);
     if (check.requireKey("unit.tests", unitTest, "tests", path)) check.requireTestNames(unitTest.tests, `${path}.tests`);
-    const theClass = check.model.findClass(unitTest.class);
-    if (theClass && theClass.does === DOES.COORDINATES) check.defects.push(createRecheckDefect(DEFECT_CODES.UNIT_TESTS_OF_A_COORDINATOR, `${path}.class`, `${unitTest.class} coordinates, so a unit test of it needs a substitute for each part it calls; its branches belong to integration tests`));
+    checkUnitTestOfACoordinator(check, unitTest, path);
   });
 };
 
