@@ -69,7 +69,7 @@ class MigrationPlan {
     this.replacements = listReplacements(model, currentTree);
     this.replacementOfRemovedFileMap = new Map(this.replacements.map(replacement => [replacement.removedFile, replacement]));
     this.existingDefects = readList(model.decisions.existingDefects).filter(existingDefect => Number.isFinite(existingDefect.group) && !isLeftUnfixed(existingDefect));
-    this.integrationTestPlacement = new IntegrationTestPlacement(model, currentTree, removedFile => this.getGroupOfTheRemoval(removedFile));
+    this.integrationTestPlacement = new IntegrationTestPlacement(model, currentTree, removedFile => this.getGroupOfTheRemoval(removedFile), (theClass, method) => this.changesTheMethodSignature(this.readCurrentFileOf(theClass.file), method));
   }
 
   listExistingDefectsOf(theClass) {

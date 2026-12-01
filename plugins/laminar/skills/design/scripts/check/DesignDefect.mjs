@@ -66,6 +66,7 @@ export const DEFECT_CODES = Object.freeze({
   GROUP_ORDER_BROKEN: "group-order-broken",
   GROUP_ORDER_IMPLEMENTATION_LATER: "group-order-implementation-later",
   REPLACEMENT_SPLIT_ACROSS_GROUPS: "replacement-split-across-groups",
+  TEST_METHOD_IN_2_GROUPS: "test-method-in-2-groups",
   STEP_ON_UNCHANGED_FILE: "step-on-unchanged-file",
   STEP_ON_UNLISTED_FILE: "step-on-unlisted-file",
   REMOVED_TEST_FILE_UNLISTED: "removed-test-file-unlisted",

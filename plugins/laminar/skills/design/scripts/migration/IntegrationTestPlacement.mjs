@@ -1,4 +1,4 @@
-import { KINDS, isAText, isAnInterface, readList } from "../model/DesignModel.mjs";
+import { KINDS, isAText, isAnInterface, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { isATestFile } from "../model/SourceLanguages.mjs";
 
 const FIRST_GROUP = 1;
@@ -10,11 +10,13 @@ const getGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theCla
 const joinNames = names => names.join(", ");
 
 // The migration group of each integration test of decisions.tests, and the implementations it runs against there. The test joins the first group at whose end its whole path exists: the path ends at an exit that a substitute of the test replaces, and at an interface of that group or an earlier one it follows only the implementations that exist in their final form at the end of that group, where at least 1 implementation exists there.
+// The test joins no group before the group of a modified class on its path that changes what the test reads, nor before the group of a class of its test file that writes 1 of its tests.
 export class IntegrationTestPlacement {
-  constructor(model, currentTree, getGroupOfTheRemoval) {
+  constructor(model, currentTree, getGroupOfTheRemoval, changesTheMethodSignature) {
     this.model = model;
     this.currentTree = currentTree;
     this.getGroupOfTheRemoval = getGroupOfTheRemoval;
+    this.changesTheMethodSignature = changesTheMethodSignature;
   }
 
   listImplementationsOf(interfaceClass) {
@@ -78,17 +80,46 @@ export class IntegrationTestPlacement {
         namesToVisit.push(reachedName);
       }
     }
-    const classes = [...seenNames].map(name => this.model.findClass(name)).filter(Boolean);
-    return { lastGroup: Math.max(FIRST_GROUP, ...classes.map(getGroupOfTheClass)), endInterfaces: [...endInterfaces] };
+    const classes = [...new Set([...seenNames].map(name => this.model.findClass(name)).filter(Boolean))];
+    return { lastGroup: Math.max(FIRST_GROUP, ...classes.map(getGroupOfTheClass)), endInterfaces: [...endInterfaces], classes, names: seenNames };
+  }
+
+  // The class or a field of it is renamed, which a test reads also where it calls no method, such as a stored name; or a method the path calls is renamed or changes its signature.
+  changesWhatTheTestReads(theClass, pathNames) {
+    if (isAText(theClass.oldName) || readList(theClass.fields).some(field => isAText(field.oldName))) return true;
+
+    return [...pathNames].some(name => this.model.findClass(name) === theClass && this.model.findMethod(name) && this.changesTheMethodSignature(theClass, this.model.findMethod(name)));
+  }
+
+  // A modified class on the path that changes what the test reads breaks the test until its group, also behind an interface.
+  listGroupsOfChangedReads({ classes, names }) {
+    return classes
+      .filter(theClass => this.model.getKindOfClass(theClass) === KINDS.MODIFIED && this.changesWhatTheTestReads(theClass, names))
+      .map(getGroupOfTheClass);
+  }
+
+  // A class of the test file that writes 1 of the tests, which its own group writes too, so the test waits for that group and is written once.
+  listGroupsOfTheTestClasses(integration) {
+    const testNames = new Set(readList(integration.tests));
+    return this.model.classes
+      .filter(theClass => theClass.file === integration.file && this.model.isChangedClass(theClass))
+      .filter(theClass => readList(theClass.methods).some(method => testNames.has(method.name) && !isMarkedUnchanged(method)))
+      .map(getGroupOfTheClass);
+  }
+
+  findEarliestGroup(integration, wholePath) {
+    return Math.max(FIRST_GROUP, ...this.listGroupsOfChangedReads(wholePath), ...this.listGroupsOfTheTestClasses(integration));
   }
 
   placeTheTest(integration) {
-    const { lastGroup } = this.readThePathAt(integration, null);
-    for (let group = FIRST_GROUP; group < lastGroup; group += 1) {
+    const wholePath = this.readThePathAt(integration, null);
+    const { lastGroup } = wholePath;
+    const earliestGroup = this.findEarliestGroup(integration, wholePath);
+    for (let group = earliestGroup; group < lastGroup; group += 1) {
       const path = this.readThePathAt(integration, group);
       if (path.lastGroup <= group) return { group, endInterfaces: path.endInterfaces };
     }
-    return { group: lastGroup, endInterfaces: [] };
+    return { group: Math.max(lastGroup, earliestGroup), endInterfaces: [] };
   }
 
   getGroupOfTheTest(integration) {

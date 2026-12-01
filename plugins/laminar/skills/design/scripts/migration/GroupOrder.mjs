@@ -3,6 +3,7 @@ import { DEFECT_CODES, createDefect } from "../check/DesignDefect.mjs";
 import { findLaterImplementationDefects, findLaterMemberDefects, STAGES_THAT_WRITE_A_CLASS } from "./GroupOrderMembers.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
 import { listReplacements } from "./Replacements.mjs";
+import { findTestMethodIn2GroupsDefects } from "./TestMethodGroups.mjs";
 
 const MIGRATION_PATH = "migration";
 
@@ -71,5 +72,6 @@ export const findGroupOrderDefects = (model, steps, currentTree = null) => {
     ...findLaterMemberDefects(model, steps, currentTree),
     ...findLaterImplementationDefects(model, steps),
     ...findReplacementSplitDefects(model, steps, listReplacements(model, currentTree)),
+    ...findTestMethodIn2GroupsDefects(model, steps),
   ];
 };
