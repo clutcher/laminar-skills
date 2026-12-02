@@ -71,7 +71,7 @@ Where a rule or a step uses 1 of these words, read it only in this sense.
 
 ### Review conventions
 
-- Missing Boundary: the numbers of the groups, the fields and types each holds, and the choice of classes with 2 or more groups are what the script found from the text. A count of groups, fields, methods or lines is never a reason for a finding, and that only the methods of 1 group use a field is never a reason alone: the reason is always the belonging answer.
+- Missing Boundary: the numbers of the groups, the fields and types each holds, and the choice of classes with 2 or more groups are what the script found from the text. A count of groups, fields, methods or lines is never a reason for a finding, and that only the methods of 1 group use a field is never a reason alone: the reason is always the belonging answer. A group of 1 method and the fields only that method reads is no finding, because a part becomes a class of its own only once a second method joins the group.
 - Missing Boundary: 2 or more groups that serve 1 thing may be read as 1 part, and the finding names them together. A group the script made is never split, even where its methods seem to serve 2 things; it is answered as 1 piece.
 - Missing Boundary: a field or a type that an exposed method uses never forms a group, because callers reach it through the class, and a field under `Shared by every method` joins no group.
 - Missing Boundary: a constant or a type joins the methods that use it into 1 group, but it holds no state. A group that holds no field other than a constant is a missing boundary only where its belonging answer names a part the class never names, as for any group.

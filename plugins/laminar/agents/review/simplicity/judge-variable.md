@@ -31,13 +31,13 @@ A named value: a variable, a field, a parameter, a constant, a key of a configur
 - The name must match what the value is and how much it holds; a name for another thing, or one that claims more or less than the expression gives, fails, because "the name misled you about the scope".
 - A name with no kind word leaves the reader nothing to predict the value from where it is used, because "The name carries the kind because the use site shows nothing else"; the kind word says what sort of value it is, such as a count, a threshold, a rate or a key, so the form of a name is to "name the purpose first and end with the kind".
 - A name that states only the kind leaves out the purpose, unless the outer name names it: "when the outside already names the purpose, the inside does not need to repeat it".
-- A name keeps what the name of its source established: a value filled from a call or a field whose name holds a word such as `current`, and named without that word, "no longer matches what the name predicts".
+- A name keeps what the name of its source established: a value filled from a call or a field whose name holds a word such as `current`, and named without that word, "no longer matches what the name predicts". This holds unless the method returns that value as its result, which the derived pattern on a returned value judges.
 
 ### Patterns
 
 - An abbreviated name, or a name built on a general word, is a prediction failure on its own, even where its weak prediction agrees with the value, because "bad names force readers to look inside at any scale": "Abbreviated names like `res`, `cfg`, or `ctx` carry meaning but give the reader little to predict from.", and "`ctx` means context, a word that names no particular thing". This holds unless the value is a constant that a type declares to hold the 1 shared object of that same type, which the derived pattern on such a constant judges.
 - A placeholder name that holds a real thing is a prediction failure on its own, even where its weak prediction agrees with the value: "A variable named `temp` that holds a customer forces readers to trace its origin".
-- A constant over a literal adds a name that says nothing where its line would state what the value means with the literal in its place: "a name helps only when the bare value hides something: either meaning the reader cannot recover, or a shared value that unrelated rules depend on".
+- A constant over a literal adds a name that says nothing where its line would state what the value means with the literal in its place: "a name helps only when the bare value hides something: either meaning the reader cannot recover, or a shared value that unrelated rules depend on". This holds unless 2 or more lines use the constant as 1 value that must change in all of them together, because a literal in each line lets a change reach 1 line and miss the other.
 - A name that only repeats the literal it holds does not say what the value controls; a name says what the value means, "so readers learn what the value means rather than what the value is".
 
 ### Derived patterns

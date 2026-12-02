@@ -32,7 +32,7 @@ The comments of 1 abstraction, and never its code. The code under review lists t
 
 ### Patterns
 
-- Unnamed Part Failure: a "what" comment on a block with no name of its own is an unnamed part failure: "the writer knew what the block checks and wrote it in a comment instead of a name".
+- Unnamed Part Failure: a "what" comment on a block with no name of its own is an unnamed part failure: "the writer knew what the block checks and wrote it in a comment instead of a name". This holds only where the block holds a detail among the parts of what the method name describes; where every line of the block is already such a part, the comment restates what the code expresses, and a blank line groups the block, because "create a boundary while a detail still sits among the parts, and use visual separation once every line is already a part".
 - Unnamed Part Failure: a comment on a method, a class or a field that tells the steps its code takes is an unnamed part failure, as a "what" comment on a block is: "When code needs a comment to explain its purpose, usually it means that a detail sits among parts of what the method describes."
 - Unnamed Part Failure: "A comment that restates what code already expresses doubles the cognitive load".
 - Unnamed Part Failure: a comment that names a phase of the code, such as given, when, then, arrange, act or assert, is a finding in production code: "Production code needs no such comments: the operations in each group already reveal its purpose, so the blank lines group the code on their own."
