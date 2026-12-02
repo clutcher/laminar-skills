@@ -326,7 +326,16 @@ const formatNotCheckedSection = (excluded, leftOutFiles) => [
   ...(leftOutFiles.length ? [formatLeftOutFilesList(leftOutFiles)] : []),
 ].join("\n\n");
 
-export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, rejectedCoveredPaths, sweep, notAnswered, dropped, droppedWithNoCodeUnderReview, excluded, leftOutFiles, io, decided = null, related = null }) {
+const formatLeftOutByTheProjectLine = finding => {
+  const named = (finding.evidence || [])[0] || {};
+  return `- \`${named.file}:${(named.lines || [])[0]}\`, ${finding.check}: ${finding.summary}; \`${finding.overriddenBy}\` overrides \`${finding.overrides}\`, a rule of the skill code-style narrower than the book`;
+};
+
+const formatLeftOutByTheProjectSection = leftOutByTheProject => (leftOutByTheProject.length
+  ? [`## Left out by a project convention\n\n${leftOutByTheProject.map(formatLeftOutByTheProjectLine).join("\n")}`]
+  : []);
+
+export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, rejectedCoveredPaths, sweep, notAnswered, dropped, droppedWithNoCodeUnderReview, leftOutByTheProject = [], excluded, leftOutFiles, io, decided = null, related = null }) {
   const unmatched = settled.unmatchedVerdicts.map(verdict => `- ${verdict.itemId}${verdict.check ? `, ${verdict.check}` : ""}: ${verdict.reason}`);
   const droppedLines = [
     ...(dropped || []).map(finding => `- \`${finding.file}:${finding.line}\`, ${finding.check}: no line it names is in the code\n${quoteText((finding.quotes || []).map(named => `${named.file}:${named.line}`))}`),
@@ -345,6 +354,7 @@ export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine,
     formatNotVerifiedSection(settled, covered || []),
     `## Verdicts with no item\n\n${unmatched.join("\n") || "Every verdict names an item and a check it holds."}`,
     `## Dropped\n\n${droppedLines.join("\n") || "The line check dropped no possible finding."}`,
+    ...formatLeftOutByTheProjectSection(leftOutByTheProject),
     `## No finding, by a judge\n\n${formatJudgedLines(sweep.noFindingByAJudgeChecks).join("\n") || "No judge finished a check with no finding."}`,
     `## No finding, by the screen\n\n${formatClosedLines(sweep.noFindingByTheScreenChecks).join("\n") || "The screen closed no check."}`,
     `## Failed\n\n${formatClosedLines(sweep.failedChecks).join("\n") || "No check failed."}`,

@@ -29,6 +29,7 @@ import { isAnIoPathsCodeUnderReview, buildJudgeWaves } from "./agents/JudgeWaves
 import { createPropertyWhenNotEmpty, writeJsonFile } from "../../files/jsonFile.mjs";
 import { formatChangedTestListLines, formatChangedTestListText, formatTestListLines, formatTestListText, formatTestNameListLines, formatTestNameListText, formatTestPlanText, holdsTheChangedTestsInline, holdsTheTestNamesInline } from "./relations/TestPlanText.mjs";
 import { buildScriptFindings, isAnApplicationWithNoTestRunner } from "./settled/ScriptFindings.mjs";
+import { readProjectOverrides } from "./settled/ProjectConventions.mjs";
 import { createCodeUnderReviewId } from "./formats/CodeUnderReviewIds.mjs";
 import { computePrepareFingerprint } from "./PrepareFingerprint.mjs";
 
@@ -223,6 +224,7 @@ export class PrepareStep {
       applications: this.walk.findApplicationsWithChangedCode(abstraction => this.filter.keepsPath(abstraction.path)),
       keepsJudgeType: judgeType => this.filter.keepsJudgeType(judgeType),
       keepsScale: scale => this.filter.keepsScale(scale),
+      projectOverrides: readProjectOverrides(this.extracted.mode === CHANGE_MODES.PATCH ? null : this.extracted.target),
     });
     const selected = this.findJudgedAbstractions();
     this.withNothingToShow = selected.map(keepTracksWithNothingToShow).filter(holdsATrack);

@@ -1,0 +1,49 @@
+diff --git a/.claude/rules/conventions/testing.md b/.claude/rules/conventions/testing.md
+new file mode 100644
+--- /dev/null
++++ b/.claude/rules/conventions/testing.md
+@@ -0,0 +1,13 @@
++---
++paths:
++  - "nursery/src/test/**/*.java"
++---
++# Testing
++
++Contents: 1. Test names of method, condition and outcome
++
++## 1. Test names of method, condition and outcome
++
++Name each test method by the method it calls, then the condition after when, then the outcome, joined by underscores, such as reserveSeedling_whenTrayIsEmpty_throwsNoSeedlingLeft. The test report of the nursery groups the tests by the method name at the start.
++
++- Overrides: code-style tests.md §9
+diff --git a/.claude/rules/conventions/values.md b/.claude/rules/conventions/values.md
+new file mode 100644
+--- /dev/null
++++ b/.claude/rules/conventions/values.md
+@@ -0,0 +1,13 @@
++---
++paths:
++  - "nursery/src/main/**/*.java"
++---
++# Value types
++
++Contents: 1. A factory named of on a value type
++
++## 1. A factory named of on a value type
++
++Give a value type that only holds its values, such as a price, 1 static factory named of that takes those values, as the types of the Java standard library do. The team reads of on a value type as the plain creation of that value.
++
++- Overrides: code-style naming.md §3
+diff --git a/nursery/src/main/java/com/example/nursery/NurseryApplication.java b/nursery/src/main/java/com/example/nursery/NurseryApplication.java
+new file mode 100644
+--- /dev/null
++++ b/nursery/src/main/java/com/example/nursery/NurseryApplication.java
+@@ -0,0 +1,8 @@
++package com.example.nursery;
++
++public class NurseryApplication {
++
++    public static void main(String[] args) {
++        System.out.println("Nursery is open");
++    }
++}

@@ -1,0 +1,13 @@
+diff --git a/nursery/src/main/java/com/example/nursery/NurseryApplication.java b/nursery/src/main/java/com/example/nursery/NurseryApplication.java
+new file mode 100644
+--- /dev/null
++++ b/nursery/src/main/java/com/example/nursery/NurseryApplication.java
+@@ -0,0 +1,8 @@
++package com.example.nursery;
++
++public class NurseryApplication {
++
++    public static void main(String[] args) {
++        System.out.println("Nursery is open");
++    }
++}

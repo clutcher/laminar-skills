@@ -4,6 +4,7 @@ import { readFileName } from "../../../files/paths.mjs";
 import { APPLICATION_ROOT_SECTION, formatPlacedSliceLine } from "../formats/SliceFormat.mjs";
 import { MODULE_BOUNDARY_FACT_SECTIONS } from "../abstractions/slices/CodeSlice.mjs";
 import { JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "../../../checks/JudgeType.mjs";
+import { findTheProjectOverride } from "./ProjectConventions.mjs";
 import { findTheMethodNameWithARelatingWord, findTheSingleLetterName, findTheTestNameWithNoShould, listNotesOfWorkWithNoTicket, listPhaseCommentsInProductionCode, RELATING_WORD_POSITIONS } from "./ScriptSettledForms.mjs";
 
 export const SCRIPT_JUDGE_TYPE = "script";
@@ -165,6 +166,12 @@ const buildRelatingWordFindingTexts = ({ abstraction, place }) => {
   };
 };
 
+const TEST_NAME_FORM_WORDS_PATTERN = /\bshould\s+(?:form|pattern|prefix)|[`"']should\b|\bshould<|\b(?:no|without)\s+(?:the\s+)?(?:word\s+)?should\b/;
+
+const SINGLE_LETTER_FORM_WORDS_PATTERN = /\b(?:single|one)[-\s]letter|abbreviat/;
+
+const buildTheRelatingWordFormWords = relatingWord => `\\brelat(?:es|ing)\\b|\\bpreposition|[\`"']${relatingWord}[\`"']`;
+
 const SCRIPT_SETTLED_SECTIONS = Object.freeze({
   SINGLE_LETTER_NAME: "singleLetterName",
   METHOD_NAME_WITH_A_RELATING_WORD: "methodNameWithARelatingWord",
@@ -179,6 +186,8 @@ const ABSTRACTION_KINDS = Object.freeze([
     track: TRACKS.TEST_METHOD,
     check: CHECKS_BY_ID_MAP.S2,
     standsInFor: JUDGE_TYPE_BY_TRACK_MAP[TRACKS.TEST_METHOD],
+    narrowRule: "code-style tests.md §9",
+    readTheFormWords: () => TEST_NAME_FORM_WORDS_PATTERN.source,
     listSettled: abstraction => [findTheTestNameWithNoShould(abstraction)].filter(Boolean).map(place => ({ abstraction, place })),
     listPlaces: testNameWithNoShould => [testNameWithNoShould.place],
     buildFindingTexts: testNameWithNoShould => buildTestNameFindingTexts(testNameWithNoShould),
@@ -188,6 +197,9 @@ const ABSTRACTION_KINDS = Object.freeze([
     track: TRACKS.SIMPLICITY,
     check: CHECKS_BY_ID_MAP.S2,
     standsInFor: JUDGE_TYPE_BY_SCALE_MAP[Scale.VARIABLE.name],
+    narrowRule: "code-style naming.md §2",
+    judgeFilesTheFormItself: true,
+    readTheFormWords: () => SINGLE_LETTER_FORM_WORDS_PATTERN.source,
     listSettled: abstraction => [findTheSingleLetterName(abstraction)].filter(Boolean).map(place => ({ abstraction, place })),
     listPlaces: singleLetterName => [singleLetterName.place],
     buildFindingTexts: singleLetterName => buildSingleLetterFindingTexts(singleLetterName),
@@ -197,6 +209,9 @@ const ABSTRACTION_KINDS = Object.freeze([
     track: TRACKS.SIMPLICITY,
     check: CHECKS_BY_ID_MAP.S2,
     standsInFor: JUDGE_TYPE_BY_SCALE_MAP[Scale.METHOD.name],
+    narrowRule: "code-style naming.md §3",
+    judgeFilesTheFormItself: true,
+    readTheFormWords: ({ place }) => buildTheRelatingWordFormWords(place.word),
     listSettled: abstraction => [findTheMethodNameWithARelatingWord(abstraction)].filter(Boolean).map(place => ({ abstraction, place })),
     listPlaces: methodNameWithARelatingWord => [methodNameWithARelatingWord.place],
     buildFindingTexts: methodNameWithARelatingWord => buildRelatingWordFindingTexts(methodNameWithARelatingWord),
@@ -339,7 +354,18 @@ const listAbstractionFactsTheScriptSettles = (selectedAbstractions, keepsJudgeTy
   .filter(kind => keepsJudgeType(kind.standsInFor))
   .flatMap(kind => selectedAbstractions.flatMap(abstraction => kind.listSettled(abstraction).map(settledFact => ({ abstraction, kind, settledFact }))));
 
-export function buildScriptFindings(abstractions, changedLines = {}, { selectedAbstractions = [], applications = [], keepsJudgeType = KEEPS_EVERY_JUDGE_TYPE, keepsScale = KEEPS_EVERY_SCALE } = {}) {
+const findTheOverrideOfTheForm = (projectOverrides, { abstraction, kind }) => findTheProjectOverride(projectOverrides, kind.narrowRule, abstraction.path);
+
+const buildTheOverrideMarks = override => (override ? { overriddenBy: override.project, overrides: override.codeStyle } : {});
+
+// The judge marks tell the merge which judge findings rest on the overridden form: the words a finding names the form by, and whether the body of the judge files that form itself.
+const buildTheJudgeMarks = (override, { kind, settledFact }) => (override
+  ? { formWords: kind.readTheFormWords(settledFact), ...(kind.judgeFilesTheFormItself ? { judgeFilesTheFormItself: true } : {}) }
+  : {});
+
+export const isOverriddenByTheProject = given => Boolean(given.overriddenBy);
+
+export function buildScriptFindings(abstractions, changedLines = {}, { selectedAbstractions = [], applications = [], keepsJudgeType = KEEPS_EVERY_JUDGE_TYPE, keepsScale = KEEPS_EVERY_SCALE, projectOverrides = [] } = {}) {
   const modulesKept = keepsScale(Scale.MODULE.name) ? abstractions.filter(isAModule) : [];
   const settledFactsOfModules = modulesKept.flatMap(listSettledFacts)
     .filter(settled => !settled.kind.standsInFor || keepsJudgeType(settled.kind.standsInFor))
@@ -348,8 +374,14 @@ export function buildScriptFindings(abstractions, changedLines = {}, { selectedA
     .map(settled => ({ ...settled, createCodeUnderReview: createCodeUnderReviewOfAnAbstractionTheScriptSettled }));
   const settledFactsOfApplications = listApplicationsWithNoTestRunner(applications, keepsJudgeType, keepsScale)
     .map(application => ({ abstraction: application, kind: APPLICATION_WITH_NO_TEST_RUNNER, settledFact: application, createCodeUnderReview: createCodeUnderReviewOfAnApplication }));
-  return [...settledFactsOfModules, ...settledFactsOfAbstractions, ...settledFactsOfApplications].map(({ abstraction, kind, settledFact, createCodeUnderReview }, at) => {
+  return [...settledFactsOfModules, ...settledFactsOfAbstractions, ...settledFactsOfApplications].map((settled, at) => {
+    const { abstraction, kind, settledFact, createCodeUnderReview } = settled;
     const id = `${SCRIPT_ID_MARK}${at + 1}`;
-    return { codeUnderReview: createCodeUnderReview(abstraction, kind, settledFact, id), finding: createFinding(kind, settledFact, id, changedLines) };
+    const override = findTheOverrideOfTheForm(projectOverrides, settled);
+    const overrideMarks = buildTheOverrideMarks(override);
+    return {
+      codeUnderReview: { ...createCodeUnderReview(abstraction, kind, settledFact, id), ...overrideMarks, ...buildTheJudgeMarks(override, settled) },
+      finding: { ...createFinding(kind, settledFact, id, changedLines), ...overrideMarks },
+    };
   });
 }

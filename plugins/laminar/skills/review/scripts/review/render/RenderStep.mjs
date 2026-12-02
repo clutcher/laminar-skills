@@ -129,7 +129,7 @@ export class RenderStep {
     };
     const files = {
       "review.md": buildReaderReport({ ...shared, leftOutFiles: this.reviewed.leftOutFiles || [] }),
-      "review-evidence.md": buildEvidenceReport({ ...shared, droppedWithNoCodeUnderReview: this.merged.droppedWithNoCodeUnderReview || [], sweep: this.sweep, notAnswered: this.prepared.notAnswered || [], leftOutFiles: this.reviewed.leftOutFiles || [], io: this.readIo() }),
+      "review-evidence.md": buildEvidenceReport({ ...shared, droppedWithNoCodeUnderReview: this.merged.droppedWithNoCodeUnderReview || [], leftOutByTheProject: this.merged.leftOutByTheProject || [], sweep: this.sweep, notAnswered: this.prepared.notAnswered || [], leftOutFiles: this.reviewed.leftOutFiles || [], io: this.readIo() }),
       "review.sarif": buildSarifReport(this.settled.kept, version, this.scope, this.acrossApplications, this.settled.considered, this.readTheChangeKinds(), this.decided ? this.decided.listMarks() : [], this.related),
     };
     for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(this.runFolder, name), text);

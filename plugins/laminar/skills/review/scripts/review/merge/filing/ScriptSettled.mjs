@@ -36,15 +36,47 @@ const isOnAModuleTheScriptSettled = (finding, judged, settledFiles) => {
 const namesAPlaceTheScriptSettled = (finding, judged, settledPlaceKeys) => listEvidencePlaces(finding)
   .some(place => settledPlaceKeys.has(buildPlaceKey(judged.abstractionId, judged.judgeType, finding.check, place.file, place.line)));
 
+const buildOverrideMarksByPlaceKeyMap = overriddenByTheProject => new Map(overriddenByTheProject
+  .flatMap(codeUnderReview => listPlaceKeysTheScriptSettled(codeUnderReview).map(placeKey => [placeKey, {
+    overriddenBy: codeUnderReview.overriddenBy,
+    overrides: codeUnderReview.overrides,
+    formWords: codeUnderReview.formWords || "",
+    judgeFilesTheFormItself: Boolean(codeUnderReview.judgeFilesTheFormItself),
+  }])));
+
+const namesTheForm = (finding, formWords) => Boolean(formWords)
+  && new RegExp(formWords, "i").test([finding.summary, finding.prediction, finding.found].filter(Boolean).join("\n"));
+
+// A judge finding rests on the overridden form only where its text names that form, so a finding on another ground at the same place, such as a name that hides a write, is kept and every design direction of the book is still filed. Where the body of the judge never files the form, a finding that also names another line beside that place rests on more than the form and is kept too.
+const findTheOverrideOfItsGround = (finding, judged, overrideMarksByPlaceKeyMap) => {
+  const placeKeys = listEvidencePlaces(finding).map(place => buildPlaceKey(judged.abstractionId, judged.judgeType, finding.check, place.file, place.line));
+  const overridden = placeKeys.filter(placeKey => overrideMarksByPlaceKeyMap.has(placeKey));
+  if (!overridden.length) return null;
+  const { judgeFilesTheFormItself, formWords, ...overrideMarks } = overrideMarksByPlaceKeyMap.get(overridden[0]);
+  const restsOnThePlaceOfTheForm = judgeFilesTheFormItself || overridden.length === placeKeys.length;
+  return restsOnThePlaceOfTheForm && namesTheForm(finding, formWords) ? overrideMarks : null;
+};
+
+const isSettledAndNotOverridden = codeUnderReview => codeUnderReview.judgeType === SCRIPT_JUDGE_TYPE && !codeUnderReview.overriddenBy;
+
+const isSettledAndOverridden = codeUnderReview => codeUnderReview.judgeType === SCRIPT_JUDGE_TYPE && Boolean(codeUnderReview.overriddenBy);
+
 export function splitJudgeFindingsTheScriptSettled(findings, everyCodeUnderReview = []) {
-  const settledByTheScript = everyCodeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === SCRIPT_JUDGE_TYPE);
+  const settledByTheScript = everyCodeUnderReview.filter(isSettledAndNotOverridden);
   const settledFiles = new Set(settledByTheScript.filter(settlesFilesOfAModule).flatMap(listFilesShownInTheSlice));
   const settledPlaceKeys = new Set(settledByTheScript.filter(codeUnderReview => !settlesFilesOfAModule(codeUnderReview)).flatMap(listPlaceKeysTheScriptSettled));
+  const overrideMarksByPlaceKeyMap = buildOverrideMarksByPlaceKeyMap(everyCodeUnderReview.filter(isSettledAndOverridden));
   const codeUnderReviewByIdMap = new Map(everyCodeUnderReview.map(codeUnderReview => [codeUnderReview.id, codeUnderReview]));
-  const isSettled = finding => {
+  const kept = [];
+  const folded = [];
+  const leftOutByTheProject = [];
+  for (const finding of findings) {
     const judged = codeUnderReviewByIdMap.get(finding.codeUnderReviewId);
-    if (!judged || judged.judgeType === SCRIPT_JUDGE_TYPE || finding.scriptRaised) return false;
-    return isOnAModuleTheScriptSettled(finding, judged, settledFiles) || namesAPlaceTheScriptSettled(finding, judged, settledPlaceKeys);
-  };
-  return { kept: findings.filter(finding => !isSettled(finding)), folded: findings.filter(isSettled) };
+    if (!judged || judged.judgeType === SCRIPT_JUDGE_TYPE || finding.scriptRaised) { kept.push(finding); continue; }
+    if (isOnAModuleTheScriptSettled(finding, judged, settledFiles) || namesAPlaceTheScriptSettled(finding, judged, settledPlaceKeys)) { folded.push(finding); continue; }
+    const overrideMarks = findTheOverrideOfItsGround(finding, judged, overrideMarksByPlaceKeyMap);
+    if (overrideMarks) leftOutByTheProject.push({ ...finding, ...overrideMarks });
+    else kept.push(finding);
+  }
+  return { kept, folded, leftOutByTheProject };
 }

@@ -85,6 +85,7 @@ export class MergeStep {
     this.droppedWithNoCodeUnderReview = judgeFindingsSplitByTheirCodeUnderReview.withNoCodeUnderReview;
     const keptAndFoldedJudgeFindings = splitJudgeFindingsTheScriptSettled(judgeFindingsSplitByTheirCodeUnderReview.kept, codeUnderReview);
     this.foldedIntoTheScript = keptAndFoldedJudgeFindings.folded;
+    this.leftOutByTheProject = [...this.preparedRun.scriptFindingsTheProjectOverrides, ...keptAndFoldedJudgeFindings.leftOutByTheProject];
     const keptAndFoldedSetFindings = splitSetFindingsFoldedIntoAUse(keptAndFoldedJudgeFindings.kept, codeUnderReview);
     this.foldedIntoAUse = keptAndFoldedSetFindings.folded;
     const placedFindings = placeTheFindingsByTheirCodeUnderReview(keptAndFoldedSetFindings.kept, codeUnderReview, this.preparedRun.changedLinesOfTheMark);
@@ -106,7 +107,7 @@ export class MergeStep {
     this.coveredPaths = numberCoveredPathsAfter(findTheLastPossibleFindingNumber(this.groups), covered.kept.map(possibleFinding => this.repairTheAbstractionPlace(possibleFinding)));
     this.items = buildDraftItems(this.findGroupsToVerify(), this.sliceLines, this.preparedRun.changedLinesOfTheMark);
     this.verifyHandOff = new VerifyHandOff(this.runFolder, { groups: this.groups, items: this.items, coveredPaths: this.coveredPaths, everyCodeUnderReview: codeUnderReview, calledCodeUnderReview: new CalledCodeUnderReview(this.preparedRun.reviewedAbstractions, codeUnderReview) });
-    this.sweep = buildSweep(this.preparedRun.prepared.codeUnderReview || [], this.possibleFindingSource.judgeReturn.listNotRunChecks(), this.possibleFindings);
+    this.sweep = buildSweep(this.preparedRun.prepared.codeUnderReview || [], this.possibleFindingSource.judgeReturn.listNotRunChecks(), [...this.possibleFindings, ...this.leftOutByTheProject]);
     this.ioScreen = this.possibleFindingSource.judgeReturn.readIoScreen();
     this.ioScreenOutcome = new IoScreenResultWriter(this.runFolder, this.preparedRun, this.ioScreen, this.ruleCache);
     return this;
@@ -147,6 +148,7 @@ export class MergeStep {
       dropped: this.dropped.length,
       ...(this.droppedWithNoCodeUnderReview.length ? { droppedWithNoCodeUnderReview: this.droppedWithNoCodeUnderReview.length } : {}),
       ...(this.returnsFilesTakenUnchecked ? { returnsFilesTakenUnchecked: this.returnsFilesTakenUnchecked } : {}),
+      ...(this.leftOutByTheProject.length ? { leftOutByTheProject: this.leftOutByTheProject.length } : {}),
       refiled: this.refiled.length,
       filedUnderAnotherCheck: this.filedUnderAnotherCheck.length,
       linesNotInTheCode: countLinesNotInTheCode(this.possibleFindings),
@@ -179,6 +181,7 @@ export class MergeStep {
       refiled: this.refiled,
       ...(this.foldedIntoTheScript.length ? { foldedIntoTheScript: this.foldedIntoTheScript } : {}),
       ...(this.foldedIntoAUse.length ? { foldedIntoAUse: this.foldedIntoAUse } : {}),
+      ...(this.leftOutByTheProject.length ? { leftOutByTheProject: this.leftOutByTheProject } : {}),
       filedUnderAnotherCheck: this.filedUnderAnotherCheck,
       repaired: this.repaired,
       groups: this.groups,
