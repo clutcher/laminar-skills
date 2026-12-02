@@ -16,7 +16,7 @@ Claude Code loads a file of `.claude/rules/` when it reads or writes a file that
 
 - Frontmatter: only `paths:`, a list of glob patterns, each in quotes. Leave the frontmatter out where the file holds no `paths:`.
 - A title line, then a `Contents:` line that lists every section with its number and its title.
-- 1 section for each rule, headed `## <n>. <title>`, numbered from 1. The body states the rule in positive form, as what to write, and then its reason in 1 or 2 sentences. A rule that has limits ends with 1 bullet that starts with `- Limits:`.
+- 1 section for each rule, headed `## <n>. <title>`, numbered from 1. The body states the rule in positive form, as what to write, and then its reason in 1 or 2 sentences. A rule that bans 1 act and has no 1 right shape, such as a ban on a secret in a log, stays a ban, with its reason. A rule that has limits ends with 1 bullet that starts with `- Limits:`.
 - Add a new rule at the end of its file, with the next number. Do not number the sections again, because a finding names a rule by its number.
 - Keep each file short, 100 lines or fewer, and state each rule once. Where 2 files would hold 1 rule, keep it in 1 file and give that file the `paths:` of both.
 
