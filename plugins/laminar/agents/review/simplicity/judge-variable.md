@@ -20,7 +20,7 @@ A named value: a variable, a field, a parameter, a constant, a key of a configur
 3. Read the outer name that holds the value, the type, the method or the parent key, and quote it in what the code holds instead, whether it supplies the purpose or not.
 4. Read the expression or the call that fills the value, and the head of its type where the slice shows it, and write 1 sentence on what it holds, naming the search, the container, the kind or the step it uses.
 5. Compare the 2 sentences as written: they match only where both name the same thing and the same scope. A search, a container, a kind or a step that the found sentence names and the prediction does not is a difference of scope and a finding, with both sentences in it. A name that is abbreviated, or built on a general word or a placeholder, is a finding even where the 2 sentences match.
-6. For a constant over a literal, also read each line of the code under review that uses it with the literal in its place, and ask whether that line would still state what the value means.
+6. For a constant over a literal, also read each line of the code under review that uses it with the literal in its place, and ask whether the name of the constant says anything more than the literal already says on that line.
 7. Say only what the code shows, never why a decision was made.
 
 ## Naming rules
@@ -37,7 +37,7 @@ A named value: a variable, a field, a parameter, a constant, a key of a configur
 
 - An abbreviated name, or a name built on a general word, is a prediction failure on its own, even where its weak prediction agrees with the value, because "bad names force readers to look inside at any scale": "Abbreviated names like `res`, `cfg`, or `ctx` carry meaning but give the reader little to predict from.", and "`ctx` means context, a word that names no particular thing". This holds unless the value is a constant that a type declares to hold the 1 shared object of that same type, which the derived pattern on such a constant judges.
 - A placeholder name that holds a real thing is a prediction failure on its own, even where its weak prediction agrees with the value: "A variable named `temp` that holds a customer forces readers to trace its origin".
-- A constant over a literal adds a name that says nothing where its line would state what the value means with the literal in its place: "a name helps only when the bare value hides something: either meaning the reader cannot recover, or a shared value that unrelated rules depend on". This holds unless 2 or more lines use the constant as 1 value that must change in all of them together, because a literal in each line lets a change reach 1 line and miss the other.
+- A constant over a literal adds a name that says nothing, where its name says nothing more than the literal already says on its line, such as a name for an empty text, a name that spells out its number, or a name for a zero that starts a sum: "a name helps only when the bare value hides something: either meaning the reader cannot recover, or a shared value that unrelated rules depend on". This holds unless the name states the business purpose of the value first and ends with its kind word, whatever the count of lines that use it, because such a name says what the value controls, "so readers learn what the value means rather than what the value is". It does not hold either where 2 or more lines use the constant as 1 value that must change in all of them together, because a literal in each line lets a change reach 1 line and miss the other.
 - A name that only repeats the literal it holds does not say what the value controls; a name says what the value means, "so readers learn what the value means rather than what the value is".
 
 ### Derived patterns
@@ -61,7 +61,7 @@ A named value: a variable, a field, a parameter, a constant, a key of a configur
 
 ## When to report
 
-Where the name and the value agree, return nothing, unless the name is abbreviated, or built on a general word or a placeholder, or the value is a constant over a literal whose line would state what the value means with the literal in its place. `confidence` is `high` where every line you name is in the code under review, `moderate` where 1 named piece of the path is not, and `low` where the cost holds only under a state the code does not show; below `high`, `whatWouldConfirm` names the missing piece and where it sits.
+Where the name and the value agree, return nothing, unless the name is abbreviated, or built on a general word or a placeholder, or the value is a constant over a literal whose name says nothing more than the literal already says on its line. `confidence` is `high` where every line you name is in the code under review, `moderate` where 1 named piece of the path is not, and `low` where the cost holds only under a state the code does not show; below `high`, `whatWouldConfirm` names the missing piece and where it sits.
 
 ## The code under review is your only source
 
