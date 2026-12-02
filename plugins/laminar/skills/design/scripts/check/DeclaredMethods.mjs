@@ -111,7 +111,7 @@ export const readDeclaredPublicMethodNames = (text, file, className) => {
 // A head with no block declares a method with no body only in an interface or with the word abstract; elsewhere it can be a native method, an overload signature or a script head whose brace stands on the next line.
 const isBodilessHead = (methodHead, head, declaration) => head.blockText === null && (declaration.kindWord === JAVA_INTERFACE || methodHead.words.includes("abstract"));
 
-// Each method a Java, JavaScript or TypeScript file declares for 1 class at its own depth, with whether its declaration has no body and the text of its body, the methods of its nested types left out; null where the file is in another language or declares no such class.
+// Each method a Java, JavaScript or TypeScript file declares for 1 class at its own depth, with whether its declaration has no body, the text of its head and the text of its body, the methods of its nested types left out; null where the file is in another language or declares no such class.
 export const listDeclaredMethods = (text, file, className) => {
   const language = readMemberLanguage(file);
   if (!language) return null;
@@ -121,6 +121,6 @@ export const listDeclaredMethods = (text, file, className) => {
   return listTopLevelHeads(readMethodBodyText(declaration, language), language === MEMBER_LANGUAGES.SCRIPT).flatMap(head => {
     const methodHead = readMethodHead(head.text);
     if (!methodHead) return [];
-    return [{ name: methodHead.name, isBodiless: isBodilessHead(methodHead, head, declaration), bodyText: head.blockText || "" }];
+    return [{ name: methodHead.name, isBodiless: isBodilessHead(methodHead, head, declaration), headText: head.text, bodyText: head.blockText || "" }];
   });
 };

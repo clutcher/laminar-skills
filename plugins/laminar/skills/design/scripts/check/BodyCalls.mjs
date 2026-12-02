@@ -272,6 +272,17 @@ const isTheSignatureLine = (line, method) => {
   return prefix.trim() !== "" || holdsAType || DECLARATION_MARK.test(rest);
 };
 
+// The names of the parameters that the head of a declared method gives in their order, read where the head names the method before its parameter list; null where it does not.
+export const listParameterNamesOfTheHead = (headText, methodName) => {
+  const nameMatch = new RegExp(`(^|[^\\w$.])${escapeForRegExp(methodName)}\\s*\\(`).exec(headText);
+  if (!nameMatch) return null;
+
+  const openAt = nameMatch.index + nameMatch[0].length - 1;
+  const closeAt = findEndOfTheParameterList(headText, openAt);
+  if (closeAt < 0) return null;
+  return splitAtTopLevelCommas(headText.slice(openAt + 1, closeAt)).map(parameterText => parameterText.trim()).filter(Boolean).map(readDeclaredParameterName);
+};
+
 // A body may start with the signature line of its own method, as the shape model allows, and that line declares the parameters and calls nothing.
 const dropTheSignatureLine = method => {
   const lines = method.body.split("\n");

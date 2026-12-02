@@ -160,7 +160,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findIoBodyTextDefects(model),
     ...findRenamesWithoutFindingDefects(model, { shapeRuns: shapeReviews, roundModels, reviewText, decidedList }),
     ...findNameOfRenamedClassDefects(model, planModels, currentTree),
-    ...findPartialRenameDefects(model, zoneOrder, roundModels),
+    ...findPartialRenameDefects(model, zoneOrder, roundModels, currentTree),
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findClassLeftWithoutCallerDefects(model, currentTree) : []),
