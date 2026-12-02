@@ -168,8 +168,6 @@ const buildRelatingWordFindingTexts = ({ abstraction, place }) => {
 
 const TEST_NAME_FORM_WORDS_PATTERN = /\bshould\s+(?:form|pattern|prefix)|[`"']should\b|\bshould<|\b(?:no|without)\s+(?:the\s+)?(?:word\s+)?should\b/;
 
-const SINGLE_LETTER_FORM_WORDS_PATTERN = /\b(?:single|one)[-\s]letter|abbreviat/;
-
 const buildTheRelatingWordFormWords = relatingWord => `\\brelat(?:es|ing)\\b|\\bpreposition|[\`"']${relatingWord}[\`"']`;
 
 const SCRIPT_SETTLED_SECTIONS = Object.freeze({
@@ -192,14 +190,12 @@ const ABSTRACTION_KINDS = Object.freeze([
     listPlaces: testNameWithNoShould => [testNameWithNoShould.place],
     buildFindingTexts: testNameWithNoShould => buildTestNameFindingTexts(testNameWithNoShould),
   },
+  // A single letter of a declared value is an abbreviated name of the book, not a form of a narrower rule, so no project convention overrides it.
   {
     section: SCRIPT_SETTLED_SECTIONS.SINGLE_LETTER_NAME,
     track: TRACKS.SIMPLICITY,
     check: CHECKS_BY_ID_MAP.S2,
     standsInFor: JUDGE_TYPE_BY_SCALE_MAP[Scale.VARIABLE.name],
-    narrowRule: "code-style naming.md §2",
-    judgeFilesTheFormItself: true,
-    readTheFormWords: () => SINGLE_LETTER_FORM_WORDS_PATTERN.source,
     listSettled: abstraction => [findTheSingleLetterName(abstraction)].filter(Boolean).map(place => ({ abstraction, place })),
     listPlaces: singleLetterName => [singleLetterName.place],
     buildFindingTexts: singleLetterName => buildSingleLetterFindingTexts(singleLetterName),
