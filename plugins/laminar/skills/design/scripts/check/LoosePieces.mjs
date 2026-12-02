@@ -74,18 +74,36 @@ const listOtherPartsOfTheFolder = (model, currentTree, folder, wholeClass) => {
     .sort();
 };
 
-const describeTheBoundaryFolder = (theClass, wholeClass, folder) => (BOUNDARY_FOLDER_NAMES.has(folder.split("/").pop())
+const isABoundaryFolder = folder => BOUNDARY_FOLDER_NAMES.has(folder.split("/").pop());
+
+const describeTheBoundaryFolder = (theClass, wholeClass, folder) => (isABoundaryFolder(folder)
   ? `; in an api or spi folder every interface stays at the root and never gets a subfolder of its own, and the request, result and failure types of the interfaces stand in the 1 place that the project conventions choose among the 4 places of code-style modules.md section 3, where ${theClass.name} stands nested in ${wholeClass.name} or in a subfolder named for ${wholeClass.name}`
   : "");
 
-const describeTheLoosePiece = (theClass, wholeClass, folder, otherParts) => `${theClass.name} holds a piece of the data of ${wholeClass.name}, the only type of the model that holds it in a field, and it stands loose beside ${wholeClass.name} in ${folder}, which also holds ${otherParts.join(", ")}; a type that holds a piece of the data of 1 other type goes with that type (code-style modules.md section 3): nest ${theClass.name} in ${wholeClass.name}, or put ${wholeClass.name} and ${theClass.name} into a subfolder named for ${wholeClass.name}${describeTheBoundaryFolder(theClass, wholeClass, folder)}`;
+// The kinds that do work, such as a service, a client or a mapper; a folder that holds 1 of them beside data types meets the split by kind of code-style modules.md section 3.
+const KINDS_OF_WORK = new Set([REPRESENTS.WORK, REPRESENTS.SUPPORT, REPRESENTS.TRANSLATOR]);
+
+// An api or spi folder keeps its interfaces at its root, so only another folder is split by kind first.
+const listClassesOfWorkInTheFolder = (model, folder) => (isABoundaryFolder(folder)
+  ? []
+  : model.classes
+    .filter(otherClass => model.findOutermostClass(otherClass) === otherClass && KINDS_OF_WORK.has(otherClass.represents))
+    .filter(otherClass => isAText(otherClass.file) && readFolderOfTheFile(otherClass.file) === folder && !isATestFileOfTheModel(model, otherClass.file))
+    .map(otherClass => otherClass.name)
+    .sort());
+
+const describeThePlaceOfThePiece = (theClass, wholeClass, folder, classesOfWork) => (classesOfWork.length
+  ? `${folder} also holds the classes of work ${classesOfWork.join(", ")}, so split ${folder} by kind first, with its data types in a subfolder named for what they are, such as model, and its classes of work in another, such as services, and then put ${theClass.name} with ${wholeClass.name} inside the folder of its kind`
+  : `nest ${theClass.name} in ${wholeClass.name}, or put ${wholeClass.name} and ${theClass.name} into a subfolder named for ${wholeClass.name}${describeTheBoundaryFolder(theClass, wholeClass, folder)}`);
+
+const describeTheLoosePiece = (theClass, wholeClass, folder, otherParts, classesOfWork) => `${theClass.name} holds a piece of the data of ${wholeClass.name}, the only type of the model that holds it in a field, and it stands loose beside ${wholeClass.name} in ${folder}, which also holds ${otherParts.join(", ")}; a type that holds a piece of the data of 1 other type goes with that type (code-style modules.md section 3): ${describeThePlaceOfThePiece(theClass, wholeClass, folder, classesOfWork)}`;
 
 // A moved type can have another whole in a file of the current tree that the model leaves out, so only a reason that names such a whole as Type#field closes its case.
 const namesAnotherWhole = (theClass, wholeClass, reason) => [...String(reason || "").matchAll(TYPE_AND_FIELD)]
   .some(([, typeName]) => typeName !== theClass.name && typeName !== wholeClass.name);
 
 const createTheLoosePieceDefect = (model, theClass, wholeClass, folder, otherParts) => {
-  const sentence = describeTheLoosePiece(theClass, wholeClass, folder, otherParts);
+  const sentence = describeTheLoosePiece(theClass, wholeClass, folder, otherParts, listClassesOfWorkInTheFolder(model, folder));
   if (model.getKindOfClass(theClass) === KINDS.CREATED) return createDefect(DEFECT_CODES.PIECE_LOOSE_BESIDE_ITS_TYPE, model.getClassPath(theClass), sentence);
 
   return {
