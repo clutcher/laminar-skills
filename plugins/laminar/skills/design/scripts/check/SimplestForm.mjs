@@ -566,12 +566,24 @@ const readTheGuardOfAChange = (body, step, collections, presenceSteps) => {
   return readPreconditionCallsAsIfs(guard);
 };
 
-// A change of a collection under a rule that reads the elements keeps a state of the whole, such as a limit on how many elements of 1 kind it holds, which no element holds; a plain change, or a change behind a presence or distinctness test only, is no rule.
+// A presence test of the collection whose branch throws or raises, after the readings of a guard, as in if (shelves.contains(shelf)) throw or if !shelfOfNameMap.contains(name): raise.
+const createPresenceRefusalPattern = collection => new RegExp(`\\bif\\s*\\(?\\s*!?\\s*(?:this\\.|self\\.)?${escapeForAPattern(collection.name)}\\.(?:contains|containsKey)\\([^()]*\\)\\s*\\)?\\s*:?\\s*\\{?\\s*(?:throw|raise)\\b`);
+
+// A change that the domain object refuses where the element is there, or where it is not, keeps a rule of the object of its own, such as a wishlist that takes each product once.
+const refusesTheChangeByPresence = (theClass, method, constructionMethods, collections, presenceSteps) => [method, ...listPrivateStepsOfTheMethod(theClass, method, constructionMethods)]
+  .filter(step => isAText(step.body))
+  .some(step => {
+    const guard = readTheGuardOfAChange(removeTheHead(step, step.body), step, collections, presenceSteps);
+    return collections.some(collection => createPresenceRefusalPattern(collection).test(guard));
+  });
+
+// A change of a collection under a rule that reads the elements keeps a state of the whole, such as a limit on how many elements of 1 kind it holds, which no element holds, and so does a change that the object refuses by a presence test; a plain change, or a change behind a presence or distinctness test that refuses nothing, is no rule.
 const guardsAChangeOfACollection = (theClass, method, constructionMethods, collections) => {
   if (!changesACollection(theClass, method, constructionMethods, collections)) return false;
 
   const presenceSteps = listPresenceSteps(theClass, method, constructionMethods, collections);
-  return holdsARuleInTheMethodOrItsSteps(theClass, method, constructionMethods, (body, step) => readTheGuardOfAChange(body, step, collections, presenceSteps));
+  return refusesTheChangeByPresence(theClass, method, constructionMethods, collections, presenceSteps)
+    || holdsARuleInTheMethodOrItsSteps(theClass, method, constructionMethods, (body, step) => readTheGuardOfAChange(body, step, collections, presenceSteps));
 };
 
 // A public method keeps the type where it answers a value that no element holds and computes it, in its body or a private step it names, or where it changes a collection under a rule.

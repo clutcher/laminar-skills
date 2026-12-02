@@ -1,4 +1,4 @@
-import { DOES, isATestFileOfTheModel, readList } from "../model/DesignModel.mjs";
+import { DOES, isATestFileOfTheModel, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 
 const DOMAIN_ZONE = "domain";
@@ -19,6 +19,9 @@ const TRANSLATING_FOLDER_NAMES = new Set(["in", "out", "web", "config"]);
 // The folders that wrap 1 module: app, in and out stand inside the module folder of the backend layout, and src inside the module folder of a build.
 const MODULE_INNER_FOLDER_NAMES = new Set(["app", "in", "out", "src"]);
 
+// The folder of the types that a module exposes to other modules, as the modular monolith of the book names it beside internal.
+const EXPOSED_FOLDER_NAME = "exposed";
+
 const MINIMUM_FIELD_COUNT = 3;
 
 const REPEATED_SHARE = 0.8;
@@ -38,6 +41,29 @@ const isAFailureType = theClass => FAILURE_TYPE_NAME.test(String(theClass.name |
 const standsInTheDomain = theClass => {
   if (theClass.zone !== undefined) return theClass.zone === DOMAIN_ZONE;
   return !readFolderNames(theClass).some(folderName => TRANSLATING_FOLDER_NAMES.has(folderName));
+};
+
+const listReferredTypeTexts = theClass => [
+  ...readList(theClass.fields).map(field => field.type),
+  ...readList(theClass.methods).flatMap(method => [method.returns, ...readList(method.parameters).map(parameter => parameter.type)]),
+];
+
+// The classes that a class names by a field type, a parameter or return type, or a call.
+const listReferredClasses = (model, theClass) => [
+  ...listReferredTypeTexts(theClass).flatMap(readTypeNames).map(typeName => model.findClassOfTheType(typeName, theClass)),
+  ...readList(theClass.methods).flatMap(method => readList(method.calls)).map(called => model.findClass(called)),
+].filter(Boolean);
+
+// A type that a module boundary declares, in an exposed folder or read by a class of another module, stands for the hidden domain object at that boundary, so it is no copy.
+const listTypesOfAModuleBoundary = model => {
+  const boundaryTypes = new Set(model.classes.filter(theClass => readFolderNames(theClass).includes(EXPOSED_FOLDER_NAME)));
+  for (const user of model.classes) {
+    const userModule = readModuleOfTheClass(user);
+    for (const referredClass of listReferredClasses(model, user)) {
+      if (readModuleOfTheClass(referredClass) !== userModule) boundaryTypes.add(referredClass);
+    }
+  }
+  return boundaryTypes;
 };
 
 const isADomainObject = (model, theClass) => standsInTheDomain(theClass)
@@ -76,16 +102,16 @@ const repeatsTheFieldsOf = (ownNames, otherNames) => {
   return repeatedCount / ownNames.length >= REPEATED_SHARE && repeatedCount / otherNames.length >= REPEATED_SHARE;
 };
 
-const mayCopyADomainObject = (model, theClass) => model.isChangedClass(theClass) && isADomainObject(model, theClass);
+const mayCopyADomainObject = (model, theClass, boundaryTypes) => model.isChangedClass(theClass) && isADomainObject(model, theClass) && !boundaryTypes.has(theClass);
 
-const findCopiedDomainObject = (model, theClass) => {
+const findCopiedDomainObject = (model, theClass, boundaryTypes) => {
   const ownNames = listInstanceFieldNames(theClass);
   const theModule = readModuleOfTheClass(theClass);
   for (const other of model.classes) {
-    if (other === theClass || !isADomainObject(model, other)) continue;
+    if (other === theClass || !isADomainObject(model, other) || boundaryTypes.has(other)) continue;
     if (readModuleOfTheClass(other) !== theModule || areRelatedByTheirDesign(theClass, other)) continue;
     // A pair of 2 changed types is reported once, on the type that the model lists later.
-    if (mayCopyADomainObject(model, other) && model.classes.indexOf(other) > model.classes.indexOf(theClass)) continue;
+    if (mayCopyADomainObject(model, other, boundaryTypes) && model.classes.indexOf(other) > model.classes.indexOf(theClass)) continue;
     if (repeatsTheFieldsOf(ownNames, listInstanceFieldNames(other))) return other;
   }
   return null;
@@ -101,13 +127,14 @@ const createCopyDefect = (model, theClass, copiedObject) => {
   );
 };
 
-// A changed domain object whose instance fields and those of another domain object of the same module each repeat 4 in 5 or more of the other, both with 3 or more, may copy that type. It is a recheck case, because only the business tells whether the 2 are 1 thing of the domain or 2 things that hold the same values today.
+// A changed domain object whose instance fields and those of another domain object of the same module each repeat 4 in 5 or more of the other, both with 3 or more, may copy that type, unless 1 of the 2 is a type of a module boundary. It is a recheck case, because only the business tells whether the 2 are 1 thing of the domain or 2 things that hold the same values today.
 export const findDomainObjectCopyDefects = model => {
+  const boundaryTypes = listTypesOfAModuleBoundary(model);
   const defects = [];
   for (const theClass of model.classes) {
-    if (!mayCopyADomainObject(model, theClass)) continue;
+    if (!mayCopyADomainObject(model, theClass, boundaryTypes)) continue;
 
-    const copiedObject = findCopiedDomainObject(model, theClass);
+    const copiedObject = findCopiedDomainObject(model, theClass, boundaryTypes);
     if (copiedObject) defects.push(createCopyDefect(model, theClass, copiedObject));
   }
   return defects;

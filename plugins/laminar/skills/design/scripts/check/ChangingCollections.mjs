@@ -3,6 +3,11 @@ import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 
 const DOMAIN_ZONE = "domain";
 
+const DOMAIN_OBJECT = "domain object";
+
+// A refusal of a change: an if whose branch throws or raises, or a call of Kotlin, Guava or Spring that fails where its test is false, such as require(test) or checkArgument(test).
+const REFUSAL = /\bif\b[\s\S]*\b(?:throw|raise)\b|\b(?:require|check|checkArgument|checkState|Assert\.isTrue)\s*[({]/;
+
 // An interface, an enum and a record hold no field that a method changes, so a class of any other kind word may hold a changing collection.
 const KIND_WORD_WITHOUT_CHANGING_FIELDS = /\b(?:interface|enum|record)\b/;
 
@@ -54,14 +59,20 @@ const isAComputingClassOfTheDomain = (model, theClass) => model.isChangedClass(t
   && !KIND_WORD_WITHOUT_CHANGING_FIELDS.test(String(theClass.kindWord || ""))
   && (theClass.does === undefined || theClass.does === DOES.COMPUTES);
 
-const findChangingMethod = (theClass, field) => {
+const listChangingMethods = (theClass, field) => {
   const fieldPattern = readFieldPattern(field);
   const changingCall = new RegExp(String.raw`${fieldPattern}\s*\.\s*(?:${CHANGING_METHOD_NAMES})\s*\(`);
   const keyedWrite = new RegExp(String.raw`${fieldPattern}\s*\[[^\]]+\]\s*=(?!=)`);
   return listMethodsWithABody(theClass)
     .filter(method => !isAConstructor(theClass, method))
-    .find(method => changingCall.test(method.body) || keyedWrite.test(method.body)) || null;
+    .filter(method => changingCall.test(method.body) || keyedWrite.test(method.body));
 };
+
+const findChangingMethod = (theClass, field) => listChangingMethods(theClass, field)[0] || null;
+
+// A domain object whose method refuses a change of the collection by a rule protects a state that the business changes, so its collection is no state that a call has seen.
+const refusesAChangeOfTheField = (theClass, field) => theClass.represents === DOMAIN_OBJECT
+  && listChangingMethods(theClass, field).some(method => REFUSAL.test(method.body));
 
 const findEmptyCreatingMethod = (theClass, field) => {
   const emptyCreation = new RegExp(String.raw`${readFieldPattern(field)}\s*=\s*${EMPTY_COLLECTION}`);
@@ -81,7 +92,7 @@ const describeTheChange = (theClass, field) => {
 
 const findChangingCollectionDefect = (model, theClass) => {
   for (const field of readList(theClass.fields)) {
-    if (CONSTANT_NAME.test(String(field.name || "")) || !isACollection(field)) continue;
+    if (CONSTANT_NAME.test(String(field.name || "")) || !isACollection(field) || refusesAChangeOfTheField(theClass, field)) continue;
 
     const change = describeTheChange(theClass, field);
     if (change) {
@@ -95,7 +106,7 @@ const findChangingCollectionDefect = (model, theClass) => {
   return null;
 };
 
-// A created, moved or modified class of the domain zone that computes and holds a collection whose content the model shows changing keeps state between calls, so the same inputs may give other outputs. It is a recheck case, because the model gives no final or immutable mark on a field, and a collection filled once may still be read as a value.
+// A created, moved or modified class of the domain zone that computes and holds a collection whose content the model shows changing keeps state between calls, so the same inputs may give other outputs, unless it is a domain object that refuses a change of that collection by a rule. It is a recheck case, because the model gives no final or immutable mark on a field, and a collection filled once may still be read as a value.
 export const findChangingCollectionDefects = model => model.classes
   .filter(theClass => isAComputingClassOfTheDomain(model, theClass))
   .map(theClass => findChangingCollectionDefect(model, theClass))

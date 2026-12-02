@@ -354,13 +354,17 @@ const listDecidingPrivateParts = (model, theClass) => readList(theClass.methods)
   .filter(method => method.visibility === PRIVATE_VISIBILITY && method.static === true && !isMarkedUnchanged(method) && isAText(method.body) && holdsABranch(method.body, theClass.file))
   .map(method => model.getMethodDisplayName(theClass, method));
 
-// A unit test of a coordinator that keeps a deciding private part tests that part through substitutes, so only a move of the part into a class that computes, or the removal of the test, fixes it; every other unit test of a coordinator is a recheck case.
+// A unit test of a coordinator that keeps 2 or more deciding private parts tests them through substitutes, and the parts are a group that a class that computes can hold, so only a move of the parts into such a class, or the removal of the test, fixes it. 1 deciding part is a recheck case that a reason closes, because a class is extracted only once a second member joins the part. Every other unit test of a coordinator is a recheck case.
 const checkUnitTestOfACoordinator = (check, unitTest, path) => {
   const theClass = check.model.findClass(unitTest.class);
   if (!theClass || theClass.does !== DOES.COORDINATES) return;
 
   const decidingPartNames = listDecidingPrivateParts(check.model, theClass);
-  if (decidingPartNames.length) {
+  if (decidingPartNames.length === 1) {
+    check.defects.push(createRecheckDefect(DEFECT_CODES.COORDINATOR_KEEPS_A_TESTED_DECISION, `${path}.class`, `${unitTest.class} coordinates and has a unit test of its own, and its private static part ${decidingPartNames[0]} branches on its inputs alone, so it decides, and the test reaches it only through a substitute for each part the class calls; move the part into a class that computes and give that class the unit test, or remove the unit test, or answer where the part is a step of the whole that the class name describes, because a class of 1 member waits for a second member`));
+    return;
+  }
+  if (decidingPartNames.length > 1) {
     check.addDefect(DEFECT_CODES.COORDINATOR_KEEPS_A_TESTED_DECISION, `${path}.class`, `${unitTest.class} coordinates and has a unit test of its own, and its private static parts ${decidingPartNames.join(", ")} branch on their inputs alone, so they decide, and the test reaches them only through a substitute for each part the class calls; move each such part into a class that computes and give that class the unit test, or remove the unit test`);
     return;
   }

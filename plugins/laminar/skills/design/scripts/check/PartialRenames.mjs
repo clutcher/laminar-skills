@@ -290,7 +290,7 @@ const listNamesThatGiveTheValue = (model, rename, flows, isInTheModule) => {
   return [...parameterNames, ...argumentNames];
 };
 
-const describeThePartialRename = (rename, otherName, keptWords) => `${rename.displayName} renames ${rename.oldName}, and ${otherName.name}, ${otherName.role}, still holds ${keptWords.join(", ")} of the old name in the same module; a reader who meets 2 names for 1 value builds no model that holds both, so rename ${otherName.name} with it, or answer in 1 line why it names another value`;
+const describeThePartialRename = (rename, otherName, keptWords) => `${rename.displayName} renames ${rename.oldName}, and ${otherName.name}, ${otherName.role}, still holds ${keptWords.join(", ")} of the old name in the same module; a reader who meets 2 names for 1 value builds no model that holds both, so rename ${otherName.name} with it, or keep the old name ${rename.oldName} in ${rename.displayName}, or answer in 1 line why it names another value`;
 
 const listKeptWords = (rename, name) => (rename.isABodyName ? listKeptWordsOfABodyName(rename, name) : listKeptReplacedWords(name, rename.replacedWords));
 
