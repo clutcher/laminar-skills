@@ -129,6 +129,7 @@ export const DEFECT_CODES = Object.freeze({
   METHOD_WIDER_THAN_ITS_CALLERS: "method-wider-than-its-callers",
   METHOD_ORDER_BREAKS_CODE_STYLE: "method-order-breaks-code-style",
   NULLABLE_MARK_DROPPED: "nullable-mark-dropped",
+  SHOWN_BY_THE_CODE_UNPROVEN: "shown-by-the-code-unproven",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });

@@ -287,11 +287,14 @@ const writeQuestionSection = questions => {
 // An answer of a committed group is no stop of a writer, so its reason cell names the group that finished.
 const writeStopReason = stop => (isAnAnswerOfACommittedGroup(stop) ? `${stop.reason}, answer of committed group ${stop.group}` : stop.reason);
 
+// A stop that the designer answers by keeping the model names the rule of code-style that keeps the form after what the stop says.
+const writeStopSays = stop => (isAText(stop.keptBy) ? `${stop.says}; kept by ${stop.keptBy}` : stop.says);
+
 const writeStopSection = stops => {
   const lines = ["## Stops", ""];
   if (!stops.length) return [...lines, "None."];
   lines.push("| Plan | Reason | At | Says |", "|---|---|---|---|");
-  for (const stop of stops) lines.push(`| ${stop.plan ?? stop.round} | ${escapeTableCell(writeStopReason(stop))} | ${writeCode(escapeTableCell(stop.at))} | ${escapeTableCell(stop.says)} |`);
+  for (const stop of stops) lines.push(`| ${stop.plan ?? stop.round} | ${escapeTableCell(writeStopReason(stop))} | ${writeCode(escapeTableCell(stop.at))} | ${escapeTableCell(writeStopSays(stop))} |`);
   return lines;
 };
 
@@ -300,12 +303,20 @@ const describeFindingItem = finding => {
   return Number.isFinite(finding.run) ? `shape run ${finding.run}, item ${finding.number}${check}` : `${finding.number}${check}`;
 };
 
+const writeShownByEvidence = evidence => (isAText(evidence.question) ? `question ${writeCode(evidence.question)}` : `${writeCode(evidence.member)} in ${writeCode(evidence.file)}`);
+
+// The evidence of the code that answers a finding left as shown by the code, after its says, so the reader can check the answer.
+const writeShownByEvidenceList = finding => {
+  const evidenceList = readList(finding.shownBy);
+  return evidenceList.length ? `; shown by ${evidenceList.map(writeShownByEvidence).join(", ")}` : "";
+};
+
 const writeFindingLine = finding => {
   const item = describeFindingItem(finding);
   if (isAText(finding.closedBy)) return `- ${item}: closed by ${writeCode(finding.closedBy)}`;
   if (isAText(finding.doesNotClose)) return `- ${item}: not closed by the changes tried: ${finding.doesNotClose}${holdsADecidedReason(finding) ? `; left, ${finding.reason}, decided by ${finding.decidedBy}: ${finding.says}` : ""}`;
   if (isAText(finding.decidedBy)) return `- ${item}: left, ${finding.reason}, decided by ${finding.decidedBy}: ${finding.says}`;
-  return `- ${item}: left, ${finding.reason}: ${finding.says}`;
+  return `- ${item}: left, ${finding.reason}: ${finding.says}${writeShownByEvidenceList(finding)}`;
 };
 
 const writeFindingSection = (findings, findingsToConsider) => {

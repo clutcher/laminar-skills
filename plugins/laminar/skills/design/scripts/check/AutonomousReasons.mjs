@@ -2,8 +2,8 @@ import { isAText, readList } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createDefect } from "./DesignDefect.mjs";
 import { readNamedReviewItems } from "./ReviewItems.mjs";
 
-// The 2 reason classes that a script checks, so autonomous mode may take them without a user.
-const AUTONOMOUS_REASONS = new Set(["outside the change", "project convention"]);
+// The 3 reason classes that a script checks, so autonomous mode may take them without a user.
+const AUTONOMOUS_REASONS = new Set(["outside the change", "shown by the code", "project convention"]);
 
 const QUESTION_TO_THE_AUTHOR = "question to the author";
 

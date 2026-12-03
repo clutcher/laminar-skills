@@ -41,6 +41,7 @@ import { findStoredNameDefects } from "./StoredNames.mjs";
 import { findPartialRenameDefects } from "./PartialRenames.mjs";
 import { findPassedOnCallDefects } from "./PassedOnCalls.mjs";
 import { findFindingsDefects } from "./FindingsCheck.mjs";
+import { findShownByTheCodeDefects } from "./ShownByTheCode.mjs";
 import { findRenamesWithoutFindingDefects } from "./RenamesWithoutFinding.mjs";
 import { findReferencesReadDefects } from "./ReferencesRead.mjs";
 import { findRegistryNameDefects } from "./RegistryNames.mjs";
@@ -139,6 +140,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...completeness.defects,
     ...findTestFileBehaviorDefects(model),
     ...findFindingsDefects(model, reviewText, shapeReviews, baseTree, ceiling),
+    ...findShownByTheCodeDefects(model, currentTree),
     ...findTriedNameDefects(model, shapeReviews, roundModels),
     ...findSimplestFormDefects(model),
     ...findPassedOnCallDefects(model),

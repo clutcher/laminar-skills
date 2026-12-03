@@ -16,7 +16,7 @@ export const ANSWER_GIVERS = Object.freeze({ USER: "user", DEFAULT: "default", D
 
 export const OVERRIDE_KINDS = Object.freeze({ OVERRIDE: "override", CONTRADICTION: "contradiction", PROPOSED: "proposed" });
 
-export const FINDING_REASONS = Object.freeze(["outside the change", "question to the author", "project convention", "exempt by the book", "fix apart"]);
+export const FINDING_REASONS = Object.freeze(["outside the change", "shown by the code", "question to the author", "project convention", "exempt by the book", "fix apart"]);
 
 export const STOP_REASONS = Object.freeze(["input-nothing-provides", "signature-the-stack-cannot-carry", "test-that-cannot-reach-its-branch", "behavior-the-design-did-not-decide", "migration-order-cannot-build", "fix-changes-the-model", "model-breaks-code-style", "stopped-without-a-reason", "build-failed", "tests-failed"]);
 
@@ -93,8 +93,8 @@ const DECISIONS_FORM = createObjectOf({
     options: createListOf(createObjectOf({ name: TEXT, shape: TEXT, code: TEXT })),
     answer: createObjectOf({ option: TEXT, by: createTextOf(Object.values(ANSWER_GIVERS)), says: TEXT }),
   })),
-  stops: createListOf(createObjectOf({ reason: createTextOf(STOP_REASONS), at: TEXT, says: TEXT, plan: NUMBER, group: NUMBER, round: NUMBER, committed: TRUE_OR_FALSE })),
-  findings: createListOf(createObjectOf({ run: NUMBER, number: NUMBER, check: TEXT, closedBy: TEXT, reason: TEXT, says: TEXT, decidedBy: TEXT, openAfterCeiling: TEXT, doesNotClose: TEXT })),
+  stops: createListOf(createObjectOf({ reason: createTextOf(STOP_REASONS), at: TEXT, says: TEXT, plan: NUMBER, group: NUMBER, round: NUMBER, committed: TRUE_OR_FALSE, keptBy: TEXT })),
+  findings: createListOf(createObjectOf({ run: NUMBER, number: NUMBER, check: TEXT, closedBy: TEXT, reason: TEXT, says: TEXT, decidedBy: TEXT, openAfterCeiling: TEXT, doesNotClose: TEXT, shownBy: createListOf(createObjectOf({ file: TEXT, member: TEXT, question: TEXT_WITH_NO_SPACE })) })),
   existingDefects: createListOf(createObjectOf({ class: TEXT, member: TEXT, defect: TEXT, fix: TEXT, notFixed: TEXT, group: NUMBER })),
   scriptCases: createListOf(createObjectOf({ code: TEXT, name: TEXT, text: TEXT, reason: TEXT, businessRules: TEXTS })),
   referencesRead: TEXTS,
