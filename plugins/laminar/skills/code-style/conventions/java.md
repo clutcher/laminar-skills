@@ -48,7 +48,7 @@ Write a text of several lines as a text block. Where code runs several tasks at 
 
 ## 9. A class of static functions
 
-A class that holds only static functions is final and has a private constructor. Name it with its subject before the word Utils, such as PriceUtils, and let it hold only functions about that subject. Never use the word Utils alone, and never name the class for a thing it does not hold (naming, section 8). This rule of the skill is narrower than the book.
+A class that holds only static functions is final and has a private constructor. Name it with its subject before the word Utils, such as PriceUtils, and let it hold only functions about that subject (naming, section 8). A validator of a domain object, like CartValidator, has instance methods (classes, section 2). This rule of the skill is narrower than the book.
 
 - Book (*The Encapsulation Principle*, *How Naming Makes Boundaries Work*): "a class named `Helper` that handles validation, formatting, and persistence forces readers to examine every method"
 
