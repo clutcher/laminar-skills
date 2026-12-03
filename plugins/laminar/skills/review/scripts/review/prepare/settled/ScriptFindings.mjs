@@ -190,7 +190,7 @@ const ABSTRACTION_KINDS = Object.freeze([
     listPlaces: testNameWithNoShould => [testNameWithNoShould.place],
     buildFindingTexts: testNameWithNoShould => buildTestNameFindingTexts(testNameWithNoShould),
   },
-  // A single letter of a declared value is an abbreviated name of the book, not a form of a narrower rule, so no project convention overrides it.
+  // A single letter of a local, a field or a parameter of a method is an abbreviated name of the book, not a form of a narrower rule, so no project convention overrides it. The rule for a parameter of a function passed to a call is narrower (code-style naming.md §2), and the prepare lists no such parameter as a named value, so this form never reaches one.
   {
     section: SCRIPT_SETTLED_SECTIONS.SINGLE_LETTER_NAME,
     track: TRACKS.SIMPLICITY,
