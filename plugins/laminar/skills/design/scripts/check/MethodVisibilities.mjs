@@ -41,11 +41,14 @@ const usesTheMethod = (model, theClass, method, user, userClass) => (readList(us
   || readList(user.calls).some(called => model.normalizeName(called) === model.getMethodDisplayName(theClass, method))
   || (isAText(user.body) && callsTheMethod(user.body, userClass.file, method.name));
 
-// The classes whose methods the model gives as users of the method, by uses, calls or a body; an owner of decisions.owners counts each of its callers.
+// A class of a test file is no user that keeps a method wide, because a need to test a private method means the logic needs its own class (code-style tests.md, section 11).
+const isAProductionClass = theClass => !isAText(theClass.file) || !isATestFile(theClass.file);
+
+// The production classes whose methods the model gives as users of the method, by uses, calls or a body; an owner of decisions.owners counts each of its callers.
 const listClassesOfTheUsers = (model, theClass, method) => {
   const displayName = model.getMethodDisplayName(theClass, method);
   const userClasses = new Set();
-  for (const userClass of model.classes) {
+  for (const userClass of model.classes.filter(isAProductionClass)) {
     for (const user of readList(userClass.methods)) {
       if (user !== method && usesTheMethod(model, theClass, method, user, userClass)) userClasses.add(userClass);
     }
@@ -53,7 +56,7 @@ const listClassesOfTheUsers = (model, theClass, method) => {
   for (const owner of readList(model.decisions.owners).filter(other => model.normalizeName(other.owner) === displayName)) {
     for (const caller of readList(owner.callers)) {
       const callerClass = model.findClass(caller);
-      if (callerClass) userClasses.add(callerClass);
+      if (callerClass && isAProductionClass(callerClass)) userClasses.add(callerClass);
     }
   }
   return [...userClasses];
@@ -87,15 +90,15 @@ const isAClassToRead = (model, theClass, currentTree) => isAText(theClass.file)
   && theClass.kindWord !== ANNOTATION_KIND_WORD
   && (model.getKindOfClass(theClass) === KINDS.CREATED || (currentTree !== null && model.isChangedClass(theClass)));
 
-// A file of the current tree other than the file of the class that calls a method of that name may call this method, so the check leaves the method alone.
+// A production file of the current tree other than the file of the class that calls a method of that name may call this method, so the check leaves the method alone; a call in a test file keeps no method wide.
 const isCalledInAnotherFile = (model, theClass, methodName, currentTree) => {
   if (currentTree === null) return false;
 
   const filesOfTheClass = new Set([theClass.file, readTreeFileOfTheClass(model, theClass)]);
-  return currentTree.listFilesThatHoldEveryWord([methodName]).some(file => !filesOfTheClass.has(file) && currentTree.holdsACallOf(file, methodName));
+  return currentTree.listFilesThatHoldEveryWord([methodName]).some(file => !filesOfTheClass.has(file) && !isATestFile(file) && currentTree.holdsACallOf(file, methodName));
 };
 
-const describeTheMethod = (model, theClass, method) => `${model.getMethodDisplayName(theClass, method)} is ${method.visibility}, and every user that the model gives it is a method of ${model.getClassDisplayName(theClass)}; make it private, by code-style SKILL.md, section 5: "Expose only what callers need", or answer under scriptCases with the caller outside the class that needs it, such as a test or a framework`;
+const describeTheMethod = (model, theClass, method) => `${model.getMethodDisplayName(theClass, method)} is ${method.visibility}, and every user that the model gives it is a method of ${model.getClassDisplayName(theClass)}; make it private, by code-style SKILL.md, section 5: "Expose only what callers need", or answer under scriptCases with the caller outside the class that needs it, such as a framework; where only a test needs it, move its logic into a class of its own, by code-style tests.md, section 11`;
 
 // A method wider than private whose every user in the model is a method of its own class shows its callers a part they never call, so the check reports it as a recheck case; a method with no user in the model, an override, an entry and a constructor are left alone.
 export const findMethodWiderThanItsCallersDefects = (model, currentTree = null) => {
