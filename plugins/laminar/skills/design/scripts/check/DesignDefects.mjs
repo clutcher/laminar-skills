@@ -18,6 +18,7 @@ import { findDecidedVisibilityDefects, findSharedMemberDefects } from "./Decided
 import { findNameOfThePath } from "./DefectNames.mjs";
 import { findEventListenerDefects } from "./EventListeners.mjs";
 import { findIoBodyTextDefects } from "./IoBodyTexts.mjs";
+import { findKeptTestOfReplacedFailureDefects } from "./KeptTestsOfReplacedFailures.mjs";
 import { findLoosePieceDefects } from "./LoosePieces.mjs";
 import { findNameOfRenamedClassDefects } from "./NamesOfRenamedClasses.mjs";
 import { findExitListResult } from "./ExitList.mjs";
@@ -26,7 +27,10 @@ import { findExitReachDefects } from "./ExitReach.mjs";
 import { findAbsentResult, findExitFailureResult, findFailureHandlingDefects } from "./FailureHandling.mjs";
 import { findFieldListResult } from "./FieldListCheck.mjs";
 import { findMethodListResult } from "./MethodListCheck.mjs";
+import { findMethodOrderDefects } from "./MethodOrder.mjs";
+import { findMethodWiderThanItsCallersDefects } from "./MethodVisibilities.mjs";
 import { findNameFindingOnKeptNameDefects } from "./NameFindingsOnKeptNames.mjs";
+import { findNullableMarkDroppedDefects } from "./NullableMarks.mjs";
 import { findOpenQuestionDefects } from "./OpenQuestions.mjs";
 import { listMigrationSteps } from "../migration/MigrationSteps.mjs";
 import { findGroupOrderDefects } from "../migration/GroupOrder.mjs";
@@ -55,7 +59,7 @@ import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
   ? `current tree: read from ${currentTree.describe()}`
-  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
+  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the kept tests of a removed failure, the order of the methods of a modified Java class, the nullable marks of the methods of a modified Java class, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
 
 const describeResponseTypes = libraryTypeNames => (libraryTypeNames.length
   ? `response types: library type, not checked: ${libraryTypeNames.join(", ")}`
@@ -165,10 +169,14 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findClassLeftWithoutCallerDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
+    ...(currentTree ? findKeptTestOfReplacedFailureDefects(model, currentTree) : []),
     ...findCreatedClassWithoutTestDefects(model),
     ...findNameFindingOnKeptNameDefects(model, findingEntries),
     ...findDecidedVisibilityDefects(model, decidedList),
     ...findSharedMemberDefects(model, currentTree),
+    ...findMethodWiderThanItsCallersDefects(model, currentTree),
+    ...findMethodOrderDefects(model, currentTree),
+    ...(currentTree ? findNullableMarkDroppedDefects(model, currentTree) : []),
     ...findConventionOverrideDefects(model, currentTree),
     ...(fieldList ? fieldList.defects : []),
     ...(methodList ? methodList.defects : []),

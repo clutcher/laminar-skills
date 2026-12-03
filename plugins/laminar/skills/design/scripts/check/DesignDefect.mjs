@@ -125,6 +125,10 @@ export const DEFECT_CODES = Object.freeze({
   DECIDED_VISIBILITY_NOT_IN_MODEL: "decided-visibility-not-in-model",
   SHARED_MEMBER_WITHOUT_VISIBILITY: "shared-member-without-visibility",
   CLASS_LEFT_WITHOUT_CALLER: "class-left-without-caller",
+  KEPT_TEST_OF_REPLACED_FAILURE: "kept-test-of-replaced-failure",
+  METHOD_WIDER_THAN_ITS_CALLERS: "method-wider-than-its-callers",
+  METHOD_ORDER_BREAKS_CODE_STYLE: "method-order-breaks-code-style",
+  NULLABLE_MARK_DROPPED: "nullable-mark-dropped",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });
