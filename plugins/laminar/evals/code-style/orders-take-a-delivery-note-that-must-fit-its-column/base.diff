@@ -1,0 +1,100 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Orders of a small shop
++
++Java 21, no framework. The orders are stored in the table `orders` with the columns `store_code VARCHAR(20)`, `order_number VARCHAR(40)`, `total DECIMAL(12,2)` and `placed_at TIMESTAMP`. The database refuses a NUL character in a text column. `OrderRepository` is implemented by the storage module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++import com.example.shop.order.model.Order;
++
++public interface OrderRepository {
++
++    void save(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/OrderService.java b/src/main/java/com/example/shop/order/OrderService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderService.java
+@@ -0,0 +1,23 @@
++package com.example.shop.order;
++
++import com.example.shop.order.model.Order;
++import com.example.shop.order.model.OrderId;
++import java.math.BigDecimal;
++import java.time.Clock;
++
++public class OrderService {
++
++    private final OrderRepository orderRepository;
++    private final Clock clock;
++
++    public OrderService(OrderRepository orderRepository, Clock clock) {
++        this.orderRepository = orderRepository;
++        this.clock = clock;
++    }
++
++    public Order placeOrder(String storeCode, String orderNumber, BigDecimal total) {
++        Order order = new Order(new OrderId(storeCode, orderNumber), total, clock.instant());
++        orderRepository.save(order);
++        return order;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/model/Order.java b/src/main/java/com/example/shop/order/model/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/model/Order.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order.model;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Order(OrderId id, BigDecimal total, Instant placedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/model/OrderId.java b/src/main/java/com/example/shop/order/model/OrderId.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/model/OrderId.java
+@@ -0,0 +1,21 @@
++package com.example.shop.order.model;
++
++public record OrderId(String storeCode, String orderNumber) {
++
++    private static final int STORE_CODE_COLUMN_LENGTH = 20;
++    private static final int ORDER_NUMBER_COLUMN_LENGTH = 40;
++
++    public OrderId {
++        refuseUnstorableText("store code", storeCode, STORE_CODE_COLUMN_LENGTH);
++        refuseUnstorableText("order number", orderNumber, ORDER_NUMBER_COLUMN_LENGTH);
++    }
++
++    private static void refuseUnstorableText(String part, String text, int columnLength) {
++        if (text.indexOf('\0') >= 0) {
++            throw new OrderRefusedException(part + " holds a NUL character");
++        }
++        if (text.length() > columnLength) {
++            throw new OrderRefusedException(part + " is longer than " + columnLength + " characters");
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/model/OrderRefusedException.java b/src/main/java/com/example/shop/order/model/OrderRefusedException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/model/OrderRefusedException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.model;
++
++public class OrderRefusedException extends RuntimeException {
++
++    public OrderRefusedException(String reason) {
++        super(reason);
++    }
++}
