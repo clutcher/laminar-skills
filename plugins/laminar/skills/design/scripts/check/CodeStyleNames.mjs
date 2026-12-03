@@ -198,7 +198,7 @@ const listStaticFunctionsNameDefects = (model, theClass, currentTree) => {
   if (nameState === NAME_STATES.KEPT) return [];
 
   const namePath = `${model.getClassPath(theClass)}.name`;
-  const sentence = `${theClass.name} holds only static functions and its name does not end in ${STATIC_FUNCTIONS_WORD}; name it with its subject before the word ${STATIC_FUNCTIONS_WORD}, such as PriceUtils, by code-style ${RULE_IDS.STATIC_FUNCTIONS_NAME}`;
+  const sentence = `${theClass.name} holds only static functions and its name does not end in ${STATIC_FUNCTIONS_WORD}; name it with its subject before the word ${STATIC_FUNCTIONS_WORD}, such as PriceUtils, or, where it validates a domain object, give it instance methods, by code-style ${RULE_IDS.STATIC_FUNCTIONS_NAME}`;
   if (nameState === NAME_STATES.UNKNOWN) return [createRecheckDefect(DEFECT_CODES.NAME_BREAKS_CODE_STYLE, namePath, `${sentence}; the name may stand in the current code, which the check did not read`)];
   return [createDefect(DEFECT_CODES.NAME_BREAKS_CODE_STYLE, namePath, sentence)];
 };
