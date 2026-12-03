@@ -19,7 +19,7 @@ const COPIED_LINES_OF_A_COPY = 2;
 // The tokens before a name that make it a call or a value, never the declaration of a method.
 const CALLING_TOKENS = new Set([".", "?.", "new", "=", "return", "@"]);
 
-const isABraceLanguage = file => BRACE_LANGUAGE_EXTENSIONS.has(path.extname(String(file || "")));
+export const isABraceLanguage = file => BRACE_LANGUAGE_EXTENSIONS.has(path.extname(String(file || "")));
 
 const findTheClose = (tokens, openAt) => {
   const open = tokens[openAt].text;
@@ -36,7 +36,7 @@ const findTheClose = (tokens, openAt) => {
 };
 
 // The tokens of the body of the class of that name, or of the whole file where it declares no such class, such as a file of functions.
-const readClassTokens = (tokens, className) => {
+export const readClassTokens = (tokens, className) => {
   const simpleName = className.split(".").pop();
   const declarationAt = tokens.findIndex((token, at) => token.kind === TOKEN_KINDS.NAME && TYPE_WORDS.has(token.text) && isTheName(tokens[at + 1], simpleName));
   if (declarationAt < 0) return tokens;
@@ -75,21 +75,37 @@ const readBodyTokensAfter = (tokens, parametersEnd) => {
   return [];
 };
 
-// The bodies of each method of that name that the class declares at its own depth, so an overload of the name counts as the same unchanged method.
-const listDeclaredBodyTokens = (classTokens, methodName) => {
-  const bodies = [];
+// A name at the depth of the class body declares a method where a parenthesis follows it and no call, value or type word stands before it; a type word before it, as in record Line(...), declares a nested type.
+const isADeclaredMethodNameAt = (tokens, at, methodName) => (methodName === null
+  ? tokens[at].kind === TOKEN_KINDS.NAME && isAMethodDeclarationAt(tokens, at, tokens[at].text) && !TYPE_WORDS.has(tokens[at - 1]?.text)
+  : isAMethodDeclarationAt(tokens, at, methodName));
+
+// Each method of that name, or of every name where none is given, that the class declares at its own depth, with the tokens of its head before the name, such as its annotations and its return type, of its parameters and of its body, so an overload of the name counts as the same method.
+export const listDeclaredMethodTokens = (classTokens, methodName = null) => {
+  const declarations = [];
   let depth = 0;
+  let memberStart = 0;
   for (let at = 0; at < classTokens.length; at += 1) {
     if (isTheMark(classTokens[at], "{")) depth += 1;
-    else if (isTheMark(classTokens[at], "}")) depth -= 1;
-    else if (depth === 0 && isAMethodDeclarationAt(classTokens, at, methodName)) {
+    else if (isTheMark(classTokens[at], "}")) {
+      depth -= 1;
+      if (depth === 0) memberStart = at + 1;
+    } else if (depth === 0 && isTheMark(classTokens[at], ";")) memberStart = at + 1;
+    else if (depth === 0 && isADeclaredMethodNameAt(classTokens, at, methodName)) {
       const parametersEnd = findTheClose(classTokens, at + 1);
-      bodies.push(readBodyTokensAfter(classTokens, parametersEnd));
+      declarations.push({
+        name: classTokens[at].text,
+        headTokens: classTokens.slice(memberStart, at),
+        parameterTokens: classTokens.slice(at + 2, parametersEnd),
+        bodyTokens: readBodyTokensAfter(classTokens, parametersEnd),
+      });
       at = parametersEnd;
     }
   }
-  return bodies;
+  return declarations;
 };
+
+const listDeclaredBodyTokens = (classTokens, methodName) => listDeclaredMethodTokens(classTokens, methodName).map(declaration => declaration.bodyTokens);
 
 const isADecisionLine = lineTokens => lineTokens.filter(token => !GROUPING_MARKS.has(token.text)).length >= DECISION_TOKENS_OF_A_LINE;
 

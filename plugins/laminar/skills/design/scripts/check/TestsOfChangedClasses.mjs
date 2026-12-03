@@ -9,7 +9,7 @@ import { isAJoinedReturnAt } from "./RepeatedConditions.mjs";
 const NESTED_TYPE_MARK = ".";
 
 // The name a file declares by convention: its base name up to the first dot, so OrderService.test.ts gives OrderService.
-const readStemOfTheFile = file => path.posix.basename(file).split(".")[0];
+export const readStemOfTheFile = file => path.posix.basename(file).split(".")[0];
 
 // A test file names the class it tests first, then a capital word such as Test, Tests or IT; a file named like that class tests it only where a word such as test or spec follows a dot.
 const isAStemOfTheTestedClass = (stem, file, testedName) => {
@@ -30,7 +30,7 @@ const countSharedFolders = (firstFile, secondFile) => {
 };
 
 // The production files of each class name, of the current tree and of the classes the model adds, outside every test file.
-const buildFilesOfNameMap = (model, currentTree) => {
+export const buildFilesOfNameMap = (model, currentTree) => {
   const filesOfNameMap = new Map();
   const addTheFile = (name, file) => filesOfNameMap.set(name, [...new Set([...(filesOfNameMap.get(name) || []), file])]);
   for (const file of currentTree.listSourceFiles()) {
@@ -43,7 +43,7 @@ const buildFilesOfNameMap = (model, currentTree) => {
 };
 
 // The class a test file tests is the longest class name that starts its stem; of 2 files of that name, the one that shares the most folders with the test file.
-const findTestedFileOfTheTest = (testFile, filesOfNameMap) => {
+export const findTestedFileOfTheTest = (testFile, filesOfNameMap) => {
   const stem = readStemOfTheFile(testFile);
   const testedName = [...filesOfNameMap.keys()]
     .filter(name => isAStemOfTheTestedClass(stem, testFile, name))
