@@ -77,6 +77,7 @@ export const readDecidedReviewFile = filePath => {
     plan: Number.isFinite(given.plan) ? given.plan : null,
     baseCommit: isAText(given.baseCommit) ? given.baseCommit.trim() : "",
     decisions: given.decided.map(createDecision),
+    judgedUnchanged: Array.isArray(given.judgedUnchanged) ? given.judgedUnchanged : [],
     overrides: Array.isArray(given.overrides) ? given.overrides : [],
   };
 };

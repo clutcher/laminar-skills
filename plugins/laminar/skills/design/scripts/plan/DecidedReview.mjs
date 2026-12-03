@@ -366,8 +366,10 @@ const readTheLinesFingerprintsOfTheObject = (object, readLinesFingerprints) => (
 
 const READS_NO_LINES_FINGERPRINTS = () => null;
 
-// The decided review file of 1 shape run of the plan in progress: per key, by check, scale and planned display name as the render matches a result, the latest object of the shape runs before it decides, so where the designer closed or left a key again in a later shape run, that later object wins, and a key whose latest object asks for a change of the tree gets no decision.
-export const buildShapeRunDecidedReview = ({ model, run, readShapeRun, readLinesFingerprints = READS_NO_LINES_FINGERPRINTS }) => {
+const NO_COMMITS = Object.freeze({ baseCommit: "", planCommit: "" });
+
+// The decided review file of 1 shape run of the plan in progress: per key, by check, scale and planned display name as the render matches a result, the latest object of the shape runs before it decides, so where the designer closed or left a key again in a later shape run, that later object wins, and a key whose latest object asks for a change of the tree gets no decision. It names the commits of the plan, so the paths command of the next shape run tells whether that run belongs to the same plan, and the code judged unchanged, which the render moves to the items to consider.
+export const buildShapeRunDecidedReview = ({ model, run, readShapeRun, readLinesFingerprints = READS_NO_LINES_FINGERPRINTS, commits = NO_COMMITS, judgedUnchanged = [] }) => {
   const latestDecisionOfKeyMap = new Map();
   for (const object of listObjectsOfTheShapeRunsBefore(model, run)) {
     const decided = { ...object, plan: null, source: formatShapeRunSource(object.run, object.number) };
@@ -379,9 +381,10 @@ export const buildShapeRunDecidedReview = ({ model, run, readShapeRun, readLines
   }
   return {
     plan: null,
-    baseCommit: "",
-    planCommit: "",
+    baseCommit: commits.baseCommit,
+    planCommit: commits.planCommit,
     decided: [...latestDecisionOfKeyMap.values()].filter(({ object }) => isADecidingObject(object)).map(({ decision }) => decision),
+    judgedUnchanged,
     overrides: [],
     answeredQuestions: [],
     existingDefects: [],

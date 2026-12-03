@@ -8,7 +8,7 @@ export const NO_PATHS = "none";
 
 const PATHS_SEPARATOR = ",";
 
-// A created or moved file or folder adds a file that no shape run judged, and its parent folder gains a child, so the run judges the whole change.
+// A created or moved file or folder adds a path that no shape run judged, and its parent folder gains a child.
 const KINDS_THAT_ADD_A_PATH = new Set([KINDS.CREATED, KINDS.MOVED]);
 
 // The migration group of a class or a child is written in pass 2 and changes no shape, so it never makes a file changed.
@@ -37,10 +37,12 @@ const readFileStatesOfTheModel = model => {
 
 const readFolderKindsOfTheModel = model => new Map(readList(model.folders).map(folder => [getFolderPath(folder), folder.kind || KINDS.MODIFIED]));
 
+// The old path of a moved file or folder, whose folder loses a child; a created file with an old path was split from that file, which stays.
+const readOldPathOfAMove = state => (state.kind === KINDS.MOVED ? state.oldPath : "");
+
 class ChangedPaths {
   constructor() {
     this.paths = new Set();
-    this.wholeReasons = [];
   }
 
   addFile(file) {
@@ -51,8 +53,15 @@ class ChangedPaths {
     this.paths.add(readFolderOfTheFile(childPath));
   }
 
-  requireTheWholeChange(reason) {
-    this.wholeReasons.push(reason);
+  addFolderOfTheOldPath(oldPath) {
+    if (isAText(oldPath)) this.addFolderThatGainedOrLostAChild(oldPath);
+  }
+
+  // A created or moved file or folder is judged whole with its parent folder, which gains a child, and a moved one with the folder of its old path, which loses one.
+  addAddedPath(addedPath, oldPathOfAMove) {
+    this.addFile(addedPath);
+    this.addFolderThatGainedOrLostAChild(addedPath);
+    this.addFolderOfTheOldPath(oldPathOfAMove);
   }
 }
 
@@ -61,7 +70,7 @@ const compareTheFolders = (folderKindsBefore, folderKindsNow, changedPaths) => {
     const kindBefore = folderKindsBefore.get(folder);
     if (kindBefore === kind) continue;
 
-    if (KINDS_THAT_ADD_A_PATH.has(kind)) changedPaths.requireTheWholeChange(`folder ${folder} is ${kind}`);
+    if (KINDS_THAT_ADD_A_PATH.has(kind)) changedPaths.addAddedPath(folder, "");
     else if (kind === KINDS.REMOVED || kindBefore === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(folder);
   }
   for (const [folder, kindBefore] of folderKindsBefore) {
@@ -70,20 +79,17 @@ const compareTheFolders = (folderKindsBefore, folderKindsNow, changedPaths) => {
 };
 
 const compareTheFileOfBothModels = (file, stateBefore, stateNow, changedPaths) => {
-  if (stateBefore.kind !== stateNow.kind) {
-    if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) {
-      changedPaths.requireTheWholeChange(`file ${file} became ${stateNow.kind}`);
-      return;
-    }
-    if (stateNow.kind === KINDS.REMOVED || stateBefore.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(file);
-    if (stateNow.kind !== KINDS.REMOVED) changedPaths.addFile(file);
+  if (stateBefore.kind === stateNow.kind && stateBefore.oldPath === stateNow.oldPath) {
+    if (stateBefore.removedClasses !== stateNow.removedClasses || stateBefore.classes !== stateNow.classes) changedPaths.addFile(file);
     return;
   }
-  if (stateBefore.oldPath !== stateNow.oldPath) {
-    changedPaths.requireTheWholeChange(`file ${file} takes another old path`);
+  changedPaths.addFolderOfTheOldPath(readOldPathOfAMove(stateBefore));
+  if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) {
+    changedPaths.addAddedPath(file, readOldPathOfAMove(stateNow));
     return;
   }
-  if (stateBefore.removedClasses !== stateNow.removedClasses || stateBefore.classes !== stateNow.classes) changedPaths.addFile(file);
+  if (stateNow.kind === KINDS.REMOVED || stateBefore.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(file);
+  if (stateNow.kind !== KINDS.REMOVED) changedPaths.addFile(file);
 };
 
 const compareTheFiles = (fileStatesBefore, fileStatesNow, changedPaths) => {
@@ -93,12 +99,15 @@ const compareTheFiles = (fileStatesBefore, fileStatesNow, changedPaths) => {
       compareTheFileOfBothModels(file, stateBefore, stateNow, changedPaths);
       continue;
     }
-    if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) changedPaths.requireTheWholeChange(`file ${file} is ${stateNow.kind}`);
+    if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) changedPaths.addAddedPath(file, readOldPathOfAMove(stateNow));
     else if (stateNow.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(file);
     else changedPaths.addFile(file);
   }
   for (const [file, stateBefore] of fileStatesBefore) {
-    if (!fileStatesNow.has(file) && KINDS_THAT_ADD_A_PATH.has(stateBefore.kind)) changedPaths.addFolderThatGainedOrLostAChild(file);
+    if (fileStatesNow.has(file) || !KINDS_THAT_ADD_A_PATH.has(stateBefore.kind)) continue;
+
+    changedPaths.addFolderThatGainedOrLostAChild(file);
+    changedPaths.addFolderOfTheOldPath(readOldPathOfAMove(stateBefore));
   }
 };
 
@@ -167,27 +176,21 @@ const isUnderAnotherPath = (given, paths) => paths.some(other => other !== given
 const dropThePathsUnderAFolder = paths => paths.filter(given => !isUnderAnotherPath(given, paths)).sort();
 
 /**
- * The paths that a shape run after the first judges: the files that the round changed between the model of the last shape run and the model now, the files that call a member the round renamed, split or removed, the folders that gained or lost a child, and the files of the open items of the last shape run.
- * A round that creates or moves a file or a folder, which also covers a split into a new file, judges the whole change.
+ * The paths that a shape run after the first of its plan judges: the files that the round changed between the model of the last shape run and the model now, each created or moved file or folder with its parent folder, the files that call a member the round renamed, split or removed, the folders that gained or lost a child, and the files of the open items of the last shape run.
  * @param {{ modelBefore: object, modelNow: object, openItemFiles: string[], readRepositoryFile: (file: string) => string | null }} given
- * @returns {{ whole: boolean, wholeReasons: string[], paths: string[] }}
+ * @returns {string[]} the paths, sorted, with no path under a folder of the list
  */
 export const listShapeRunPaths = ({ modelBefore, modelNow, openItemFiles, readRepositoryFile }) => {
   const changedPaths = new ChangedPaths();
   const fileStatesNow = readFileStatesOfTheModel(modelNow);
   compareTheFolders(readFolderKindsOfTheModel(modelBefore), readFolderKindsOfTheModel(modelNow), changedPaths);
   compareTheFiles(readFileStatesOfTheModel(modelBefore), fileStatesNow, changedPaths);
-  if (changedPaths.wholeReasons.length) return { whole: true, wholeReasons: changedPaths.wholeReasons, paths: [] };
-
   addTheCallers({ modelBefore, modelNow, fileStatesNow, readRepositoryFile, changedPaths });
   for (const file of openItemFiles.filter(isAText)) changedPaths.addFile(file);
-  return { whole: false, wholeReasons: [], paths: dropThePathsUnderAFolder([...changedPaths.paths]) };
+  return dropThePathsUnderAFolder([...changedPaths.paths]);
 };
 
-export const formatShapeRunPathsLine = shapeRunPaths => {
-  if (shapeRunPaths.whole) return WHOLE_CHANGE;
-  return shapeRunPaths.paths.length ? shapeRunPaths.paths.join(PATHS_SEPARATOR) : NO_PATHS;
-};
+export const formatShapeRunPathsLine = paths => (paths.length ? paths.join(PATHS_SEPARATOR) : NO_PATHS);
 
 // The mark of an object with a reason class that names no check, so it decides every check of its item.
 const ALL_CHECKS = "*";

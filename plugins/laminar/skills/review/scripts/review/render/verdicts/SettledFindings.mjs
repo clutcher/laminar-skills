@@ -55,6 +55,11 @@ const readDecisionOnAConsideration = verdict => {
 
 export const EXISTING_CODE_QUESTION = "The change did not touch this code. Should it change now, in a later change, or stay as it is?";
 
+export const formatJudgedUnchangedQuestion = run => `Shape run ${run} judged this code as it stands and kept nothing on it. Does the claim hold on the code?`;
+
+// The code under review of a finding, and of each finding that a combine joined into it.
+const listCodeUnderReviewIds = finding => (finding.combined ? finding.combined.findings : [finding]).map(joined => String(joined.codeUnderReviewId));
+
 const chooseTheQuestion = (finding, inChange) => {
   if (isAConsideration(finding)) return String(finding.consider).trim();
   return inChange === false ? EXISTING_CODE_QUESTION : "";
@@ -400,6 +405,28 @@ export class SettledFindings {
     this.considered = this.considered.filter(isUndecided);
     this.items = this.items.map(keepTheUndecidedOfTheItem).filter(Boolean);
     this.considerations = this.considerations.map(keepTheUndecidedOfTheItem).filter(Boolean);
+  }
+
+  // A kept finding of a shape run on code that an earlier whole shape run judged unchanged and kept nothing on is judge variance, so it moves to the items to consider with a question that names that shape run.
+  moveToConsiderTheJudgedUnchanged(judgedUnchanged) {
+    const runOfIdMap = new Map(judgedUnchanged.map(code => [String(code.id), code.run]));
+    const movedOfFindingMap = new Map(this.kept
+      .filter(finding => listCodeUnderReviewIds(finding).every(id => runOfIdMap.has(id)))
+      .map(finding => [finding, { ...finding, consider: formatJudgedUnchangedQuestion(runOfIdMap.get(String(finding.codeUnderReviewId))) }]));
+    if (!movedOfFindingMap.size) return;
+
+    const isStaying = finding => !movedOfFindingMap.has(finding);
+    const movedItems = this.items
+      .map(item => item.findings.filter(finding => !isStaying(finding)).map(finding => movedOfFindingMap.get(finding)))
+      .map((findings, at) => (findings.length ? { ...this.items[at], findings, lead: findings[0] } : null))
+      .filter(Boolean);
+    this.kept = this.kept.filter(isStaying);
+    this.considered = [...this.considered, ...movedOfFindingMap.values()].sort(compareOrder);
+    this.items = this.items.map(item => {
+      const findings = item.findings.filter(isStaying);
+      return findings.length ? { ...item, findings, lead: findings[0] } : null;
+    }).filter(Boolean);
+    this.considerations = [...this.considerations, ...movedItems].sort((left, right) => compareOrder(left.lead, right.lead));
   }
 
   isAtAScaleAskedFor(finding) {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { readOptionsOrExit } from "./command/CommandLine.mjs";
 import { RoundStop, SARIF_FILE, SHAPE_MODEL_FILE, readJsonOrStop, readRunFolder } from "./round/RunFolder.mjs";
 import { WHOLE_CHANGE, formatShapeRunPathsLine, listFilesOfTheOpenItems, listShapeRunPaths } from "./round/ShapeRunPaths.mjs";
+import { DECIDED_REVIEW_FILE, readCommitsOfTheResultsFolder } from "./plan/PlanFolder.mjs";
 
 const USAGE = "usage: node listShapeRunPaths.mjs --run <results>/shape-runs/<n> --model <results>/design-model.json [--repo <repository>]";
 
@@ -33,17 +34,32 @@ const createRepositoryFileReader = repository => file => {
 
 const readTheLastRun = lastRunFolder => readRunFolder(lastRunFolder, !fs.existsSync(path.join(lastRunFolder, SARIF_FILE)));
 
+// The writers of a plan before commit code that a shape run reads from the repository, so the last shape run belongs to the plan now only where its decided review file names the base commit and the plan commit that the results folder names now.
+const isOfThePlanNow = (lastRunFolder, resultsFolder) => {
+  const commitsNow = readCommitsOfTheResultsFolder(resultsFolder);
+  const decidedReviewPath = path.join(lastRunFolder, DECIDED_REVIEW_FILE);
+  if (!commitsNow.planCommit || !fs.existsSync(decidedReviewPath)) return false;
+
+  const lastDecidedReview = readJsonOrStop(decidedReviewPath, "decided review file");
+  return lastDecidedReview.baseCommit === commitsNow.baseCommit && lastDecidedReview.planCommit === commitsNow.planCommit;
+};
+
+// The first shape run of a results folder or of a plan judges the whole change, and so does a shape run after one that saved no shape model.
+const judgesTheWholeChange = (run, lastRunFolder) => run === FIRST_SHAPE_RUN
+  || !fs.existsSync(path.join(lastRunFolder, SHAPE_MODEL_FILE))
+  || !isOfThePlanNow(lastRunFolder, path.dirname(path.dirname(lastRunFolder)));
+
 function printShapeRunPaths() {
   const options = readOptionsOrExit(USAGE, ["run", "model", "repo"], ["run", "model"]);
   const runFolder = path.resolve(options.run);
   const run = readShapeRunNumberOrExit(runFolder);
   const lastRunFolder = path.join(path.dirname(runFolder), String(run - 1));
   const lastShapeModelPath = path.join(lastRunFolder, SHAPE_MODEL_FILE);
-  if (run === FIRST_SHAPE_RUN || !fs.existsSync(lastShapeModelPath)) {
-    console.log(WHOLE_CHANGE);
-    return;
-  }
   try {
+    if (judgesTheWholeChange(run, lastRunFolder)) {
+      console.log(WHOLE_CHANGE);
+      return;
+    }
     const modelNow = readJsonOrStop(path.resolve(options.model), "design model");
     const shapeRunPaths = listShapeRunPaths({
       modelBefore: readJsonOrStop(lastShapeModelPath, "shape model"),

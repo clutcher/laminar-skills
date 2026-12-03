@@ -64,6 +64,9 @@ export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops) => {
   return planCommitBefore === readCommitOfThePlan(getPlanFolder(resultsFolder, plan), PLAN_COMMIT_FILE) && !holdsAWriterTrace && !holdsAStopOfThePlanBefore;
 };
 
+// The base commit and the plan commit that the start command of the plan now wrote into the results folder; "" for a file it did not write.
+export const readCommitsOfTheResultsFolder = resultsFolder => ({ baseCommit: readCommitOfThePlan(resultsFolder, BASE_COMMIT_FILE), planCommit: readCommitOfThePlan(resultsFolder, PLAN_COMMIT_FILE) });
+
 export const writeJson = (filePath, value) => fs.writeFileSync(filePath, `${JSON.stringify(value, null, 2)}\n`);
 
 export const copyFileIfPresent = (fromPath, toFolder) => {

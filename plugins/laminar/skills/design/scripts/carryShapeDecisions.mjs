@@ -2,8 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { readDesignModelOrExit, readOptionsOrExit } from "./command/CommandLine.mjs";
 import { buildShapeRunDecidedReview } from "./plan/DecidedReview.mjs";
-import { DECIDED_REVIEW_FILE, createShapeRunReader, getShapeRunFolder, writeJson } from "./plan/PlanFolder.mjs";
-import { SHAPE_MODEL_FILE } from "./round/RunFolder.mjs";
+import { DECIDED_REVIEW_FILE, createShapeRunReader, getShapeRunFolder, readCommitsOfTheResultsFolder, writeJson } from "./plan/PlanFolder.mjs";
+import { PREPARE_FILE, RoundStop, SHAPE_MODEL_FILE, readJsonOrStop } from "./round/RunFolder.mjs";
+import { listCodeJudgedUnchanged } from "./round/JudgedUnchangedCode.mjs";
+import { readList } from "./model/DesignModel.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
 
 const USAGE = "usage: node carryShapeDecisions.mjs --run <results>/shape-runs/<n>";
@@ -31,6 +33,20 @@ const readTheJudgedModelOrExit = runFolder => {
   return readDesignModelOrExit(shapeModelPath);
 };
 
+const listCodeJudgedUnchangedOrExit = (runFolder, model, run, resultsFolder) => {
+  try {
+    return listCodeJudgedUnchanged({
+      codeUnderReview: readList(readJsonOrStop(path.join(runFolder, PREPARE_FILE), "shape run").codeUnderReview),
+      shapeModel: model,
+      run,
+      readShapeRunFolder: earlierRun => getShapeRunFolder(resultsFolder, earlierRun),
+    });
+  } catch (error) {
+    if (!(error instanceof RoundStop)) throw error;
+    return exitWith(error.message);
+  }
+};
+
 function carryShapeDecisions() {
   const options = readOptionsOrExit(USAGE, ["run"], ["run"]);
   const runFolder = path.resolve(options.run);
@@ -42,10 +58,12 @@ function carryShapeDecisions() {
     run,
     readShapeRun: createShapeRunReader(resultsFolder, "not carried"),
     readLinesFingerprints: earlierRun => LinesFingerprintsOfTheRun.readFrom(getShapeRunFolder(resultsFolder, earlierRun)),
+    commits: readCommitsOfTheResultsFolder(resultsFolder),
+    judgedUnchanged: listCodeJudgedUnchangedOrExit(runFolder, model, run, resultsFolder),
   });
   const decidedReviewPath = path.join(runFolder, DECIDED_REVIEW_FILE);
   writeJson(decidedReviewPath, decidedReview);
-  console.log(`RESULT ${JSON.stringify({ decidedReview: decidedReviewPath, decisions: decidedReview.decided.length })}`);
+  console.log(`RESULT ${JSON.stringify({ decidedReview: decidedReviewPath, decisions: decidedReview.decided.length, judgedUnchanged: decidedReview.judgedUnchanged.length })}`);
 }
 
 carryShapeDecisions();

@@ -42,7 +42,7 @@ const readTheKeyOfTheItem = (item, finding) => {
 const isInTheFolder = (file, folderPath) => file === folderPath || file.startsWith(`${folderPath}/`);
 
 // The class or folder of a shape model that holds the item of the key, as text to compare: at the application and module scales its folder with every folder and class under it, else the class of the key; null where the shape model holds neither.
-const readTheClassOrFolderOfTheItem = (shapeModel, key) => {
+export const readTheClassOrFolderOfTheItem = (shapeModel, key) => {
   if (PLACEMENT_SCALES.has(key.scale)) {
     const foldersAndClasses = [...shapeModel.folders.filter(folder => isInTheFolder(getFolderPath(folder), key.displayName)), ...shapeModel.classes.filter(theClass => isInTheFolder(theClass.file || "", key.displayName))];
     return foldersAndClasses.length ? { description: `the folder ${key.displayName}`, text: JSON.stringify(foldersAndClasses) } : null;
