@@ -15,8 +15,8 @@ import { buildSweep } from "./draft/Sweep.mjs";
 import { buildCoveredPathsDraft, numberCoveredPathsAfter, buildDraftLinesOfCoveredPath } from "./draft/CoveredPath.mjs";
 import { buildDraftReport } from "./draft/DraftReport.mjs";
 import { resolveAbsolutePath } from "../../files/paths.mjs";
-import { readApplicationName, findDeployableFolder, findDeployableRoots } from "../../code/index.mjs";
-import { writeJsonFile } from "../../files/jsonFile.mjs";
+import { CODE_GRAPH_FILE, readApplicationName, findDeployableFolder, findDeployableRoots } from "../../code/index.mjs";
+import { readJsonFileIfPresent, writeJsonFile } from "../../files/jsonFile.mjs";
 import { buildDraftLinesText } from "./draft/DraftLinesText.mjs";
 import { applyTheConfidenceCeilings, listMatchingKeyPlaces } from "./filing/ConfidenceCeilings.mjs";
 import { markTheConsiderations } from "./filing/Considerations.mjs";
@@ -26,6 +26,7 @@ import { IoScreenResultWriter } from "./IoScreenResultWriter.mjs";
 import { splitSetFindingsFoldedIntoAUse } from "./filing/FallbackUseFold.mjs";
 import { VerifyHandOff } from "./verify/VerifyHandOff.mjs";
 import { CalledCodeUnderReview } from "./verify/CalledCodeUnderReview.mjs";
+import { CalledUnchangedBodies } from "./verify/CalledUnchangedBodies.mjs";
 import { findTheReturnsOfAnotherPrepare, isTakenUnchecked, ReturnsOfAnotherPrepareStop } from "./returns/ReturnsOfAnotherPrepare.mjs";
 
 const DRAFT_FILE = "draft.md";
@@ -106,7 +107,7 @@ export class MergeStep {
     this.groups = numberThePossibleFindingsOfTheDraft(applyTheScriptVerdict(marked));
     this.coveredPaths = numberCoveredPathsAfter(findTheLastPossibleFindingNumber(this.groups), covered.kept.map(possibleFinding => this.repairTheAbstractionPlace(possibleFinding)));
     this.items = buildDraftItems(this.findGroupsToVerify(), this.sliceLines, this.preparedRun.changedLinesOfTheMark);
-    this.verifyHandOff = new VerifyHandOff(this.runFolder, { groups: this.groups, items: this.items, coveredPaths: this.coveredPaths, everyCodeUnderReview: codeUnderReview, calledCodeUnderReview: new CalledCodeUnderReview(this.preparedRun.reviewedAbstractions, codeUnderReview) });
+    this.verifyHandOff = new VerifyHandOff(this.runFolder, { groups: this.groups, items: this.items, coveredPaths: this.coveredPaths, everyCodeUnderReview: codeUnderReview, calledCodeUnderReview: new CalledCodeUnderReview(this.preparedRun.reviewedAbstractions, codeUnderReview), calledUnchangedBodies: new CalledUnchangedBodies(this.preparedRun.repository, readJsonFileIfPresent(path.join(this.runFolder, CODE_GRAPH_FILE), {}).abstractions) });
     this.sweep = buildSweep(this.preparedRun.prepared.codeUnderReview || [], this.possibleFindingSource.judgeReturn.listNotRunChecks(), [...this.possibleFindings, ...this.leftOutByTheProject]);
     this.ioScreen = this.possibleFindingSource.judgeReturn.readIoScreen();
     this.ioScreenOutcome = new IoScreenResultWriter(this.runFolder, this.preparedRun, this.ioScreen, this.ruleCache);

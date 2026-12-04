@@ -273,7 +273,7 @@ const listLinesKeptWhenTheBodyIsCut = (bodyLines, textByLineMap) => {
   return [...new Set([bodyLines[0], ...keptLines.flatMap(line => [...findTheOpeningOfTheCondition(line, bodyLines, textOf), line])])];
 };
 
-const selectBodyLinesWithinRoom = (span, textByLineMap) => {
+export const selectBodyLinesWithinRoom = (span, textByLineMap) => {
   const bodyLines = listNumbersWithinSpan(span);
   if (bodyLines.length <= MAX_CALLED_BODY_LINES) return bodyLines;
   const kept = listLinesKeptWhenTheBodyIsCut(bodyLines, textByLineMap).slice(0, MAX_CALLED_BODY_LINES);

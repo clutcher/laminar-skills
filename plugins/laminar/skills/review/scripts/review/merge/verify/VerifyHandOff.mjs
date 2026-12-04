@@ -5,6 +5,7 @@ import { getOrReadAndRemember } from "../../../collections/memos.mjs";
 import { resolveAbsolutePath } from "../../../files/paths.mjs";
 import { buildCodeUnderReviewFile } from "../abstractions/CodeUnderReviewPlaces.mjs";
 import { NO_CALLED_CODE_UNDER_REVIEW } from "./CalledCodeUnderReview.mjs";
+import { NO_CALLED_UNCHANGED_BODIES } from "./CalledUnchangedBodies.mjs";
 import { isReadByTheRefuter, readJudgeTypeOf } from "./RefuterSelection.mjs";
 import { buildCoveredPathFileText, buildRefuteFileText } from "./RefuteFileText.mjs";
 import { buildVerifyFileText } from "./VerifyFileText.mjs";
@@ -27,7 +28,7 @@ const buildCoveredPathTuple = covered => [covered.number, [covered.number]];
 
 const listCodeUnderReviewKeys = (possibleFindings, group, calledCodeUnderReview) => {
   const ownKeys = possibleFindings.map(possibleFinding => ({ id: possibleFinding.codeUnderReviewId, judgeType: readJudgeTypeOf(possibleFinding, group) }));
-  const calledKeys = possibleFindings.flatMap(possibleFinding => calledCodeUnderReview.listCalledAtThePlacesOf(possibleFinding, readJudgeTypeOf(possibleFinding, group)));
+  const calledKeys = possibleFindings.flatMap(possibleFinding => calledCodeUnderReview.listCalledByTheAbstractionOf(possibleFinding, readJudgeTypeOf(possibleFinding, group)));
   return [...new Map([...ownKeys, ...calledKeys].map(key => [`${key.id}|${key.judgeType}`, key])).values()];
 };
 
@@ -38,9 +39,11 @@ const groupChecksByJudgeType = (possibleFindings, group) => possibleFindings.red
 }, {});
 
 export class VerifyHandOff {
-  constructor(runFolder, { groups, items, coveredPaths, everyCodeUnderReview, calledCodeUnderReview = NO_CALLED_CODE_UNDER_REVIEW }) {
+  constructor(runFolder, { groups, items, coveredPaths, everyCodeUnderReview, calledCodeUnderReview = NO_CALLED_CODE_UNDER_REVIEW, calledUnchangedBodies = NO_CALLED_UNCHANGED_BODIES }) {
     this.runFolder = runFolder;
     this.calledCodeUnderReview = calledCodeUnderReview;
+    this.calledUnchangedBodies = calledUnchangedBodies;
+    this.listBodyPlacesOf = possibleFinding => calledCodeUnderReview.listBodyPlacesOf(possibleFinding);
     this.items = items;
     this.coveredPaths = (coveredPaths || []).filter(isNumbered);
     this.groupByIdMap = new Map(groups.map(group => [group.id, group]));
@@ -106,6 +109,7 @@ export class VerifyHandOff {
       rules: this.readRules(judgeType, [possibleFinding.check]),
       verifierReviewConventions: this.readVerifierReviewConventionsOfCheck(possibleFinding.check),
       codeUnderReviewFile: this.readCodeUnderReviewFile({ id: possibleFinding.codeUnderReviewId, judgeType }),
+      calledUnchangedBodyFiles: this.calledUnchangedBodies.listCodeUnderReviewFilesAtThePlacesOf([possibleFinding], this.listBodyPlacesOf),
     });
   }
 
@@ -129,7 +133,7 @@ export class VerifyHandOff {
       item,
       possibleFindings,
       rulesByJudgeType: Object.fromEntries(Object.entries(checksByJudgeType).map(([judgeType, checks]) => [judgeType, this.readRules(judgeType, checks)])),
-      codeUnderReviewFiles: listCodeUnderReviewKeys(possibleFindings, group, this.calledCodeUnderReview).map(key => this.readCodeUnderReviewFile(key)),
+      codeUnderReviewFiles: listCodeUnderReviewKeys(possibleFindings, group, this.calledCodeUnderReview).map(key => this.readCodeUnderReviewFile(key)).concat(this.calledUnchangedBodies.listCodeUnderReviewFilesAtThePlacesOf(possibleFindings, this.listBodyPlacesOf)),
     });
   }
 
