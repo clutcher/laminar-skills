@@ -1,0 +1,92 @@
+diff --git a/resort/package.json b/resort/package.json
+new file mode 100644
+--- /dev/null
++++ b/resort/package.json
+@@ -0,0 +1,12 @@
++{
++  "name": "resort",
++  "version": "1.0.0",
++  "type": "module",
++  "scripts": {
++    "test": "vitest run"
++  },
++  "devDependencies": {
++    "typescript": "5.6.3",
++    "vitest": "2.1.4"
++  }
++}
+diff --git a/resort/src/passes/lift-pass.ts b/resort/src/passes/lift-pass.ts
+new file mode 100644
+--- /dev/null
++++ b/resort/src/passes/lift-pass.ts
+@@ -0,0 +1,5 @@
++export type LiftPass = {
++  passId: string;
++  holderName: string;
++  validUntil: string;
++};
+diff --git a/resort/src/registry/delete-outcomes.ts b/resort/src/registry/delete-outcomes.ts
+new file mode 100644
+--- /dev/null
++++ b/resort/src/registry/delete-outcomes.ts
+@@ -0,0 +1,9 @@
++export enum DeleteOutcome {
++  DELETED = "deleted",
++  REFUSED = "refused",
++  UNSENT = "unsent",
++}
++
++export function readOutcomesInOrder(requestedIds: readonly string[], outcomeByIdMap: ReadonlyMap<string, DeleteOutcome>): DeleteOutcome[] {
++  return requestedIds.map(requestedId => outcomeByIdMap.get(requestedId) ?? DeleteOutcome.UNSENT);
++}
+diff --git a/resort/src/registry/pass-registry-transport.ts b/resort/src/registry/pass-registry-transport.ts
+new file mode 100644
+--- /dev/null
++++ b/resort/src/registry/pass-registry-transport.ts
+@@ -0,0 +1,13 @@
++export type DeleteResult = {
++  passId: string;
++  deleted: boolean;
++};
++
++export type DeleteResponse = {
++  accepted: boolean;
++  results: DeleteResult[];
++};
++
++export interface PassRegistryTransport {
++  sendDelete(requestedIds: readonly string[]): Promise<DeleteResponse>;
++}
+diff --git a/resort/src/registry/pass-registry-client.ts b/resort/src/registry/pass-registry-client.ts
+new file mode 100644
+--- /dev/null
++++ b/resort/src/registry/pass-registry-client.ts
+@@ -0,0 +1,28 @@
++import { DeleteOutcome, readOutcomesInOrder } from "./delete-outcomes";
++import { DeleteResponse, PassRegistryTransport } from "./pass-registry-transport";
++
++const MOST_IDS_PER_REQUEST = 100;
++
++export class PassRegistryClient {
++  constructor(private readonly transport: PassRegistryTransport) {}
++
++  async deletePasses(requestedIds: readonly string[]): Promise<DeleteOutcome[]> {
++    const outcomeByIdMap = new Map<string, DeleteOutcome>();
++    for (let start = 0; start < requestedIds.length; start += MOST_IDS_PER_REQUEST) {
++      const response = await this.transport.sendDelete(requestedIds.slice(start, start + MOST_IDS_PER_REQUEST));
++      if (!response.accepted) {
++        break;
++      }
++
++      this.recordOutcomes(response, outcomeByIdMap);
++    }
++
++    return readOutcomesInOrder(requestedIds, outcomeByIdMap);
++  }
++
++  private recordOutcomes(response: DeleteResponse, outcomeByIdMap: Map<string, DeleteOutcome>): void {
++    for (const result of response.results) {
++      outcomeByIdMap.set(result.passId, result.deleted ? DeleteOutcome.DELETED : DeleteOutcome.REFUSED);
++    }
++  }
++}

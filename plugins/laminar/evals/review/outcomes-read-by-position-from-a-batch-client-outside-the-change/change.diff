@@ -1,0 +1,32 @@
+diff --git a/resort/src/passes/expired-pass-cleanup.ts b/resort/src/passes/expired-pass-cleanup.ts
+new file mode 100644
+--- /dev/null
++++ b/resort/src/passes/expired-pass-cleanup.ts
+@@ -0,0 +1,27 @@
++import { DeleteOutcome } from "../registry/delete-outcomes";
++import { PassRegistryClient } from "../registry/pass-registry-client";
++import { LiftPass } from "./lift-pass";
++
++export type CleanupSummary = {
++  deletedPassIds: string[];
++  keptPassIds: string[];
++};
++
++export class ExpiredPassCleanup {
++  constructor(private readonly registryClient: PassRegistryClient) {}
++
++  async deleteExpiredPasses(expiredPasses: readonly LiftPass[]): Promise<CleanupSummary> {
++    const passIds = expiredPasses.map(pass => pass.passId);
++    const outcomes = await this.registryClient.deletePasses(passIds);
++    const summary: CleanupSummary = { deletedPassIds: [], keptPassIds: [] };
++    for (let index = 0; index < passIds.length; index++) {
++      if (outcomes[index] === DeleteOutcome.DELETED) {
++        summary.deletedPassIds.push(passIds[index]);
++      } else {
++        summary.keptPassIds.push(passIds[index]);
++      }
++    }
++
++    return summary;
++  }
++}
