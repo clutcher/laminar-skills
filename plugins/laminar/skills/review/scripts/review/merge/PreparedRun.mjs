@@ -28,7 +28,7 @@ export class PreparedRun {
     this.prepareFingerprint = computePrepareFingerprint(prepared.codeUnderReview || []);
     this.repository = chooseRepositoryToRead(this.prepared.mode, this.prepared.target) || "";
     const reviewed = readJsonFile(path.join(runFolder, REVIEW_ABSTRACTIONS_FILE));
-    this.changedLinesOfTheMark = new ChangedLinesText(readTheChangedLinesOfTheMark(reviewed));
+    this.changedLinesOfTheMark = new ChangedLinesText(readTheChangedLinesOfTheMark(reviewed)).leaveOutTheReceiverOnlyLines();
     this.entryBoundaries = reviewed.entryBoundaries || [];
     this.codeForms = reviewed.codeForms || [];
     this.reviewedAbstractions = reviewed.abstractions || [];

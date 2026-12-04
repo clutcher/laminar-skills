@@ -1,5 +1,6 @@
 import { FILE_STATUS, holdsANonBlankLine } from "./Hunk.mjs";
 import { countBranchesOfLine } from "../../extract/abstractions/method/generic/measures/MethodMeasures.mjs";
+import { listReceiverOnlyLines } from "./ReceiverOnlyLines.mjs";
 
 const isAPureRemoval = hunk => hunk.newCount === 0 && holdsANonBlankLine(hunk.removedLines);
 
@@ -34,10 +35,18 @@ export const groupIntoSpans = numbers => {
   return spans;
 };
 
+const listTheNumbersOfTheSpans = spans => spans.flatMap(([from, to]) => Array.from({ length: to - from + 1 }, (_, offset) => from + offset));
+
+const readTheReceiverOnlyLines = file => {
+  const receiverOnly = listReceiverOnlyLines(file);
+  return receiverOnly.length ? { receiverOnlyLines: groupIntoSpans(receiverOnly) } : {};
+};
+
 const readChangesOfAFile = (file, namesWholeFiles) => ({
   lines: groupIntoSpans(new Set(file.hunks.flatMap(hunk => hunk.numberedAddedLines).map(addedLine => addedLine.line))),
   removedAfter: file.hunks.filter(isAPureRemoval).map(hunk => hunk.newStart),
   added: !namesWholeFiles && file.status === FILE_STATUS.CREATED,
+  ...readTheReceiverOnlyLines(file),
 });
 
 const holdsAChange = changes => changes.lines.length > 0 || changes.removedAfter.length > 0 || changes.added;
@@ -45,6 +54,13 @@ const holdsAChange = changes => changes.lines.length > 0 || changes.removedAfter
 export const readChangedLinesOfTheChange = (files, { namesWholeFiles = false } = {}) => Object.fromEntries(files
   .map(file => [file.path, readChangesOfAFile(file, namesWholeFiles)])
   .filter(([, changes]) => holdsAChange(changes)));
+
+const leaveOutTheReceiverOnlyLinesOfAFile = changes => {
+  if (!changes.receiverOnlyLines) return changes;
+
+  const receiverOnly = new Set(listTheNumbersOfTheSpans(changes.receiverOnlyLines));
+  return { ...changes, lines: groupIntoSpans(listTheNumbersOfTheSpans(changes.lines).filter(line => !receiverOnly.has(line))) };
+};
 
 const NO_CHANGES = Object.freeze({ lines: [], removedAfter: [] });
 
@@ -55,6 +71,12 @@ export class ChangedLines {
 
   readChanges(file) {
     return this.changedLinesByPathMap[file] || NO_CHANGES;
+  }
+
+  // The in-the-change mark of the merge reads a receiver-only line as unchanged, while the judges still read it as changed.
+  leaveOutTheReceiverOnlyLines() {
+    return new this.constructor(Object.fromEntries(Object.entries(this.changedLinesByPathMap)
+      .map(([file, changes]) => [file, leaveOutTheReceiverOnlyLinesOfAFile(changes)])));
   }
 
   isAdded(file) {
