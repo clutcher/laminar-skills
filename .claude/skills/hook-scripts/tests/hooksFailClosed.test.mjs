@@ -78,7 +78,7 @@ const COMMANDS_DENIED_WITHOUT_CONFIG = [
   ["a tag delete", "git tag -d v0.70.7"],
   ["a clean", "git clean -xdf"],
   ["a stash", "git stash push -m wip"],
-  ["a forced add", "git add -f .workspace/maintainer.json"],
+  ["a forced add", "git add -f .workspace/notes.md"],
   ["a hard reset", "git reset --hard HEAD~1"],
   ["a merge reset", "git reset --merge HEAD~1"],
   ["a checkout with --", "git checkout -- README.md"],
@@ -267,6 +267,21 @@ test("should refuse the commit and name the config when the shared maintainer se
   // then
   assert.equal(gate.decision, "deny");
   assert.match(gate.reason, /^commit refused: the commit gate failed: \.claude\/maintainer-settings\.json is not readable: /);
+});
+
+test("should refuse the commit and name the missing packages when the rules check crashes with no report", (context) => {
+  // given
+  const repositoryRoot = repositoryWithCopiedHooks(context, { configText: fs.readFileSync(sharedSettingsFile, "utf8") });
+  fs.writeFileSync(path.join(repositoryRoot, "staged.txt"), "x\n");
+  execFileSync("git", ["add", "staged.txt"], { cwd: repositoryRoot });
+
+  // when
+  const gate = runCopiedHook(repositoryRoot, "commitGate.mjs", bashInput(repositoryRoot, "git commit -m \"fix(x): y\""));
+
+  // then
+  assert.equal(gate.decision, "deny");
+  assert.match(gate.reason, /^commit refused: the rules check failed as a tool: .+; run \/set-up-clone/);
+  assert.doesNotMatch(gate.reason, /Unexpected end of JSON/);
 });
 
 test("should ask nothing of a commit in another repository that holds no shared maintainer settings", (context) => {

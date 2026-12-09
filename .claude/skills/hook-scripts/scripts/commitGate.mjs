@@ -4,14 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { readSharedSettings } from "../../run-checklist/scripts/settings/MaintainerSettings.mjs";
 import { RepositoryFiles } from "../../run-checklist/scripts/files/RepositoryFiles.mjs";
-import { CHECK_SCRIPT, Decision, MISSING_SETUP_HINT, REPOSITORY_ROOT, SHARED_SETTINGS_PATH, runPreToolUseHook, writePreToolUseDecision } from "./HookIo.mjs";
+import { CHECK_SCRIPT, Decision, MISSING_PACKAGES_HINT, MISSING_SETUP_HINT, REPOSITORY_ROOT, SHARED_SETTINGS_PATH, runPreToolUseHook, writePreToolUseDecision } from "./HookIo.mjs";
 import { checklistStampRefusalOf } from "./rules/ChecklistStamp.mjs";
 import { messageRefusalOf } from "./rules/CommitMessages.mjs";
 import { stagesWhileItCommits } from "./rules/CommitRules.mjs";
 import { gitInvocationOf } from "./rules/GitInvocation.mjs";
 import { executedCommandsOf } from "./shell/ExecutedCommands.mjs";
 
-const EXIT_TOOL_FAILURE = 2;
 const DEFECT = "DEFECT";
 const COMMIT_SUBCOMMAND = "commit";
 const CHECKS_THAT_GUARD_THE_PUBLIC_TREE = ["staged-private", "client-words"];
@@ -93,12 +92,14 @@ function answerFromTheStagedFiles(repositoryRoot, settings) {
     { cwd: repositoryRoot, encoding: "utf8" },
   );
 
-  if (run.status === EXIT_TOOL_FAILURE || run.status === null) {
-    writePreToolUseDecision(Decision.DENY, `commit refused: the rules check failed as a tool: ${(run.stderr || run.error?.message || "").trim()}`);
+  const report = getRulesCheckReport(run);
+
+  if (!report) {
+    writePreToolUseDecision(Decision.DENY, `commit refused: the rules check failed as a tool: ${getRulesCheckFailureText(run)}; ${MISSING_PACKAGES_HINT}`);
     return;
   }
 
-  const { items, skipped } = JSON.parse(run.stdout);
+  const { items, skipped } = report;
   const defects = items.filter((item) => item.category === DEFECT);
 
   if (defects.length > 0) {
@@ -120,4 +121,20 @@ function answerFromTheStagedFiles(repositoryRoot, settings) {
   if (checklistRefusal) {
     writePreToolUseDecision(Decision.DENY, `commit refused: ${checklistRefusal}`);
   }
+}
+
+function getRulesCheckReport(run) {
+  try {
+    const report = JSON.parse(run.stdout);
+
+    return Array.isArray(report?.items) && Array.isArray(report?.skipped) ? report : null;
+  } catch {
+    return null;
+  }
+}
+
+function getRulesCheckFailureText(run) {
+  const firstStderrLine = (run.stderr ?? "").split("\n").map((line) => line.trim()).find((line) => line !== "");
+
+  return firstStderrLine ?? run.error?.message ?? `exit status ${run.status}`;
 }
