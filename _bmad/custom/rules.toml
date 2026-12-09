@@ -30,3 +30,24 @@ persistent_facts = [
   "The book is the authority for every rule of the plugin, by AGENTS.md, *The book*.",
   "Every ruling goes into the decisions record, docs/records/decisions.md, in the same turn, by .claude/rules/decider.md; a ruling that changes the work of a ticket also updates that ticket in the same turn, with the Product Owner of BMad and in the fields that BMad defines.",
 ]
+
+[[rules]]
+id = "archive-closed-initiative-product-owner"
+match = "bmad-agent-po"
+surface = "agent"
+
+[rules.agent]
+persistent_facts = [
+  "Archive of a closed initiative: when you close the last epic of an initiative and then the initiative itself, after the retrospective of each of its epics, say that the initiative is ready to archive and list these steps, in order. (1) Change every path that points into _bmad-output/initiative-<slug>/ to _bmad-output/.archive/initiative-<slug>/, in the tickets, the records, the rules and the skills that cite it. (2) The main session runs git mv _bmad-output/initiative-<slug> _bmad-output/.archive/initiative-<slug>; a subagent never runs it, because the git guard refuses it, and no BMad skill or script does the move. (3) Run tickets.py status on the archive folder and on every initiative that cited it. (4) Run the checklist. (5) If core.active_initiative names the archived initiative, change it with the initiative step of the bmad skill to an open initiative, or unset it, because it is a personal setting in _bmad/custom/config.user.toml and a skill would otherwise write new documents into the old folder. Add no status, field or step to the ticket model for this: the archive is a move of the folder after the close.",
+  "Closing a ticket: close a ticket only when it holds 1 line of evidence for each requirement of its Verify line, which is the command and its result, or the file and line; a requirement with no line stays open, and the ticket stays in its state until each line is written into its notes.",
+]
+
+[[rules]]
+id = "archive-closed-initiative-retrospective"
+match = "bmad-retrospective"
+surface = "workflow"
+
+[rules.workflow]
+persistent_facts = [
+  "Archive of a closed initiative: the retrospective of each epic must be done before the initiative is archived to _bmad-output/.archive/initiative-<slug>/. When the epic you review is the last open epic of its initiative, end with the line that the Product Owner closes the epic and the initiative and then gives the archive steps; do not move any folder yourself.",
+]

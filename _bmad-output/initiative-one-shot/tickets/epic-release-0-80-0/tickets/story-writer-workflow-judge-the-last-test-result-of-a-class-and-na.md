@@ -44,3 +44,4 @@ Verify: A fake run on a stored writer return stops only on a class whose last te
 
 - Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.
 - Code: `withAFailedBuildOrTestStopped` and `stopAtTheGroupOf`, around lines 366 to 400 of the workflow. The check at no model cost replays a stored writer return of the run; the run data stays in the project's local notes of the reference case.
+- 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.

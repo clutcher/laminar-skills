@@ -122,4 +122,4 @@ A line is ready to publish only where it names no person beyond a licence and th
 
 ## 11. The verdict and what follows
 
-The main session reads the 5 reports and gives 1 verdict: ready, ready after the listed fixes, or not ready. Each must-fix finding becomes a fix in the unpushed commit that added the line, by a subagent, before the push; each finding that can wait becomes a ticket in the backlog of BMad, by `.claude/rules/session-work.md`, section 7. Run the script steps of section 2 again after the fixes, and the full checklist before the push.
+The main session reads the 5 reports and gives 1 verdict: ready, ready after the listed fixes, or not ready. Each must-fix finding becomes a fix in the unpushed commit that added the line, by a subagent, before the push; each finding that can wait becomes a ticket in the backlog of BMad, by `.claude/rules/session-work.md`, section 7. A review closes only when each finding has a disposition: fixed, with where; rejected, with a reason; or moved to a named ticket. Run the script steps of section 2 again after the fixes, and the full checklist before the push.

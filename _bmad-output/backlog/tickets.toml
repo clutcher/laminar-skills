@@ -39,3 +39,42 @@ verify = "Done when the counts of the description are run again and every remain
 risk = "low"
 references = ["source — docs/records/decisions.md, D425", "context — .claude/rules/review-scripts.md, section 14", "context — plugins/laminar/skills/code-style/references/comments.md, section 2"]
 notes = ["2026-12-09: filed by a ruling of the book's author; status draft.", "Assumption: the check runs as a rules check of `.claude/skills/run-checklist/scripts/check.mjs` over the files that git reports as changed."]
+
+[[entry]]
+id = 108
+type = "story"
+title = "Recheck the deferred findings of the pre-push review on main"
+description = "The final review before the first push, `.workspace/reports/2026-12-09-final-review.md`, deferred the findings H3, M4 to M8 and L1 to L8 to a later pull request, and the closing note of the whole-tree review ticket says every finding was fixed or rejected. Read each of these findings against `main` at $0 and give each 1 disposition: fixed, rejected with a reason, or a ticket of the backlog."
+verify = "Done when each of H3, M4, M5, M6, M7, M8 and L1 to L8 has 1 line with its disposition and its evidence (the command and its result, or the file and line), and every finding that stays open is a ticket of the backlog."
+risk = "low"
+references = ["source — .workspace/reports/2026-12-09-final-review.md (local report)", "source — _bmad-output/.archive/initiative-team-setup/tickets/epic-cut-over-and-after/epic-cut-over-and-after-retrospective.md, action 3"]
+notes = ["2026-12-09: filed from the retrospective of the epic cut-over-and-after; status draft."]
+hitl = false
+after = []
+refine = true
+
+[[entry]]
+id = 109
+type = "story"
+title = "Split the 2 largest maintainer scripts"
+description = "The 2 largest own scripts of the maintainer setup are `.claude/skills/run-checklist/scripts/fake-run/workflow-fake-run.mjs` with 3357 lines and `.claude/skills/run-checklist/scripts/decisions/decisions.py` with 1124 lines, counted by `wc -l` on 2026-12-09. The first came whole from the old tooling, and the second grew with the commands archive, drop and merge. Inspect each for the parts that have 1 reason to change each, and split it into files that a reader can hold, or record why it stays 1 file."
+verify = "Done when `wc -l` on both scripts and on every file of the split is quoted, each file of the split has 1 named purpose, the tests of both scripts pass with the same count, and `node .claude/skills/run-checklist/scripts/checklist.mjs` is clean."
+risk = "medium"
+references = ["source — _bmad-output/.archive/initiative-team-setup/tickets/epic-cut-over-and-after/epic-cut-over-and-after-retrospective.md, action 6", "context — .claude/skills/run-checklist/scripts/fake-run/workflow-fake-run.mjs", "context — .claude/skills/run-checklist/scripts/decisions/decisions.py"]
+notes = ["2026-12-09: filed from the retrospective of the epic cut-over-and-after; status draft."]
+hitl = false
+after = []
+refine = true
+
+[[entry]]
+id = 110
+type = "story"
+title = "Read the blocked state of the next teammate pull request before its review"
+description = "The cut-over record of the team-setup initiative shows the first pull request, which the maintainer merged by the admin bypass, so no teammate pull request has shown yet that the ruleset blocks a merge without the approving review of the code owner. When the next pull request of a teammate opens, read its state before any review and add the result to the cut-over record. This closes the check that D374 and D377 still owe."
+verify = "Done when `gh pr view <number> --json reviewDecision,mergeStateStatus` on a pull request of a teammate, run before any review, returns `REVIEW_REQUIRED` and `BLOCKED`, the output is written into the cut-over record, and D374 and D377 are set to their status by the decisions reader."
+risk = "low"
+references = ["source — docs/records/decisions.md, D374, D377, D420", "source — _bmad-output/.archive/initiative-team-setup/tickets/epic-cut-over-and-after/epic-cut-over-and-after-retrospective.md, action item 5"]
+notes = ["2026-12-09: filed from the retrospective of the epic cut-over-and-after; status draft; it waits on a pull request of a teammate."]
+hitl = true
+after = []
+refine = true
