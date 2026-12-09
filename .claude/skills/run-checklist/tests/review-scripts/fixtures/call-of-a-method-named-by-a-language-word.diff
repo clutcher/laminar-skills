@@ -1,0 +1,26 @@
+diff --git a/library/src/main/java/com/example/library/loan/LoanLength.java b/library/src/main/java/com/example/library/loan/LoanLength.java
+new file mode 100644
+--- /dev/null
++++ b/library/src/main/java/com/example/library/loan/LoanLength.java
+@@ -0,0 +1,8 @@
++package com.example.library.loan;
++
++final class LoanLength {
++
++    static int from(int count) {
++        return count * 7;
++    }
++}
+diff --git a/library/src/main/java/com/example/library/loan/LoanDesk.java b/library/src/main/java/com/example/library/loan/LoanDesk.java
+new file mode 100644
+--- /dev/null
++++ b/library/src/main/java/com/example/library/loan/LoanDesk.java
+@@ -0,0 +1,8 @@
++package com.example.library.loan;
++
++class LoanDesk {
++
++    int dueInDays(int requestedWeeks) {
++        return LoanLength.from(requestedWeeks);
++    }
++}

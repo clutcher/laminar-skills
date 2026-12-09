@@ -1,0 +1,42 @@
+diff --git a/bakery/web/src/ovens/ovenTimer.ts b/bakery/web/src/ovens/ovenTimer.ts
+new file mode 100644
+--- /dev/null
++++ b/bakery/web/src/ovens/ovenTimer.ts
+@@ -0,0 +1,19 @@
++export class OvenTimer {
++  constructor(private readonly loadedAt: Date, private readonly slots: Date[]) {}
++
++  minutesSince(moment: Date): number {
++    return Math.round((moment.getTime() - this.loadedAt.getTime()) / 60000);
++  }
++
++  slotsBetween(opens: Date, closes: Date): Date[] {
++    return this.slots.filter(slot => slot >= opens && slot <= closes);
++  }
++
++  isReadyBefore(deadline: Date): boolean {
++    return this.loadedAt.getTime() + 40 * 60000 <= deadline.getTime();
++  }
++
++  countSlots(): number {
++    return this.slots.length;
++  }
++}
+diff --git a/bakery/tools/flour_bin.py b/bakery/tools/flour_bin.py
+new file mode 100644
+--- /dev/null
++++ b/bakery/tools/flour_bin.py
+@@ -0,0 +1,13 @@
++class FlourBin:
++
++    def __init__(self, sacks):
++        self.sacks = sacks
++
++    def sacks_without(self, mill):
++        return [sack for sack in self.sacks if sack.mill != mill]
++
++    def within(self, grams):
++        return sum(sack.grams for sack in self.sacks) <= grams
++
++    def count_sacks(self):
++        return len(self.sacks)

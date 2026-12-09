@@ -1,0 +1,838 @@
+{
+  "$schema": "./maintainer-settings.schema.json",
+  "projectsRoot": "../projects",
+  "subagents": {
+    "models": {
+      "search": "haiku",
+      "code": "sonnet",
+      "records": "sonnet",
+      "operation": "sonnet",
+      "landing": "sonnet",
+      "trace": "sonnet",
+      "shippedProse": "opus",
+      "book": "opus",
+      "review": "opus",
+      "design": "opus",
+      "evalCases": "opus",
+      "abArm": "as the arm file says"
+    }
+  },
+  "spending": {
+    "abTestOrReplayDollarsWithoutAsking": 5,
+    "codeStyleEvalsWithoutAsking": false,
+    "fullSuiteNeedsGo": true,
+    "fullReviewRunNeedsGo": true,
+    "runsAtOnceNeedGo": true
+  },
+  "effortArms": {
+    "opusSettingsAboveDefault": 1,
+    "opusHigh": false,
+    "sonnetHigh": true
+  },
+  "evalCasesAtOnce": 5,
+  "reviewScripts": {
+    "folder": "plugins/laminar/skills/review/scripts",
+    "runner": "runReview.mjs"
+  },
+  "shipped": {
+    "prose": [
+      "plugins/laminar/agents/**/*.md",
+      "plugins/laminar/skills/**/*.md",
+      "README.md"
+    ],
+    "code": [
+      "plugins/laminar/skills/review/scripts/**",
+      "plugins/laminar/skills/design/scripts/**",
+      "plugins/laminar/workflows/**",
+      "plugins/laminar/hooks/**",
+      "plugins/laminar/.claude-plugin/plugin.json",
+      "plugins/laminar/plugin.json",
+      "plugins/laminar/com.github.copilot/hooks/hooks.json",
+      ".claude-plugin/marketplace.json"
+    ],
+    "evals": [
+      "plugins/laminar/evals/**"
+    ],
+    "notShipped": [
+      "plugins/laminar/evals/results/**"
+    ]
+  },
+  "scopes": {
+    "forbiddenReferences": [
+      "plugins/laminar/agents/**",
+      "plugins/laminar/skills/**",
+      "plugins/laminar/workflows/**",
+      "plugins/laminar/hooks/**",
+      "plugins/laminar/.claude-plugin/**",
+      "plugins/laminar/plugin.json",
+      "plugins/laminar/com.github.copilot/**",
+      ".claude-plugin/**",
+      "README.md",
+      "plugins/laminar/evals/**"
+    ],
+    "clientWords": [
+      "**"
+    ],
+    "bannedStrings": [
+      "**"
+    ],
+    "bannedStringsDefinedIn": [
+      ".workspace/maintainer.json",
+      ".claude/maintainer-settings.local.json"
+    ],
+    "maintainerFiles": [
+      "AGENTS.md",
+      "README.md",
+      ".github/**",
+      ".claude/**",
+      ".workspace/**",
+      "docs/records/**",
+      "_bmad-output/**"
+    ],
+    "homePaths": [
+      "AGENTS.md",
+      "README.md",
+      ".github/**",
+      ".claude/**",
+      "docs/records/**",
+      "_bmad/**",
+      "_bmad-output/**"
+    ],
+    "homePathsLeftOut": [
+      ".claude/settings.local.json",
+      ".claude/maintainer-settings.local.json",
+      ".claude/worktrees/**",
+      "**/node_modules/**"
+    ],
+    "hardWrapMaintainer": [
+      "AGENTS.md",
+      "README.md",
+      ".github/**/*.md",
+      ".claude/rules/**/*.md",
+      ".claude/skills/**/*.md",
+      "docs/records/**/*.md",
+      "_bmad-output/**/*.md"
+    ],
+    "hardWrapMaintainerLeftOut": [
+      ".claude/skills/*/tests/**",
+      ".claude/skills/*/data/**",
+      "**/node_modules/**"
+    ],
+    "maintainerFilesLeftOut": [
+      "**/node_modules/**",
+      ".workspace/tmp/**"
+    ],
+    "agentBodies": [
+      "plugins/laminar/agents/**/*.md"
+    ],
+    "evalReadmes": [
+      "plugins/laminar/evals/README.md",
+      "plugins/laminar/evals/*/README.md"
+    ],
+    "bookBullets": [
+      "plugins/laminar/skills/code-style/**/*.md",
+      "plugins/laminar/skills/check-conventions/**/*.md",
+      "plugins/laminar/skills/design/**/*.md"
+    ],
+    "shortSkillFiles": [
+      "plugins/laminar/skills/code-style/SKILL.md",
+      "plugins/laminar/skills/check-conventions/SKILL.md",
+      "plugins/laminar/skills/design/SKILL.md"
+    ],
+    "shortReferenceFiles": [
+      "plugins/laminar/skills/code-style/references/*.md",
+      "plugins/laminar/skills/code-style/conventions/*.md",
+      "plugins/laminar/skills/check-conventions/references/*.md",
+      "plugins/laminar/skills/design/references/*.md"
+    ],
+    "conventionsFiles": [
+      "plugins/laminar/skills/code-style/conventions/*.md"
+    ],
+    "manifests": {
+      "plugin": "plugins/laminar/.claude-plugin/plugin.json",
+      "copilotPlugin": {
+        "path": "plugins/laminar/plugin.json",
+        "required": true
+      },
+      "marketplace": ".claude-plugin/marketplace.json",
+      "marketplaceEntry": "laminar"
+    },
+    "clientWordsLeftOut": [],
+    "bannedStringsLeftOut": [],
+    "judgeBodies": [
+      "plugins/laminar/agents/review/**/judge-*.md"
+    ],
+    "rulesBodies": [
+      "plugins/laminar/agents/review/**/judge-*.md",
+      "plugins/laminar/agents/review/verifier.md"
+    ]
+  },
+  "forbiddenReferences": [
+    ".workspace/",
+    "{home}",
+    "~/"
+  ],
+  "forbiddenReferenceAllowances": [
+    {
+      "file": "README.md",
+      "allowed": "`~/.cache/`"
+    },
+    {
+      "file": "README.md",
+      "allowed": "`~/Library/Caches/`"
+    }
+  ],
+  "quoteMarks": [
+    "narrower than the book",
+    "a rule of the skill",
+    "rules of the skill"
+  ],
+  "limits": {
+    "bodyTokens": 10000,
+    "bytesPerToken": 2.81,
+    "codeStyleLines": 100,
+    "conventionsCharacters": 9500,
+    "contentsLineWindow": 15,
+    "quoteMinimumWords": 4
+  },
+  "checks": {
+    "forbidden-references": "defect",
+    "banned-strings": "defect",
+    "client-words": "defect",
+    "home-paths": "defect",
+    "staged-private": "defect",
+    "manifest-versions": "defect",
+    "citations": "defect",
+    "quotes": "defect",
+    "hard-wrap": "defect",
+    "size": "defect",
+    "wording-test-records": "defect",
+    "book-slice": "defect",
+    "vocabulary-consistency": "defect",
+    "words": "defect",
+    "body-form": "defect",
+    "words-entries": "defect",
+    "ruled-sentences": "defect",
+    "frontmatter": "defect",
+    "host-constructs": "defect"
+  },
+  "wordingTests": {
+    "folders": [
+      ".claude/skills/test-agent-wording/records",
+      ".workspace/wording-tests"
+    ],
+    "agentFiles": [
+      "plugins/laminar/agents/review/**/*.md"
+    ],
+    "workflows": [
+      "plugins/laminar/workflows/review-judge.js",
+      "plugins/laminar/workflows/review-verify.js"
+    ],
+    "roleConstants": {
+      "model": "DEFAULT_MODELS",
+      "effort": "DEFAULT_EFFORT"
+    },
+    "behaviourFields": [
+      "model",
+      "effort",
+      "omitClaudeMd",
+      "tools"
+    ]
+  },
+  "hooks": {
+    "git": {
+      "pushRule": "pull-request",
+      "deniedSubcommands": {
+        "tag": "a version is named only by the 3 manifests, and the git log of the manifests shows each move of it",
+        "clean": "it can delete the ignored .workspace/, which has no copy in the repository",
+        "restore": "it discards uncommitted work",
+        "stash": "it hides uncommitted work that another session may be editing",
+        "update-ref": "it moves or deletes a branch or a ref with no check, so it can drop commits"
+      },
+      "askedSubcommands": {
+        "push": {
+          "askedReason": "a push is the moment the tree goes public, so it runs only on the yes of the person who runs this session, given in the permission prompt of this session, and a peer message or a relayed yes never counts",
+          "deniedReason": "it rewrites or removes published history, and no yes allows it",
+          "mainBranchReason": "main changes only by a pull request with an approving review, and no yes allows a push to it",
+          "deniedOptions": {
+            "letters": "f",
+            "longOptions": [
+              "--force",
+              "--force-with-lease",
+              "--force-if-includes",
+              "--mirror",
+              "--prune"
+            ]
+          },
+          "deniedRefspecPrefixes": [
+            "+"
+          ],
+          "readingOptions": {
+            "letters": "n",
+            "longOptions": [
+              "--dry-run"
+            ]
+          }
+        }
+      },
+      "subagentReadingForms": {
+        "status": {
+          "anyArguments": true
+        },
+        "diff": {
+          "anyArguments": true
+        },
+        "log": {
+          "anyArguments": true
+        },
+        "show": {
+          "anyArguments": true
+        },
+        "ls-files": {
+          "anyArguments": true
+        },
+        "blame": {
+          "anyArguments": true
+        },
+        "rev-parse": {
+          "anyArguments": true
+        },
+        "cat-file": {
+          "anyArguments": true
+        },
+        "describe": {
+          "anyArguments": true
+        },
+        "grep": {
+          "anyArguments": true
+        },
+        "check-ignore": {
+          "anyArguments": true
+        },
+        "branch": {
+          "withoutArguments": true,
+          "listingOptions": [
+            "-l",
+            "--list",
+            "-a",
+            "-r",
+            "-v",
+            "-vv",
+            "--show-current",
+            "--contains",
+            "--merged"
+          ],
+          "optionsWithAValue": [
+            "--contains",
+            "--merged"
+          ],
+          "patternOptions": [
+            "-l",
+            "--list"
+          ]
+        },
+        "worktree": {
+          "firstArguments": [
+            "list"
+          ]
+        },
+        "remote": {
+          "withoutArguments": true,
+          "firstArguments": [
+            "show",
+            "get-url"
+          ],
+          "listingOptions": [
+            "-v"
+          ]
+        },
+        "stash": {
+          "firstArguments": [
+            "list",
+            "show"
+          ]
+        },
+        "tag": {
+          "withoutArguments": true,
+          "firstArguments": [
+            "-l",
+            "--list"
+          ]
+        }
+      },
+      "readingForms": {
+        "tag": {
+          "withoutArguments": true,
+          "firstArguments": [
+            "-l",
+            "--list"
+          ]
+        },
+        "stash": {
+          "withoutArguments": false,
+          "firstArguments": [
+            "list",
+            "show"
+          ]
+        }
+      },
+      "commitStagingReason": "stage the files, then commit, so the gate sees what is committed",
+      "stagingSubcommands": [
+        "add",
+        "rm",
+        "mv",
+        "apply",
+        "update-index",
+        "reset",
+        "read-tree"
+      ]
+    },
+    "shippedNewFileFolder": "plugins/",
+    "editCheck": {
+      "advisoriesOnChangedLinesOnly": true
+    }
+  },
+  "records": {
+    "decisions": "docs/records/decisions.md"
+  },
+  "checklist": {
+    "stampFile": ".workspace/state/last-clean-check.json",
+    "gatedPaths": [
+      "plugins/laminar/agents/**",
+      "plugins/laminar/workflows/**",
+      "plugins/laminar/hooks/**",
+      "plugins/laminar/skills/**",
+      ".claude-plugin/marketplace.json",
+      "plugins/laminar/.claude-plugin/plugin.json",
+      "plugins/laminar/plugin.json",
+      "plugins/laminar/com.github.copilot/hooks/hooks.json",
+      "README.md",
+      ".claude/**",
+      "AGENTS.md"
+    ]
+  },
+  "classes": {
+    "wrapped-list-item": "defect",
+    "retired-word": "advisory",
+    "bare-compound-word": "advisory"
+  },
+  "vocabulary": {
+    "file": ".claude/skills/run-checklist/data/vocabulary.md",
+    "bookSlice": ".claude/skills/run-checklist/data/book-glossary-slice.md",
+    "retiredWordsTest": ".claude/skills/run-checklist/tests/review-scripts/retired-words.test.mjs",
+    "headwordOverrides": {
+      "approach, technique (word reservation)": [
+        "approach",
+        "technique"
+      ],
+      "exposed/ and internal/ (folders)": [
+        "exposed/",
+        "internal/"
+      ],
+      "comment vs documentation (word discipline)": [
+        "comment",
+        "documentation"
+      ]
+    },
+    "entriesAlwaysInTheSlice": [
+      "six failures",
+      "test friction patterns",
+      "leading principle",
+      "mechanism"
+    ]
+  },
+  "words": {
+    "level": {
+      "declarationPositions": [
+        "class-level",
+        "top-level",
+        "file-level",
+        "package-level",
+        "module-level",
+        "project-level",
+        "field-level",
+        "statement-level"
+      ],
+      "detailAdjectives": [
+        "high-level",
+        "low-level",
+        "higher-level",
+        "lower-level",
+        "mid-level"
+      ],
+      "wordsBeforeAllowed": [
+        "abstraction",
+        "accessibility"
+      ],
+      "allowedContexts": [
+        "single level of abstraction",
+        "single-level",
+        "levels of accessibility",
+        "level 1",
+        "level 2"
+      ],
+      "contextWindow": 45
+    },
+    "construct": {
+      "determiners": [
+        "the",
+        "a",
+        "an",
+        "each",
+        "every",
+        "that",
+        "this",
+        "these",
+        "those",
+        "any",
+        "some",
+        "several",
+        "nested",
+        "enclosing",
+        "other",
+        "such",
+        "its",
+        "their",
+        "same",
+        "one",
+        "two",
+        "three",
+        "four"
+      ],
+      "allowedQualifiers": [
+        "open",
+        "closed"
+      ]
+    },
+    "prohibitionPatterns": [
+      "never (?:write|say|use|report|coin|bare|\")",
+      "do not (?:write|say|use)",
+      "must not (?:reappear|return)",
+      "retired",
+      "banned",
+      "barred",
+      "no longer"
+    ],
+    "closedClassWords": [
+      "a",
+      "an",
+      "and",
+      "as",
+      "at",
+      "because",
+      "before",
+      "but",
+      "by",
+      "for",
+      "from",
+      "here",
+      "if",
+      "in",
+      "into",
+      "is",
+      "it",
+      "its",
+      "never",
+      "not",
+      "of",
+      "on",
+      "once",
+      "one",
+      "only",
+      "or",
+      "over",
+      "rather",
+      "since",
+      "so",
+      "still",
+      "than",
+      "that",
+      "the",
+      "their",
+      "then",
+      "they",
+      "this",
+      "though",
+      "to",
+      "unless",
+      "until",
+      "was",
+      "were",
+      "when",
+      "where",
+      "whether",
+      "which",
+      "while",
+      "who",
+      "why",
+      "with",
+      "without",
+      "yet"
+    ],
+    "wordSenseDeterminers": [
+      "the",
+      "a",
+      "an",
+      "this",
+      "that",
+      "each",
+      "every",
+      "its",
+      "their",
+      "one"
+    ],
+    "plainWords": [
+      {
+        "word": "just",
+        "advice": "cut it"
+      },
+      {
+        "word": "simply",
+        "advice": "cut it"
+      },
+      {
+        "word": "actually",
+        "advice": "cut it"
+      },
+      {
+        "word": "should",
+        "advice": "write must for a requirement and prefer for advice",
+        "mentionContexts": [
+          "test name",
+          "names start with",
+          "name that starts with",
+          "in the form",
+          "the word",
+          "prefix"
+        ],
+        "mentionBeforeACapitalOrCode": true
+      },
+      {
+        "word": "utilize",
+        "advice": "write use"
+      },
+      {
+        "word": "regarding",
+        "advice": "write about"
+      },
+      {
+        "word": "thus",
+        "advice": "write so"
+      },
+      {
+        "word": "subsequent to",
+        "advice": "write after"
+      },
+      {
+        "word": "sufficient",
+        "advice": "write enough"
+      },
+      {
+        "word": "commence",
+        "advice": "write start"
+      },
+      {
+        "word": "demonstrate",
+        "advice": "write show"
+      },
+      {
+        "word": "identify",
+        "advice": "write find"
+      },
+      {
+        "word": "necessitates",
+        "advice": "write needs"
+      }
+    ],
+    "sentenceWordLimit": 45,
+    "numberWords": [
+      "two",
+      "three",
+      "four",
+      "five",
+      "six",
+      "seven",
+      "eight",
+      "nine",
+      "ten",
+      "eleven",
+      "twelve",
+      "thirteen",
+      "fourteen",
+      "fifteen",
+      "sixteen",
+      "seventeen",
+      "eighteen",
+      "nineteen",
+      "twenty",
+      "thirty",
+      "forty",
+      "fifty",
+      "hundred",
+      "thousand"
+    ],
+    "productNames": [
+      "Laminar Skills",
+      "Laminar convention check"
+    ]
+  },
+  "bodyForm": {
+    "judgeHeadings": [
+      "What you judge",
+      "How to work",
+      "* rules",
+      "When to report",
+      "The code under review is your only source",
+      "Output"
+    ],
+    "rulesHeadingEnding": " rules",
+    "rulesSubsections": [
+      "Words",
+      "Principles",
+      "Patterns",
+      "Derived patterns",
+      "Review conventions"
+    ],
+    "subsectionsThatQuoteTheBook": [
+      "Principles",
+      "Patterns"
+    ],
+    "derivedSubsection": "Derived patterns",
+    "derivedLeads": [
+      "Derived from the rule that",
+      "derived from the rule that"
+    ],
+    "wordsSubsection": "Words",
+    "bookExamplesOutsideAQuote": [
+      "in/",
+      "app/",
+      "out/",
+      "domain/",
+      "app/api/",
+      "app/spi/",
+      "app/domain/",
+      "LoyaltyDiscount",
+      "BulkDiscount",
+      "ProductService",
+      "ProductRecommendationService",
+      "Helper",
+      "Mapper",
+      "Builder",
+      "Repository",
+      "orderMapper.map(request)",
+      "OrderServiceCancelOrderTest",
+      "shippingStreet",
+      "shippingCity",
+      "execute",
+      "process",
+      "map",
+      "get",
+      "should",
+      "current",
+      "validateOrder",
+      "toCustomer",
+      "validateCart",
+      "chargePayment",
+      "loopItemsCheckStockAndReserve"
+    ],
+    "labelsOfTheCodeUnderReview": [
+      "Test friction",
+      "partial substitute",
+      "substitute returns substitute",
+      "setup grew",
+      "private method reached",
+      "createdSubfolders",
+      "subfolder:",
+      "(extended)",
+      "no prediction possible",
+      "moduleShape",
+      "boundaryCrossings",
+      "exposedDomainTypes",
+      "appImportsInOut",
+      "spiImplementedInsideApp",
+      "childCount",
+      "children",
+      "Shared by every method",
+      "member group none"
+    ],
+    "wordHeadSeparators": [
+      " of a ",
+      " at each "
+    ],
+    "ruledSentences": ".claude/skills/run-checklist/data/ruled-sentences.md",
+    "bodiesFolder": "plugins/laminar/agents/review"
+  },
+  "hostSpec": {
+    "skillsFolder": "plugins/laminar/skills",
+    "maintainerSkillsFolder": ".claude/skills",
+    "namePattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+    "nameCharacters": 64,
+    "descriptionCharacters": 1024,
+    "descriptionAdvisoryCharacters": 900,
+    "compatibilityCharacters": 500
+  },
+  "hostConstructs": {
+    "defect": [
+      "$ARGUMENTS",
+      "AskUserQuestion",
+      "ToolSearch",
+      "Workflow(",
+      "subagent_type",
+      "${CLAUDE_SKILL_DIR}",
+      "${CLAUDE_PLUGIN_ROOT}"
+    ],
+    "advisory": [
+      {
+        "toolName": "Read"
+      },
+      {
+        "toolName": "Write"
+      },
+      {
+        "toolName": "Edit"
+      },
+      {
+        "toolName": "Grep"
+      },
+      {
+        "toolName": "Glob"
+      },
+      {
+        "toolName": "Bash"
+      },
+      {
+        "toolName": "WebFetch"
+      },
+      {
+        "toolName": "WebSearch"
+      },
+      {
+        "toolName": "Agent"
+      }
+    ],
+    "replacedAtRelease": [
+      "${CLAUDE_SKILL_DIR}",
+      "${CLAUDE_PLUGIN_ROOT}"
+    ],
+    "skillPrefix": "laminar:",
+    "prefixExemptWhen": [
+      "Claude Code"
+    ]
+  },
+  "allowances": [
+    {
+      "class": "retired-word",
+      "file": "plugins/laminar/agents/review/simplicity/judge-comment.md",
+      "line": 64,
+      "reason": "the Output count of judge-comment keeps its 0.70.2 form by a measure of 2026-10-29: 12 of 12 against 6 of 12",
+      "lineStart": "Return the structured object your call asks for, 1 possible finding for each one you file"
+    },
+    {
+      "class": "plain-word",
+      "file": "plugins/laminar/agents/review/simplicity/judge-comment.md",
+      "line": 64,
+      "reason": "the Output count of judge-comment keeps its 0.70.2 form by a measure of 2026-10-29: 12 of 12 against 6 of 12",
+      "lineStart": "Return the structured object your call asks for, 1 possible finding for each one you file"
+    }
+  ]
+}

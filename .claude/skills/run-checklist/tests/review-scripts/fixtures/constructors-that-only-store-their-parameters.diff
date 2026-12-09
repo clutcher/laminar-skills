@@ -1,0 +1,73 @@
+diff --git a/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedLending.java b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedLending.java
+new file mode 100644
+--- /dev/null
++++ b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedLending.java
+@@ -0,0 +1,24 @@
++package com.example.seedlibrary.loans;
++
++import java.util.List;
++
++public class SeedLending {
++
++    private final SeedShelf seedShelf;
++    private final List<Member> members;
++
++    public SeedLending(SeedShelf seedShelf) {
++        this.seedShelf = seedShelf;
++        this.members = List.of();
++    }
++
++    public SeedLending(SeedShelf seedShelf, List<Member> members) {
++        this.seedShelf = seedShelf;
++        this.members = List.copyOf(members);
++    }
++
++    SeedLending(SeedShelf seedShelf, List<Member> members, boolean unused) {
++        this.seedShelf = seedShelf;
++        this.members = members;
++    }
++}
+diff --git a/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedPacketLabel.java b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedPacketLabel.java
+new file mode 100644
+--- /dev/null
++++ b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedPacketLabel.java
+@@ -0,0 +1,12 @@
++package com.example.seedlibrary.loans;
++
++public class SeedPacketLabel {
++
++    private final String variety;
++    private final int sowingWeek;
++
++    public SeedPacketLabel(String variety, int sowingWeek) {
++        this.variety = variety;
++        this.sowingWeek = sowingWeek;
++    }
++}
+diff --git a/seeds/src/seed-swap-desk.ts b/seeds/src/seed-swap-desk.ts
+new file mode 100644
+--- /dev/null
++++ b/seeds/src/seed-swap-desk.ts
+@@ -0,0 +1,7 @@
++export class SeedSwapDesk {
++  constructor(private readonly seedShelf: SeedShelf, private readonly swapLog: SwapLog) {}
++}
++
++export class SeedSwapReceipt {
++  constructor(readonly variety: string, readonly grams: number, readonly swappedOn: Date, readonly memberId: string) {}
++}
+diff --git a/seeds/seed_count.py b/seeds/seed_count.py
+new file mode 100644
+--- /dev/null
++++ b/seeds/seed_count.py
+@@ -0,0 +1,10 @@
++class SeedCount:
++    def __init__(self, seed_shelf: SeedShelf, swap_log: SwapLog) -> None:
++        self._seed_shelf = seed_shelf
++        self._swap_log = swap_log
++
++
++class SeedAudit(SeedCount):
++    def __init__(self, seed_shelf: SeedShelf, swap_log: SwapLog) -> None:
++        super().__init__(seed_shelf, swap_log)
++

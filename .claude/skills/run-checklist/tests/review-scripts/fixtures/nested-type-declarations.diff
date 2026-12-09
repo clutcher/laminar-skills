@@ -1,0 +1,19 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanStatement.java b/lending/src/main/java/com/fable/lending/domain/LoanStatement.java
+new file mode 100644
+--- /dev/null
++++ b/lending/src/main/java/com/fable/lending/domain/LoanStatement.java
+@@ -0,0 +1,14 @@
++package com.fable.lending.domain;
++
++public record LoanStatement(List<Line> lines) {
++
++    public int lineCount() {
++        return lines.size();
++    }
++
++    public record Line(List<Notice> notices) {
++        public boolean hasTariffFailedNotice() {
++            return notices.stream().anyMatch(TariffPricingFailed.class::isInstance);
++        }
++    }
++}

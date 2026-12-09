@@ -1,0 +1,2 @@
+payment:
+  base-url: https://payments.example.com/api

@@ -1,0 +1,36 @@
+diff --git a/seedlibrary/src/test/java/com/example/seedlibrary/loans/SeedLoanTest.java b/seedlibrary/src/test/java/com/example/seedlibrary/loans/SeedLoanTest.java
+new file mode 100644
+--- /dev/null
++++ b/seedlibrary/src/test/java/com/example/seedlibrary/loans/SeedLoanTest.java
+@@ -0,0 +1,31 @@
++package com.example.seedlibrary.loans;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.DisplayName;
++import org.junit.jupiter.api.Test;
++
++class SeedLoanTest {
++
++    @Test
++    void testReturnDate() {
++        SeedLoan loan = SeedLoan.lend("Tomato Moneymaker", LocalDate.of(2026, 3, 2));
++
++        assertThat(loan.returnDate()).isEqualTo(LocalDate.of(2026, 9, 30));
++    }
++
++    @Test
++    void shouldAskForTheSeedsBackAtTheEndOfTheSeasonWhenLentInSpring() {
++        SeedLoan loan = SeedLoan.lend("Tomato Moneymaker", LocalDate.of(2026, 3, 2));
++
++        assertThat(loan.returnDate()).isEqualTo(LocalDate.of(2026, 9, 30));
++    }
++
++    @Test
++    @DisplayName("should ask for the seeds back next season when lent in autumn")
++    void autumnLoan() {
++        SeedLoan loan = SeedLoan.lend("Kale Nero di Toscana", LocalDate.of(2026, 10, 12));
++
++        assertThat(loan.returnDate()).isEqualTo(LocalDate.of(2027, 9, 30));
++    }
++}

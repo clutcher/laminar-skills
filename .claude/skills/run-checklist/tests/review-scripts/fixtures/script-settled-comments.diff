@@ -1,0 +1,34 @@
+diff --git a/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeasonEnd.java b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeasonEnd.java
+new file mode 100644
+--- /dev/null
++++ b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeasonEnd.java
+@@ -0,0 +1,29 @@
++package com.example.seedlibrary.loans;
++
++import java.time.LocalDate;
++
++public class SeasonEnd {
++
++    public LocalDate returnDateFor(LocalDate lentOn) {
++        // given
++        int harvestMonth = lentOn.getMonthValue() < 7 ? 9 : 21;
++
++        // then
++        return LocalDate.of(lentOn.getYear(), 1, 1).plusMonths(harvestMonth - 1).withDayOfMonth(30);
++    }
++
++    public boolean acceptsReturnOf(String variety) {
++        // TODO: refuse varieties that cross-pollinate
++        return !variety.isBlank();
++    }
++
++    public boolean acceptsDonationOf(String variety) {
++        // TODO(SEED-118): refuse hybrid varieties
++        return !variety.isBlank();
++    }
++
++    public boolean acceptsSwapOf(String variety) {
++        // FIXME see https://example.com/seed-swap-rules before the spring swap
++        return !variety.isBlank();
++    }
++}

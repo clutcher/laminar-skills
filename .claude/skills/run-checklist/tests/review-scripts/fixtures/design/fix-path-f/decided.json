@@ -1,0 +1,4 @@
+[
+  { "number": 1, "reason": "question to the author", "says": "the gift card service names the amount it takes from the card, as the owner of the domain asked", "decidedBy": "user" },
+  { "displayName": "OrderPayment#cardPayment", "check": "S2", "reason": "fix apart", "says": "the receipt type is renamed in the payment module, outside this branch", "decidedBy": "autonomous" }
+]

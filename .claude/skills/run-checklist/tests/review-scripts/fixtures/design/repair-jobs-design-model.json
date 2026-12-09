@@ -1,0 +1,1570 @@
+{
+  "version": 1,
+  "folders": [
+    {
+      "path": "src/main/java/com/example/workshop/completion",
+      "kind": "created",
+      "children": [
+        {
+          "name": "JobCompletion.java",
+          "kind": "created"
+        },
+        {
+          "name": "ApiForCompletingJobs.java",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/repair",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "RepairDesk.java",
+          "kind": "modified"
+        },
+        {
+          "name": "RepairJobRepository.java",
+          "kind": "modified"
+        },
+        {
+          "name": "WorkDone.java",
+          "kind": "created"
+        },
+        {
+          "name": "CompletedJob.java",
+          "kind": "created"
+        },
+        {
+          "name": "JobNotFound.java",
+          "kind": "created"
+        },
+        {
+          "name": "JobNotOpen.java",
+          "kind": "created"
+        },
+        {
+          "name": "ApiForOpeningJobs.java",
+          "kind": "created"
+        },
+        {
+          "name": "RepairJob.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/invoicing",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "JobInvoicing.java",
+          "kind": "created"
+        },
+        {
+          "name": "InvoicePricing.java",
+          "kind": "created"
+        },
+        {
+          "name": "UnknownPartNumber.java",
+          "kind": "created"
+        },
+        {
+          "name": "Invoice.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "InvoiceLine.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "InvoiceRepository.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/parts",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "PartsCatalogue.java",
+          "kind": "modified"
+        },
+        {
+          "name": "Part.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/customer",
+      "kind": "unchanged",
+      "children": [
+        {
+          "name": "CustomerMessenger.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/in/web",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "RepairJobController.java",
+          "kind": "modified"
+        },
+        {
+          "name": "FinishJobRequest.java",
+          "kind": "created"
+        },
+        {
+          "name": "FinishedJobResponse.java",
+          "kind": "created"
+        },
+        {
+          "name": "RepairJobErrorHandler.java",
+          "kind": "created"
+        },
+        {
+          "name": "InvalidFinishRequest.java",
+          "kind": "created"
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "file": "src/main/java/com/example/workshop/completion/JobCompletion.java",
+      "kindWord": "class",
+      "name": "JobCompletion",
+      "represents": "work",
+      "zone": "domain",
+      "does": "coordinates",
+      "exposed": false,
+      "implements": [
+        "ApiForCompletingJobs"
+      ],
+      "fields": [
+        {
+          "name": "jobInvoicing",
+          "type": "JobInvoicing"
+        },
+        {
+          "name": "repairDesk",
+          "type": "RepairDesk"
+        },
+        {
+          "name": "customerMessenger",
+          "type": "CustomerMessenger"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "completeJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            },
+            {
+              "name": "work",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "CompletedJob",
+          "uses": [
+            "jobInvoicing",
+            "repairDesk",
+            "customerMessenger",
+            "writeReadyToCollectText"
+          ],
+          "calls": [
+            "JobInvoicing#priceWork",
+            "RepairDesk#finishJob",
+            "JobInvoicing#saveInvoice",
+            "CustomerMessenger#send",
+            "Invoice#getTotal",
+            "CompletedJob"
+          ],
+          "body": "List<InvoiceLine> lines = jobInvoicing.priceWork(work);\nRepairJob job = repairDesk.finishJob(jobId);\nInvoice invoice = jobInvoicing.saveInvoice(job, lines);\ncustomerMessenger.send(job.customerId(), writeReadyToCollectText(job, invoice));\nreturn new CompletedJob(job.jobId(), job.status(), job.finishedOn(), invoice.invoiceId(), invoice.getTotal());"
+        },
+        {
+          "visibility": "private",
+          "name": "writeReadyToCollectText",
+          "parameters": [
+            {
+              "name": "job",
+              "type": "RepairJob"
+            },
+            {
+              "name": "invoice",
+              "type": "Invoice"
+            }
+          ],
+          "returns": "String",
+          "calls": [
+            "Invoice#getTotal"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/CompletedJob.java",
+      "kindWord": "record",
+      "name": "CompletedJob",
+      "represents": "carrier",
+      "zone": "domain",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "RepairStatus"
+        },
+        {
+          "name": "finishedOn",
+          "type": "LocalDate"
+        },
+        {
+          "name": "invoiceId",
+          "type": "String"
+        },
+        {
+          "name": "invoiceTotal",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/completion/ApiForCompletingJobs.java",
+      "kindWord": "interface",
+      "name": "ApiForCompletingJobs",
+      "represents": "contract",
+      "zone": "api",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "completeJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            },
+            {
+              "name": "work",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "CompletedJob"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairDesk.java",
+      "kindWord": "class",
+      "name": "RepairDesk",
+      "zone": "domain",
+      "does": "coordinates",
+      "exposed": false,
+      "implements": [
+        "ApiForOpeningJobs"
+      ],
+      "fields": [
+        {
+          "name": "repairJobRepository",
+          "type": "RepairJobRepository"
+        },
+        {
+          "name": "customerMessenger",
+          "type": "CustomerMessenger"
+        },
+        {
+          "name": "clock",
+          "type": "Clock"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "openJob",
+          "parameters": [
+            {
+              "name": "customerId",
+              "type": "String"
+            },
+            {
+              "name": "bikeDescription",
+              "type": "String"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairJobRepository",
+            "customerMessenger",
+            "clock"
+          ],
+          "calls": [
+            "RepairJob",
+            "RepairJobRepository#save",
+            "CustomerMessenger#send",
+            "RepairDesk#writeJobOpenedText"
+          ],
+          "body": "RepairJob job = new RepairJob(UUID.randomUUID().toString(), customerId, bikeDescription, RepairStatus.OPEN, LocalDate.now(clock), null);\nrepairJobRepository.save(job);\ncustomerMessenger.send(customerId, writeJobOpenedText(job));\nreturn job;"
+        },
+        {
+          "visibility": "private",
+          "name": "writeJobOpenedText",
+          "parameters": [
+            {
+              "name": "job",
+              "type": "RepairJob"
+            }
+          ],
+          "returns": "String"
+        },
+        {
+          "visibility": "public",
+          "name": "finishJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairJobRepository",
+            "clock"
+          ],
+          "calls": [
+            "RepairJobRepository#findById",
+            "RepairJob#isOpen",
+            "RepairJob#finishOn",
+            "RepairJobRepository#save",
+            "JobNotFound",
+            "JobNotOpen"
+          ],
+          "body": "RepairJob job = repairJobRepository.findById(jobId).orElseThrow(() -> new JobNotFound(jobId));\nif (!job.isOpen()) throw new JobNotOpen(jobId, job.status());\nRepairJob finished = job.finishOn(LocalDate.now(clock));\nrepairJobRepository.save(finished);\nreturn finished;"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJobRepository.java",
+      "kindWord": "interface",
+      "name": "RepairJobRepository",
+      "zone": "spi",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "findById",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            }
+          ],
+          "returns": "Optional<RepairJob>"
+        },
+        {
+          "visibility": "public",
+          "name": "save",
+          "parameters": [
+            {
+              "name": "job",
+              "type": "RepairJob"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/ApiForOpeningJobs.java",
+      "kindWord": "interface",
+      "name": "ApiForOpeningJobs",
+      "represents": "contract",
+      "zone": "api",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "openJob",
+          "parameters": [
+            {
+              "name": "customerId",
+              "type": "String"
+            },
+            {
+              "name": "bikeDescription",
+              "type": "String"
+            }
+          ],
+          "returns": "RepairJob"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/WorkDone.java",
+      "kindWord": "record",
+      "name": "WorkDone",
+      "represents": "carrier",
+      "zone": "api",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "labourMinutes",
+          "type": "int"
+        },
+        {
+          "name": "partsUsed",
+          "type": "List<WorkDone.PartUsed>"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/WorkDone.java",
+      "kindWord": "record",
+      "name": "WorkDone.PartUsed",
+      "represents": "carrier",
+      "zone": "api",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/JobNotFound.java",
+      "kindWord": "class",
+      "name": "JobNotFound",
+      "zone": "domain",
+      "exposed": true,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/JobNotOpen.java",
+      "kindWord": "class",
+      "name": "JobNotOpen",
+      "zone": "domain",
+      "exposed": true,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "RepairStatus"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJob.java",
+      "kindWord": "record",
+      "name": "RepairJob",
+      "zone": "domain",
+      "does": "computes",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "bikeDescription",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "RepairStatus"
+        },
+        {
+          "name": "openedOn",
+          "type": "LocalDate"
+        },
+        {
+          "name": "finishedOn",
+          "type": "LocalDate"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "finishOn",
+          "parameters": [
+            {
+              "name": "day",
+              "type": "LocalDate"
+            }
+          ],
+          "returns": "RepairJob"
+        },
+        {
+          "visibility": "public",
+          "name": "isOpen",
+          "parameters": [],
+          "returns": "boolean"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/JobInvoicing.java",
+      "kindWord": "class",
+      "name": "JobInvoicing",
+      "represents": "work",
+      "zone": "domain",
+      "does": "coordinates",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "partsCatalogue",
+          "type": "PartsCatalogue"
+        },
+        {
+          "name": "invoicePricing",
+          "type": "InvoicePricing"
+        },
+        {
+          "name": "invoiceRepository",
+          "type": "InvoiceRepository"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "priceWork",
+          "parameters": [
+            {
+              "name": "work",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "List<InvoiceLine>",
+          "uses": [
+            "invoicePricing",
+            "findUsedPartByNumberMap"
+          ],
+          "calls": [
+            "InvoicePricing#priceLines"
+          ],
+          "body": "Map<String, Part> partsByNumber = findUsedPartByNumberMap(work);\nreturn invoicePricing.priceLines(work, partsByNumber);"
+        },
+        {
+          "visibility": "public",
+          "name": "saveInvoice",
+          "parameters": [
+            {
+              "name": "job",
+              "type": "RepairJob"
+            },
+            {
+              "name": "lines",
+              "type": "List<InvoiceLine>"
+            }
+          ],
+          "returns": "Invoice",
+          "uses": [
+            "invoiceRepository"
+          ],
+          "calls": [
+            "Invoice",
+            "InvoiceRepository#save"
+          ],
+          "body": "Invoice invoice = new Invoice(UUID.randomUUID().toString(), job.customerId(), job.jobId(), lines);\ninvoiceRepository.save(invoice);\nreturn invoice;"
+        },
+        {
+          "visibility": "private",
+          "name": "findUsedPartByNumberMap",
+          "parameters": [
+            {
+              "name": "work",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "Map<String, Part>",
+          "uses": [
+            "partsCatalogue"
+          ],
+          "calls": [
+            "PartsCatalogue#findPartByNumberMap",
+            "UnknownPartNumber"
+          ],
+          "body": "Set<String> partNumbers = work.partsUsed().stream().map(PartUsed::partNumber).collect(Collectors.toSet());\nMap<String, Part> partsByNumber = partsCatalogue.findPartByNumberMap(partNumbers);\nif (partsByNumber.size() < partNumbers.size()) throw new UnknownPartNumber(partNumbers);\nreturn partsByNumber;"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/InvoicePricing.java",
+      "kindWord": "class",
+      "name": "InvoicePricing",
+      "represents": "work",
+      "zone": "domain",
+      "does": "computes",
+      "exposed": false,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "priceLines",
+          "parameters": [
+            {
+              "name": "work",
+              "type": "WorkDone"
+            },
+            {
+              "name": "partsByNumber",
+              "type": "Map<String, Part>"
+            }
+          ],
+          "returns": "List<InvoiceLine>",
+          "uses": [
+            "priceLabour",
+            "pricePartUsed"
+          ],
+          "calls": [
+            "InvoiceLine"
+          ]
+        },
+        {
+          "visibility": "private",
+          "name": "priceLabour",
+          "parameters": [
+            {
+              "name": "labourMinutes",
+              "type": "int"
+            }
+          ],
+          "returns": "InvoiceLine"
+        },
+        {
+          "visibility": "private",
+          "name": "pricePartUsed",
+          "parameters": [
+            {
+              "name": "partUsed",
+              "type": "WorkDone.PartUsed"
+            },
+            {
+              "name": "part",
+              "type": "Part"
+            }
+          ],
+          "returns": "InvoiceLine"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/UnknownPartNumber.java",
+      "kindWord": "class",
+      "name": "UnknownPartNumber",
+      "zone": "domain",
+      "exposed": true,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "partNumbers",
+          "type": "Set<String>"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/Invoice.java",
+      "kindWord": "record",
+      "name": "Invoice",
+      "zone": "domain",
+      "does": "computes",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "invoiceId",
+          "type": "String"
+        },
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "lines",
+          "type": "List<InvoiceLine>"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getTotal",
+          "parameters": [],
+          "returns": "BigDecimal",
+          "uses": [
+            "lines"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/InvoiceLine.java",
+      "kindWord": "record",
+      "name": "InvoiceLine",
+      "zone": "domain",
+      "does": "computes",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "unitPrice",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getAmount",
+          "parameters": [],
+          "returns": "BigDecimal",
+          "uses": [
+            "quantity",
+            "unitPrice"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/InvoiceRepository.java",
+      "kindWord": "interface",
+      "name": "InvoiceRepository",
+      "zone": "spi",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "save",
+          "parameters": [
+            {
+              "name": "invoice",
+              "type": "Invoice"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/parts/PartsCatalogue.java",
+      "kindWord": "interface",
+      "name": "PartsCatalogue",
+      "zone": "spi",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "findPartByNumberMap",
+          "oldName": "findAllByPartNumber",
+          "parameters": [
+            {
+              "name": "partNumbers",
+              "type": "Set<String>"
+            }
+          ],
+          "returns": "Map<String, Part>"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/parts/Part.java",
+      "kindWord": "record",
+      "name": "Part",
+      "zone": "domain",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "unitPrice",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/customer/CustomerMessenger.java",
+      "kindWord": "interface",
+      "name": "CustomerMessenger",
+      "zone": "spi",
+      "exposed": true,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "send",
+          "parameters": [
+            {
+              "name": "customerId",
+              "type": "String"
+            },
+            {
+              "name": "text",
+              "type": "String"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/RepairJobController.java",
+      "kindWord": "class",
+      "name": "RepairJobController",
+      "zone": "in",
+      "does": "coordinates",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "jobOpening",
+          "type": "ApiForOpeningJobs"
+        },
+        {
+          "name": "jobCompletion",
+          "type": "ApiForCompletingJobs"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "openJob",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "OpenJobRequest"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "jobOpening"
+          ],
+          "calls": [
+            "ApiForOpeningJobs#openJob"
+          ],
+          "body": "return jobOpening.openJob(request.customerId(), request.bikeDescription());"
+        },
+        {
+          "visibility": "public",
+          "name": "finishJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            },
+            {
+              "name": "request",
+              "type": "FinishJobRequest"
+            }
+          ],
+          "returns": "FinishedJobResponse",
+          "uses": [
+            "jobCompletion"
+          ],
+          "calls": [
+            "FinishJobRequest#createWorkDone",
+            "ApiForCompletingJobs#completeJob",
+            "FinishedJobResponse#convertCompletedJob"
+          ],
+          "body": "WorkDone work = request.createWorkDone();\nCompletedJob completed = jobCompletion.completeJob(jobId, work);\nreturn FinishedJobResponse.convertCompletedJob(completed);"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/RepairJobController.java",
+      "kindWord": "record",
+      "name": "OpenJobRequest",
+      "zone": "in",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "bikeDescription",
+          "type": "String"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/FinishJobRequest.java",
+      "kindWord": "record",
+      "name": "FinishJobRequest",
+      "represents": "carrier",
+      "zone": "in",
+      "does": "computes",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "labourMinutes",
+          "type": "Integer"
+        },
+        {
+          "name": "parts",
+          "type": "List<PartUsedRequest>"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "createWorkDone",
+          "parameters": [],
+          "returns": "WorkDone",
+          "uses": [
+            "labourMinutes",
+            "parts"
+          ],
+          "calls": [
+            "WorkDone",
+            "WorkDone.PartUsed",
+            "InvalidFinishRequest"
+          ],
+          "body": "if (labourMinutes == null || labourMinutes < 0) throw new InvalidFinishRequest(\"labourMinutes is missing or below 0\");\nif (parts == null) throw new InvalidFinishRequest(\"parts is missing\");\nList<PartUsed> partsUsed = parts.stream().map(part -> new PartUsed(part.partNumber(), part.quantity())).toList();\nreturn new WorkDone(labourMinutes, partsUsed);"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/FinishJobRequest.java",
+      "kindWord": "record",
+      "name": "PartUsedRequest",
+      "represents": "carrier",
+      "zone": "in",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "Integer"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/FinishedJobResponse.java",
+      "kindWord": "record",
+      "name": "FinishedJobResponse",
+      "represents": "carrier",
+      "zone": "in",
+      "does": "computes",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "RepairStatus"
+        },
+        {
+          "name": "finishedOn",
+          "type": "LocalDate"
+        },
+        {
+          "name": "invoiceId",
+          "type": "String"
+        },
+        {
+          "name": "invoiceTotal",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "convertCompletedJob",
+          "parameters": [
+            {
+              "name": "completed",
+              "type": "CompletedJob"
+            }
+          ],
+          "returns": "FinishedJobResponse"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/RepairJobErrorHandler.java",
+      "kindWord": "class",
+      "name": "RepairJobErrorHandler",
+      "represents": "translator",
+      "zone": "in",
+      "does": "computes",
+      "exposed": false,
+      "fields": [],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "answerJobNotFound",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "JobNotFound"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerJobNotOpen",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "JobNotOpen"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerUnknownPartNumber",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "UnknownPartNumber"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerInvalidRequest",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "InvalidFinishRequest"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerUnreadableBody",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "HttpMessageNotReadableException"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerFailure",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "RuntimeException"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/RepairJobErrorHandler.java",
+      "kindWord": "record",
+      "name": "FailureResponse",
+      "represents": "carrier",
+      "zone": "in",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "reason",
+          "type": "FailureReason"
+        },
+        {
+          "name": "jobId",
+          "type": "JobId"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/in/web/InvalidFinishRequest.java",
+      "kindWord": "class",
+      "name": "InvalidFinishRequest",
+      "zone": "in",
+      "exposed": false,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "reason",
+          "type": "String"
+        }
+      ],
+      "methods": []
+    }
+  ],
+  "decisions": {
+    "conventions": {
+      "folder": ".claude/rules/conventions",
+      "found": false,
+      "files": [],
+      "zoneOrder": "default"
+    },
+    "owners": [
+      {
+        "decision": "whether a repair job can be finished",
+        "owner": "RepairJob#isOpen",
+        "placement": "RepairJob holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "RepairDesk#finishJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "low",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "Workshops add states such as waiting for parts as they grow, and each new state asks again which states can be finished."
+        }
+      },
+      {
+        "decision": "the order of finishing, billing and telling the customer",
+        "owner": "JobCompletion#completeJob",
+        "placement": "JobCompletion holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "RepairJobController#finishJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new caller",
+          "evidence": "domain",
+          "reason": "A workshop that takes bookings online often finishes a job from a second channel, such as a mechanic app, which calls the same order of work."
+        }
+      },
+      {
+        "decision": "the price of the labour on an invoice",
+        "owner": "InvoicePricing#priceLines",
+        "placement": "InvoicePricing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobInvoicing#priceWork"
+        ],
+        "forecast": {
+          "sixMonths": "medium",
+          "oneYear": "high",
+          "threeYears": "high",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "Labour rates and billing increments change with prices every year, and workshops add rates per kind of work."
+        },
+        "depth": {
+          "shape": "1 concrete class InvoicePricing with the private part priceLabour",
+          "takenBy": "forecast",
+          "reason": "The rate changes often, but 1 rule answers it in this system today, so the minimum fix holds and no interface is added."
+        }
+      },
+      {
+        "decision": "the price of a part on an invoice",
+        "owner": "InvoicePricing#priceLines",
+        "placement": "InvoicePricing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobInvoicing#priceWork"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "low",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "Part prices come from the catalogue, and a discount on parts for a customer group is a common later rule."
+        }
+      },
+      {
+        "decision": "the text that tells the customer the bike is ready",
+        "owner": "JobCompletion#writeReadyToCollectText",
+        "placement": "JobCompletion holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobCompletion#completeJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new variant",
+          "evidence": "churn",
+          "reason": "The message text of the open endpoint changed twice in the history, and no domain fact or roadmap word names a second text."
+        }
+      }
+    ],
+    "entries": [
+      {
+        "entry": "RepairJobController#finishJob",
+        "changed": true,
+        "reads": [
+          "the path value jobId",
+          "the body value labourMinutes",
+          "the body list parts, each with partNumber and quantity"
+        ],
+        "validates": [
+          {
+            "data": "labourMinutes",
+            "check": "present and 0 or more",
+            "at": "FinishJobRequest#createWorkDone"
+          },
+          {
+            "data": "parts",
+            "check": "present, and may be empty",
+            "at": "FinishJobRequest#createWorkDone"
+          },
+          {
+            "data": "parts[].partNumber",
+            "check": "present and not blank",
+            "at": "FinishJobRequest#createWorkDone"
+          },
+          {
+            "data": "parts[].quantity",
+            "check": "present and 1 or more",
+            "at": "FinishJobRequest#createWorkDone"
+          }
+        ],
+        "invariants": [
+          {
+            "type": "WorkDone",
+            "carries": "labourMinutes is 0 or more"
+          },
+          {
+            "type": "WorkDone.PartUsed",
+            "carries": "quantity is 1 or more"
+          }
+        ],
+        "handler": "RepairJobErrorHandler#answerInvalidRequest",
+        "responses": [
+          {
+            "outcome": "the job is finished and billed",
+            "status": 200,
+            "type": "FinishedJobResponse"
+          },
+          {
+            "outcome": "the request fails its checks",
+            "status": 400,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "no job has the job id",
+            "status": 404,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "the job is not open",
+            "status": 409,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "a part number names no part",
+            "status": 422,
+            "type": "FailureResponse"
+          }
+        ]
+      },
+      {
+        "entry": "RepairJobController#openJob",
+        "changed": true,
+        "reads": [
+          "the body values customerId and bikeDescription"
+        ],
+        "validates": [
+          {
+            "data": "customerId",
+            "check": "present and not blank",
+            "at": "OpenJobRequest"
+          },
+          {
+            "data": "bikeDescription",
+            "check": "present and not blank",
+            "at": "OpenJobRequest"
+          }
+        ],
+        "invariants": [],
+        "handler": "RepairJobErrorHandler#answerUnreadableBody",
+        "responses": [
+          {
+            "outcome": "the job is opened",
+            "status": 200,
+            "type": "RepairJob"
+          },
+          {
+            "outcome": "the body is not JSON of the request form",
+            "status": 400,
+            "type": "FailureResponse"
+          }
+        ]
+      }
+    ],
+    "exits": [
+      {
+        "exit": "RepairJobController#finishJob",
+        "from": "RepairJobController#finishJob",
+        "does": "the framework parses the request body into FinishJobRequest",
+        "failure": {
+          "failed": "HttpMessageNotReadableException",
+          "handledAt": "RepairJobErrorHandler#answerUnreadableBody"
+        }
+      },
+      {
+        "exit": "RepairJobRepository#findById",
+        "from": "RepairDesk#finishJob",
+        "does": "reads the repair job",
+        "failure": {
+          "absent": "Optional.empty() for a job id with no job, and RepairDesk#finishJob fails fast with JobNotFound",
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "RepairJobRepository#save",
+        "from": "RepairDesk#finishJob",
+        "does": "saves the finished job",
+        "failure": {
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure",
+          "question": "one-transaction"
+        }
+      },
+      {
+        "exit": "RepairJobRepository#save",
+        "from": "RepairDesk#openJob",
+        "does": "saves the opened job",
+        "failure": {
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "CustomerMessenger#send",
+        "from": "RepairDesk#openJob",
+        "does": "sends the job number to the customer",
+        "failure": {
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "PartsCatalogue#findPartByNumberMap",
+        "from": "JobInvoicing#findUsedPartByNumberMap",
+        "does": "reads the parts used from the parts catalogue",
+        "failure": {
+          "absent": "a part number with no part has no key in the map, and JobInvoicing#findUsedPartByNumberMap fails fast with UnknownPartNumber, handled by RepairJobErrorHandler#answerUnknownPartNumber",
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "InvoiceRepository#save",
+        "from": "JobInvoicing#saveInvoice",
+        "does": "saves the invoice",
+        "failure": {
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure",
+          "question": "one-transaction"
+        }
+      },
+      {
+        "exit": "CustomerMessenger#send",
+        "from": "JobCompletion#completeJob",
+        "does": "tells the customer the bike is ready, with the invoice total",
+        "failure": {
+          "failed": "RuntimeException",
+          "handledAt": "RepairJobErrorHandler#answerFailure",
+          "question": "message-after-billing"
+        }
+      }
+    ],
+    "tests": {
+      "integration": [
+        {
+          "entry": "RepairJobController#finishJob",
+          "file": "src/test/java/com/example/workshop/web/RepairJobControllerFinishJobTest.java",
+          "substitutes": [
+            "RepairJobRepository",
+            "PartsCatalogue",
+            "InvoiceRepository",
+            "CustomerMessenger"
+          ],
+          "tests": [
+            "shouldSaveAnInvoiceWithALabourLineAndALinePerPartWhenAnOpenJobIsFinished",
+            "shouldSendTheReadyToCollectMessageWithTheInvoiceTotalWhenAnOpenJobIsFinished",
+            "shouldRejectWithTheReasonWhenTheJobIsNotOpen",
+            "shouldAnswerNotFoundWhenNoJobHasTheId",
+            "shouldRejectAndFinishNothingWhenAPartNumberIsNotInTheCatalogue",
+            "shouldRejectWhenLabourMinutesAreMissing",
+            "shouldRejectWhenAPartQuantityIsBelowOne"
+          ]
+        },
+        {
+          "entry": "RepairJobController#openJob",
+          "file": "src/test/java/com/example/workshop/web/RepairJobControllerOpenJobTest.java",
+          "substitutes": [
+            "RepairJobRepository",
+            "CustomerMessenger"
+          ],
+          "tests": [
+            "shouldSaveTheJobAndSendItsNumberWhenTheRequestIsComplete",
+            "shouldRejectWhenTheCustomerIdIsBlank"
+          ]
+        }
+      ],
+      "unit": [
+        {
+          "class": "InvoicePricing",
+          "file": "src/test/java/com/example/workshop/invoicing/InvoicePricingTest.java",
+          "tests": [
+            "shouldBillOneQuarterHourWhenLabourIsOneMinute",
+            "shouldBillFourQuarterHoursWhenLabourIsSixtyMinutes",
+            "shouldBillFiveQuarterHoursWhenLabourIsSixtyOneMinutes",
+            "shouldPriceAPartLineAtTheCatalogueUnitPriceTimesTheQuantity"
+          ]
+        }
+      ]
+    },
+    "questions": [
+      {
+        "id": "message-after-billing",
+        "fact": "Whether the finish request fails when the ready-to-collect message cannot be sent, although the job is finished and the invoice is saved.",
+        "options": [
+          {
+            "name": "fail fast",
+            "shape": "CustomerMessenger#send fails fast; RepairJobErrorHandler#answerFailure answers the request as failed; the job stays finished and the invoice stays saved"
+          },
+          {
+            "name": "a normal result",
+            "shape": "CompletedJob gains the field messageSent: boolean; JobCompletion#completeJob catches only the send failure of the messenger and returns messageSent false"
+          }
+        ],
+        "recommendation": "a normal result, because a retry of a failed request meets JobNotOpen and the customer is billed once",
+        "autonomous": "default",
+        "answer": {
+          "option": "fail fast",
+          "by": "default"
+        }
+      },
+      {
+        "id": "finish-response",
+        "fact": "Whether a program outside the application reads the response of the finish endpoint, which changes from RepairJob to FinishedJobResponse.",
+        "options": [
+          {
+            "name": "a new response",
+            "shape": "RepairJobController#finishJob returns FinishedJobResponse with jobId, status, finishedOn, invoiceId and invoiceTotal"
+          },
+          {
+            "name": "the old response with 1 more field",
+            "shape": "RepairJobController#finishJob returns RepairJob fields and the field invoice"
+          }
+        ],
+        "recommendation": "the old response with 1 more field, because the task keeps the existing finish endpoint",
+        "autonomous": "stop"
+      },
+      {
+        "id": "one-transaction",
+        "fact": "Whether the finished job and the invoice are saved in 1 transaction; the infrastructure module that implements the repositories is not in this repository.",
+        "options": [
+          {
+            "name": "1 transaction",
+            "shape": "JobCompletion#completeJob runs in 1 transaction that the infrastructure module provides"
+          },
+          {
+            "name": "2 saves",
+            "shape": "the job is saved, then the invoice; a failed invoice save leaves a finished job with no invoice"
+          }
+        ],
+        "recommendation": "1 transaction",
+        "autonomous": "default",
+        "answer": {
+          "option": "1 transaction",
+          "by": "default"
+        }
+      }
+    ],
+    "findings": [],
+    "stops": [
+      {
+        "reason": "behavior-the-design-did-not-decide",
+        "at": "RepairJobErrorHandler#answerFailure",
+        "says": "The model names no status code and no body for a failed read or write, so the writer cannot tell which answer a caller expects.",
+        "round": 1
+      }
+    ],
+    "scriptCases": [],
+    "referencesRead": [
+      "references/naming.md",
+      "references/methods.md",
+      "references/correctness.md",
+      "references/comments.md",
+      "references/performance.md",
+      "references/tests.md",
+      "references/classes.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12",
+      "references/modules.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13",
+      "conventions/java.md"
+    ]
+  }
+}

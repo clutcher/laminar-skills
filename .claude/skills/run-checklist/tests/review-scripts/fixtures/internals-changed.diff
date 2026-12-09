@@ -1,0 +1,7 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -20,1 +20,2 @@ public Money outstandingBalance(Borrower borrower) {
+-        return openLoans(borrower).total();
++        Money principal = openLoans(borrower).total();
++        return principal.plus(accruedFees(borrower));

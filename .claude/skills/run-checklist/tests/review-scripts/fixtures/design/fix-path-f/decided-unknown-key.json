@@ -1,0 +1,3 @@
+[
+  { "displayName": "Shipment#trackingCode", "check": "S2", "reason": "outside the change", "says": "the shipment module is not part of the change" }
+]

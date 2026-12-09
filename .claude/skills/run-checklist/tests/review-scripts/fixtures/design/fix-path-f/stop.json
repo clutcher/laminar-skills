@@ -1,0 +1,3 @@
+[
+  { "group": 2, "stop": { "reason": "behavior-the-design-did-not-decide", "at": "OrderPaymentService#pay", "says": "no rule says which payment the order pays first when the gift card covers the whole total" }, "leftFiles": ["src/main/kotlin/com/example/shop/orderpayment/OrderPaymentService.kt"] }
+]

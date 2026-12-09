@@ -1,0 +1,212 @@
+diff --git a/bakery/src/test/java/com/example/bakery/ovens/OvenScheduleTest.java b/bakery/src/test/java/com/example/bakery/ovens/OvenScheduleTest.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/test/java/com/example/bakery/ovens/OvenScheduleTest.java
+@@ -0,0 +1,27 @@
++package com.example.bakery.ovens;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.AfterEach;
++import org.junit.jupiter.api.BeforeEach;
++import org.junit.jupiter.api.Test;
++
++class OvenScheduleTest {
++
++    private OvenSchedule schedule;
++
++    @BeforeEach
++    void setUp() {
++        schedule = OvenSchedule.of("A1");
++    }
++
++    @AfterEach
++    void tearDown() {
++        schedule = null;
++    }
++
++    @Test
++    void shouldStartTheFirstSlotAtFiveWhenCreatedFromACode() {
++        assertThat(schedule.from()).isEqualTo(LocalTime.of(5, 0));
++    }
++}
+diff --git a/bakery/tests/test_crust_report.py b/bakery/tests/test_crust_report.py
+new file mode 100644
+--- /dev/null
++++ b/bakery/tests/test_crust_report.py
+@@ -0,0 +1,21 @@
++import unittest
++
++from bakery.tools.crust_report import CrustReport
++
++
++class CrustReportTest(unittest.IsolatedAsyncioTestCase):
++
++    def setUp(self):
++        self.report = CrustReport([])
++
++    async def asyncSetUp(self):
++        self.report = CrustReport([])
++
++    def tearDown(self):
++        self.report = None
++
++    async def asyncTearDown(self):
++        self.report = None
++
++    def test_should_write_an_empty_line_when_no_loaf_is_listed(self):
++        self.assertEqual(self.report.to_report_line(), "")
+diff --git a/bakery/Tests/Counter/CounterScreenTests.cs b/bakery/Tests/Counter/CounterScreenTests.cs
+new file mode 100644
+--- /dev/null
++++ b/bakery/Tests/Counter/CounterScreenTests.cs
+@@ -0,0 +1,38 @@
++using NUnit.Framework;
++
++namespace Bakery.Tests.Counter;
++
++public class CounterScreenTests
++{
++    private CounterScreen screen;
++
++    [OneTimeSetUp]
++    public void OneTimeSetUp()
++    {
++        screen = new CounterScreen(new Shelf());
++    }
++
++    [SetUp]
++    public void SetUp()
++    {
++        screen = new CounterScreen(new Shelf());
++    }
++
++    [TearDown]
++    public void TearDown()
++    {
++        screen = null;
++    }
++
++    [OneTimeTearDown]
++    public void OneTimeTearDown()
++    {
++        screen = null;
++    }
++
++    [Test]
++    public void ShouldShowNoLoafWhenTheShelfIsEmpty()
++    {
++        Assert.That(screen.Loaves, Is.Empty);
++    }
++}
+diff --git a/bakery/tests/Unit/FlourBinTest.php b/bakery/tests/Unit/FlourBinTest.php
+new file mode 100644
+--- /dev/null
++++ b/bakery/tests/Unit/FlourBinTest.php
+@@ -0,0 +1,25 @@
++<?php
++
++namespace Bakery\Tests\Unit;
++
++use PHPUnit\Framework\TestCase;
++
++class FlourBinTest extends TestCase
++{
++    private FlourBin $bin;
++
++    protected function setUp(): void
++    {
++        $this->bin = new FlourBin();
++    }
++
++    protected function tearDown(): void
++    {
++        unset($this->bin);
++    }
++
++    public function testShouldHoldNoSackWhenNewlyFilled(): void
++    {
++        $this->assertSame(0, $this->bin->countSacks());
++    }
++}
+diff --git a/Bakery/Tests/BakeryTests/ProofingShelfTests.swift b/Bakery/Tests/BakeryTests/ProofingShelfTests.swift
+new file mode 100644
+--- /dev/null
++++ b/Bakery/Tests/BakeryTests/ProofingShelfTests.swift
+@@ -0,0 +1,21 @@
++import XCTest
++@testable import Bakery
++
++final class ProofingShelfTests: XCTestCase {
++
++    var shelf: ProofingShelf!
++
++    override func setUp() {
++        super.setUp()
++        shelf = ProofingShelf()
++    }
++
++    override func tearDown() {
++        shelf = nil
++        super.tearDown()
++    }
++
++    func testShouldHoldNoLoafWhenNew() {
++        XCTAssertTrue(shelf.loaves.isEmpty)
++    }
++}
+diff --git a/bakery/src/test/kotlin/com/example/bakery/counter/CounterScreenTest.kt b/bakery/src/test/kotlin/com/example/bakery/counter/CounterScreenTest.kt
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/test/kotlin/com/example/bakery/counter/CounterScreenTest.kt
+@@ -0,0 +1,25 @@
++package com.example.bakery.counter
++
++import org.junit.jupiter.api.AfterEach
++import org.junit.jupiter.api.BeforeEach
++import org.junit.jupiter.api.Test
++
++class CounterScreenTest {
++
++    private lateinit var screen: CounterScreen
++
++    @BeforeEach
++    fun setUp() {
++        screen = CounterScreen(Shelf())
++    }
++
++    @AfterEach
++    fun tearDown() {
++        screen.close()
++    }
++
++    @Test
++    fun shouldShowNoLoafWhenTheShelfIsEmpty() {
++        assert(screen.loaves.isEmpty())
++    }
++}
+diff --git a/bakery/src/test/java/com/example/bakery/ovens/LegacyOvenTest.java b/bakery/src/test/java/com/example/bakery/ovens/LegacyOvenTest.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/test/java/com/example/bakery/ovens/LegacyOvenTest.java
+@@ -0,0 +1,20 @@
++package com.example.bakery.ovens;
++
++import junit.framework.TestCase;
++
++public class LegacyOvenTest extends TestCase {
++
++    private Oven oven;
++
++    protected void setUp() {
++        oven = new Oven();
++    }
++
++    protected void tearDown() {
++        oven = null;
++    }
++
++    public void testShouldBeColdWhenNew() {
++        assertTrue(oven.isCold());
++    }
++}

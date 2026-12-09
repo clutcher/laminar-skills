@@ -1,0 +1,20 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -8,4 +8,5 @@
+ package com.fable.lending.domain;
+ 
+ import com.fable.lending.domain.LoanEvent.Renewed;
++import com.fable.lending.domain.LoanEvent.Settled;
+ import com.fable.lending.domain.Money;
+@@ -41,5 +41,10 @@ public class LoanLedger {
+     public Money outstandingBalance(Borrower borrower) {
+         return openLoans(borrower).total();
+     }
+ 
++    public boolean wasRenewedThenSettled(Loan loan) {
++        return loan.history().stream().anyMatch(Renewed.class::isInstance)
++            && loan.history().stream().anyMatch(Settled.class::isInstance);
++    }
++
+     private Money accruedFees(Borrower borrower) {

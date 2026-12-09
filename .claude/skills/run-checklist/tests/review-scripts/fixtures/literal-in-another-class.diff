@@ -1,0 +1,13 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -50,0 +51,4 @@ public class LoanLedger {
++    private Money lateFeeFor(Loan loan) {
++        Money fee = tariff.rateFor("LATE_FEE_TIER_B");
++        return fee.times(loan.overdueDays());
++    }
+diff --git a/lending/src/main/java/com/fable/lending/out/FeeSchedule.java b/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
+--- a/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
++++ b/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
+@@ -8,0 +9,1 @@ public class FeeSchedule {
++        BigDecimal amount = schedule.priceOf("LATE_FEE_TIER_B");

@@ -1,0 +1,22 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -40,0 +41,4 @@ public class LoanLedger {
++    private boolean isOverdue(Loan loan) {
++        return loan.status().equals("LOAN_OVERDUE");
++    }
+diff --git a/lending/src/main/java/com/fable/lending/out/OverdueNotice.java b/lending/src/main/java/com/fable/lending/out/OverdueNotice.java
+--- a/lending/src/main/java/com/fable/lending/out/OverdueNotice.java
++++ b/lending/src/main/java/com/fable/lending/out/OverdueNotice.java
+@@ -12,0 +13,1 @@ public class OverdueNotice {
++        boolean overdue = loan.status().equals("LOAN_OVERDUE");
+diff --git a/lending/src/main/java/com/fable/lending/out/ReminderJob.java b/lending/src/main/java/com/fable/lending/out/ReminderJob.java
+--- a/lending/src/main/java/com/fable/lending/out/ReminderJob.java
++++ b/lending/src/main/java/com/fable/lending/out/ReminderJob.java
+@@ -18,0 +19,1 @@ public class ReminderJob {
++        boolean stale = loan.status().equals("LOAN_OVERDUE");
+diff --git a/lending/src/main/java/com/fable/lending/out/LedgerReport.java b/lending/src/main/java/com/fable/lending/out/LedgerReport.java
+--- a/lending/src/main/java/com/fable/lending/out/LedgerReport.java
++++ b/lending/src/main/java/com/fable/lending/out/LedgerReport.java
+@@ -9,0 +10,1 @@ public class LedgerReport {
++        boolean flagged = loan.status().equals("LOAN_OVERDUE");
