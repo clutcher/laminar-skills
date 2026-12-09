@@ -45,7 +45,7 @@ The comments of 1 abstraction, and never its code. The code under review lists t
 
 ### Review conventions
 
-- Where a comment reads both as a "what" comment and as a "why" comment, its place decides: above a block with no name of its own it is a "what" comment, and on a method, a class or a field that has a name it is a "why" comment. A comment that only tells the steps the code takes is never a "why" comment, wherever it stands.
+- A comment that explains why the code has its shape is a finding wherever it stands, on a block, a method, a class or a field, unless it holds 1 of the 2 exceptions: domain knowledge from outside the code, or the requirement or the deadline of a deliberate sacrifice. A comment that only tells the steps the code takes is never such an exception.
 - Unnamed Part Failure: how a system the code calls behaves is never knowledge that only a comment can carry, because the edge that talks to that system can translate it into the terms of the domain. A comment that explains that behavior inside the domain layer is a finding.
 - Unnamed Part Failure: a comment that passes as an exception is still judged on its form: it states its knowledge short, direct and compressed, and never repeats what the code says. A comment that runs longer than the knowledge it carries, that narrates what the code does instead of stating the knowledge, or that repeats the code beside the knowledge, is a finding.
 
