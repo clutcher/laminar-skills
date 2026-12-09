@@ -30,4 +30,5 @@ The design skill gives code that the review passes in 1 pass on the reference ca
 
 - Decision: 2026-12-07 — the reference-case epic comes first in the build order, because the release epic waits on the diagnosis of its compare runs. Only its full one-shot runs wait on the release 0.80.0, so the reference-case epic also declares the release epic; the order conflict this reports is accepted, because the 2 epics wait on each other only through different tickets.
 - Decision: 2026-12-07 — the full one-shot runs of the reference case come after the release 0.80.0, which itself comes after the diagnosis of the compare runs.
+- Decision: 2026-12-09 — the full one-shot runs of the reference case move from the reference-case epic to the release epic as its last story (id 22), waiting on the version move (2.9), so the reference-case epic no longer waits on the release epic; this replaces the 2026-12-07 declaration and accepted order conflict above.
 - Decision: 2026-12-07 — the stable eval suite and the judge split have no `after` link between them.

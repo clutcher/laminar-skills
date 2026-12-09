@@ -10,15 +10,15 @@ refined: false
 
 ## Description
 
-The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite.
+The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and after the release the 3 full one-shot runs of the reference case measure the goal of 0 findings in 1 pass (story 2.22).
 
 ## Outcome
 
-The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite.
+The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and after the release the 3 full one-shot runs of the reference case measure the goal of 0 findings in 1 pass (story 2.22).
 
 ## Done when
 
-- Every ticket of this epic is done or dropped, and the design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite.
+- Every ticket of this epic is done or dropped, and the design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and after the release the 3 full one-shot runs of the reference case measure the goal of 0 findings in 1 pass (story 2.22).
 
 ## Boundaries
 

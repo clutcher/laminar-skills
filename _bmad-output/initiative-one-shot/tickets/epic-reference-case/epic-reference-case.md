@@ -10,15 +10,15 @@ refined: false
 
 ## Description
 
-The compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case, and the full one-shot runs measure the goal of 0 findings in 1 pass.
+The compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case.
 
 ## Outcome
 
-The compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case, and the full one-shot runs measure the goal of 0 findings in 1 pass.
+The compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case.
 
 ## Done when
 
-- Every ticket of this epic is done or dropped, and the compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case, and the full one-shot runs measure the goal of 0 findings in 1 pass.
+- Every ticket of this epic is done or dropped, and the compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case.
 
 ## Boundaries
 
