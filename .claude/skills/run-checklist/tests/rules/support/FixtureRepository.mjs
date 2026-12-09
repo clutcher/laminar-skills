@@ -70,9 +70,7 @@ export class FixtureRepository {
   }
 
   writeClientWords(words) {
-    const clientWordsFile = path.join(this.folder, "fixture-words.txt");
-    fs.writeFileSync(clientWordsFile, `${words.join("\n")}\n`);
-    return this.writeLocalSettings((localSettings) => ({ ...localSettings, legacyClientWordsFile: clientWordsFile }));
+    return this.writeProjectFolder("fixture-client", { words });
   }
 
   writeProjectFolder(projectName, { projectFile = null, words = [] } = {}) {

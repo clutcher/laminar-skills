@@ -101,7 +101,7 @@
           "description": "The caps that decisions.py check enforces, by decision D413. Any key left out keeps its default.",
           "properties": {
             "mainEntriesNear": { "type": "integer", "minimum": 1, "description": "Entries of the main file above which check reports near-cap. Default 150." },
-            "mainEntries": { "type": "integer", "minimum": 1, "description": "Entries of the main file above which check reports over-cap. Default 200." },
+            "mainEntries": { "type": "integer", "minimum": 1, "description": "Entries of the main file above which check reports over-cap. Default 100." },
             "entryBytes": { "type": "integer", "minimum": 1, "description": "Bytes of 1 entry above which check reports long-entry. Default 2500." },
             "archiveEntries": { "type": "integer", "minimum": 1, "description": "Entries of the archive above which check reports over-cap. Default 60." }
           },
@@ -201,11 +201,6 @@
             "bannedStrings": { "$ref": "#/$defs/leftOutFiles" }
           },
           "additionalProperties": false
-        },
-        "legacyClientWordsFile": {
-          "type": "string",
-          "minLength": 1,
-          "description": "Provisional, removed by the cut-over step that deletes the legacy words file: the 1 client word file of the setup before the project folders; its words count under the alias legacy."
         }
       },
       "additionalProperties": false

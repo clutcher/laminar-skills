@@ -7,7 +7,6 @@ export const bannedStringsCheck = {
   modes: ["file", "staged", "all"],
 
   run({ config, files }, recorder) {
-    // Transitional: the entry .workspace/maintainer.json of bannedStringsDefinedIn is removed by the cut-over step that deletes the frozen .workspace/maintainer.json (D371).
     const leftOutPatterns = [...config.scopes.bannedStringsDefinedIn, ...config.scopes.bannedStringsLeftOut];
     const scopedFiles = files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.bannedStrings, leftOutPatterns);
     recorder.countFilesRead(scopedFiles.length);

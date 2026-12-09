@@ -32,7 +32,7 @@ const getFlagLines = (folders, commands) => {
 test("should flag the write when the usage file of run-usage.mjs lies outside the run root", () => {
   const folders = createRunFolders();
 
-  const flags = getFlagLines(folders, [`node /repo/.workspace/tools/run-usage.mjs /transcripts/wf_1 ${OUTSIDE_FOLDER}/judge-usage.json 2>&1 | tail -3`]);
+  const flags = getFlagLines(folders, [`node /repo/.workspace/scripts/run-usage.mjs /transcripts/wf_1 ${OUTSIDE_FOLDER}/judge-usage.json 2>&1 | tail -3`]);
 
   assert.deepEqual(flags, [`FLAG write outside the run root and the harness folder [operator] run-usage.mjs: ${OUTSIDE_FOLDER}/judge-usage.json`]);
 });
@@ -59,7 +59,7 @@ test("should flag nothing when the writes stay in the run root and the harness f
   const flags = getFlagLines(folders, [
     `ls ${folders.runRoot} > ${folders.runRoot}/listing.txt 2>&1`,
     "ls missing 2>/dev/null; echo \"exit ${PIPESTATUS[0]}\"",
-    `H=${folders.harness}; node /repo/.workspace/tools/run-usage.mjs /transcripts/wf_1 $H/input-review/usage-review.json 2>&1 | tail -1`,
+    `H=${folders.harness}; node /repo/.workspace/scripts/run-usage.mjs /transcripts/wf_1 $H/input-review/usage-review.json 2>&1 | tail -1`,
   ]);
 
   assert.deepEqual(flags, []);

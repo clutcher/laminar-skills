@@ -368,42 +368,16 @@ test("should pick 1 repository of a client folder by name or by path and ask for
   assert.throws(() => findProjectRepository(projects, "umbrella"), /no registered project umbrella/);
 });
 
-test("should add the words of the legacy words file under the alias legacy", (context) => {
-  // given
-  const repositoryRoot = createRepositoryWithTheSharedSettings(context);
-  const legacyWordsFile = path.join(path.dirname(repositoryRoot), "legacy-words.txt");
-  fs.writeFileSync(legacyWordsFile, "acmecorp\n");
-  writeLocalSettings(repositoryRoot, { legacyClientWordsFile: legacyWordsFile });
-
-  // when
-  const settings = readMaintainerSettings({ repositoryRoot, home: FIXTURE_HOME });
-
-  // then
-  assert.deepEqual(settings.clientWords, [{ word: "acmecorp", source: "word 1 of the legacy words file", projectAlias: "project legacy" }]);
-});
-
 test("should refuse local settings that hold an unknown key", (context) => {
   // given
   const repositoryRoot = createRepositoryWithTheSharedSettings(context);
-  writeLocalSettings(repositoryRoot, { legacyClientWordFile: "~/words.txt" });
+  writeLocalSettings(repositoryRoot, { legacyClientWordsFile: "~/words.txt" });
 
   // when
   const readSettings = () => readMaintainerSettings({ repositoryRoot, home: FIXTURE_HOME });
 
   // then
-  assert.throws(readSettings, /holds the unknown key\(s\) legacyClientWordFile/);
-});
-
-test("should refuse a legacy words file that does not exist", (context) => {
-  // given
-  const repositoryRoot = createRepositoryWithTheSharedSettings(context);
-  writeLocalSettings(repositoryRoot, { legacyClientWordsFile: "~/no-such-words.txt" });
-
-  // when
-  const readSettings = () => readMaintainerSettings({ repositoryRoot, home: FIXTURE_HOME });
-
-  // then
-  assert.throws(readSettings, /legacy words file .* does not exist/);
+  assert.throws(readSettings, /holds the unknown key\(s\) legacyClientWordsFile/);
 });
 
 test("should return settings that no reader can change", (context) => {

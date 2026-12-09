@@ -40,9 +40,5 @@ function projectsNoteOf(config) {
     notes.push(`${projectsWithoutRepository.length} project folder(s) with no git repository at or below their path, whose folder name and words.txt still count: ${projectsWithoutRepository.join("; ")}`);
   }
 
-  if (config.legacyClientWordsFile) {
-    notes.push("the legacy words file counts until the cut-over step that deletes it");
-  }
-
   return notes.join(", ");
 }
