@@ -43,17 +43,6 @@ notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analy
 refine = true
 
 [[entry]]
-id = 5
-type = "story"
-title = "Run the full one-shot runs of the reference case"
-description = "The goal of the one-shot work is 0 findings in 1 pass on the reference case, with the review as it is now. Run the 3 full one-shot runs of the reference case and grade each with the one-shot grader; the entry runs and the regrades stay local."
-verify = "Done when the 3 full runs are graded and their kept findings are counted against the goal of 0."
-after = ["2.9"]
-hitl = false
-notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
-refine = true
-
-[[entry]]
 id = 6
 type = "story"
 title = "Decide the 3 module findings on business words that the one-shot runs keep"

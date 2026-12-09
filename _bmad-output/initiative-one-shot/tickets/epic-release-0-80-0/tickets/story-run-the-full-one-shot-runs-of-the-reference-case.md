@@ -1,9 +1,9 @@
 ---
-id: 5
+id: 22
 type: story
 title: "Run the full one-shot runs of the reference case"
-parent: epic-reference-case
-after: ['2.9']
+parent: epic-release-0-80-0
+after: [9]
 refined: false
 hitl: false
 ---
@@ -20,7 +20,7 @@ Verify: Done when the 3 full runs are graded and their kept findings are counted
 
 ## References
 
-- parent — _bmad-output/initiative-one-shot/tickets/epic-reference-case/epic-reference-case.md
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
 
 ## Notes
 
