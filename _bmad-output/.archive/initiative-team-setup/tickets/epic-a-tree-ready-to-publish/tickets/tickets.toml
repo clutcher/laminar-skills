@@ -1,0 +1,153 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Check the links of the published records"
+description = "Every D-number that a tracked file cites has a target (`decisions.py check` reports unknown-reference), and no tracked Markdown file links to a repository path that does not exist. The history, the decider-log digest and the hash map are not published, by D368."
+verify = "Done when `decisions.py check` reports 0 defects and a check of the relative links of the tracked Markdown files reports 0 dangling paths."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D368, D376"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup, blocks ticket 2.5."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Rule the scope of the words check over the newly published text"
+description = "Run the `words` check once over `AGENTS.md`, `.claude/` and `docs/records/` at no model cost. Rule its scope from the defect count and set it in the shared maintainer settings."
+verify = "Done when the ruling is recorded, the scope is set and the checklist is clean, before ticket 2.6."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D378"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup, blocks ticket 2.5."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Read the rewritten rules and records for consistency"
+description = "An Opus read of `AGENTS.md`, the rules files, the maintainer skills and `docs/records/decisions.md` against each other, such as a ruling that disagrees with a sentence of a rules file."
+verify = "Done when the consistency report holds 0 open conflicts."
+after = []
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup, blocks ticket 2.5."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Prepare the GitHub settings checklist and the pull-request template"
+description = "List the settings the maintainer sets himself: a ruleset on `main` that requires the approving review of the code owner, no force push, no delete, rebase merge as the only merge method, and linear history required. Add a pull-request template under `.github/` that names the checklist and the publish check, with its `!/.github/` line in `.gitignore`; no admin command runs."
+verify = "Done when the maintainer confirms each setting."
+after = []
+hitl = true
+references = ["source — docs/records/decisions.md, D420, D377, D380"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Test a fresh clone as a teammate"
+description = "Clone the branch under a fresh Claude config with no user hooks, no local settings, no book and no eval data, and run `/set-up-clone` with no project folder."
+verify = "Done when the hooks resolve and fail closed before the setup, the checklist after the setup passes with only named skips, and a push to `main` is denied."
+after = ["1.2", 2, 3, "1.3", 1]
+hitl = false
+references = ["source — docs/records/decisions.md, D373"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Review the whole tree to be published"
+description = "2 to 3 independent Opus reviews of the cut-over diff, `docs/records/` and `_bmad-output/`, given the files and not the conclusions of the plan. They look for client words and project code, traces of excluded files, home paths, stale rules shown as in force, and secrets."
+verify = "Done when every finding is fixed or rejected with its reason."
+after = [5, 7, 8, 9, 10, 11, 12, 13]
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Shrink the glossary slice to the term, its definition and its retired wordings"
+description = "Rebuild the tracked glossary slice so that each entry holds only the term, its 1-line definition and its retired wordings, and leave out every entry whose definition is not curated. The slice no longer holds the editorial log of the full glossary: manuscript line anchors, drafts, reviewer findings, dated editorial notes and notes to self. The builder `build-book-slice.mjs` writes the new form, and the checks that read the slice still pass."
+verify = "Done when the slice holds no manuscript anchor, no editorial note and no entry with an uncurated definition, the checklist is clean, and the slice builder writes the same file again."
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D412, D408", "source — .workspace/reports/2026-12-09-glossary-slice-review.md (local report; its findings are the ground)"]
+notes = ["Reach: the fix is folded into the unpushed commit that adds the slice, by D416, so the editorial text never enters public history."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Clean the decisions record and its archive, and add the caps and the commands to decisions.py"
+description = "Bring the decisions record and its archive to the form of D413: per entry the rule, its reason and the idea it rejects, with evidence and debate left to git history. The main file holds OPEN entries and rulings in force, at most 100 entries with a near-cap info above 75, counted in entries only and with no size cap in KB; the archive holds only retired rulings that someone could propose again, at most 60 entries; the rest is dropped. Change `decisions.py` so that `check` enforces both caps, `match` and `show` read both files, and new commands archive, drop and merge an entry, with ids never reused. Fix the `add` command, whose default id writes D-1 where it must take the next id. Fold in the public-fitness wording fixes that the review found in entries of both files."
+verify = "Done when `decisions.py check` reports no cap breach, `match` and `show` find an entry of the archive, `add` without `--id` writes the next free id, a test covers each new command and cap, and no id of a dropped entry is reused."
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D413", "source — .workspace/reports/2026-12-09-decisions-review-1.md, 2026-12-09-decisions-review-2.md, 2026-12-09-decisions-review-archive.md (local reports; their keep, archive and drop verdicts are the ground)"]
+notes = ["A high-risk ticket: a wrong drop loses a ruling for good, so check beyond the criteria that every dropped id has no inbound reference in a tracked file, with the link check of the checklist.", "The archive keeps its own `DL-` ids; they are never reused either."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Slim CLAUDE.md and the 2 always-loaded rules files, fix their 4 errors, and make the push hook run the publish check"
+description = "Cut the text that every session loads (about 10,500 tokens in CLAUDE.md and the 2 always-loaded rules files) to what every session needs and no hook enforces. Move the rest into path-scoped rules files, the skills or hooks, and drop what a hook states already or what repeats another file. Fix the 4 errors of the review: CLAUDE.md lets a session split or rewrite its unpushed commits where the global rule asks for the approval of the person; `session-work.md` lists the reading forms of a subagent without the list form of `tag`; CLAUDE.md names the git log of the manifests for the version where the hook says the history record; CLAUDE.md tells Claude to load a skill that only a person can start. Fix the contradiction of D410 and CLAUDE.md, *Projects*, on the measurement set: D410 keeps it outside the repository, and CLAUDE.md puts it in the project folder. Change the push hook so that it runs the publish check itself."
+verify = "Done when the 3 files hold no claim that no hook or check carries out and no rule that stands twice, the 4 errors and the D410 contradiction are gone, a push of a feature branch runs the publish check and is refused on a defect, and the checklist is clean."
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D418, D410", "source — .workspace/reports/2026-12-09-claude-md-review.md (local report; its verified enforcement map and its verdicts are the ground)"]
+notes = ["A high-risk ticket: a rule moved out of the always-loaded files must still load where it is needed, so check beyond the criteria that each moved rule sits in a rules file whose paths load it, or in a skill whose description names its trigger.", "Dead key found by the review: `subagents.delegateEveryEdit` in the maintainer settings is read by no script; drop it or enforce it."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Rename the maintainer skills by their name field"
+description = "Rename the maintainer skills in full, by the amended ruling D411: the folder, the `name:` field and every reference in the tracked tree, records and tickets included. The names are verb first and with no prefix: checklist is run-checklist, publish-check is check-before-push, release is move-the-version, setup is set-up-clone, eval-run is run-eval, wording-test is test-agent-wording, audit is audit-agent-bodies, consistency is check-consistency, and guards is hook-scripts. The hook commands of `.claude/settings.json` change in the same commit, and so does the timeout of the hook `bashCommandGuard`, from 5 to 120 seconds."
+verify = "Done when `rg -uu 'laminar-(checklist|publish-check|release|setup|eval-run|wording-test|audit|consistency|guards)'` over the tracked tree finds no old name, no old folder exists, every hook command of `.claude/settings.json` resolves, the timeout of `bashCommandGuard` is 120 seconds, and the checklist is clean."
+after = [9]
+hitl = false
+risk = "low"
+references = ["source — docs/records/decisions.md, D411"]
+notes = ["The new story that moves the instructions into AGENTS.md comes after this ticket.", "The ticket waits for the slimmed CLAUDE.md, so that the names change in 1 pass over the new text."]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "Turn the publish-readiness, glossary and records reviews into skill procedures"
+description = "Write each review that the maintainer asks for repeatedly as a procedure of a skill: the publish-readiness review of the tree and the glossary review in the publish-check skill, and the records review in the decisions tool of the checklist skill. Each procedure lists its $0 script steps and its model-read steps, with the briefs of the readers and the criteria of a ready line, from the repeatable procedures of the 2 publish reviews, the glossary review and the 3 decisions reviews. Add the script steps that the reviews found missing, such as a `--locate` option of the excluded-content check that prints the place of a match, and a test that every 7-column row of the vocabulary stands under its Words table."
+verify = "Done when each of the 3 reviews runs from its skill with no brief typed by hand, its script steps run at $0 on the tree, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — docs/records/decisions.md, D415", "source — .workspace/reports/2026-12-09-publish-review-claude.md, 2026-12-09-publish-review-bmad.md, 2026-12-09-glossary-slice-review.md, 2026-12-09-decisions-review-1.md (local reports; the section Repeatable procedure of each is the ground)"]
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "Fix the public-fitness findings of the 2 publish reviews before the first push"
+description = "Fold each fix into the unpushed commit it belongs to. (1) README.md: replace the sentence that says the checkers are kept privately, add a section on working on the plugin, and give the licence of every tracked part, with the BMad scripts under their own MIT licence. (2) The SARIF 2.1.0 schema under the fake-run folder gets a notice of its source and licence, or leaves the tree. (3) The 17 rows of `vocabulary.md` that stand after the Pairs table move into the Words table, with a test. (4) `maintainer-settings.json` holds 1 person's `projectsRoot` and the names of private tools and a private folder in `forbiddenReferences`; shared values become neutral and the rest moves to the local settings. (5) Stale READMEs and script headers: the fake-run README, the one-shot scripts that cite a private log, `compare-runs.py` and the old phases in `per-agent.py`, the comment in `MaintainerSettings.mjs`, and the run-together and stale sentences of `consumer-contract.md`. (6) The excluded-content check exits 1 on the 6 prevention decision names that the book prints, a false positive: let it subtract the shipped plugin text. (7) Wording: ticket 3.1 lists a memory folder and a copy of book notes, ticket 3.2 and `_bmad/custom/rules.toml` state the push rule that AGENTS.md does not hold, and a few lines of the records and the tickets point at a person or a project. (8) The reference-project items: tickets of the one-shot initiative that hold run sizes or the ordinal of a run, the epic of rules for the project's own repository, and the name of the project's own tooling."
+verify = "Done when `check-range.mjs --from origin/main --to main` and `excluded-content-check.mjs . origin/main..main` both exit 0, a second read of the diff finds none of the findings, and the checklist is clean."
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D416", "source — .workspace/reports/2026-12-09-publish-review-claude.md (local report; sections 2 to 4)", "source — .workspace/reports/2026-12-09-publish-review-bmad.md (local report; its must-fix and should-fix lists)"]
+notes = ["The items of the reports on run sizes and dates of the reference project in tickets and on test fixtures that describe the excluded files wait on the maintainer, so the ticket does not rewrite them until the maintainer rules.", "A high-risk ticket: a pushed line cannot be taken back, so check beyond the criteria with a second independent read of the whole diff for client identification by description."]
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "Move the instructions into AGENTS.md alone"
+description = "Write the instructions of the repository in AGENTS.md with no CLAUDE.md, and refresh it with `bmad-project-context`. The setup checks that Claude Code is 2.1.277 or later. Every check, hook, gated path, rules `paths` entry and reference that names CLAUDE.md names AGENTS.md instead."
+verify = "Done when `rg -uu CLAUDE.md` over the tracked text finds no instruction file name, no CLAUDE.md file exists, the setup reports a Claude Code older than 2.1.277, and the checklist is clean."
+after = [10]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D418"]
+refine = true

@@ -22,3 +22,7 @@ Verify: Done when a design case run shows the check after the ceiling judging on
 ## References
 
 - parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+
+## Notes
+
+- 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.

@@ -22,3 +22,7 @@ Verify: Done when the root cause is ruled with the maintainer, each accepted cha
 ## References
 
 - parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+
+## Notes
+
+- 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.

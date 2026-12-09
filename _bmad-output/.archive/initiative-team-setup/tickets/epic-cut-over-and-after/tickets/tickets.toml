@@ -1,0 +1,35 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Land the team-setup branch on main"
+description = "The branch already holds the tracked `.claude/`, `AGENTS.md`, records and `.gitignore` lines, and `pushRule` set to `pull-request`. Refresh the backup, cherry-pick every `main` commit made since the branch started, remove the transition keys of the P1 build, and bring the branch to `main`."
+verify = "Done when `git ls-files` equals the reviewed set and the local design-text designer agent stays untracked."
+after = ["2.6", "2.4"]
+hitl = false
+references = ["source — docs/records/decisions.md, D420, D371, D372, D377"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Push the cut-over and record it by command"
+description = "Push a feature branch with the cut-over, open its pull request and land it on `main` by the admin bypass of the maintainer, or after the approving review of the code owner where another person opens it, then write the cut-over record with the output of each check."
+verify = "Done when the publish check over the range is clean, the local and the remote hash of `main` are equal, the guard denies `git push origin main`, and the first pull request reads review required and blocked before any review."
+after = [1]
+hitl = true
+references = ["source — docs/records/decisions.md, D420, D374"]
+notes = ["The push rule by D420: a push to `main` and a force push stay blocked for every session; an exception is run by the maintainer in a terminal.", "Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Remove the old maintainer tooling after the cut-over"
+description = "Delete the frozen old maintainer tooling and its old config file by literal paths, after a backup refresh. The frozen folder exists only in the tree of the maintainer, so the maintainer does this work."
+verify = "Done when no check, hook or record names a removed path, and the checks of the new setup pass, and the D407 block on 2.10 to 2.18 of epic-release-0-80-0 is cleared, so they become ready by BMad's normal flow."
+after = [2]
+hitl = true
+references = ["source — docs/records/decisions.md, D371"]
+notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): keep, because team setup; blocked by ticket 3.2."]
+refine = true
