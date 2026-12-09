@@ -1,0 +1,22 @@
+---
+id: 56
+type: story
+title: "The decision judge in shape mode"
+after: []
+refined: false
+hitl: false
+---
+
+# The decision judge in shape mode
+
+## Description
+
+A decision judge in shape runs needs values on rule constants, or a place kind for a read of the same field; the trial raised none and missed 2 kept findings. Touches `ShapeDecisionSearch.mjs` and the model schema.
+
+## Requirements
+
+Verify: Reopens on a priced self-check per writer group that leaves such findings, then a proof at no model cost.
+
+## Notes
+
+- Triage hint (the Analyst's proposal, priority low; not a decision): idea, with the trigger: a compare run keeps a decision finding after round 1 that the shape run could have raised.

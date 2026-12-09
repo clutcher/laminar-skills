@@ -1,0 +1,27 @@
+---
+id: 9
+type: story
+title: "Settle the open answers of a designer run and 1 open item of an entry run"
+parent: epic-reference-case
+after: []
+refined: false
+hitl: false
+---
+
+# Settle the open answers of a designer run and 1 open item of an entry run
+
+## Description
+
+A designer run on the reference case left answers open, and an entry run left 1 item open. Settle each, and turn each fault of the plugin into a ticket in general words.
+
+## Requirements
+
+Verify: Done when every open answer and the open item have a ruling.
+
+## References
+
+- parent — _bmad-output/initiative-one-shot/tickets/epic-reference-case/epic-reference-case.md
+
+## Notes
+
+- Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.

@@ -1,0 +1,31 @@
+[[epic]]
+id = 1
+slug = "epic-reference-case"
+title = "The reference case is measured"
+description = "The compare runs, their closing reviews and their diagnosis show which faults of the plugin keep findings on the reference case, and the full one-shot runs measure the goal of 0 findings in 1 pass."
+after = [{ epic = 2, needs = "the release 0.80.0, before the full one-shot runs" }]
+
+[[epic]]
+id = 2
+slug = "epic-release-0-80-0"
+title = "Release 0.80.0 fixes the design-skill faults of the compare runs"
+description = "The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite."
+after = [{ epic = 1, needs = "the diagnosis of the compare runs" }]
+
+[[epic]]
+id = 3
+slug = "epic-stable-eval-suite"
+title = "The eval suite gives a stable and trusted result"
+description = "A run of the eval suite shows its bad runs and its not-run judges, its gates are ruled, and a fresh 3-run suite shows no unstable case."
+
+[[epic]]
+id = 4
+slug = "epic-judge-split"
+title = "The review judges ask 1 natural question per call"
+description = "Each judge asks 1 question per call, and the ruled method-judge changes land one at a time on the split."
+
+[[epic]]
+id = 5
+slug = "epic-project-conventions-of-the-reference-case"
+title = "Project conventions of the reference case"
+description = "The reference project holds every convention rule that the one-shot work ruled for it."

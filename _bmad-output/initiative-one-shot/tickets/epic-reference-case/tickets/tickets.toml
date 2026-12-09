@@ -1,0 +1,90 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Run the second leg of the compare runs of the reference case"
+description = "The second leg of the compare runs on the reference case finishes, so its result can be compared with the first leg. The run data stays private in the project folder of each person."
+verify = "Done when the result of the second leg is stored in the project folder."
+after = []
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Run the closing reviews of the compare runs of the reference case"
+description = "The review runs on the final code of each leg of the compare runs, so each leg ends with its count of kept findings."
+verify = "Done when each leg has its closing review stored in the project folder."
+after = [1]
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Diagnose the compare runs of the reference case against the earlier compare"
+description = "Read the closing reviews of both legs against the earlier compare run, attribute each kept finding to a fault of the design skill, of the review or of the case, and run the churn script of the consistency check on the runs. Each fault of the plugin becomes a ticket in general words."
+verify = "Done when every kept finding is attributed, each fault of the plugin stands as a ticket, and the churn rows stand in the project folder."
+after = [2]
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Measure a later version of the project's own review loop on the reference case"
+description = "The compare runs pinned the own review loop of the project at 1 version. Measure a later version of that loop on the same case, so the record shows whether the later version changes the comparison."
+verify = "Done when the measurement is stored in the project folder and the comparison records its effect."
+after = [2]
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Run the full one-shot runs of the reference case"
+description = "The goal of the one-shot work is 0 findings in 1 pass on the reference case, with the review as it is now. Run the 3 full one-shot runs of the reference case and grade each with the one-shot grader; the entry runs and the regrades stay local."
+verify = "Done when the 3 full runs are graded and their kept findings are counted against the goal of 0."
+after = ["2.9"]
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Decide the 3 module findings on business words that the one-shot runs keep"
+description = "The one-shot runs of the reference case keep 3 module findings on business words. Decide each one item by item: a fault of the design skill, a fault of the review, or a finding that holds."
+verify = "Done when each of the 3 findings has a ruling, and each fault of the plugin stands as a ticket in general words."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Decide 2 findings of the shape runs that no check flagged"
+description = "2 findings of the shape runs on the reference case were not flagged by any check. Decide for each whether a check of the plugin should flag it."
+verify = "Done when each of the 2 findings has a ruling, and a check that should flag it stands as a ticket."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Measure the time of a phase of a design round, and replay a carry commit"
+description = "On the reference case, measure how long 1 phase of a design round takes, and replay a commit that carries decisions from an earlier round, so the time and the carry of a round are known."
+verify = "Done when the time measure and the result of the replay are stored in the project folder."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Settle the open answers of a designer run and 1 open item of an entry run"
+description = "A designer run on the reference case left answers open, and an entry run left 1 item open. Settle each, and turn each fault of the plugin into a ticket in general words."
+verify = "Done when every open answer and the open item have a ruling."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true

@@ -1,0 +1,65 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Show usage-limit signs in the suite checks"
+description = "A usage limit does not set the error of a workflow run. The suite checks of `run-eval` read the limit lines in the workflow logs, the not-run entries of the judge stage and the not-verified entries of the verify stage."
+verify = "Done when a stored run with a limit shows its bad runs."
+after = []
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A judge that did not read its code returns an empty result"
+description = "A judge call that never read its code under review returns no findings and counts as a clean unit. A guard in `review-judge.js` makes it a not-run."
+verify = "Done when the guard lands with its gate, or the existing unread-unit check is shown to cover it."
+after = []
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): keep, because one-shot; a judge that reads nothing gives a false 0, so the one-shot measure needs the guard or the proof that the unread-unit check covers it."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Grade To consider items against forbidden lines"
+description = "`plugins/laminar/evals/grade.mjs` grades an expected To consider item only by its heading, and rows of the evals README allow an item to consider where the finding is forbidden. What is left: decide whether the grader grades To consider items against `Must not appear` or `Any other finding`, and make the grader and the README follow."
+verify = "Done when the ruling is recorded and the grader follows it."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D350"]
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The cache-read-share gate fails on the deployed 0.79.0 run"
+description = "The share of cache reads in the input of a run stays below the bar of the gate in `grade.mjs` on runs of the deployed version, as on earlier runs, and no decision says whether the bar, the measure or the runs are at fault."
+verify = "Done when the cause is found and a ruling is recorded: the bar changes, the measure changes, or the gate reads as a note only."
+after = []
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "A stable eval suite"
+description = "Judges move on line order and on the folder path in their message."
+verify = "Done when a fresh 3-run suite shows no unstable case."
+after = [1, 2]
+hitl = false
+references = ["source — docs/records/decisions.md, D143"]
+notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "A script that reads the account usage for the clock check of the usage budget"
+description = "The clock check of the usage budget needs the measured usage of the account. A script in a maintainer skill reads it, so the check compares a measured number."
+verify = "Done when the script runs from its maintainer skill and the clock check reads its output."
+notes = ["Triage hint (not a decision): none; this ticket came after the keep-or-drop pass of the Analyst."]
+refine = true
