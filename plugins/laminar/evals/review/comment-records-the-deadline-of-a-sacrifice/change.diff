@@ -1,0 +1,24 @@
+diff --git a/bakery/src/main/java/com/example/bakery/preorders/PreorderDesk.java b/bakery/src/main/java/com/example/bakery/preorders/PreorderDesk.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/java/com/example/bakery/preorders/PreorderDesk.java
+@@ -0,0 +1,19 @@
++package com.example.bakery.preorders;
++
++public class PreorderDesk {
++
++    private final OvenStock ovenStock;
++    private final CardPayments cardPayments;
++
++    public PreorderDesk(OvenStock ovenStock, CardPayments cardPayments) {
++        this.ovenStock = ovenStock;
++        this.cardPayments = cardPayments;
++    }
++
++    // Deadline of the Easter preorders on 2 April: a failed charge leaves the hold for the bakery to release by hand.
++    public Preorder placePreorder(PreorderRequest request) {
++        LoafHold hold = ovenStock.holdLoaves(request.loafKind(), request.quantity(), request.pickupDay());
++        Payment payment = cardPayments.charge(request.card(), hold.price());
++        return new Preorder(hold, payment);
++    }
++}

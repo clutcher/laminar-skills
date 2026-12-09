@@ -205,6 +205,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D422 | DECIDED / changed | Tickets come from GitHub Issues into the BMad backlog, 1 way |
 | D423 | DECIDED / changed | The published record is the decisions record and its archive |
 | D424 | DECIDED / changed | The temporary folder of a subagent stands outside every git working tree, and a rework note goes into the ticket |
+| D425 | DECIDED / changed | A comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice |
 
 ## Dropped ids
 
@@ -2470,3 +2471,15 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-09
 - **Refs:** .claude/rules/session-work.md
 - **Keywords:** TMPDIR, temporary folder, scratchpad, rework, model split, ticket, .workspace/tmp
+
+---
+
+## D425 A comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice
+
+- **Status:** DECIDED / changed
+- **Idea:** A why comment is a class of comment that may stay, as long as it explains the code.
+- **Decision:** A ruling of the book's author: a comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice; there is no class of why comments, and a comment that explains the shape of the code is a missing name. The skill code-style, the comment judge and the rules of the scripts of this repository state the same 2 exceptions.
+- **Why:** The book says there must be no comments by default, and a wide reading of a why exception let comments back in that a name should carry.
+- **Decided:** 2026-12-09
+- **Refs:** plugins/laminar/skills/code-style/references/comments.md, plugins/laminar/skills/code-style/SKILL.md, plugins/laminar/agents/review/simplicity/judge-comment.md, .claude/rules/review-scripts.md
+- **Keywords:** comment, why comment, domain knowledge, deliberate sacrifice, missing name

@@ -3,13 +3,15 @@ paths:
   - "plugins/laminar/skills/review/scripts/**"
   - "plugins/laminar/workflows/**"
   - "plugins/laminar/skills/design/scripts/**"
+  - ".claude/skills/*/scripts/**"
+  - ".claude/skills/*/tests/**"
 ---
 
 # Rules for the review scripts, the design scripts, the judge workflow and the verify workflow
 
-Contents: 1. Scripts write data, bodies hold every instruction · 2. A quoted label matches the script · 3. The words of the scripts · 4. Node with no dependencies · 5. Tested on scratch repositories · 6. The defaults of model and effort · 7. A batch of 1 · 8. Git · 9. The order of the lines a judge reads · 10. Word lists that hold across stacks · 11. A change that keeps the output · 12. 1 key for 1 fact of the design model · 13. A review of the plugin's own code
+Contents: 1. Scripts write data, bodies hold every instruction · 2. A quoted label matches the script · 3. The words of the scripts · 4. Node with no dependencies · 5. Tested on scratch repositories · 6. The defaults of model and effort · 7. A batch of 1 · 8. Git · 9. The order of the lines a judge reads · 10. Word lists that hold across stacks · 11. A change that keeps the output · 12. 1 key for 1 fact of the design model · 13. A review of the plugin's own code · 14. Comments in the code of this repository
 
-The scripts, the judge workflow and the verify workflow under these paths ship with the plugin, and the design scripts run in the skill `design`. Sections 6, 7, 9 and 11 hold for the review scripts and the 2 workflows only. Load the skill `laminar:code-style` before you write or change them.
+The scripts, the judge workflow and the verify workflow under `plugins/` ship with the plugin, and the design scripts run in the skill `design`; the scripts and tests under `.claude/skills/` are maintainer files that do not ship. Sections 6, 7, 9 and 11 hold for the review scripts and the 2 workflows only. Section 14 holds for every path above, the maintainer scripts and tests too. Load the skill `laminar:code-style` before you write or change them.
 
 ## 1. Scripts write data, bodies hold every instruction
 
@@ -72,3 +74,7 @@ Keep each fact of the design model in 1 key, such as `change` on the child of a 
 Fix every finding of a review of the plugin's own code that holds before you move on, and keep no list of findings for later. Reject a finding only where it misreads the code or goes against a recorded ruling, and give the reason; a low confidence is no reason to skip a finding. A fix that changes what the review reports is still made, and an eval run confirms it in place of the same-output gate of section 11. Brief each fix agent with fix or reject only, and move the version only after every finding is worked through.
 
 The installed plugin is the marketplace copy of the pushed `main`, not this working tree, so an edit you have not pushed does not reach it, and an update of the plugin can change it during your work. While the scripts change, review them with a frozen copy of the plugin at 1 fixed commit outside this tree, and name that commit in the report, so the reviewer is known and stays the same for the whole review. Before a review of a change that splits files, offer the person who runs the session a run with the module, class, decision and Design judges only, and state its cost first: git reads a split as new code, and a full review of it can plan thousands of judge calls.
+
+## 14. Comments in the code of this repository
+
+The scripts and tests of the plugin and of the maintainer setup hold no comment, except the 2 that the skill `code-style` allows: domain knowledge from outside this repository, such as a fact of a protocol or another tool, and the requirement or the deadline of a deliberate sacrifice. A header that says what a file does, a comment above a block, and a comment that explains why the code has its shape are replaced by a name.
