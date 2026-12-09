@@ -1,0 +1,32 @@
+# Rules of this repository that every BMad skill follows.
+# The agent and the workflow surfaces carry the same facts, because the agents
+# expose persistent_facts under [agent] and the other skills under [workflow].
+
+[[rules]]
+id = "repository-rules-agents"
+match = "bmad-agent-*"
+surface = "agent"
+
+[rules.agent]
+persistent_facts = [
+  "Commits and pushes: a skill that commits, such as bmad-build or bmad-build-auto, follows the commit rules of AGENTS.md, *Commits and pull requests*: only the main session commits, a subagent never writes to git, and a push needs the yes of the person who runs the session, in the permission prompt of the session that pushes.",
+  "Privacy, by .claude/rules/projects.md: the client words of a project, which are its folder name, the names of its repositories, the owner and the name of the git remote of each repository and the words of its words.txt, stand only under .workspace/projects/; a ticket, document or artifact names a project only by its project alias and keeps no code of a project; nothing of the excluded files enters the repository in any form, by the excluded list that .claude/skills/check-before-push/SKILL.md checks.",
+  "On this repository's own code and design, the plugin's skills apply: load laminar:code-style before code is written or changed, and use laminar:design and laminar:review; BMad's code review and architecture work run beside them, never in place of them.",
+  "The book is the authority for every rule of the plugin, by AGENTS.md, *The book*.",
+  "Every ruling goes into the decisions record, docs/records/decisions.md, in the same turn, by .claude/rules/decider.md; a ruling that changes the work of a ticket also updates that ticket in the same turn, with the Product Owner of BMad and in the fields that BMad defines.",
+]
+
+[[rules]]
+id = "repository-rules-workflows"
+# Every bmad-* skill except bmad-agent-*, whose [workflow] has no persistent_facts.
+match = ["bmad-[!a]*", "bmad-a[!g]*"]
+surface = "workflow"
+
+[rules.workflow]
+persistent_facts = [
+  "Commits and pushes: a skill that commits, such as bmad-build or bmad-build-auto, follows the commit rules of AGENTS.md, *Commits and pull requests*: only the main session commits, a subagent never writes to git, and a push needs the yes of the person who runs the session, in the permission prompt of the session that pushes.",
+  "Privacy, by .claude/rules/projects.md: the client words of a project, which are its folder name, the names of its repositories, the owner and the name of the git remote of each repository and the words of its words.txt, stand only under .workspace/projects/; a ticket, document or artifact names a project only by its project alias and keeps no code of a project; nothing of the excluded files enters the repository in any form, by the excluded list that .claude/skills/check-before-push/SKILL.md checks.",
+  "On this repository's own code and design, the plugin's skills apply: load laminar:code-style before code is written or changed, and use laminar:design and laminar:review; BMad's code review and architecture work run beside them, never in place of them.",
+  "The book is the authority for every rule of the plugin, by AGENTS.md, *The book*.",
+  "Every ruling goes into the decisions record, docs/records/decisions.md, in the same turn, by .claude/rules/decider.md; a ruling that changes the work of a ticket also updates that ticket in the same turn, with the Product Owner of BMad and in the fields that BMad defines.",
+]
