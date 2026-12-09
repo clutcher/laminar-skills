@@ -231,15 +231,29 @@ A Simplicity or Design finding leads with one of the 6 cognitive failures of the
 
 ## The eval suite
 
-The evaluation cases are published under [`plugins/laminar/evals/`](plugins/laminar/evals/README.md): the cases of the review under `review/`, each as the diff a review is given, the findings the review is expected to raise and the ones it may not, written in the shape of the review's own reader file, and the cost the run is allowed, with `grade.mjs` beside them to build a case and grade a run on both, the cases of the skill `code-style` under `code-style/`, the cases of the convention check under `check-conventions/`, and the cases of the skill `design` under `design/`. Beside the cases of the skill `design`, `grade-design.mjs` grades the design model of a run, and `grade-one-shot.mjs` grades what stays open on the change after 1 design, 1 pass of the writers and 1 review. The private evaluation set, the other fixture repositories and the checkers that audit the skill's own text are kept privately.
+The evaluation cases are published under [`plugins/laminar/evals/`](plugins/laminar/evals/README.md): the cases of the review under `review/`, each as the diff a review is given, the findings the review is expected to raise and the ones it may not, written in the shape of the review's own reader file, and the cost the run is allowed, with `grade.mjs` beside them to build a case and grade a run on both, the cases of the skill `code-style` under `code-style/`, the cases of the convention check under `check-conventions/`, and the cases of the skill `design` under `design/`. Beside the cases of the skill `design`, `grade-design.mjs` grades the design model of a run, and `grade-one-shot.mjs` grades what stays open on the change after 1 design, 1 pass of the writers and 1 review. The checks that audit the text of the skills are published with the maintainer setup, by the section *Working on the plugin*. The measurement sets on private projects and their run results stay private.
+
+## Working on the plugin
+
+This repository also holds the setup that the team uses to maintain the plugin. A person who only installs the plugin needs none of it.
+
+- `AGENTS.md` holds the rules of every session in this repository: how a change reaches `main`, what publishes and what stays local, and where the first steps in a clone stand.
+- `.claude/` holds the rules files, the maintainer skills with their scripts and tests, the hooks that guard git and the commit, and the maintainer settings.
+- `_bmad/` holds the configuration of BMad, which plans and tracks the work, and `_bmad-output/` holds its planning files and tickets.
+- `docs/records/` holds the records, such as the decisions record with the reason of each ruling.
+- `docs/CODEOWNERS` names the maintainer as the owner of every file, so a pull request lands on `main` only with the maintainer's approval.
+
+To start, clone this repository, open it in Claude Code and follow `.claude/skills/set-up-clone/SKILL.md`, section 2. The checks that read the text of the book need a clone of the book repository, which is private; every other check runs without it.
 
 ## Licence
 
-Copyright (c) 2026 Igor Zarvanskyi.
+Copyright (c) 2026 Igor Zarvanskyi, except the files of BMad named below.
 
-The code is licensed under the MIT License, in [`LICENSE`](LICENSE). The code is the scripts under `plugins/laminar/skills/review/scripts/` and `plugins/laminar/skills/design/scripts/`, the workflows under `plugins/laminar/workflows/`, the hook under `plugins/laminar/hooks/`, the eval harnesses `plugins/laminar/evals/grade.mjs`, `plugins/laminar/evals/grade-design.mjs` and `plugins/laminar/evals/grade-one-shot.mjs`, and the code in the diffs of the eval cases.
+The code is licensed under the MIT License, in [`LICENSE`](LICENSE). The code is the scripts under `plugins/laminar/skills/review/scripts/` and `plugins/laminar/skills/design/scripts/`, the workflows under `plugins/laminar/workflows/`, the hook under `plugins/laminar/hooks/`, the eval harnesses `plugins/laminar/evals/grade.mjs`, `plugins/laminar/evals/grade-design.mjs` and `plugins/laminar/evals/grade-one-shot.mjs`, the code in the diffs of the eval cases, and the scripts, tests and settings files under `.claude/`.
 
-The text is licensed under the Creative Commons Attribution 4.0 International License, in [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0), with the summary at <https://creativecommons.org/licenses/by/4.0/>. The text is the agent bodies under `plugins/laminar/agents/`, the skill text under `plugins/laminar/skills/` other than the scripts of the review and of the skill `design`, the README files, and the `expected.md` files of the eval cases. You may share and adapt it, including commercially, if you give appropriate credit, link to the licence, and say whether you changed anything.
+The text is licensed under the Creative Commons Attribution 4.0 International License, in [`LICENSE-CC-BY-4.0`](LICENSE-CC-BY-4.0), with the summary at <https://creativecommons.org/licenses/by/4.0/>. The text is the agent bodies under `plugins/laminar/agents/`, the skill text under `plugins/laminar/skills/` other than the scripts of the review and of the skill `design`, the README files, the `expected.md` files of the eval cases, `AGENTS.md`, the Markdown files under `.claude/`, the planning files under `_bmad-output/` and the records under `docs/records/`. You may share and adapt it, including commercially, if you give appropriate credit, link to the licence, and say whether you changed anything.
+
+The scripts under `_bmad/` come from BMad and keep the MIT License of BMad Code, LLC, in [`_bmad/LICENSE`](_bmad/LICENSE). The configuration files under `_bmad/` belong to this repository and fall under the MIT License above.
 
 **Attribution.** Please credit the text as:
 
