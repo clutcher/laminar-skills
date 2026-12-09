@@ -11,11 +11,34 @@
 !/.claude-plugin/
 !/plugins/
 
+# The team setup is tracked: the project instructions, the rules and skills of the session, the records, and the BMad output and config.
+!/AGENTS.md
+!/.claude/
+!/.github/
+!/docs/
+!/_bmad-output/
+!/_bmad/
+
 # Eval run output sits inside the re-included plugin tree, so it needs its own rule.
 /plugins/laminar/evals/results/
 
 # Local-only workspace, already covered by the deny line above.
 /.workspace/
+
+# Installed packages of the session tooling, rebuilt from the lock file.
+/.claude/node_modules/
+
+# Per-person settings and the git worktrees of a session, which a teammate must not receive.
+/.claude/settings.local.json
+/.claude/maintainer-settings.local.json
+/.claude/worktrees/
+
+# The designer agent of one eval case and the agents of an A/B arm are generated per run.
+/.claude/agents/design-text-designer.md
+/.claude/agents/ab-arm-*
+
+# Personal BMad configuration of each person.
+*.user.toml
 
 # Python bytecode.
 __pycache__/
