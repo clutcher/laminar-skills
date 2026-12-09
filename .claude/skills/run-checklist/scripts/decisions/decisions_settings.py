@@ -8,7 +8,7 @@ ARCHIVE_KEY = "decisionsArchive"
 CAPS_KEY = "caps"
 DEFAULT_ARCHIVE = "docs/records/history/decisions-archive.md"
 # The caps of decisions.md D413; records.caps of the maintainer settings overrides any of them.
-DEFAULT_CAPS = {"mainEntriesNear": 150, "mainEntries": 200,
+DEFAULT_CAPS = {"mainEntriesNear": 75, "mainEntries": 100,
                 "entryBytes": 2500, "archiveEntries": 60}
 
 

@@ -9,13 +9,19 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 | D1 | DECIDED / no change | Angles of the review cut by what a reviewer must read |
 | D13 | DECIDED / no change | The re-read question is not part of the review |
 | D25 | DECIDED / no change | Scoring against the comments of a reviewer |
-| D31 | DECIDED / no change | A one-scale-up item is judged only for what the change put into it |
 | D143 | DECIDED / no change | The goal of 0 flaky cases in the eval set |
 | D145 | DECIDED / no change | No generic move of the limits of a finding into the rules entries |
-| D161 | DECIDED / no change | The reverse test is dropped, and the method pilot takes its last variant |
 | D167 | DECIDED / no change | The edge-translation evidence of a missing boundary |
-| D358 | DECIDED / no change | Team approval by pull request, the decider model as a team rule, the memory files as rules, and the records published |
-| D363 | DECIDED / no change | The answers to the open questions of the team-setup migration |
+| D39 | DECIDED / no change | Name length is no rule |
+| D40 | DECIDED / no change | A test finding caused by a bad name outside the change is not forbidden |
+| D53 | DECIDED / no change | An intermediate variable that repeats the call it holds, and a boolean local, are no finding |
+| D169 | DECIDED / no change | No module-scale over-extraction check |
+| D181.11 | DECIDED / no change | The current time and a random identifier get no narrow rule |
+| D192 | DECIDED / no change | No rule for the lowest level that has all its inputs, and none for an interface that states what belongs in it |
+| D265 | DECIDED / no change | The judge Type per Variant ships as it is |
+| D304 | DECIDED / no change | No build wrapper binary in the public tree |
+| DL-56 | DECIDED / no change | Totals is no accepted plural type name |
+| DL-62 | DECIDED / no change | A bare flag of a side effect beside a whole object in a result type stays a class finding |
 
 ## Details
 
@@ -56,18 +62,6 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 
 ---
 
-## D31 A one-scale-up item is judged only for what the change put into it
-
-- **Status:** DECIDED / no change
-- **Idea:** Judge a class that is an item only because the change added a member inside it whole, or only the added member against the whole.
-- **Decision:** A scale-up item is no longer judged for the added members only; the judge reads every member and the merge mark decides what is in the change.
-- **Why:** An item whose whole cause lies in lines the change did not touch becomes a consideration of existing code, so a narrow reading adds nothing the mark does not.
-- **Decided:** 2026-09-21
-- **Keywords:** one scale up, added member, merge mark, existing code
-
-
----
-
 ## D143 The goal of 0 flaky cases in the eval set
 
 - **Status:** DECIDED / no change
@@ -92,19 +86,6 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 
 ---
 
-## D161 The reverse test is dropped, and the method pilot takes its last variant
-
-- **Status:** DECIDED / no change
-- **Idea:** Rewrite the method judge body with a reverse test and its whole-from-parts form, in a pilot of variants.
-- **Decision:** The reverse test is dropped, and the pilot (rewrite of the bodies without code, evidence conditions inside a rule, a rule inside 1 part, an eval case that keeps its finding) is not continued.
-- **Why:** The reverse test found nothing the installed rule did not find, and the pilot variants were corrected and paused with no gain.
-- **Decided:** 2026-10-13
-- **Keywords:** reverse test, whole-from-parts, method judge, body rewrite, pilot
-- **Merged:** D148, D150, D155, D156, D157, D158, D159, D162
-
-
----
-
 ## D167 The edge-translation evidence of a missing boundary
 
 - **Status:** DECIDED / no change
@@ -116,22 +97,118 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 
 ---
 
-## D358 Team approval by pull request, the decider model as a team rule, the memory files as rules, and the records published
+## D39 Name length is no rule
 
 - **Status:** DECIDED / no change
-- **Idea:** Every push waits on the yes of 1 person, and the working rules of that person live in a private profile.
-- **Decision:** A pull request with 1 approving review and branch protection on main replace a push on the yes of 1 person; the decider model is a team rule, and the notes of a private profile move into the rules and skills of the repository.
-- **Why:** The cut-over landed it: a team needs a review of each change by a second person, and rules kept in 1 person's profile do not reach the sessions of the others.
-- **Decided:** 2026-12-07
-- **Keywords:** pull request, approving review, branch protection, decider, memory notes
+- **Idea:** A count of letters or words in a name as a finding.
+- **Decision:** Name length is no rule of the review, and the variable judge says nothing about it.
+- **Why:** A name is judged only by what it predicts, and the book has no rule on name length.
+- **Decided:** 2026-09-24
+- **Refs:** plugins/laminar/agents/review/simplicity/judge-variable.md
+- **Keywords:** review: names and values, variable judge
 
 ---
 
-## D363 The answers to the open questions of the team-setup migration
+## D40 A test finding caused by a bad name outside the change is not forbidden
 
 - **Status:** DECIDED / no change
-- **Idea:** 15 open design questions of the team-setup migration, answered in 1 entry.
-- **Decision:** Each answer now stands in the rules files, the skills and the settings: a decider rules day to day and a person keeps the push, the settings, the book and the GitHub setup; published records go to docs/records/; the excluded files are 1 generic line in public text; spending defaults are low; a hook asks before a feature-branch push and blocks every push to main; no attribution trailer.
-- **Why:** Each answer keeps a clone working without the data of another person and keeps with a person what costs money or changes the public repository; the slice clause was replaced by D408.
-- **Decided:** 2026-12-07
-- **Keywords:** team-setup migration, spending defaults, push rule, excluded files, consumer contract
+- **Idea:** Forbid a prediction failure on a test whose real cause is a bad name in base code outside the change.
+- **Decision:** Such a finding is allowed: it is a real symptom, seen where the judge can see it. A builder method named after its field stays under the builder rule (D151) and gets no extra convention.
+- **Why:** Base code outside the change is never judged, so the changed test is the only place where a bad name of base code can show.
+- **Decided:** 2026-09-24
+- **Keywords:** review: correctness and tests, symptom
+
+---
+
+## D53 An intermediate variable that repeats the call it holds, and a boolean local, are no finding
+
+- **Status:** DECIDED / no change
+- **Idea:** Inline a local whose name repeats its getter, or demand one of the 2 names for a boolean local.
+- **Decision:** A local whose name repeats the getter it is read from is no finding, because its name predicts what it holds; it is named only in the direction of another finding whose fix leaves it no reason to exist, and a convention on it would need its own eval case. A boolean local named for its condition or for its use, both forms stand, and a rule demanding one over the other is wrong.
+- **Why:** A local whose name repeats its getter predicts what it holds, and a rule may judge what a name predicts but never which style the writer chose.
+- **Decided:** 2026-09-29
+- **Keywords:** review pipeline and output, local, getter, inline
+- **Merged:** D336
+
+---
+
+## D169 No module-scale over-extraction check
+
+- **Status:** DECIDED / no change
+- **Idea:** A module with few callers is reported as over-extracted.
+- **Decision:** The review has no over-extraction check at module scale; a module is judged by whether it hides a design decision of its own, and its number of callers decides nothing.
+- **Why:** Whether to keep or fold a module rests on reasons the code does not show, so the number of callers decides nothing.
+- **Decided:** 2026-10-15
+- **Refs:** plugins/laminar/agents/review/design/judge-over-extraction.md
+- **Keywords:** review: modules and boundaries, callers count, fold a module
+- **Merged:** D178
+
+---
+
+## D181.11 The current time and a random identifier get no narrow rule
+
+- **Status:** DECIDED / no change
+- **Idea:** The current time or a new random identifier must come from a source the class receives.
+- **Decision:** Neither the code-style skill nor the review holds such a clause; Remove Hidden Dependencies keeps only the book's sentence that the signature cannot show the link.
+- **Why:** The book has no rule on injecting the time or a random id, and the choice depends on use and on how the code is tested.
+- **Decided:** 2026-10-17
+- **Refs:** plugins/laminar/skills/code-style/references/correctness.md
+- **Keywords:** hidden dependency, clock
+
+---
+
+## D192 No rule for the lowest level that has all its inputs, and none for an interface that states what belongs in it
+
+- **Status:** DECIDED / no change
+- **Idea:** Place a rule at the lowest level that has all its inputs, and judge whether an interface states what belongs in it.
+- **Decision:** Neither rule is written. The first waits for an eval on real code that shows it. A generic name such as a product service promises any work with products, so its members are judged by coherence inside, which the class judge already checks, and the fix is a narrower name beside the generic one.
+- **Why:** A rule that no design was measured against is taste, and the class judge already judges a generic interface by coherence inside.
+- **Decided:** 2026-11-04
+- **Keywords:** design skill, rule placement, generic name, class judge
+
+---
+
+## D265 The judge Type per Variant ships as it is
+
+- **Status:** DECIDED / no change
+- **Idea:** A judge raise that the verifier always rejects is a defect of the judge body.
+- **Decision:** The judge Type per Variant ships with no body change. The ship rule of a judge is the grade after the verify stage. The body is revisited where a real run keeps a control of its class, such as a sealed type with its own data per case, or where its raise rate on its case rises above 2 of 3 runs.
+- **Why:** The review is judge, refuter and verifier by design, so a raise the verifier rejects is the pipeline working, and a judge ships on its grade after the verify stage.
+- **Decided:** 2026-11-05
+- **Refs:** plugins/laminar/agents/review/design/judge-type-per-variant.md
+- **Keywords:** design skill, ship rule, verifier, raise rate
+
+---
+
+## D304 No build wrapper binary in the public tree
+
+- **Status:** DECIDED / no change
+- **Idea:** A Java fixture needs a build tool, and a wrapper jar in a base diff would provide it.
+- **Decision:** No wrapper jar enters the public tree; the harness puts a cached build tool on the PATH.
+- **Why:** A binary in a published tree cannot be read or reviewed, and the harness puts a cached build tool on the PATH.
+- **Decided:** 2026-11-16
+- **Keywords:** eval method and measurement policy, one-shot measure, wrapper jar
+
+---
+
+## DL-56 Totals is no accepted plural type name
+
+- **Status:** DECIDED / no change
+- **Idea:** A plural type name such as Totals is accepted beside Utils as an exception.
+- **Decision:** Totals is dropped as an accepted plural type name and Utils stays the 1 exception. A case written new names such a type in the singular; a case taken from the book as printed keeps its names. A note to the book project proposes the same change in the book.
+- **Why:** A plural type name predicts a collection, while such a type holds 1 set of values; Utils stays the 1 exception.
+- **Decided:** 2026-11-19
+- **Refs:** .claude/rules/authority.md
+- **Keywords:** code-style, Utils, book note
+
+---
+
+## DL-62 A bare flag of a side effect beside a whole object in a result type stays a class finding
+
+- **Status:** DECIDED / no change
+- **Idea:** A clause should let a result type that holds a whole domain object and a bare flag of whether a mail was sent pass the class judge.
+- **Decision:** The class judge stays as it is and no clause is added. Both forms are correct code; the better form leaves the whole object out of the answer or names the side effects in a set, so the caller reads whether the sent mails contain the cancel mail. The task of an eval case fixes what the caller must learn and the behavior, never a field of the answer by name or type.
+- **Why:** A bare flag beside a whole object makes the answer promise less than it holds, and a judge clause for 1 case would pull other reviews.
+- **Decided:** 2026-11-19
+- **Refs:** plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** review, class judge, mail sent, sent mails
