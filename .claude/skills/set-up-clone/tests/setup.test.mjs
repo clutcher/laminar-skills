@@ -8,7 +8,7 @@ import { SLICE_PATH, sliceTextOf, writeVocabularyFixture } from "../../run-check
 import { findRepositoryRoot, readMaintainerSettings } from "../../run-checklist/scripts/settings/MaintainerSettings.mjs";
 import { execFileSync } from "node:child_process";
 import { getBmadSettingsProblems } from "../scripts/check-bmad.mjs";
-import { checkBmad, checkBmadInstall, checkClaudeCodeVersion, checkNodeVersion, getLocalSettingsGiven, listProjects, runSetup, writeLocalSettings, writeProjectFiles } from "../scripts/setup.mjs";
+import { checkBmad, checkBmadInstall, checkClaudeCodeVersion, checkEnabledPlugins, checkNodeVersion, checkPythonVersion, checkUv, getLocalSettingsGiven, listProjects, runSetup, writeLocalSettings, writeProjectFiles } from "../scripts/setup.mjs";
 
 const LIVE_ROOT = findRepositoryRoot(import.meta.dirname);
 const SKILLS_TO_COPY = ["hook-scripts/scripts", "set-up-clone/scripts", "run-checklist/scripts"];
@@ -85,6 +85,16 @@ test("should report a node that is older than the package file wants", (context)
 
   assert.equal(checkNodeVersion(repository.repositoryRoot, "20.1.0").ready, false);
   assert.equal(checkNodeVersion(repository.repositoryRoot, "22.0.0").ready, true);
+});
+
+test("should report a python older than 3.11 as missing with a hint, and 3.11 or later as ready", () => {
+  const olderVersion = checkPythonVersion("Python 3.10.12\n");
+
+  assert.equal(olderVersion.ready, false);
+  assert.match(olderVersion.text, /older than 3\.11; install Python 3\.11 or later/);
+  assert.deepEqual(checkPythonVersion("Python 3.11.0\n"), { ready: true, text: "Python 3.11.0" });
+  assert.equal(checkPythonVersion("Python 3.13.1").ready, true);
+  assert.equal(checkPythonVersion("").ready, false);
 });
 
 test("should report a Claude Code that is older than 2.1.277, because it does not read AGENTS.md by default", () => {
@@ -251,4 +261,29 @@ test("should call BMad ready when its project install exists", (context) => {
   context.after(() => repository.remove());
 
   assert.equal(checkBmadInstall(repository.repositoryRoot).ready, true);
+});
+
+test("should report a missing uv with the install hint and accept a version line", () => {
+  const missing = checkUv("");
+
+  assert.equal(missing.ready, false);
+  assert.match(missing.text, /uv is missing.*install uv/);
+  assert.equal(checkUv("uv 0.5.11 (abc 2025-01-01)").ready, true);
+});
+
+test("should report an enabled plugin that is not installed with its install command", () => {
+  const listed = [{ id: "bmad-core-tools@bmad", scope: "local", enabled: true, projectPath: LIVE_ROOT }, { id: "bmad-method@bmad", scope: "project", enabled: true, projectPath: "/elsewhere" }];
+
+  const result = checkEnabledPlugins(LIVE_ROOT, listed);
+
+  assert.equal(result.ready, false);
+  assert.match(result.text, /bmad-method@bmad is enabled .* not installed .*claude plugin marketplace add bmad-code-org\/bmad-plugins, then claude plugin install bmad-method@bmad --scope project, check git status after/);
+  assert.doesNotMatch(result.text, /bmad-core-tools@bmad is enabled/);
+});
+
+test("should accept enabled plugins installed for this project or for the user", () => {
+  const listed = [{ id: "bmad-core-tools@bmad", scope: "user", enabled: true }, { id: "bmad-method@bmad", scope: "project", enabled: true, projectPath: LIVE_ROOT }];
+
+  assert.equal(checkEnabledPlugins(LIVE_ROOT, listed).ready, true);
+  assert.equal(checkEnabledPlugins(LIVE_ROOT, null).ready, false);
 });

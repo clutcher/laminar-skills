@@ -11,6 +11,7 @@ export const CHECK_SCRIPT = path.resolve(hooksFolder, "../../run-checklist/scrip
 export { SHARED_SETTINGS_PATH };
 
 export const MISSING_SETUP_HINT = "run /set-up-clone to write the maintainer settings";
+export const MISSING_PACKAGES_HINT = "run /set-up-clone to install the packages of .claude/package.json";
 
 export const Decision = Object.freeze({ DENY: "deny", ASK: "ask" });
 

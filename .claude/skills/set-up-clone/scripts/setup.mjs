@@ -11,6 +11,7 @@ import { getBmadPluginProblems, getBmadSettingsProblems, readClaudeConfigFolder 
 const PACKAGE_FILE_PATH = ".claude/package.json";
 const PACKAGES_FOLDER_PATH = ".claude";
 const MINIMUM_PYTHON_MAJOR = 3;
+const MINIMUM_PYTHON_MINOR = 11;
 const MINIMUM_CLAUDE_CODE_VERSION = "2.1.277";
 const BUILD_SLICE_SCRIPT = "build-book-slice.mjs";
 const BMAD_INSTALL_MARKER_PATH = "_bmad/scripts/config_utils.py";
@@ -93,13 +94,65 @@ export function checkNodeVersion(repositoryRoot, runningVersion = process.versio
     : { ready: false, text: `node ${runningVersion} does not meet ${wantedRange}; install a newer node outside this session` };
 }
 
+export function checkPythonVersion(versionText) {
+  const [, major, minor] = versionText.match(/Python (\d+)\.(\d+)/) ?? [];
+
+  if (!major) {
+    return { ready: false, text: "python3 is missing; the BMad scripts and the cost scripts of run-eval need Python 3.11 or later" };
+  }
+
+  return Number(major) > MINIMUM_PYTHON_MAJOR || (Number(major) === MINIMUM_PYTHON_MAJOR && Number(minor) >= MINIMUM_PYTHON_MINOR)
+    ? { ready: true, text: versionText.trim() }
+    : { ready: false, text: `${versionText.trim()} is older than ${MINIMUM_PYTHON_MAJOR}.${MINIMUM_PYTHON_MINOR}; install Python ${MINIMUM_PYTHON_MAJOR}.${MINIMUM_PYTHON_MINOR} or later, which the BMad scripts need` };
+}
+
 export function checkPython() {
   const run = spawnSync("python3", ["--version"], { encoding: "utf8" });
-  const major = Number((run.stdout || run.stderr || "").match(/Python (\d+)/)?.[1] ?? 0);
 
-  return major >= MINIMUM_PYTHON_MAJOR
-    ? { ready: true, text: (run.stdout || run.stderr).trim() }
-    : { ready: false, text: "python3 is missing; the cost scripts of run-eval need it" };
+  return checkPythonVersion(run.stdout || run.stderr || "");
+}
+
+export function readUvVersionText() {
+  const run = spawnSync("uv", ["--version"], { encoding: "utf8" });
+
+  return run.status === 0 ? run.stdout.trim() : "";
+}
+
+export function checkUv(versionText) {
+  return /^uv \d+\.\d+/.test(versionText)
+    ? { ready: true, text: versionText }
+    : { ready: false, text: "uv is missing; the scripts under _bmad/scripts/ run with uv run, so install uv (https://docs.astral.sh/uv/) outside this session" };
+}
+
+export function readListedPlugins() {
+  const run = spawnSync("claude", ["plugin", "list", "--json"], { encoding: "utf8" });
+
+  try {
+    return run.status === 0 ? JSON.parse(run.stdout) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function checkEnabledPlugins(repositoryRoot, listedPlugins) {
+  const projectSettings = JSON.parse(fs.readFileSync(path.join(repositoryRoot, ".claude/settings.json"), "utf8"));
+  const marketplaces = projectSettings.extraKnownMarketplaces ?? {};
+  const enabledNames = Object.entries(projectSettings.enabledPlugins ?? {}).filter(([, isEnabled]) => isEnabled === true).map(([pluginName]) => pluginName);
+
+  if (listedPlugins === null) {
+    return { ready: false, text: "claude plugin list --json gave no list; update Claude Code, then run it again" };
+  }
+
+  const installedNames = new Set(listedPlugins.filter((plugin) => plugin.enabled && (plugin.scope === "user" || path.resolve(plugin.projectPath ?? "") === path.resolve(repositoryRoot))).map((plugin) => plugin.id));
+  const problems = enabledNames.filter((pluginName) => !installedNames.has(pluginName)).map((pluginName) => {
+    const marketplaceName = pluginName.split("@")[1];
+    const source = marketplaces[marketplaceName]?.source?.repo;
+    const addCommand = source ? `claude plugin marketplace add ${source}, then ` : "";
+
+    return `${pluginName} is enabled in .claude/settings.json but not installed on this machine, so it does not load; run ${addCommand}claude plugin install ${pluginName} --scope project, check git status after, and run /reload-plugins`;
+  });
+
+  return { ready: problems.length === 0, text: problems.length === 0 ? `${enabledNames.join(", ")} installed` : problems.join("; ") };
 }
 
 export function readClaudeCodeVersionText() {
@@ -187,13 +240,14 @@ export function checkBmadInstall(repositoryRoot) {
     : { ready: false, text: `${BMAD_INSTALL_MARKER_PATH} is missing; the plugins alone do not install BMad in this project, so run /bmad setup in Claude Code, BMad's own install` };
 }
 
-export function runSetup(repositoryRoot, options, probes = { claudeConfigFolder: readClaudeConfigFolder(), claudeCodeVersionText: readClaudeCodeVersionText() }) {
+export function runSetup(repositoryRoot, options, probes = { claudeConfigFolder: readClaudeConfigFolder(), claudeCodeVersionText: readClaudeCodeVersionText(), uvVersionText: readUvVersionText(), listedPlugins: readListedPlugins() }) {
   const mainWorktreeRoot = findMainWorktreeRoot(repositoryRoot);
   const lines = [];
   const report = (result, label) => lines.push(`${result.ready ? READY : MISSING}  ${label}: ${result.text}`);
   const nodeResult = checkNodeVersion(repositoryRoot);
   report(nodeResult, "node");
   report(checkPython(), "python3");
+  report(checkUv(probes.uvVersionText ?? readUvVersionText()), "uv");
   report(checkClaudeCodeVersion(probes.claudeCodeVersionText ?? readClaudeCodeVersionText()), "claude code");
 
   if (nodeResult.ready && !options["skip-packages"]) {
@@ -210,6 +264,8 @@ export function runSetup(repositoryRoot, options, probes = { claudeConfigFolder:
     lines.push(...listProjects(config));
     report(options["skip-slice"] ? { ready: true, text: "skipped by --skip-slice" } : buildBookSlice(repositoryRoot, config), "glossary slice");
   }
+
+  report(checkEnabledPlugins(repositoryRoot, probes.listedPlugins === undefined ? readListedPlugins() : probes.listedPlugins), "plugins");
 
   const bmadResult = checkBmad(repositoryRoot, probes.claudeConfigFolder);
   report(bmadResult.ready ? checkBmadInstall(repositoryRoot) : bmadResult, "bmad");
