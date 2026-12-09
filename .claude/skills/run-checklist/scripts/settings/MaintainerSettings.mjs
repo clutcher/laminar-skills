@@ -7,7 +7,6 @@ import { isGenericWord } from "./GenericWords.mjs";
 export const SHARED_SETTINGS_PATH = ".claude/maintainer-settings.json";
 export const LOCAL_SETTINGS_PATH = ".claude/maintainer-settings.local.json";
 export const PROJECTS_FOLDER_PATH = ".workspace/projects";
-export const LEGACY_PROJECT_ALIAS = "legacy";
 
 const PROJECT_FILE_NAME = "project.json";
 const PROJECT_WORDS_FILE_NAME = "words.txt";
@@ -25,7 +24,6 @@ export const LOCAL_SETTINGS_KEYS = Object.freeze([
   "effortArms",
   "evalCasesAtOnce",
   "leftOut",
-  "legacyClientWordsFile",
 ]);
 const REMOTE_NAME = "origin";
 const GIT_ENTRY_NAME = ".git";
@@ -43,7 +41,6 @@ export function readMaintainerSettings({ repositoryRoot, sharedSettingsFile = pa
   const local = chosenLocalSettingsFile ? readLocalSettings(chosenLocalSettingsFile) : {};
   const projectsRoot = resolveFromMainWorktree(expandHome(local.projectsRoot ?? shared.projectsRoot, home), mainWorktreeRoot);
   const projects = readProjects(path.join(mainWorktreeRoot, PROJECTS_FOLDER_PATH), projectsRoot, home);
-  const legacyClientWordsFile = expandHome(local.legacyClientWordsFile, home);
 
   return deepFrozen({
     repositoryRoot,
@@ -54,8 +51,7 @@ export function readMaintainerSettings({ repositoryRoot, sharedSettingsFile = pa
     book: findBook(resolveFromMainWorktree(expandHome(local.book?.root, home), mainWorktreeRoot)),
     projectsRoot,
     projects,
-    legacyClientWordsFile,
-    clientWords: clientWordsOf(projects, legacyClientWordsFile),
+    clientWords: clientWordsOf(projects),
     excluded: excludedOf(local.excluded, home),
     bannedStrings: local.excluded?.bannedStrings ?? [],
     gateFolder: expandHome(local.gateFolder, home),
@@ -122,8 +118,6 @@ export function projectAliasOf(project) {
   return project.alias ? `project ${project.alias}` : "a project with no alias";
 }
 
-// Provisional until the cut-over step that deletes the legacy words file: a worktree whose main worktree holds no local settings reads its own,
-// so a setup from before the shared local settings keeps working until its local settings are copied into the main worktree.
 function findLocalSettingsFile(repositoryRoot, mainWorktreeRoot) {
   return [mainWorktreeRoot, repositoryRoot]
     .map((root) => path.join(root, LOCAL_SETTINGS_PATH))
@@ -140,10 +134,6 @@ function readLocalSettings(localSettingsFile) {
 
   if (local.excluded !== undefined && !isFilledText(local.excluded?.folder)) {
     throw new Error(`excluded of ${localSettingsFile} names no folder`);
-  }
-
-  if (local.legacyClientWordsFile !== undefined && !isFilledText(local.legacyClientWordsFile)) {
-    throw new Error(`legacyClientWordsFile of ${localSettingsFile} is not a path`);
   }
 
   return local;
@@ -302,12 +292,11 @@ function wordsFileWordsOf(wordsFile, fileDescription) {
     .filter((fileWord) => fileWord.word !== "");
 }
 
-function clientWordsOf(projects, legacyClientWordsFile) {
+function clientWordsOf(projects) {
   const projectWords = projects.flatMap((project) => project.words.map((projectWord) => ({ ...projectWord, projectAlias: projectAliasOf(project) })));
-  const legacyWords = legacyClientWordsFile ? legacyWordsOf(legacyClientWordsFile) : [];
   const clientWordsByLowerCaseWord = new Map();
 
-  for (const clientWord of [...projectWords, ...legacyWords]) {
+  for (const clientWord of projectWords) {
     const lowerCaseWord = clientWord.word.toLowerCase();
 
     if (!clientWordsByLowerCaseWord.has(lowerCaseWord)) {
@@ -316,16 +305,6 @@ function clientWordsOf(projects, legacyClientWordsFile) {
   }
 
   return [...clientWordsByLowerCaseWord.values()];
-}
-
-// Provisional until the switch-over: the words of the 1 client word file of the old setup count under the alias legacy,
-// so the gate is not weaker before the switch-over than it was.
-function legacyWordsOf(legacyClientWordsFile) {
-  if (!fs.existsSync(legacyClientWordsFile)) {
-    throw new Error("the legacy words file that legacyClientWordsFile of the local settings names does not exist");
-  }
-
-  return wordsFileWordsOf(legacyClientWordsFile, "the legacy words file").map((legacyWord) => ({ ...legacyWord, projectAlias: `project ${LEGACY_PROJECT_ALIAS}` }));
 }
 
 function excludedOf(excluded, home) {

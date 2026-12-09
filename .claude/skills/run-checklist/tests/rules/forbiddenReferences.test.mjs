@@ -55,8 +55,8 @@ test("should check only the given file when it runs on 1 file", (context) => {
   // given
   const otherBodyPath = "plugins/laminar/agents/review/simplicity/judge-class.md";
   const repository = new FixtureRepository()
-    .writeFile(JUDGE_BODY_PATH, "Grade it with .workspace/tools/grade.sh.\n")
-    .writeFile(otherBodyPath, "Grade it with .workspace/tools/grade.sh.\n");
+    .writeFile(JUDGE_BODY_PATH, "Grade it with .workspace/scripts/grade.sh.\n")
+    .writeFile(otherBodyPath, "Grade it with .workspace/scripts/grade.sh.\n");
   context.after(() => repository.remove());
 
   // when
@@ -71,7 +71,7 @@ test("should report a reference when it stands in the check-conventions skill, t
   const repository = new FixtureRepository()
     .writeFile("plugins/laminar/skills/check-conventions/SKILL.md", "Read .workspace/decisions.md first.\n")
     .writeFile("plugins/laminar/hooks/conventionHints.mjs", "const brief = \".workspace/briefs/x.md\";\n")
-    .writeFile("README.md", "Grade it with .workspace/tools/grade.sh.\n");
+    .writeFile("README.md", "Grade it with .workspace/scripts/grade.sh.\n");
   context.after(() => repository.remove());
 
   // when

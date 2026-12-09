@@ -91,7 +91,7 @@ const DENIED_MAIN_SESSION_COMMANDS = [
   ["a plain push beside a tag", "git push && git tag v0.71.2"],
   ["a tag", "git tag v0.70.4"],
   ["a clean", "git clean -xdf"],
-  ["a forced add", "git add -f .workspace/maintainer.json"],
+  ["a forced add", "git add -f .workspace/notes.md"],
   ["a forced add in a short group", "git add -Af"],
   ["a forced add in the long form", "git add --force notes.md"],
   ["a hard reset", "git reset --hard HEAD~1"],
@@ -945,7 +945,7 @@ test("should deny the commit and name the missing folder when the excluded-name 
   assert.equal(reason, `commit refused: 1 check(s) that keep private files and client words out of the public tree did not run\nSKIPPED  staged-private: the file name part did not run: no excluded folder at ${repository.excludedFolder}`);
 });
 
-test("should allow the commit when the local settings name no legacy words file and no project folder exists", (context) => {
+test("should allow the commit when the local settings name no project folder exists", (context) => {
   // given
   const repository = new FixtureRepository().writeExcludedFiles(["review-prompt.md"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
   repository.writeSettingsIntoTheRepository();
