@@ -118,6 +118,10 @@ const holdsTheParameterTypes = (parameterText, parameters) => {
   return parameterTexts.length === parameters.length && parameters.every((parameter, at) => holdsTheTypeNames(parameterTexts[at], parameter.type));
 };
 
+const RECEIVER_OF_A_PYTHON_METHOD = /^\s*(?:self|cls)\s*(?:,|$)/;
+
+const readParametersACallerPasses = (file, parameterText) => (/\.pyi?$/.test(file) ? parameterText.replace(RECEIVER_OF_A_PYTHON_METHOD, "") : parameterText);
+
 const readNameOfTheFile = file => path.posix.basename(file).replace(/\.[^.]*$/, "");
 
 const readFileWithoutExtension = file => file.replace(/\.[^./]*$/, "");
@@ -349,7 +353,7 @@ class CurrentTree {
 
   holdsTheSignatureBy(file, method, holdsTheParametersOfTheText) {
     const parameters = Array.isArray(method.parameters) ? method.parameters : [];
-    const signatureTexts = this.listSignatureTextsOf(file, method.name).filter(signatureText => holdsTheParametersOfTheText(signatureText.parameterText, parameters));
+    const signatureTexts = this.listSignatureTextsOf(file, method.name).filter(signatureText => holdsTheParametersOfTheText(readParametersACallerPasses(file, signatureText.parameterText), parameters));
     if (!signatureTexts.length) return false;
 
     const declaredReturnTypes = signatureTexts.map(signatureText => signatureText.returnTypeText).filter(isAText);
