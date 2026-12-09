@@ -1,5 +1,7 @@
 """List, for each entry of the decisions record and its archive, the other entries and the tracked files that cite its id.
 
+The test folders of the skills hold fixture ids, so their files are never counted as citations.
+
 A drop or a merge must never break a citation, so the records review reads this list before it classes an entry.
 It runs only `git ls-files`, reads local files and makes no network call.
 """
@@ -13,6 +15,8 @@ from decisions import CITED_ID, DecisionRecord, get_entry_text, read_record
 from decisions_settings import SettingsError, add_settings_arguments, find_root, get_archive_path, get_decisions_path
 
 NO_FILES = "-"
+SKILL_TESTS_ROOT = (".claude", "skills")
+TESTS_FOLDER = "tests"
 LISTED_PATHS_LIMIT = 5
 
 
@@ -56,7 +60,7 @@ def get_citing_paths_by_cited_id(root: Path, record_files: set) -> dict:
     paths_by_cited = {}
     for tracked_path in list_tracked_paths(root):
         file_path = root / tracked_path
-        if file_path.resolve() in record_files:
+        if file_path.resolve() in record_files or is_skill_test_path(tracked_path):
             continue
         text = read_text_or_none(file_path)
         if text is None:
@@ -64,6 +68,11 @@ def get_citing_paths_by_cited_id(root: Path, record_files: set) -> dict:
         for cited_id in set(CITED_ID.findall(text)):
             paths_by_cited.setdefault(cited_id, set()).add(tracked_path)
     return paths_by_cited
+
+
+def is_skill_test_path(tracked_path: str) -> bool:
+    parts = Path(tracked_path).parts
+    return parts[:2] == SKILL_TESTS_ROOT and TESTS_FOLDER in parts[2:-1]
 
 
 def list_tracked_paths(root: Path) -> list:

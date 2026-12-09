@@ -52,6 +52,7 @@ class RepositoryWithRecords:
         self.write_file(RECORD_PATH, RECORD)
         self.write_file(ARCHIVE_PATH, ARCHIVE)
         self.write_file("docs/notes.md", "The boarding pass stays long by D1.\n")
+        self.write_file(".claude/skills/some-skill/tests/test_fixture.py", 'RECORD = "## D2 Rename the baggage tag"\n')
         self.write_file("docs/untracked.md", "D2 is named only here.\n")
         subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
         subprocess.run(["git", "-C", str(self.root), "add", ".claude", RECORD_PATH, ARCHIVE_PATH, "docs/notes.md"], check=True)
@@ -94,6 +95,11 @@ class ListIdReferencesTest(unittest.TestCase):
             result = repository.list_references()
             self.assertIn("entries=0 (-)\tfiles=0 (-)", lines_by_id(result.stdout)["D2"])
             self.assertIn("TOTAL\t3 ids\t1 cited nowhere", result.stdout)
+
+    def test_should_not_count_an_id_of_a_fixture_in_a_skill_test_folder_as_a_citation(self) -> None:
+        with RepositoryWithRecords() as repository:
+            result = repository.list_references()
+            self.assertIn("files=0 (-)", lines_by_id(result.stdout)["D2"])
 
     def test_should_list_only_the_chosen_ids_when_ids_are_given(self) -> None:
         with RepositoryWithRecords() as repository:

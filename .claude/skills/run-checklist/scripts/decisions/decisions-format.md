@@ -124,8 +124,8 @@ The status is written in the `Status` field of each entry, so an entry can chang
 | `fix-owed`, `decision-owed`, `undiscussed` | informational | the open work, so it stays visible |
 | `shared-alias` | advisory | one alias on several entries; sometimes right, when an issue was split |
 | `undated-decision` | advisory | a DECIDED entry whose Decided field has no date |
-| `over-cap` | defect | the main file has more than 200 entries, or the archive has more than 60 entries; the caps stand in `records.caps` of the maintainer settings |
-| `near-cap` | informational | the main file has more than 150 entries |
+| `over-cap` | defect | the main file has more than 100 entries, or the archive has more than 60 entries; the caps stand in `records.caps` of the maintainer settings |
+| `near-cap` | informational | the main file has more than 75 entries |
 | `long-entry` | informational | an entry above 2 500 bytes |
 | `duplicate-id-across-files` | defect | an id in both files, or in a file and in the dropped ids |
 | `unknown-reference` | defect | an id cited in an entry that stands in neither file, no `Merged` field and not the dropped ids |
