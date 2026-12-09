@@ -1,0 +1,35 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Land the convention fixes of a peer session and settle its 3 open points"
+description = "A peer session fixed convention rules of the reference project, and left 3 points for the maintainer. Land the fixes through the commit flow of the reference project, and settle the 3 points."
+verify = "Done when the fixes stand under `.claude/rules/conventions/` of the reference project and each of the 3 points has a ruling."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.", "Details in the private notes of the project folder."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Settle the convention line on the name of a carrier of 1 call"
+description = "The conventions draft of the reference project holds a line on the name of a class that carries 1 call. Settle the line, then land it or drop it."
+verify = "Done when the line stands under `.claude/rules/conventions/` of the reference project, or a ruling drops it."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.", "Details in the private notes of the project folder."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Land the rulings on the answer pass of the project's own design loop"
+description = "The own design loop of the reference project waits on 7 rows of its answer pass, on a duty of its writer to read before it writes, and on a list of the references read that a carried design keeps. Land each ruling in the conventions of the reference project."
+verify = "Done when each of the 7 rows, the read duty and the list of references read stand in the reference project, or a ruling drops them."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.", "Details in the private notes of the project folder."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Fold 2 checks on 1 line, matched on any rule id"
+description = "Where 2 findings of different checks fall on 1 line, the own loop of the reference project folds them into 1, and the match takes any rule id. Land the rule in the conventions of the reference project."
+verify = "Done when the fold rule stands in the reference project, or a ruling drops it."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.", "Details in the private notes of the project folder."]
+refine = true

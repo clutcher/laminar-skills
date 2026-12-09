@@ -1,0 +1,38 @@
+next_id = 5
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create the ticket tree from the analysed plan"
+description = "Create the team-setup and one-shot initiatives, their epics, and the standalone backlog tickets from the corrected ticket list with the PO skill. Every ticket carries a status of BMad's own, a triage hint, and a published D-number as its source where one exists."
+verify = "Done when the ticket tree validates clean, and the checklist and the publish check read `_bmad-output/` clean."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D357, D422"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup; it carries the calls of the keep-or-drop pass."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Fit BMad to the rules of the repository"
+description = "`AGENTS.md` already says a BMad skill that commits runs only in the main session, and the BMad project setup has run. Add `_bmad/custom/rules.toml` that points BMad agents at `AGENTS.md` and `.claude/rules/`, and create no `CLAUDE.md`, by D418."
+verify = "Done when a BMad ticket session in a scratch clone reads the rules of the repository and commits nothing outside the main session."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D367"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Name every tool a clone needs before the setup"
+description = "`AGENTS.md` and `/set-up-clone` already name node, `python3` and `npm ci --prefix .claude`. Add `uv` for the BMad skill scripts, the BMad project setup that installs the ignored part of `_bmad/`, and the access the BMad marketplace clone needs, checked over https first."
+verify = "Done when the fresh-clone test of ticket 2.5 finds every needed tool named before it is needed."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D367, D372, D390"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because team setup, blocks ticket 2.5."]
+refine = true
+

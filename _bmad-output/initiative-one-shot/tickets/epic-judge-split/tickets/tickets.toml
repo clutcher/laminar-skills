@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Split the review judges by natural question, Sonnet first"
+description = "Each judge moves to 1 question per call on Sonnet, and a check moves to Haiku only after it matches Sonnet on items it was not tuned on. The joined chain body, the step-4 exit fix and the router that keeps the chain check open on every S5 item carry over, and the method-judge pieces left out of the last consistency pass come back inside the split."
+verify = "Done when a run of the evals on a fresh held-out set meets the maintainer's bars against today's whole bodies."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D335, D341"]
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Apply the ruled method-judge changes one at a time"
+description = "The builder step judged by what it returns (D151), the parameter test by the name (D152), the keyed-collection evidence for parameters only (D155), and the verb rule with \"to\" (D150), each with a production A/B in `judge-method.md`."
+verify = "Done when each lands with its wording test or is ruled out."
+after = [1]
+hitl = false
+references = ["source — docs/records/decisions.md, D150, D151, D152, D155"]
+notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it."]
+refine = true

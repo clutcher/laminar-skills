@@ -1,0 +1,19 @@
+[[epic]]
+id = 1
+slug = "epic-bmad-in-the-repository"
+title = "BMad tracks the work of the repository"
+description = "BMad runs in the repository under its rules, the ticket tree stands, and a clone names every tool BMad needs."
+
+[[epic]]
+id = 2
+slug = "epic-a-tree-ready-to-publish"
+title = "The tree of the cut-over is ready to publish"
+description = "The records, the rules and the GitHub setup are complete and reviewed, and a fresh clone works for a teammate."
+after = [{ epic = 1, needs = "the BMad fit of the rules and the tool list of a clone" }]
+
+[[epic]]
+id = 3
+slug = "epic-cut-over-and-after"
+title = "The cut-over lands on main"
+description = "The team-setup branch lands on main, the push is recorded, and the old tooling is removed once nothing calls it."
+after = [{ epic = 2, needs = "the reviewed tree and the GitHub settings checklist" }]

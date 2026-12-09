@@ -1,0 +1,41 @@
+[[entry]]
+id = 104
+type = "story"
+title = "Let the tests accept a TMPDIR inside the repository, or change the rule"
+description = "The rule of `.claude/rules/session-work.md`, section 2, sets TMPDIR to `.workspace/tmp/<subagent name>/`, but the round-trip and fixture tests refuse a temporary folder inside a git working tree, and 294 tests failed falsely in 1 run; the fix agent used a folder outside the tree. Either make the tests accept a TMPDIR inside the repository, or change the rule to name a folder outside the tree."
+verify = "Done when the tests pass with TMPDIR set to a folder under `.workspace/tmp/`, or the rule names a folder outside the tree and no brief contradicts it."
+risk = "low"
+references = ["source — .claude/rules/session-work.md, section 2"]
+refine = true
+
+[[entry]]
+id = 105
+type = "story"
+title = "Hold a release of an agent-wording change until its suite passes"
+description = "A change of an agent body or of the body of the design writer lands on main before its release suite or its writer A/B can run, because the deploy of the skill move-the-version needs main. Design a hold so that such a change is not released until its suite passes, and so that a failed suite leads to a revert commit on main."
+verify = "Done when the hold is designed, ruled in the decisions record, and stated in the skills test-agent-wording and move-the-version."
+risk = "medium"
+references = ["source — the consistency read of the maintainer rules of 2026-12-09, rows R1 M5, R1 M10 and R1 M15", "context — .claude/skills/test-agent-wording/SKILL.md", "context — .claude/skills/test-agent-wording/references/writer-ab.md", "context — .claude/skills/move-the-version/SKILL.md"]
+notes = ["2026-12-09: filed by a ruling of the maintainer; status draft."]
+
+[[entry]]
+id = 106
+type = "story"
+title = "Import GitHub Issues into the BMad backlog"
+description = "A command, a maintainer skill script that uses `gh issue list --json`, run by a person, imports each open issue not yet imported into the BMad backlog through BMad's own tools, records the issue number in the ticket so a second run imports nothing twice, and never writes to GitHub. It is not needed before the first push."
+verify = "Done when a run imports each new issue once, a second run imports nothing, and no command of it writes to GitHub."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D357"]
+notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a later wish, not part of the cut-over."]
+refine = true
+
+[[entry]]
+id = 107
+type = "story"
+title = "Remove the comments of the scripts and tests that the comment rule does not allow"
+description = "The comment rule keeps a comment only for domain knowledge from outside the code or the requirement or the deadline of a deliberate sacrifice, by D425 and `.claude/rules/review-scripts.md`, section 14. On 2026-12-09 `rg -c '^\\s*//' plugins/laminar/skills --glob '*.mjs'` counted 1230 comment lines in 156 files, the same over `.claude/skills` counted 11011 lines in 424 files, `plugins/laminar/workflows` holds 31 lines in 1 file, and Python `#` lines that are no shebang count 17 lines in 6 files under `.claude/skills`. Replace each comment that the rule does not allow by a name, keep each allowed one, and add a check at $0 that reports a new comment line in a changed script or test, so the count cannot grow again."
+verify = "Done when the counts of the description are run again and every remaining comment line holds 1 of the 2 allowed exceptions, and the new check reports a comment line added to a changed script in a test fixture and stays silent on an unchanged file."
+risk = "low"
+references = ["source — docs/records/decisions.md, D425", "context — .claude/rules/review-scripts.md, section 14", "context — plugins/laminar/skills/code-style/references/comments.md, section 2"]
+notes = ["2026-12-09: filed by a ruling of the book's author; status draft.", "Assumption: the check runs as a rules check of `.claude/skills/run-checklist/scripts/check.mjs` over the files that git reports as changed."]

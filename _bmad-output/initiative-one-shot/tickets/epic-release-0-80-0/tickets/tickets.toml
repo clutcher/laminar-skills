@@ -1,0 +1,253 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Read why the checking stage drops 2 must-raise lines"
+description = "Read from the stored refute and verify files, at no model cost, why the refuter and the verifier drop 2 must-raise lines. Also read whether the Rules block of the refuter should carry the 2 bounds of the business-act entry: a result type that holds the state of a notification, and an inline mail among the parts."
+verify = "Done when the cause is written down, so its wording rides with the wording test of ticket 2.2."
+after = []
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release 0.80.0, at no model cost."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Refuter and verifier: shown called code decides only facts of the call"
+description = "The refuter and the verifier now see the code that the method of a finding calls; the wording says that this code decides only what the call returns or changes, and never turns a named call into an unnamed detail (*What Simple Means*, *Prediction*). The *Your message* item of the refuter names every line of called code that the refute file shows. Touches `refuter.md` and `verifier.md`."
+verify = "Done when the wording test passes with its controls."
+after = [1, "1.3"]
+hitl = false
+references = ["source — docs/records/decisions.md, D351"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release 0.80.0; a false kept finding counts against the 0 after round 1."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Rule on the derived rule \"a value read\" against a call that computes"
+description = "The rule that splits a value read from a call that computes stands in `judge-method.md` and `verifier.md` with no decision and no book sentence. Review it against the book, then keep, reword or remove it."
+verify = "Done when a decision row records the ruling with its book ground and any change passes its wording test."
+after = ["1.3"]
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release 0.80.0; a false kept finding counts against the 0 after round 1."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Fix the code-graph span of an interface method"
+description = "The span of an interface method in `code-graph.json` reaches 1 line past its declaration, so a closing brace and a blank line are shown. Fix the extract script under `plugins/laminar/skills/review/scripts/`."
+verify = "Done when a script test holds the exact span, and the merge and the render on stored run folders differ only in the span."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D351"]
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because ready and small, but no cause of a kept finding."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Design: no subfolder split that the module judge and the kind check refuse"
+description = "The sentence of `design-findings.md` that splits a folder claim into a subfolder named for the part sent a shared helper into a new subfolder of a domain model folder. The module judge and the kind check then refuse the subfolder and every move out, so the plan stopped on a question the plugin should not ask."
+verify = "Done when a fixture of that shape ends ready with no question after its designer A/B, and the design cases hold."
+after = ["1.3"]
+hitl = false
+references = ["source — docs/records/decisions.md, D339"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the first skill fault of the last compare run."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Design: apply the validator-owner rule to a static helper the change already holds"
+description = "A check that several domain objects need is owned by a regular validator class that takes the domain object, and no utility class stands in a domain model folder. The designer kept an existing static helper with guard methods as the owner and never weighed a validator. Change `design-decisions.md` and the designing text with a designer A/B."
+verify = "Done when a design of such a change names a validator as the owner and the design cases hold."
+after = ["1.3"]
+hitl = false
+references = ["source — docs/records/decisions.md, D339"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the second skill fault of the last compare run."]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Ask for 1 short sentence as the summary in the 6 simplicity bodies"
+description = "Today the method, class, variable, module, comment and decision bodies ask for a summary of 1 sentence under 25 words. D154 rules a summary of 1 short sentence with no word count."
+verify = "Done when no body under `plugins/laminar/agents/review/simplicity/` names a word count for the summary and the wording test passes with its controls."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D154"]
+notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because ready and small, but no cause of a kept finding."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Writer workflow: judge the last test result of a class and name a class that failed"
+description = "`withAFailedBuildOrTestStopped` of `plugins/laminar/workflows/design-writers.js` stops on any test entry that did not pass, with no notion of a later command that supersedes it, and `stopAtTheGroupOf` names the group's first class, which never failed. A group whose writer fixed 2 failed first runs and ended green was stopped as `tests-failed`. Judge the last test result of each class, and name a class that failed. Rank 1 of D407."
+verify = "Done when a fake run on a stored writer return stops only on a class whose last test result failed and names that class, and the writer A/B passes for the sentence on a rerun."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.", "Code: `withAFailedBuildOrTestStopped` and `stopAtTheGroupOf`, around lines 366 to 400 of the workflow. The check at no model cost replays a stored writer return of the run; the run data stays in the project's local notes of the reference case."]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "Design: a check moved out of a constructor is a lost guard"
+description = "The design applied the answer of a validator that takes the domain object, but the guard left the constructor of the domain object, so the object can hold a value its column cannot store. A check moved out of a constructor must say who keeps the guard. This also covers the open item of D407, the constructor guard gap. Rank 2 of D407."
+verify = "Done when a design-case run on a case of that shape names the owner of the lost guard, and the design cases hold."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "Design: no rename of a stored field or a config key without a compatibility step"
+description = "A design may rename a stored field or a config key only with a compatibility step for the data and the files that already exist. Rank 3 of D407."
+verify = "Done when a design-case run on a case with such a rename names its compatibility step, and the wording A/B passes."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "Review: lines changed only by an inline, a rename or an extract stay outside the change"
+description = "A line that the change only inlines, renames or extracts is read as outside the change, as a call that only moved already is. Touches the wording of the refuter and the verifier. Rank 4 of D407."
+verify = "Done when the wording A/B of the refuter and the verifier passes with its controls."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 14
+type = "story"
+title = "Design: place a shared helper by the project's dependency rules of every caller"
+description = "A shared helper is placed in the folder that the dependency rules of the project allow for every one of its callers. Rank 5 of D407."
+verify = "Done when a design-case run places a shared helper by the dependency rules of all its callers, and the design cases hold."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 15
+type = "story"
+title = "Code-style: a convention fix that moves a name checks the name in its new place"
+description = "A fix of a convention finding that moves a name checks the name again in its new place, so the new place does not break a naming rule. Rank 6 of D407."
+verify = "Done when the wording A/B of the code-style text passes with its controls."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 16
+type = "story"
+title = "Module judge: a test folder that mirrors the production folder is the expected place"
+description = "The module judge reads a test folder that mirrors the production folder as the expected place of the tests, and flags no split for it. Rank 7 of D407."
+verify = "Done when the wording A/B of the module judge passes with its controls."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 17
+type = "story"
+title = "Churn script: pair a method with its caller correctly"
+description = "The churn script of the consistency check pairs a method with its caller, so a method and its caller show up as 1 flagged member in opposite directions. In the last run, 12 of 13 rows were this noise. This is a maintainer tool and ships no file. Rank 8 of D407."
+verify = "Done when a rerun at no model cost on the stored runs shows no row from the pairing of a method with its caller, and a script test holds it."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 18
+type = "story"
+title = "Triage the open items of the compare-10 closing reviews"
+description = "The closing reviews of the last compare run left 4 findings that escaped every check of the run and 11 that the run caught but left open for the steps its stop skipped. Triage each one: a fault of the plugin that becomes a ticket in general words, a fault of the case, or a finding that holds. The per-item list stands in the project's local notes of the reference case, under `.workspace/projects/<project>/notes/`."
+verify = "Done when each of the 15 items has a ruling, and each fault of the plugin stands as a ticket in general words."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.", "Triage hint (not a decision): the items hold client data, so the ticket names no item."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Run the release suite of 0.80.0 and read it against 0.79.0"
+description = "The review suite on a frozen copy, compared case by case with the 0.79.0 suite, with every newly failing line attributed. Watch the bike-rental line whose S2 the checking stage lost by variance of the claim text."
+verify = "Done when every newly failing line is attributed and accepted or fixed."
+after = [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21]
+hitl = false
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release gate."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Move the version to 0.80.0"
+description = "Move the 3 manifests, and write the change-log entry of the consumer contract, the history rows and the release note. The note also covers the commits already on `main` after the 0.79.0 version move: the called code shown to the refuter and the verifier, the outside-the-change reading of calls that only moved, and the new index-read case."
+verify = "Done when the checklist is clean, the branch is pushed on the yes of the person who runs the session, and the change lands by a pull request."
+after = [8]
+hitl = false
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the release."]
+refine = true
+
+[[entry]]
+id = 19
+type = "story"
+title = "Find why the design invents domain types for the empty case of a field"
+description = "A field stays empty until a later step of 1 life cycle. The design names the empty case, because of the pitfall on the empty case and section 8 of the naming rules. The prevention judge then reads those new names as 2 domain states and asks for Exclude Illegal States, a split type, and the closing rules leave a new type as the only way out. The maintainer's sharpening: 2 states of 1 field over 1 life cycle are not 2 domain states, and a set of states alone does not call for a split. Ranked causes: (1) circular evidence: the judge takes names that the change itself adds as domain facts; (2) the pitfall on the empty case and section 8 of the naming rules feed each other; (3) a new type is the only exit the closing rules leave. Proposed changes: (1) in `judge-prevention.md`, a name that the change adds never establishes a domain state, the evidence comes from the base commit, a contract or a document that the input names, and a field set at 1 stage is no state set; (2) limit Exclude Illegal States where no compiler or type checker runs, and add the Direction option to keep 1 type and refuse the read where it is needed; (3) every new domain name in a design model names its source, and a design-check code enforces it. Each is a shipped-prose or design-check change, so each needs its wording A/B (skill `test-agent-wording`) or a design case run. Lab result: with the current rules, both runs split the type and cite section 8 of the naming rules; without them, both runs kept 1 type. The report and the 6 runs stand in the local project folder."
+verify = "Done when the root cause is ruled with the maintainer, each accepted change has passed its wording A/B or design case run, and the result stands in the decisions record."
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 20
+type = "story"
+title = "Find the readers of a changed signature only in source files that call it"
+description = "When a design model changes the signature of a method, such as push(branch) becoming push(branches) on a git class, `planMigration` of the design skill stops with `step-on-unlisted-file`. Its search for readers matches every file that holds the class word and the method word, prose documents included, such as an instruction file, a manual and planning Markdown files, none of which holds a call. The script then requires those documents as `modified` children, which would send a writer to edit them, and a `scriptCases` answer does not clear this defect, so the plan reaches `ready` only by a false modification or a bypass by hand. The code stands in `plugins/laminar/skills/design/scripts/check/DesignDefect.mjs` and `references/design-checks.md`. Proposed fix: limit the reader search to source files of the languages of the model, or to files that hold a call form on a receiver of that type, and let a `scriptCases` answer settle a `step-on-unlisted-file` case."
+verify = "Done when a design-check fixture at $0 with a changed signature and prose files that name the class and the method plans no step on the prose files, and the fixture passes in the checklist."
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 21
+type = "story"
+title = "Scope the narrowed check after the ceiling to the changed members"
+description = "The narrowed check that runs after the ceiling of the shape runs takes `--paths` by file, so it judges every method of the file again, not only the changed member, and raises new items on code that earlier runs passed. Cost data for the 0.80.0 cost work: a small Python change (1 script, 1 helper class and its tests) used about 3.7M subagent tokens over 3 shape runs and 1 check after the ceiling, and that check raised 5 new items on members the earlier runs had passed. Proposed fix: scope the narrowed check by member, so it judges only the members the last run changed."
+verify = "Done when a design case run shows the check after the ceiling judging only the changed members, and its token use is recorded beside the figures above."
+after = []
+hitl = false
+risk = "medium"
+refine = true
