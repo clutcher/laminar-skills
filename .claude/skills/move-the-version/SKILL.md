@@ -1,0 +1,53 @@
+---
+name: move-the-version
+description: Moves the version of the plugin laminar and deploys it, by the version rule of the repository, with the rows of the consumer contract that the release touches. Use before a pull request that releases a change to a shipped file, before a restart that deploys it, before an eval suite or a run that must test edited agent bodies, and when you decide whether a change is a patch or a minor version.
+---
+
+# The release of the plugin
+
+Contents: 1. The version rule · 2. The consumer contract · 3. The deploy · 4. The script
+
+A version names something that was deployed and tested, so the version moves with the deploy and never with an edit. The version is named only by the 3 manifests, and the git log of the manifests shows each move of it, so no git tag is ever created. The version names the plugin as installed, so it moves for a change to the skill set and not for a change to the eval suite alone.
+
+## 1. The version rule
+
+The version is `0.MINOR.PATCH`, because the skill is in initial development, where semantic versioning lets anything change at any time. The major number moves to 1, as `1.0.0`, only on the explicit word of the maintainer that this is the first full release, and never by this rule.
+
+The public surface is what a user or another tool reads: the report files `review.md`, `review-evidence.md` and `review.sarif`, and the way the skill is invoked. The contracts between the parts of the plugin, such as the object the prepare command prints, the possible findings of the judges and the return of the verifier, are internal.
+
+- A patch: the structure of the report and the way it is invoked stay the same, and only what the report finds changes, because a judge, a setting or a script was corrected.
+- A minor version: every other change to the skill set, such as a new section, a new check or a renamed word that a reader or a tool sees, or an invocation, a report file or a field that a tool reads that stops working or changes its meaning. A minor version sets the patch number to 0.
+
+After `1.0.0` the full rule of semantic versioning applies again: a change that breaks an invocation, a report file or a field moves the major number. A version from 1.0.0 to 4.3.6 in a record dated before 2026-10-13 belongs to an older numbering, which this rule does not continue.
+
+## 2. The consumer contract
+
+`data/consumer-contract.md` lists every field and line form that a downstream reader parses. It names a reader only by that role, and never describes the tools, the steps or the version of a reader, because the file publishes and 1 such detail can tell which project reads the output. A change to a row is a minor version, the plan of that release names the row, and before the deploy the reader is told the new version. A change to a field that is stored and printed and never matched, as the contract marks it, is a patch as long as the field stays. A new reader of a format moves its row into the contract first.
+
+## 3. The deploy
+
+The installed plugin is the marketplace copy of the pushed `main`, so a release reaches a session only after its pull request reaches `main`. Before a pull request that releases a change to a shipped file:
+
+1. Run `node .claude/skills/run-checklist/scripts/checklist.mjs`, the checklist that `AGENTS.md` names, and read its whole output.
+2. Run `node .claude/skills/move-the-version/scripts/release.mjs --patch` or `--minor`, read the proposed version and the contract rows it lists, and run it again with `--write`. It moves the version in the 3 manifests, `plugins/laminar/.claude-plugin/plugin.json`, the `laminar` entry of `.claude-plugin/marketplace.json` and `plugins/laminar/plugin.json`, and validates the marketplace and the plugin with `claude plugin validate`. The Copilot install reads the version from the Copilot manifest `plugins/laminar/plugin.json`. Where `scopes.manifests.copilotPlugin.required` of `.claude/maintainer-settings.json` is true, the script stops when that manifest does not exist, and the check `manifest-versions` reports it as `manifest-missing`.
+3. Where the script lists a contract row, name it in the plan of the release, and tell its reader the new version before the deploy.
+4. Run `node .claude/skills/run-checklist/scripts/checklist.mjs` again, because `--write` changed the 3 manifests and the commit gate refuses a gated commit whose stamp is older than the change. Then commit the version move as its own commit by the rules of `AGENTS.md`, *Commits and pull requests*: stage in 1 call, and commit in the next.
+5. Run the publish check of the skill `check-before-push` over the commits of the branch, push the branch, which the git guard checks again, and open its pull request, by `AGENTS.md`, *Commits and pull requests*. The pull request names each contract row of step 3.
+6. After it reaches `main`, by the approving review of the code owner or by the admin bypass on a pull request of the maintainer, update the install, because it keeps its own record of the version: `claude plugin marketplace update laminar-skills`, then `claude plugin update laminar@laminar-skills`.
+7. Ask the person who runs the session to restart Claude Code.
+8. Make 1 run that tests the deployed version. The version is not finished until that run.
+
+The fake runtime and the rules check `manifest-versions` report 2 of the 3 manifests with different versions. Nothing mechanical sees a version that was not moved at all, so this rule is the only guard for that case.
+
+## 4. The script
+
+`scripts/release.mjs` reads git and never writes to it: it never commits, never tags and never pushes. Run it from the repository root.
+
+- `--patch` or `--minor`: the kind of the release. It proposes the next version, and it stops where 2 of the 3 manifests name different versions.
+- `--write`: write the proposed version into the 3 manifests. Where `plugins/laminar/plugin.json` does not exist, it writes the other 2 and creates no file.
+- `--no-validate`: leave out `claude plugin validate .` and `claude plugin validate plugins/laminar`.
+- `--root <folder>` and `--contract <file>`: the repository and the consumer contract, for a test.
+
+The rows it lists are the rows whose own source files, as the column `Source` of the contract names them, changed since the last commit that moved the version of `plugins/laminar/.claude-plugin/plugin.json`. Read each listed row, and decide whether the change reaches it.
+
+Test the script with `node --test .claude/skills/move-the-version/tests/release.test.mjs`; the test builds its own repository in a temporary folder, and the checklist runs it.
