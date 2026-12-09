@@ -1,0 +1,8 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -3,2 +3,2 @@ package com.fable.lending.domain;
+-import com.fable.lending.domain.Money;
+-import com.fable.lending.domain.Loan;
++import com.fable.lending.domain.Loan;
++import com.fable.lending.domain.Money;

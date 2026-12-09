@@ -1,0 +1,190 @@
+diff --git a/bakery/src/main/java/com/example/bakery/ovens/OvenSchedule.java b/bakery/src/main/java/com/example/bakery/ovens/OvenSchedule.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/java/com/example/bakery/ovens/OvenSchedule.java
+@@ -0,0 +1,78 @@
++package com.example.bakery.ovens;
++
++import java.time.LocalTime;
++import java.util.List;
++
++public class OvenSchedule implements Comparable<OvenSchedule>, SlotSource {
++
++    private final String code;
++    private final LocalTime from;
++
++    public OvenSchedule(String code, LocalTime from) {
++        this.code = code;
++        this.from = from;
++    }
++
++    public static OvenSchedule of(String code) {
++        return new OvenSchedule(code, LocalTime.of(5, 0));
++    }
++
++    public BakeSlot toBakeSlot(Loaf loaf) {
++        return new BakeSlot(code, from, loaf.minutes());
++    }
++
++    public List<BakeSlot> slotsFor(List<Loaf> loaves) {
++        return loaves.stream().map(this::createBakeSlot).toList();
++    }
++
++    public BakeSlot createBakeSlot(Loaf loaf) {
++        return new BakeSlot(code, from.plusMinutes(loaf.minutes()), loaf.minutes());
++    }
++
++    public LocalTime from() {
++        return from;
++    }
++
++    public boolean isOfFullBatch(int loaves) {
++        return loaves >= 24;
++    }
++
++    public void forwardOrder(Loaf loaf, Courier courier) {
++        courier.send(createBakeSlot(loaf));
++    }
++
++    public void checkIn(Baker baker) {
++        baker.startShift(from);
++    }
++
++    @Override
++    public BakeSlot fromRecipe(Recipe recipe) {
++        return new BakeSlot(code, from, recipe.minutes());
++    }
++
++    @Override
++    public int compareTo(OvenSchedule other) {
++        return from.compareTo(other.from);
++    }
++
++    @Override
++    public String toString() {
++        return code + " " + from;
++    }
++
++    public void login(Baker baker) {
++        baker.startShift(from);
++    }
++
++    public void pickUp(Loaf loaf) {
++        loaf.leaveOven(from);
++    }
++
++    public void fillTrayWith(Loaf loaf) {
++        loaf.placeOnTray(code);
++    }
++
++    public LocalTime getFrom() {
++        return from;
++    }
++}
+diff --git a/bakery/src/main/java/com/example/bakery/ovens/BakeOrderBuilder.java b/bakery/src/main/java/com/example/bakery/ovens/BakeOrderBuilder.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/java/com/example/bakery/ovens/BakeOrderBuilder.java
+@@ -0,0 +1,21 @@
++package com.example.bakery.ovens;
++
++public class BakeOrderBuilder {
++
++    private Recipe recipe;
++    private int loaves;
++
++    public BakeOrderBuilder fromRecipe(Recipe recipe) {
++        this.recipe = recipe;
++        return this;
++    }
++
++    public BakeOrderBuilder withLoaves(int loaves) {
++        this.loaves = loaves;
++        return this;
++    }
++
++    public BakeOrder build() {
++        return new BakeOrder(recipe, loaves);
++    }
++}
+diff --git a/bakery/src/main/kotlin/com/example/bakery/counter/CounterScreen.kt b/bakery/src/main/kotlin/com/example/bakery/counter/CounterScreen.kt
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/kotlin/com/example/bakery/counter/CounterScreen.kt
+@@ -0,0 +1,12 @@
++package com.example.bakery.counter
++
++class CounterScreen(private val shelf: Shelf) : Screen() {
++
++    override fun onCreate() {
++        shelf.refresh()
++    }
++
++    fun onLoafReady(loaf: Loaf) {
++        shelf.place(loaf)
++    }
++}
+diff --git a/bakery/tools/crust_report.py b/bakery/tools/crust_report.py
+new file mode 100644
+--- /dev/null
++++ b/bakery/tools/crust_report.py
+@@ -0,0 +1,10 @@
++class CrustReport:
++
++    def __init__(self, loaves):
++        self.loaves = loaves
++
++    def to_report_line(self):
++        return ", ".join(loaf.name for loaf in self.loaves)
++
++    def __str__(self):
++        return self.to_report_line()
+diff --git a/bakery/proofing/src/dough.rs b/bakery/proofing/src/dough.rs
+new file mode 100644
+--- /dev/null
++++ b/bakery/proofing/src/dough.rs
+@@ -0,0 +1,13 @@
++pub struct Loaf {
++    pub grams: u32,
++}
++
++pub struct Dough {
++    pub grams: u32,
++}
++
++impl From<Dough> for Loaf {
++    fn from(dough: Dough) -> Self {
++        Loaf { grams: dough.grams }
++    }
++}
+diff --git a/bakery/src/main/java/com/example/bakery/proofing/ProofingShelf.java b/bakery/src/main/java/com/example/bakery/proofing/ProofingShelf.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/java/com/example/bakery/proofing/ProofingShelf.java
+@@ -0,0 +1,26 @@
++package com.example.bakery.proofing;
++
++import java.time.LocalTime;
++
++public class ProofingShelf {
++
++    private final LocalTime shelvedAt;
++    private final LocalTime readyAt;
++
++    public ProofingShelf(LocalTime shelvedAt, LocalTime readyAt) {
++        this.shelvedAt = shelvedAt;
++        this.readyAt = readyAt;
++    }
++
++    public LocalTime getShelvedAt() {
++        return shelvedAt;
++    }
++
++    public LocalTime getReadyAt() {
++        return readyAt.plusMinutes(5);
++    }
++
++    public LocalTime getOutOfOvenAt() {
++        return shelvedAt;
++    }
++}

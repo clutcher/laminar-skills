@@ -1,0 +1,14 @@
+diff --git a/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java b/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java
+--- a/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java
++++ b/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java
+@@ -30,0 +31,5 @@ public class LoanLedgerTest {
++    @Test
++    void shouldFlagTheLoanWhenTheTariffIsTierB() {
++        Money fee = ledger.lateFeeFor(loanWith("LATE_FEE_TIER_B"));
++        assertThat(fee).isEqualTo(Money.of("EUR", 12));
++    }
+diff --git a/lending/src/main/java/com/fable/lending/out/FeeSchedule.java b/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
+--- a/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
++++ b/lending/src/main/java/com/fable/lending/out/FeeSchedule.java
+@@ -8,0 +9,1 @@ public class FeeSchedule {
++        BigDecimal amount = schedule.priceOf("LATE_FEE_TIER_B");

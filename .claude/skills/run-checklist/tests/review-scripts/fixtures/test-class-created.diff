@@ -1,0 +1,23 @@
+diff --git a/lending/src/test/java/com/fable/lending/domain/LateFeeTest.java b/lending/src/test/java/com/fable/lending/domain/LateFeeTest.java
+new file mode 100644
+--- /dev/null
++++ b/lending/src/test/java/com/fable/lending/domain/LateFeeTest.java
+@@ -0,0 +1,18 @@
++package com.fable.lending.domain;
++
++import org.junit.jupiter.api.Test;
++
++public class LateFeeTest {
++
++    @Test
++    void shouldChargeTheLateFeeWhenThePaymentIsOverdue() {
++        Money fee = ledger.lateFeeFor(overdueLoan());
++        assertThat(fee).isEqualTo(Money.of("EUR", 12));
++    }
++
++    @Test
++    void shouldChargeNothingWhenThePaymentIsOnTime() {
++        Money fee = ledger.lateFeeFor(currentLoan());
++        assertThat(fee).isEqualTo(Money.zero("EUR"));
++    }
++}

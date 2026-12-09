@@ -1,0 +1,47 @@
+[
+  {
+    "number": 1,
+    "check": "S2",
+    "displayName": "amount in GiftCardService#charge",
+    "scale": "variable",
+    "file": "src/main/kotlin/com/example/shop/giftcard/GiftCardService.kt",
+    "testCode": false,
+    "group": 1
+  },
+  {
+    "number": 2,
+    "check": "S2",
+    "displayName": "GiftCard#amount",
+    "scale": "variable",
+    "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+    "testCode": false,
+    "group": 3
+  },
+  {
+    "number": 3,
+    "check": "S2",
+    "displayName": "OrderPayment#cardPayment",
+    "scale": "variable",
+    "file": "src/main/kotlin/com/example/shop/orderpayment/model/OrderPayment.kt",
+    "testCode": false,
+    "group": 2
+  },
+  {
+    "number": 4,
+    "check": "S5",
+    "displayName": "OrderService#createOrderLines",
+    "scale": "method",
+    "file": "src/main/kotlin/com/example/shop/order/OrderService.kt",
+    "testCode": false,
+    "group": 3
+  },
+  {
+    "number": 5,
+    "check": "S5",
+    "displayName": "OrderPaymentService#pay",
+    "scale": "method",
+    "file": "src/main/kotlin/com/example/shop/orderpayment/OrderPaymentService.kt",
+    "testCode": false,
+    "group": 2
+  }
+]

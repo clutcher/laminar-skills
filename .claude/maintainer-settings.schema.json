@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "maintainer-settings.schema.json",
+  "title": "Maintainer settings of the laminar repository",
+  "description": "The shared file .claude/maintainer-settings.json. The local settings, .claude/maintainer-settings.local.json of the main worktree, follow $defs/localSettings. Only .claude/skills/run-checklist/scripts/settings/MaintainerSettings.mjs reads either file.",
+  "type": "object",
+  "required": [
+    "projectsRoot",
+    "subagents",
+    "spending",
+    "effortArms",
+    "evalCasesAtOnce",
+    "reviewScripts",
+    "shipped",
+    "scopes",
+    "forbiddenReferences",
+    "limits",
+    "checks",
+    "wordingTests",
+    "hooks",
+    "checklist",
+    "vocabulary",
+    "words",
+    "bodyForm",
+    "hostSpec"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "projectsRoot": { "$ref": "#/$defs/folderPath", "description": "The default folder under which the target of each project stands, which is 1 git repository or a client folder that holds several, at any depth below it; a path may start with ~/, and a relative path resolves from the main worktree." },
+    "subagents": {
+      "type": "object",
+      "required": ["models"],
+      "properties": {
+        "models": { "type": "object", "additionalProperties": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "spending": { "$ref": "#/$defs/spending" },
+    "effortArms": { "$ref": "#/$defs/effortArms" },
+    "evalCasesAtOnce": { "type": "integer", "minimum": 1 },
+    "reviewScripts": {
+      "type": "object",
+      "required": ["folder", "runner"],
+      "properties": { "folder": { "type": "string" }, "runner": { "type": "string" } },
+      "additionalProperties": false
+    },
+    "shipped": {
+      "type": "object",
+      "required": ["prose", "code", "evals", "notShipped"],
+      "properties": {
+        "prose": { "$ref": "#/$defs/patterns" },
+        "code": { "$ref": "#/$defs/patterns" },
+        "evals": { "$ref": "#/$defs/patterns" },
+        "notShipped": { "$ref": "#/$defs/patterns" }
+      },
+      "additionalProperties": false
+    },
+    "scopes": {
+      "type": "object",
+      "required": ["manifests"],
+      "properties": {
+        "clientWordsLeftOut": { "$ref": "#/$defs/leftOutFiles" },
+        "bannedStringsLeftOut": { "$ref": "#/$defs/leftOutFiles" },
+        "manifests": {
+          "type": "object",
+          "required": ["copilotPlugin"],
+          "properties": {
+            "copilotPlugin": {
+              "type": "object",
+              "required": ["path", "required"],
+              "properties": { "path": { "type": "string" }, "required": { "type": "boolean" } }
+            }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "forbiddenReferences": { "type": "array", "items": { "type": "string" }, "description": "The names that no shipped file may hold; the local settings add the names of 1 person's private folders and tools." },
+    "forbiddenReferenceAllowances": { "type": "array" },
+    "quoteMarks": { "type": "array", "items": { "type": "string" } },
+    "limits": { "type": "object" },
+    "checks": { "type": "object", "additionalProperties": { "enum": ["defect", "advisory", "off"] } },
+    "wordingTests": { "type": "object" },
+    "hooks": {
+      "type": "object",
+      "required": ["git", "shippedNewFileFolder"],
+      "properties": {
+        "git": { "type": "object" },
+        "shippedNewFileFolder": { "type": "string" },
+        "editCheck": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
+    "records": {
+      "type": "object",
+      "required": ["decisions"],
+      "properties": { "decisions": { "$ref": "#/$defs/folderPath", "description": "The decisions record, read by .claude/skills/run-checklist/scripts/decisions/decisions.py." },
+        "decisionsArchive": { "$ref": "#/$defs/folderPath", "description": "The archive of the decisions record, read by decisions.py with the record. Default docs/records/history/decisions-archive.md." },
+        "caps": {
+          "type": "object",
+          "description": "The caps that decisions.py check enforces, by decision D413. Any key left out keeps its default.",
+          "properties": {
+            "mainEntriesNear": { "type": "integer", "minimum": 1, "description": "Entries of the main file above which check reports near-cap. Default 150." },
+            "mainEntries": { "type": "integer", "minimum": 1, "description": "Entries of the main file above which check reports over-cap. Default 200." },
+            "entryBytes": { "type": "integer", "minimum": 1, "description": "Bytes of 1 entry above which check reports long-entry. Default 2500." },
+            "archiveEntries": { "type": "integer", "minimum": 1, "description": "Entries of the archive above which check reports over-cap. Default 60." }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "checklist": {
+      "type": "object",
+      "required": ["stampFile", "gatedPaths"],
+      "properties": { "stampFile": { "type": "string" }, "gatedPaths": { "$ref": "#/$defs/patterns" } },
+      "additionalProperties": false
+    },
+    "classes": { "type": "object", "additionalProperties": { "enum": ["defect", "advisory", "off"] } },
+    "vocabulary": { "type": "object" },
+    "words": { "type": "object" },
+    "bodyForm": { "type": "object" },
+    "hostSpec": { "type": "object" },
+    "hostConstructs": { "type": "object" },
+    "allowances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["class", "file", "line", "lineStart", "reason"]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "folderPath": { "type": "string", "minLength": 1 },
+    "patterns": { "type": "array", "items": { "type": "string" } },
+    "leftOutFiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["path", "reason"],
+        "properties": { "path": { "type": "string" }, "reason": { "type": "string" } },
+        "additionalProperties": false
+      }
+    },
+    "spending": {
+      "type": "object",
+      "properties": {
+        "abTestOrReplayDollarsWithoutAsking": { "type": "number", "minimum": 0 },
+        "codeStyleEvalsWithoutAsking": { "type": "boolean" },
+        "fullSuiteNeedsGo": { "type": "boolean" },
+        "fullReviewRunNeedsGo": { "type": "boolean" },
+        "runsAtOnceNeedGo": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "effortArms": {
+      "type": "object",
+      "properties": {
+        "opusSettingsAboveDefault": { "type": "integer", "minimum": 0 },
+        "opusHigh": { "type": "boolean" },
+        "sonnetHigh": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "localSettings": {
+      "title": "Local settings of 1 person",
+      "description": "The optional file .claude/maintainer-settings.local.json of the main worktree. Every field is optional and overrides the shared file where both hold it. A path may start with ~/.",
+      "type": "object",
+      "properties": {
+        "$schema": { "type": "string" },
+        "book": {
+          "type": "object",
+          "required": ["root"],
+          "properties": { "root": { "$ref": "#/$defs/folderPath" } },
+          "additionalProperties": false
+        },
+        "projectsRoot": { "$ref": "#/$defs/folderPath" },
+        "gateFolder": { "$ref": "#/$defs/folderPath", "description": "The folder of the stored suites that the eval integrity check reads." },
+        "measurementSetFolder": { "$ref": "#/$defs/folderPath" },
+        "deciderRecordsFolder": { "$ref": "#/$defs/folderPath" },
+        "excluded": {
+          "type": "object",
+          "description": "Files that may never enter the tree in any form; with no excluded block the excluded-name part of staged-private passes.",
+          "required": ["folder"],
+          "properties": {
+            "folder": { "$ref": "#/$defs/folderPath" },
+            "namesThatAreNotExcludedFiles": { "type": "array", "items": { "type": "string" } },
+            "bannedStrings": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+          },
+          "additionalProperties": false
+        },
+        "forbiddenReferences": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Names of private folders and tools that no shipped file may hold, added to forbiddenReferences of the shared file." },
+        "spending": { "$ref": "#/$defs/spending" },
+        "effortArms": { "$ref": "#/$defs/effortArms" },
+        "evalCasesAtOnce": { "type": "integer", "minimum": 1 },
+        "leftOut": {
+          "type": "object",
+          "properties": {
+            "clientWords": { "$ref": "#/$defs/leftOutFiles" },
+            "bannedStrings": { "$ref": "#/$defs/leftOutFiles" }
+          },
+          "additionalProperties": false
+        },
+        "legacyClientWordsFile": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Provisional, removed by the cut-over step that deletes the legacy words file: the 1 client word file of the setup before the project folders; its words count under the alias legacy."
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

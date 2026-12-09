@@ -1,0 +1,74 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+new file mode 100644
+--- /dev/null
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -0,0 +1,22 @@
++package com.fable.lending.domain;
++
++public class LoanLedger {
++
++    // the tariff the regulator publishes each quarter, and the rule it carries
++    private static final String TARIFF_CODE = "TIER-B";
++
++    public Money settle(Loan loan) {
++        // check the loan is still open and the borrower is not blocked
++        if (loan.isClosed()) return Money.zero("EUR");
++        if (borrower.isBlocked()) return Money.zero("EUR");
++        // we settle before charging so a closed loan never pays a fee twice
++        String marker = "// not a comment";
++        return feeFor(loan, marker);
++    }
++
++    // TODO handle the partial payment case
++    private Money feeFor(Loan loan, String marker) {
++        return tariff.rateFor(loan, marker);
++    }
++}
++
+diff --git a/pricing/tariff.py b/pricing/tariff.py
+new file mode 100644
+--- /dev/null
++++ b/pricing/tariff.py
+@@ -0,0 +1,9 @@
++class Tariff:
++
++    def rate_for(self, loan):
++        # the rate the contract fixes for a tier B loan
++        table = {"TIER-B": 12}
++        marker = "# not a comment"
++        return table[loan.tier]
++
++
+diff --git a/web/src/tariffPanel.ts b/web/src/tariffPanel.ts
+new file mode 100644
+--- /dev/null
++++ b/web/src/tariffPanel.ts
+@@ -0,0 +1,6 @@
++export function tariffLabel(tariff: Tariff): string {
++  /* the label the regulator fixes for a tier B tariff */
++  const label = tariff.code === "TIER-B" ? "Tier B" : tariff.code;
++  return label;
++}
++
+diff --git a/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java b/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java
+new file mode 100644
+--- /dev/null
++++ b/lending/src/test/java/com/fable/lending/domain/LoanLedgerTest.java
+@@ -0,0 +1,16 @@
++package com.fable.lending.domain;
++
++public class LoanLedgerTest {
++
++    @Test
++    void shouldChargeNothingWhenTheLoanIsClosed() {
++        // given
++        Loan loan = closedLoan();
++
++        // when
++        Money fee = ledger.settle(loan);
++
++        // then
++        assertThat(fee).isEqualTo(Money.zero("EUR"));
++    }
++}
++

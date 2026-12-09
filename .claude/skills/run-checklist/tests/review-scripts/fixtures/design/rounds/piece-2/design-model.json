@@ -1,0 +1,1575 @@
+{
+  "version": 1,
+  "folders": [
+    {
+      "path": "src/main/java/com/example/workshop",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "checkout",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/checkout",
+      "kind": "created",
+      "children": [
+        {
+          "name": "JobCheckout.java",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/invoicing",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "issuing",
+          "kind": "created"
+        },
+        {
+          "name": "Invoice.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "InvoiceLine.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "InvoiceRepository.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/invoicing/issuing",
+      "kind": "created",
+      "children": [
+        {
+          "name": "JobInvoicing.java",
+          "kind": "created"
+        },
+        {
+          "name": "InvoicePricing.java",
+          "kind": "created"
+        },
+        {
+          "name": "UnknownPartsException.java",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/repair",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "RepairDesk.java",
+          "kind": "modified"
+        },
+        {
+          "name": "RepairJob.java",
+          "kind": "modified"
+        },
+        {
+          "name": "RepairJobException.java",
+          "kind": "created"
+        },
+        {
+          "name": "RepairJobRepository.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "RepairStatus.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "WorkDone.java",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/web",
+      "kind": "modified",
+      "children": [
+        {
+          "name": "RepairJobController.java",
+          "kind": "modified"
+        },
+        {
+          "name": "RepairJobErrorHandler.java",
+          "kind": "created"
+        },
+        {
+          "name": "InvalidRequestException.java",
+          "kind": "created"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/parts",
+      "kind": "unchanged",
+      "children": [
+        {
+          "name": "Part.java",
+          "kind": "unchanged"
+        },
+        {
+          "name": "PartsCatalogue.java",
+          "kind": "unchanged"
+        }
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/workshop/customer",
+      "kind": "unchanged",
+      "children": [
+        {
+          "name": "CustomerMessenger.java",
+          "kind": "unchanged"
+        }
+      ]
+    }
+  ],
+  "classes": [
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/issuing/InvoicePricing.java",
+      "kindWord": "class",
+      "name": "InvoicePricing",
+      "does": "computes",
+      "exposed": false,
+      "group": 2,
+      "fields": [
+        {
+          "name": "LABOUR_PRICE_PER_HOUR",
+          "type": "BigDecimal"
+        },
+        {
+          "name": "BILLED_MINUTES_PER_STEP",
+          "type": "int"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "priceLabour",
+          "parameters": [
+            {
+              "name": "labourMinutes",
+              "type": "int"
+            }
+          ],
+          "returns": "InvoiceLine",
+          "uses": [
+            "LABOUR_PRICE_PER_HOUR",
+            "BILLED_MINUTES_PER_STEP"
+          ],
+          "calls": [
+            "InvoiceLine"
+          ]
+        },
+        {
+          "visibility": "public",
+          "name": "pricePart",
+          "parameters": [
+            {
+              "name": "part",
+              "type": "Part"
+            },
+            {
+              "name": "quantity",
+              "type": "int"
+            }
+          ],
+          "returns": "InvoiceLine",
+          "calls": [
+            "InvoiceLine"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+      "kindWord": "class",
+      "name": "JobInvoicing",
+      "does": "coordinates",
+      "exposed": true,
+      "group": 2,
+      "fields": [
+        {
+          "name": "partsCatalogue",
+          "type": "PartsCatalogue"
+        },
+        {
+          "name": "invoicePricing",
+          "type": "InvoicePricing"
+        },
+        {
+          "name": "invoiceRepository",
+          "type": "InvoiceRepository"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "priceWork",
+          "parameters": [
+            {
+              "name": "workDone",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "List<InvoiceLine>",
+          "uses": [
+            "invoicePricing",
+            "priceParts"
+          ],
+          "calls": [
+            "InvoicePricing#priceLabour"
+          ],
+          "body": "List<InvoiceLine> invoiceLines = new ArrayList<>();\ninvoiceLines.add(invoicePricing.priceLabour(workDone.labourMinutes()));\ninvoiceLines.addAll(priceParts(workDone.partsUsed()));\nreturn invoiceLines;"
+        },
+        {
+          "visibility": "public",
+          "name": "issueInvoice",
+          "parameters": [
+            {
+              "name": "finishedJob",
+              "type": "RepairJob"
+            },
+            {
+              "name": "invoiceLines",
+              "type": "List<InvoiceLine>"
+            }
+          ],
+          "returns": "Invoice",
+          "uses": [
+            "invoiceRepository"
+          ],
+          "calls": [
+            "Invoice",
+            "InvoiceRepository#save"
+          ],
+          "body": "Invoice invoice = new Invoice(UUID.randomUUID().toString(), finishedJob.customerId(), finishedJob.jobId(), invoiceLines);\ninvoiceRepository.save(invoice);\nreturn invoice;"
+        },
+        {
+          "visibility": "private",
+          "name": "priceParts",
+          "parameters": [
+            {
+              "name": "partsUsed",
+              "type": "List<WorkDone.PartUsed>"
+            }
+          ],
+          "returns": "List<InvoiceLine>",
+          "uses": [
+            "invoicePricing",
+            "findCataloguePartsByPartNumber",
+            "checkAllPartsKnown"
+          ],
+          "calls": [
+            "InvoicePricing#pricePart"
+          ],
+          "body": "Map<String, Part> partByPartNumberMap = findCataloguePartsByPartNumber(partsUsed);\ncheckAllPartsKnown(partsUsed, partByPartNumberMap);\nList<InvoiceLine> partLines = new ArrayList<>();\nfor (WorkDone.PartUsed partUsed : partsUsed) partLines.add(invoicePricing.pricePart(partByPartNumberMap.get(partUsed.partNumber()), partUsed.quantity()));\nreturn partLines;"
+        },
+        {
+          "visibility": "private",
+          "name": "findCataloguePartsByPartNumber",
+          "parameters": [
+            {
+              "name": "partsUsed",
+              "type": "List<WorkDone.PartUsed>"
+            }
+          ],
+          "returns": "Map<String, Part>",
+          "uses": [
+            "partsCatalogue",
+            "listPartNumbers"
+          ],
+          "calls": [
+            "PartsCatalogue#findAllByPartNumber"
+          ],
+          "body": "List<Part> parts = partsCatalogue.findAllByPartNumber(listPartNumbers(partsUsed));\nMap<String, Part> partByPartNumberMap = new HashMap<>();\nfor (Part part : parts) partByPartNumberMap.put(part.partNumber(), part);\nreturn partByPartNumberMap;"
+        },
+        {
+          "visibility": "private",
+          "name": "checkAllPartsKnown",
+          "parameters": [
+            {
+              "name": "partsUsed",
+              "type": "List<WorkDone.PartUsed>"
+            },
+            {
+              "name": "partByPartNumberMap",
+              "type": "Map<String, Part>"
+            }
+          ],
+          "returns": "void",
+          "calls": [
+            "UnknownPartsException"
+          ]
+        },
+        {
+          "visibility": "private",
+          "name": "listPartNumbers",
+          "parameters": [
+            {
+              "name": "partsUsed",
+              "type": "List<WorkDone.PartUsed>"
+            }
+          ],
+          "returns": "List<String>"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/WorkDone.java",
+      "kindWord": "record",
+      "name": "WorkDone",
+      "exposed": true,
+      "group": 1,
+      "fields": [
+        {
+          "name": "labourMinutes",
+          "type": "int"
+        },
+        {
+          "name": "partsUsed",
+          "type": "List<WorkDone.PartUsed>"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/WorkDone.java",
+      "kindWord": "record",
+      "name": "WorkDone.PartUsed",
+      "exposed": true,
+      "group": 1,
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/issuing/UnknownPartsException.java",
+      "kindWord": "class",
+      "name": "UnknownPartsException",
+      "exposed": true,
+      "group": 2,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "partNumbers",
+          "type": "List<String>"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getPartNumbers",
+          "parameters": [],
+          "returns": "List<String>",
+          "uses": [
+            "partNumbers"
+          ]
+        }
+      ],
+      "does": "computes"
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/Invoice.java",
+      "kindWord": "record",
+      "name": "Invoice",
+      "fields": [
+        {
+          "name": "invoiceId",
+          "type": "String"
+        },
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "lines",
+          "type": "List<InvoiceLine>"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getTotal",
+          "parameters": [],
+          "returns": "BigDecimal"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/InvoiceLine.java",
+      "kindWord": "record",
+      "name": "InvoiceLine",
+      "fields": [
+        {
+          "name": "description",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "int"
+        },
+        {
+          "name": "unitPrice",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getAmount",
+          "parameters": [],
+          "returns": "BigDecimal"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/invoicing/InvoiceRepository.java",
+      "kindWord": "interface",
+      "name": "InvoiceRepository",
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "save",
+          "parameters": [
+            {
+              "name": "invoice",
+              "type": "Invoice"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/parts/Part.java",
+      "kindWord": "record",
+      "name": "Part",
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "name",
+          "type": "String"
+        },
+        {
+          "name": "unitPrice",
+          "type": "BigDecimal"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/parts/PartsCatalogue.java",
+      "kindWord": "interface",
+      "name": "PartsCatalogue",
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "findAllByPartNumber",
+          "parameters": [
+            {
+              "name": "partNumbers",
+              "type": "List<String>"
+            }
+          ],
+          "returns": "List<Part>"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/customer/CustomerMessenger.java",
+      "kindWord": "interface",
+      "name": "CustomerMessenger",
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "send",
+          "parameters": [
+            {
+              "name": "customerId",
+              "type": "String"
+            },
+            {
+              "name": "text",
+              "type": "String"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJobRepository.java",
+      "kindWord": "interface",
+      "name": "RepairJobRepository",
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "findById",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            }
+          ],
+          "returns": "@Nullable RepairJob"
+        },
+        {
+          "visibility": "public",
+          "name": "save",
+          "parameters": [
+            {
+              "name": "job",
+              "type": "RepairJob"
+            }
+          ],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJobException.java",
+      "kindWord": "class",
+      "name": "RepairJobException",
+      "exposed": true,
+      "group": 1,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "errorType",
+          "type": "RepairJobException.ErrorType"
+        },
+        {
+          "name": "jobId",
+          "type": "String"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "getErrorType",
+          "parameters": [],
+          "returns": "RepairJobException.ErrorType",
+          "uses": [
+            "errorType"
+          ]
+        }
+      ],
+      "does": "computes"
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJobException.java",
+      "kindWord": "enum",
+      "name": "RepairJobException.ErrorType",
+      "exposed": true,
+      "group": 1,
+      "fields": [
+        {
+          "name": "UNKNOWN_JOB"
+        },
+        {
+          "name": "JOB_NOT_OPEN"
+        }
+      ],
+      "methods": []
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairJob.java",
+      "kindWord": "record",
+      "name": "RepairJob",
+      "does": "computes",
+      "exposed": true,
+      "group": 1,
+      "removed": [
+        "isOpen"
+      ],
+      "fields": [
+        {
+          "name": "jobId",
+          "type": "String"
+        },
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "bikeDescription",
+          "type": "String"
+        },
+        {
+          "name": "status",
+          "type": "RepairStatus"
+        },
+        {
+          "name": "openedOn",
+          "type": "LocalDate"
+        },
+        {
+          "name": "finishedOn",
+          "type": "LocalDate"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "finishOn",
+          "parameters": [
+            {
+              "name": "day",
+              "type": "LocalDate"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "status"
+          ],
+          "calls": [
+            "RepairJobException"
+          ],
+          "body": "if (status != RepairStatus.OPEN) throw new RepairJobException(RepairJobException.ErrorType.JOB_NOT_OPEN, jobId);\nreturn new RepairJob(jobId, customerId, bikeDescription, RepairStatus.FINISHED, openedOn, day);"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairDesk.java",
+      "kindWord": "class",
+      "name": "RepairDesk",
+      "does": "coordinates",
+      "exposed": true,
+      "group": 1,
+      "fields": [
+        {
+          "name": "repairJobRepository",
+          "type": "RepairJobRepository"
+        },
+        {
+          "name": "customerMessenger",
+          "type": "CustomerMessenger"
+        },
+        {
+          "name": "clock",
+          "type": "Clock"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "openJob",
+          "parameters": [
+            {
+              "name": "customerId",
+              "type": "String"
+            },
+            {
+              "name": "bikeDescription",
+              "type": "String"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairJobRepository",
+            "customerMessenger",
+            "clock"
+          ],
+          "calls": [
+            "RepairJob",
+            "RepairJobRepository#save",
+            "CustomerMessenger#send"
+          ],
+          "body": "RepairJob job = new RepairJob(UUID.randomUUID().toString(), customerId, bikeDescription, RepairStatus.OPEN, LocalDate.now(clock), null);\nrepairJobRepository.save(job);\ncustomerMessenger.send(customerId, \"We received your \" + bikeDescription + \". Your job number is \" + job.jobId() + \".\");\nreturn job;"
+        },
+        {
+          "visibility": "public",
+          "name": "finishJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairJobRepository",
+            "clock"
+          ],
+          "calls": [
+            "RepairJobRepository#findById",
+            "RepairJobException",
+            "RepairJob#finishOn",
+            "RepairJobRepository#save"
+          ],
+          "body": "RepairJob job = repairJobRepository.findById(jobId);\nif (job == null) throw new RepairJobException(RepairJobException.ErrorType.UNKNOWN_JOB, jobId);\nRepairJob finishedJob = job.finishOn(LocalDate.now(clock));\nrepairJobRepository.save(finishedJob);\nreturn finishedJob;"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobController.java",
+      "kindWord": "class",
+      "name": "RepairJobController",
+      "does": "coordinates",
+      "exposed": true,
+      "fields": [
+        {
+          "name": "repairDesk",
+          "type": "RepairDesk"
+        },
+        {
+          "name": "jobCheckout",
+          "type": "JobCheckout"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "openJob",
+          "parameters": [
+            {
+              "name": "request",
+              "type": "OpenJobRequest"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairDesk"
+          ],
+          "calls": [
+            "RepairDesk#openJob"
+          ]
+        },
+        {
+          "visibility": "public",
+          "name": "finishJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            },
+            {
+              "name": "request",
+              "type": "FinishJobRequest"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "jobCheckout"
+          ],
+          "calls": [
+            "FinishJobRequest#createWorkDone",
+            "JobCheckout#checkOutJob"
+          ],
+          "body": "WorkDone workDone = request.createWorkDone();\nreturn jobCheckout.checkOutJob(jobId, workDone);"
+        }
+      ],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobController.java",
+      "kindWord": "record",
+      "name": "OpenJobRequest",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "customerId",
+          "type": "String"
+        },
+        {
+          "name": "bikeDescription",
+          "type": "String"
+        }
+      ],
+      "methods": [],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobController.java",
+      "kindWord": "record",
+      "name": "FinishJobRequest",
+      "does": "computes",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "labourMinutes",
+          "type": "Integer"
+        },
+        {
+          "name": "partsUsed",
+          "type": "List<PartUsedRequest>"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "createWorkDone",
+          "parameters": [],
+          "returns": "WorkDone",
+          "uses": [
+            "labourMinutes",
+            "partsUsed",
+            "checkValid"
+          ],
+          "calls": [
+            "PartUsedRequest#createPartUsed",
+            "WorkDone"
+          ],
+          "body": "checkValid();\nList<WorkDone.PartUsed> partsUsedList = new ArrayList<>();\nfor (PartUsedRequest partUsedRequest : partsUsed) partsUsedList.add(partUsedRequest.createPartUsed());\nreturn new WorkDone(labourMinutes, partsUsedList);"
+        },
+        {
+          "visibility": "private",
+          "name": "checkValid",
+          "parameters": [],
+          "returns": "void",
+          "uses": [
+            "labourMinutes",
+            "partsUsed"
+          ],
+          "calls": [
+            "InvalidRequestException",
+            "PartUsedRequest#checkValid"
+          ],
+          "body": "if (labourMinutes == null || labourMinutes < 0) throw new InvalidRequestException(\"labourMinutes must be present and not negative\");\nif (partsUsed == null) throw new InvalidRequestException(\"partsUsed must be present\");\nfor (PartUsedRequest partUsedRequest : partsUsed) partUsedRequest.checkValid();"
+        }
+      ],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobController.java",
+      "kindWord": "record",
+      "name": "PartUsedRequest",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "partNumber",
+          "type": "String"
+        },
+        {
+          "name": "quantity",
+          "type": "Integer"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "checkValid",
+          "parameters": [],
+          "returns": "void",
+          "uses": [
+            "partNumber",
+            "quantity"
+          ],
+          "calls": [
+            "InvalidRequestException"
+          ]
+        },
+        {
+          "visibility": "public",
+          "name": "createPartUsed",
+          "parameters": [],
+          "returns": "WorkDone.PartUsed",
+          "uses": [
+            "partNumber",
+            "quantity"
+          ],
+          "calls": [
+            "WorkDone.PartUsed"
+          ]
+        }
+      ],
+      "does": "computes",
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/InvalidRequestException.java",
+      "kindWord": "class",
+      "name": "InvalidRequestException",
+      "exposed": false,
+      "extends": [
+        "RuntimeException"
+      ],
+      "fields": [
+        {
+          "name": "reason",
+          "type": "String"
+        }
+      ],
+      "methods": [],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java",
+      "kindWord": "class",
+      "name": "RepairJobErrorHandler",
+      "does": "computes",
+      "exposed": false,
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "answerFailure",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "RepairJobException"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerUnknownParts",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "UnknownPartsException"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        },
+        {
+          "visibility": "public",
+          "name": "answerInvalidRequest",
+          "parameters": [
+            {
+              "name": "failure",
+              "type": "InvalidRequestException"
+            }
+          ],
+          "returns": "ResponseEntity<FailureResponse>"
+        }
+      ],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java",
+      "kindWord": "record",
+      "name": "FailureResponse",
+      "exposed": false,
+      "fields": [
+        {
+          "name": "reason",
+          "type": "String"
+        }
+      ],
+      "methods": [],
+      "group": 3
+    },
+    {
+      "file": "src/main/java/com/example/workshop/checkout/JobCheckout.java",
+      "kindWord": "class",
+      "name": "JobCheckout",
+      "does": "coordinates",
+      "exposed": true,
+      "group": 3,
+      "fields": [
+        {
+          "name": "repairDesk",
+          "type": "RepairDesk"
+        },
+        {
+          "name": "jobInvoicing",
+          "type": "JobInvoicing"
+        },
+        {
+          "name": "customerMessenger",
+          "type": "CustomerMessenger"
+        }
+      ],
+      "methods": [
+        {
+          "visibility": "public",
+          "name": "checkOutJob",
+          "parameters": [
+            {
+              "name": "jobId",
+              "type": "String"
+            },
+            {
+              "name": "workDone",
+              "type": "WorkDone"
+            }
+          ],
+          "returns": "RepairJob",
+          "uses": [
+            "repairDesk",
+            "jobInvoicing",
+            "sendReadyToCollect"
+          ],
+          "calls": [
+            "JobInvoicing#priceWork",
+            "RepairDesk#finishJob",
+            "JobInvoicing#issueInvoice",
+            "Invoice#getTotal"
+          ],
+          "body": "List<InvoiceLine> invoiceLines = jobInvoicing.priceWork(workDone);\nRepairJob finishedJob = repairDesk.finishJob(jobId);\nInvoice invoice = jobInvoicing.issueInvoice(finishedJob, invoiceLines);\nsendReadyToCollect(finishedJob, invoice.getTotal());\nreturn finishedJob;"
+        },
+        {
+          "visibility": "private",
+          "name": "sendReadyToCollect",
+          "parameters": [
+            {
+              "name": "finishedJob",
+              "type": "RepairJob"
+            },
+            {
+              "name": "invoiceTotal",
+              "type": "BigDecimal"
+            }
+          ],
+          "returns": "void",
+          "uses": [
+            "customerMessenger"
+          ],
+          "calls": [
+            "CustomerMessenger#send"
+          ],
+          "body": "customerMessenger.send(finishedJob.customerId(), \"Your \" + finishedJob.bikeDescription() + \" is ready to collect. Invoice total: \" + invoiceTotal + \".\");"
+        }
+      ]
+    },
+    {
+      "file": "src/main/java/com/example/workshop/repair/RepairStatus.java",
+      "kindWord": "enum",
+      "name": "RepairStatus",
+      "fields": [
+        {
+          "name": "OPEN"
+        },
+        {
+          "name": "FINISHED"
+        }
+      ],
+      "methods": []
+    }
+  ],
+  "decisions": {
+    "conventions": {
+      "folder": ".claude/rules/conventions",
+      "found": false,
+      "files": [],
+      "zoneOrder": "default",
+      "testNameForms": [
+        "should<Outcome>When<Condition>"
+      ]
+    },
+    "owners": [
+      {
+        "decision": "labour line: description \"Labour, started quarter hours\", quantity = the started quarter hours, unit price 12.00 (48.00 per hour)",
+        "owner": "InvoicePricing#priceLabour",
+        "placement": "InvoicePricing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobInvoicing#priceWork"
+        ],
+        "forecast": {
+          "sixMonths": "medium",
+          "oneYear": "high",
+          "threeYears": "high",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "Hourly labour rates and rounding rules change by their nature in every repair business."
+        },
+        "depth": {
+          "shape": "1 concrete class with a named constant for the rate",
+          "takenBy": "forecast",
+          "reason": "a new rule changes a body and adds no answer to a choice, so no boundary hides a choice"
+        }
+      },
+      {
+        "decision": "part line: description = the part name from the catalogue, quantity = the quantity used, unit price = the catalogue unit price",
+        "owner": "InvoicePricing#pricePart",
+        "placement": "InvoicePricing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobInvoicing#priceWork"
+        ],
+        "forecast": {
+          "sixMonths": "medium",
+          "oneYear": "medium",
+          "threeYears": "high",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "Part pricing gains discounts and taxes, while the catalogue keeps the prices."
+        }
+      },
+      {
+        "decision": "the invoice of a finished job: the priced lines of the work, saved",
+        "owner": "JobInvoicing#issueInvoice",
+        "placement": "JobInvoicing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobCheckout#checkOutJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new variant",
+          "evidence": "domain",
+          "reason": "Invoices gain line kinds such as taxes and fees over time, but this owner only composes lines and saves."
+        }
+      },
+      {
+        "decision": "only an open repair job can be finished",
+        "owner": "RepairJob#finishOn",
+        "placement": "RepairJob holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "RepairDesk#finishJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "low",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "none",
+          "reason": "A core lifecycle rule; the rise over 3 years is a guess with no domain fact or roadmap word."
+        }
+      },
+      {
+        "decision": "the checkout of a finished job: price the work, finish the job, issue the invoice, tell the customer",
+        "owner": "JobCheckout#checkOutJob",
+        "placement": "JobCheckout holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "RepairJobController#finishJob"
+        ],
+        "forecast": {
+          "sixMonths": "medium",
+          "oneYear": "medium",
+          "threeYears": "high",
+          "change": "new caller",
+          "evidence": "domain",
+          "reason": "Finishing a job in a workshop gains steps over time, such as payment and stock."
+        }
+      },
+      {
+        "decision": "the message that the bike is ready to collect, with the invoice total",
+        "owner": "JobCheckout#sendReadyToCollect",
+        "placement": "JobCheckout holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobCheckout#checkOutJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "high",
+          "change": "new variant",
+          "evidence": "domain",
+          "reason": "Customer messages and their channels change by their nature in every business that notifies customers."
+        }
+      },
+      {
+        "decision": "a valid finish request: labour minutes present and not negative, the parts used present",
+        "owner": "FinishJobRequest#checkValid",
+        "placement": "FinishJobRequest holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "FinishJobRequest#createWorkDone"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "An outside request format gains fields and limits as the workshop records more about work done."
+        }
+      },
+      {
+        "decision": "the response that tells the caller why a finish was refused",
+        "owner": "RepairJobErrorHandler#answerFailure",
+        "placement": "RepairJobErrorHandler holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "RepairJobController#finishJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new variant",
+          "evidence": "domain",
+          "reason": "An outside response format gains failure reasons whenever finishing gains a refusal."
+        }
+      },
+      {
+        "decision": "the priced lines of the work: 1 labour line, 1 line per part used, every part number known in the catalogue",
+        "owner": "JobInvoicing#priceWork",
+        "placement": "JobInvoicing holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobCheckout#checkOutJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new variant",
+          "evidence": "domain",
+          "reason": "Invoices gain line kinds such as taxes and fees over time, but this owner only composes lines and saves."
+        }
+      },
+      {
+        "decision": "finishing a repair job: the job is found and finished, else refused",
+        "owner": "RepairDesk#finishJob",
+        "placement": "RepairDesk holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "JobCheckout#checkOutJob"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "low",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "none",
+          "reason": "The finish of a job moved its billing and its message out; the rest is a core lifecycle step, so the rise is a guess."
+        }
+      },
+      {
+        "decision": "a valid part used: a part number and a quantity of 1 or more",
+        "owner": "PartUsedRequest#checkValid",
+        "placement": "PartUsedRequest holds the data this decision reads, so the decision stands beside that data",
+        "callers": [
+          "FinishJobRequest#checkValid"
+        ],
+        "forecast": {
+          "sixMonths": "low",
+          "oneYear": "medium",
+          "threeYears": "medium",
+          "change": "new rule",
+          "evidence": "domain",
+          "reason": "An outside request format gains fields and limits as the workshop records more about work done."
+        }
+      }
+    ],
+    "exits": [
+      {
+        "exit": "RepairJobRepository#findById",
+        "from": "RepairDesk#finishJob",
+        "does": "reads the repair job",
+        "failure": {
+          "absent": "null; RepairDesk#finishJob fails fast with UNKNOWN_JOB, answered 500 as today",
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "RepairJobRepository#save",
+        "from": "RepairDesk#finishJob",
+        "does": "saves the finished job",
+        "failure": {
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "RepairJobRepository#save",
+        "from": "RepairDesk#openJob",
+        "does": "saves the new job",
+        "failure": {
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "CustomerMessenger#send",
+        "from": "RepairDesk#openJob",
+        "does": "tells the customer the job number",
+        "failure": {
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      },
+      {
+        "exit": "CustomerMessenger#send",
+        "from": "JobCheckout#sendReadyToCollect",
+        "does": "tells the customer the bike is ready, with the invoice total",
+        "failure": {
+          "failed": "fails fast, after the job is finished and the invoice saved",
+          "handledAt": "RepairJobErrorHandler#answerFailure",
+          "question": "ready-message-failure"
+        }
+      },
+      {
+        "exit": "PartsCatalogue#findAllByPartNumber",
+        "from": "JobInvoicing#findCataloguePartsByPartNumber",
+        "does": "reads the parts used, with their unit prices",
+        "failure": {
+          "absent": "a part number with no part is left out of the map; JobInvoicing#checkAllPartsKnown fails fast with UnknownPartsException before the job is finished",
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerUnknownParts"
+        }
+      },
+      {
+        "exit": "InvoiceRepository#save",
+        "from": "JobInvoicing#issueInvoice",
+        "does": "saves the invoice",
+        "failure": {
+          "failed": "fails fast",
+          "handledAt": "RepairJobErrorHandler#answerFailure"
+        }
+      }
+    ],
+    "entries": [
+      {
+        "entry": "RepairJobController#finishJob",
+        "changed": true,
+        "reads": [
+          "path jobId",
+          "body labourMinutes",
+          "body partsUsed partNumber",
+          "body partsUsed quantity"
+        ],
+        "validates": [
+          {
+            "data": "labourMinutes",
+            "check": "present, not negative",
+            "at": "FinishJobRequest#checkValid"
+          },
+          {
+            "data": "partsUsed",
+            "check": "present; empty where no part was used",
+            "at": "FinishJobRequest#checkValid"
+          },
+          {
+            "data": "partNumber",
+            "check": "present, not blank",
+            "at": "PartUsedRequest#checkValid"
+          },
+          {
+            "data": "quantity",
+            "check": "present, 1 or more",
+            "at": "PartUsedRequest#checkValid"
+          }
+        ],
+        "invariants": [
+          {
+            "type": "WorkDone",
+            "carries": "labour minutes not negative; parts used never null"
+          }
+        ],
+        "handler": "RepairJobErrorHandler#answerInvalidRequest",
+        "responses": [
+          {
+            "outcome": "finished",
+            "status": 200,
+            "type": "RepairJob"
+          },
+          {
+            "outcome": "request invalid",
+            "status": 400,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "job not open",
+            "status": 409,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "part number not in the catalogue",
+            "status": 422,
+            "type": "FailureResponse"
+          },
+          {
+            "outcome": "job unknown, as today",
+            "status": 500,
+            "type": "FailureResponse"
+          }
+        ]
+      },
+      {
+        "entry": "RepairJobController#openJob",
+        "changed": false,
+        "reads": [
+          "body customerId",
+          "body bikeDescription"
+        ],
+        "validates": [],
+        "handler": "RepairJobErrorHandler#answerInvalidRequest",
+        "responses": [
+          {
+            "outcome": "opened",
+            "status": 200,
+            "type": "RepairJob"
+          }
+        ]
+      }
+    ],
+    "tests": {
+      "integration": [
+        {
+          "entry": "RepairJobController#finishJob",
+          "file": "src/test/java/com/example/workshop/web/RepairJobControllerTest.java",
+          "substitutes": [
+            "RepairJobRepository",
+            "InvoiceRepository",
+            "PartsCatalogue",
+            "CustomerMessenger"
+          ],
+          "tests": [
+            "shouldReturnFinishedJobWhenOpenJobIsFinished",
+            "shouldSaveInvoiceWithLabourLineAndPartLinesWhenJobIsFinished",
+            "shouldBillOneQuarterHourWhenLabourIsOneMinute",
+            "shouldBillTwoQuarterHoursWhenLabourIsSixteenMinutes",
+            "shouldBillNoLabourWhenLabourIsZeroMinutes",
+            "shouldSendReadyToCollectMessageWithInvoiceTotalWhenJobIsFinished",
+            "shouldRejectWithReasonWhenJobIsNotOpen",
+            "shouldRejectWhenJobIsUnknown",
+            "shouldRejectWithPartNumbersWhenPartIsNotInCatalogue",
+            "shouldRejectWhenLabourMinutesAreMissing",
+            "shouldRejectWhenLabourMinutesAreNegative",
+            "shouldRejectWhenPartNumberIsMissing",
+            "shouldRejectWhenPartQuantityIsBelowOne"
+          ]
+        },
+        {
+          "entry": "RepairJobController#openJob",
+          "file": "src/test/java/com/example/workshop/web/RepairJobControllerTest.java",
+          "substitutes": [
+            "RepairJobRepository",
+            "CustomerMessenger"
+          ],
+          "tests": [
+            "shouldReturnOpenJobWhenBikeIsReceived",
+            "shouldSendJobNumberMessageWhenBikeIsReceived"
+          ]
+        }
+      ],
+      "unit": []
+    },
+    "questions": [
+      {
+        "id": "ready-message-failure",
+        "fact": "what the caller gets where the ready message fails after the job is finished and the invoice saved",
+        "options": [
+          {
+            "name": "fail fast",
+            "shape": "CustomerMessenger#send fails fast, RepairJobErrorHandler#answerFailure answers 500, the job stays finished"
+          },
+          {
+            "name": "finish stands",
+            "shape": "JobCheckout#sendReadyToCollect logs the failed message and JobCheckout#checkOutJob returns the finished job"
+          }
+        ],
+        "recommendation": "fail fast, the first choice of the failure line that fits; the job and the invoice stay saved",
+        "autonomous": "default",
+        "answer": {
+          "option": "fail fast",
+          "by": "default"
+        }
+      }
+    ],
+    "findings": [
+      {
+        "run": 1,
+        "number": 1,
+        "closedBy": "JobCheckout#sendReadyToCollect takes the invoice total, not the whole invoice"
+      },
+      {
+        "run": 1,
+        "number": 2,
+        "reason": "outside the change",
+        "says": "RepairDesk#openJob and its message stay as the base holds them; the request does not touch opening a job"
+      },
+      {
+        "run": 1,
+        "number": 3,
+        "closedBy": "the part numbers are a named private part, JobInvoicing#listPartNumbers"
+      }
+    ],
+    "stops": [
+      {
+        "reason": "input-nothing-provides",
+        "at": "JobInvoicing#priceWork",
+        "says": "group 1 (invoicing) came before group 2 (repair), which creates WorkDone that it takes",
+        "round": 1
+      },
+      {
+        "reason": "input-nothing-provides",
+        "at": "RepairJobController#finishJob",
+        "says": "the web classes had no group, so they fell into group 1 before the checkout they call",
+        "round": 1
+      }
+    ],
+    "scriptCases": [
+      {
+        "code": "data-source-missing",
+        "name": "RepairJobController#openJob",
+        "text": "RepairJobController#openJob has no body and calls RepairDesk#openJob, which takes customerId, and customerId is no parameter of openJob and no field of RepairJobController",
+        "reason": "the controller passes request.customerId() and request.bikeDescription(), fields of its parameter; the single-call check matches by name only"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "RepairJobController#openJob",
+        "text": "RepairJobController#openJob has no body and calls RepairDesk#openJob, which takes bikeDescription, and bikeDescription is no parameter of openJob and no field of RepairJobController",
+        "reason": "the controller passes request.customerId() and request.bikeDescription(), fields of its parameter; the single-call check matches by name only"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "JobInvoicing#priceParts",
+        "text": "JobInvoicing#priceParts passes partUsed to invoicePricing.pricePart, and partUsed is no parameter of priceParts, no field of JobInvoicing and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "JobInvoicing#priceParts",
+        "text": "JobInvoicing#priceParts passes partUsed to partByPartNumberMap.get, and partUsed is no parameter of priceParts, no field of JobInvoicing and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "JobInvoicing#priceParts",
+        "text": "JobInvoicing#priceParts passes partUsed to partUsed.partNumber, and partUsed is no parameter of priceParts, no field of JobInvoicing and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "JobInvoicing#priceParts",
+        "text": "JobInvoicing#priceParts passes partUsed to partUsed.quantity, and partUsed is no parameter of priceParts, no field of JobInvoicing and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "JobInvoicing#findCataloguePartsByPartNumber",
+        "text": "JobInvoicing#findCataloguePartsByPartNumber passes part to part.partNumber, and part is no parameter of findCataloguePartsByPartNumber, no field of JobInvoicing and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      },
+      {
+        "code": "data-source-missing",
+        "name": "FinishJobRequest#createWorkDone",
+        "text": "FinishJobRequest#createWorkDone passes partUsedRequest to partUsedRequest.createPartUsed, and partUsedRequest is no parameter of createWorkDone, no field of FinishJobRequest and no result of an earlier call of the body",
+        "reason": "the value is the variable of a 1-line for-each loop of the body, which the data-flow check does not read as a declaration"
+      }
+    ],
+    "referencesRead": [
+      "references/naming.md",
+      "references/methods.md",
+      "references/correctness.md",
+      "references/comments.md",
+      "references/performance.md",
+      "references/tests.md",
+      "references/classes.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12",
+      "references/modules.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13",
+      "conventions/java.md"
+    ]
+  }
+}

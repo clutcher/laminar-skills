@@ -1,0 +1,12 @@
+diff --git a/shop/src/main/java/com/example/shop/order/OrderNotes.java b/shop/src/main/java/com/example/shop/order/OrderNotes.java
+--- a/shop/src/main/java/com/example/shop/order/OrderNotes.java
++++ b/shop/src/main/java/com/example/shop/order/OrderNotes.java
+@@ -20,7 +20,7 @@ public class OrderNotes {
+     }
+ 
+     String summaryOf(Order order) {
+-        return order.getNote();
++        return order.getNote().trim();
+     }
+ 
+     String headlineOf(Order order) {

@@ -1,0 +1,1792 @@
+{
+ "version": 1,
+ "folders": [
+  {
+   "path": "src/main/kotlin/com/example/shop",
+   "kind": "modified",
+   "children": [
+    {
+     "name": "giftcard",
+     "kind": "created"
+    },
+    {
+     "name": "orderpayment",
+     "kind": "created"
+    },
+    {
+     "name": "ShopExceptionHandler.kt",
+     "kind": "modified"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/giftcard",
+   "kind": "created",
+   "children": [
+    {
+     "name": "GiftCardService.kt",
+     "kind": "created"
+    },
+    {
+     "name": "model",
+     "kind": "created"
+    },
+    {
+     "name": "repository",
+     "kind": "created"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/giftcard/model",
+   "kind": "created",
+   "children": [
+    {
+     "name": "GiftCard.kt",
+     "kind": "created"
+    },
+    {
+     "name": "GiftCardPayment.kt",
+     "kind": "created"
+    },
+    {
+     "name": "UnknownGiftCardException.kt",
+     "kind": "created"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/giftcard/repository",
+   "kind": "created",
+   "children": [
+    {
+     "name": "GiftCardRepository.kt",
+     "kind": "created"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/orderpayment",
+   "kind": "created",
+   "children": [
+    {
+     "name": "OrderPaymentService.kt",
+     "kind": "created"
+    },
+    {
+     "name": "model",
+     "kind": "created"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/orderpayment/model",
+   "kind": "created",
+   "children": [
+    {
+     "name": "OrderPayment.kt",
+     "kind": "created"
+    },
+    {
+     "name": "PaymentInstruments.kt",
+     "kind": "created"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/payment",
+   "kind": "unchanged",
+   "children": [
+    {
+     "name": "PaymentClient.kt",
+     "kind": "unchanged"
+    },
+    {
+     "name": "CardPayment.kt",
+     "kind": "unchanged"
+    },
+    {
+     "name": "PaymentFailedException.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/order",
+   "kind": "modified",
+   "children": [
+    {
+     "name": "PlaceOrderController.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "PlaceOrderRequest.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "OrderDraft.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "OrderService.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "OrderRepository.kt",
+     "kind": "unchanged"
+    },
+    {
+     "name": "OrderRejectedException.kt",
+     "kind": "unchanged"
+    },
+    {
+     "name": "PlaceOrderResponse.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/invoice",
+   "kind": "modified",
+   "children": [
+    {
+     "name": "Invoice.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "InvoiceIssuer.kt",
+     "kind": "modified"
+    },
+    {
+     "name": "InvoiceRepository.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/catalog",
+   "kind": "unchanged",
+   "children": [
+    {
+     "name": "ProductRepository.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/coupon",
+   "kind": "unchanged",
+   "children": [
+    {
+     "name": "CouponRepository.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/main/kotlin/com/example/shop/shipping",
+   "kind": "unchanged",
+   "children": [
+    {
+     "name": "ShipmentScheduler.kt",
+     "kind": "unchanged"
+    },
+    {
+     "name": "ShipmentRepository.kt",
+     "kind": "unchanged"
+    }
+   ]
+  },
+  {
+   "path": "src/test/kotlin/com/example/shop/order",
+   "kind": "modified",
+   "children": [
+    {
+     "name": "OrderServiceTest.kt",
+     "kind": "removed"
+    }
+   ]
+  }
+ ],
+ "classes": [
+  {
+   "file": "src/main/kotlin/com/example/shop/giftcard/model/GiftCard.kt",
+   "kindWord": "data class",
+   "name": "GiftCard",
+   "does": "computes",
+   "exposed": false,
+   "group": 1,
+   "fields": [
+    {
+     "name": "code",
+     "type": "String"
+    },
+    {
+     "name": "balance",
+     "type": "Money"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "calculatePayableAmount",
+     "parameters": [
+      {
+       "name": "amountDue",
+       "type": "Money"
+      }
+     ],
+     "returns": "Money",
+     "uses": [
+      "balance"
+     ]
+    },
+    {
+     "visibility": "public",
+     "name": "withdraw",
+     "parameters": [
+      {
+       "name": "amount",
+       "type": "Money"
+      }
+     ],
+     "returns": "GiftCard",
+     "uses": [
+      "balance"
+     ]
+    },
+    {
+     "visibility": "public",
+     "name": "deposit",
+     "parameters": [
+      {
+       "name": "amount",
+       "type": "Money"
+      }
+     ],
+     "returns": "GiftCard",
+     "uses": [
+      "balance"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/giftcard/repository/GiftCardRepository.kt",
+   "kindWord": "interface",
+   "name": "GiftCardRepository",
+   "exposed": false,
+   "group": 1,
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "findByCode",
+     "parameters": [
+      {
+       "name": "code",
+       "type": "String"
+      }
+     ],
+     "returns": "GiftCard?"
+    },
+    {
+     "visibility": "public",
+     "name": "save",
+     "parameters": [
+      {
+       "name": "giftCard",
+       "type": "GiftCard"
+      }
+     ],
+     "returns": "GiftCard"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/giftcard/model/GiftCardPayment.kt",
+   "kindWord": "data class",
+   "name": "GiftCardPayment",
+   "exposed": true,
+   "group": 1,
+   "fields": [
+    {
+     "name": "giftCardCode",
+     "type": "String"
+    },
+    {
+     "name": "amount",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/giftcard/model/UnknownGiftCardException.kt",
+   "kindWord": "class",
+   "name": "UnknownGiftCardException",
+   "extends": [
+    "RuntimeException"
+   ],
+   "exposed": true,
+   "group": 1,
+   "fields": [
+    {
+     "name": "giftCardCode",
+     "type": "String"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/giftcard/GiftCardService.kt",
+   "kindWord": "class",
+   "name": "GiftCardService",
+   "does": "coordinates",
+   "exposed": true,
+   "group": 1,
+   "fields": [
+    {
+     "name": "giftCardRepository",
+     "type": "GiftCardRepository"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "charge",
+     "parameters": [
+      {
+       "name": "giftCardCode",
+       "type": "String"
+      },
+      {
+       "name": "amountDue",
+       "type": "Money"
+      }
+     ],
+     "returns": "GiftCardPayment",
+     "uses": [
+      "giftCardRepository"
+     ],
+     "calls": [
+      "GiftCardRepository#findByCode",
+      "UnknownGiftCardException",
+      "GiftCard#calculatePayableAmount",
+      "GiftCard#withdraw",
+      "GiftCardRepository#save",
+      "GiftCardPayment"
+     ],
+     "body": "val giftCard = giftCardRepository.findByCode(giftCardCode) ?: throw UnknownGiftCardException(giftCardCode)\nval amount = giftCard.calculatePayableAmount(amountDue)\ngiftCardRepository.save(giftCard.withdraw(amount))\nreturn GiftCardPayment(giftCardCode, amount)\n// I/O: findByCode reads the card, absent is a normal result that rejects the order; a failed read or save fails fast and the framework answers 500"
+    },
+    {
+     "visibility": "public",
+     "name": "refund",
+     "parameters": [
+      {
+       "name": "payment",
+       "type": "GiftCardPayment"
+      }
+     ],
+     "returns": "GiftCard",
+     "uses": [
+      "giftCardRepository"
+     ],
+     "calls": [
+      "GiftCardRepository#findByCode",
+      "GiftCard#deposit",
+      "GiftCardRepository#save"
+     ],
+     "body": "val giftCard = checkNotNull(giftCardRepository.findByCode(payment.giftCardCode)) { \"Gift card ${payment.giftCardCode} was charged and is gone\" }\nreturn giftCardRepository.save(giftCard.deposit(payment.amount))\n// I/O: a card that was charged a moment ago is never absent, so absent fails fast with IllegalStateException; a failed read or save fails fast to the caller"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/orderpayment/model/PaymentInstruments.kt",
+   "kindWord": "data class",
+   "name": "PaymentInstruments",
+   "exposed": true,
+   "group": 2,
+   "fields": [
+    {
+     "name": "cardToken",
+     "type": "String"
+    },
+    {
+     "name": "giftCardCode",
+     "type": "String?"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/orderpayment/model/OrderPayment.kt",
+   "kindWord": "data class",
+   "name": "OrderPayment",
+   "exposed": true,
+   "group": 2,
+   "fields": [
+    {
+     "name": "giftCardPayment",
+     "type": "GiftCardPayment?"
+    },
+    {
+     "name": "cardPayment",
+     "type": "CardPaymentReceipt"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/orderpayment/OrderPaymentService.kt",
+   "kindWord": "class",
+   "name": "OrderPaymentService",
+   "does": "coordinates",
+   "exposed": true,
+   "group": 2,
+   "fields": [
+    {
+     "name": "giftCardService",
+     "type": "GiftCardService"
+    },
+    {
+     "name": "paymentClient",
+     "type": "PaymentClient"
+    },
+    {
+     "name": "logger",
+     "type": "Logger"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "pay",
+     "parameters": [
+      {
+       "name": "orderId",
+       "type": "String"
+      },
+      {
+       "name": "total",
+       "type": "Money"
+      },
+      {
+       "name": "instruments",
+       "type": "PaymentInstruments"
+      }
+     ],
+     "returns": "OrderPayment",
+     "uses": [
+      "giftCardService",
+      "chargeCardOrRefundGiftCard"
+     ],
+     "calls": [
+      "GiftCardService#charge",
+      "CardCharge",
+      "OrderPayment"
+     ],
+     "body": "val giftCardPayment = instruments.giftCardCode?.let { code -> giftCardService.charge(code, total) }\nval cardAmount = total - (giftCardPayment?.amount ?: Money.ZERO)\nval cardPayment = chargeCardOrRefundGiftCard(CardCharge(orderId, cardAmount, instruments.cardToken), giftCardPayment)\nreturn OrderPayment(giftCardPayment, cardPayment)"
+    },
+    {
+     "visibility": "private",
+     "name": "chargeCardOrRefundGiftCard",
+     "parameters": [
+      {
+       "name": "charge",
+       "type": "CardCharge"
+      },
+      {
+       "name": "giftCardPayment",
+       "type": "GiftCardPayment?"
+      }
+     ],
+     "returns": "CardPaymentReceipt",
+     "uses": [
+      "paymentClient",
+      "refundGiftCardOrRecordLoss"
+     ],
+     "calls": [
+      "PaymentClient#chargeCard"
+     ],
+     "body": "try {\n    return paymentClient.chargeCard(charge)\n} catch (cardFailure: PaymentFailedException) {\n    giftCardPayment?.let { payment -> refundGiftCardOrRecordLoss(payment, cardFailure) }\n    throw cardFailure\n}\n// I/O: chargeCard fails fast with PaymentFailedException, which ShopExceptionHandler#handlePaymentFailed answers; the gift card amount goes back first"
+    },
+    {
+     "visibility": "private",
+     "name": "refundGiftCardOrRecordLoss",
+     "parameters": [
+      {
+       "name": "giftCardPayment",
+       "type": "GiftCardPayment"
+      },
+      {
+       "name": "cardFailure",
+       "type": "PaymentFailedException"
+      }
+     ],
+     "returns": "Unit",
+     "uses": [
+      "giftCardService",
+      "recordLostRefund"
+     ],
+     "calls": [
+      "GiftCardService#refund"
+     ],
+     "body": "try {\n    giftCardService.refund(giftCardPayment)\n} catch (refundFailure: RuntimeException) {\n    recordLostRefund(giftCardPayment, cardFailure, refundFailure)\n}\n// compensation: a failed refund never replaces the card failure, so the caller and the handler see the card failure first"
+    },
+    {
+     "visibility": "private",
+     "name": "recordLostRefund",
+     "parameters": [
+      {
+       "name": "giftCardPayment",
+       "type": "GiftCardPayment"
+      },
+      {
+       "name": "cardFailure",
+       "type": "PaymentFailedException"
+      },
+      {
+       "name": "refundFailure",
+       "type": "RuntimeException"
+      }
+     ],
+     "returns": "Unit",
+     "uses": [
+      "logger"
+     ],
+     "body": "logger.error(\"Gift card {} keeps {} cents less after a failed card payment of order {}\", giftCardPayment.giftCardCode, giftCardPayment.amount.amountInCents, cardFailure.orderId, refundFailure)\ncardFailure.addSuppressed(refundFailure)"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "kindWord": "data class",
+   "name": "PlaceOrderRequest",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "customerId",
+     "type": "String"
+    },
+    {
+     "name": "items",
+     "type": "List<LineRequest>"
+    },
+    {
+     "name": "couponCode",
+     "type": "String?"
+    },
+    {
+     "name": "cardToken",
+     "type": "String"
+    },
+    {
+     "name": "shippingAddress",
+     "type": "Address"
+    },
+    {
+     "name": "giftCardCode",
+     "type": "String?"
+    }
+   ],
+   "methods": [],
+   "removed": [
+    "createOrderDraft"
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "kindWord": "data class",
+   "name": "PlaceOrderRequest.LineRequest",
+   "exposed": false,
+   "group": 3,
+   "fields": [
+    {
+     "name": "productId",
+     "type": "String"
+    },
+    {
+     "name": "quantity",
+     "type": "Int"
+    }
+   ],
+   "methods": [],
+   "removed": [
+    "createDraftItem"
+   ],
+   "oldName": "Item"
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "kindWord": "data class",
+   "name": "PlaceOrderRequest.Address",
+   "exposed": false,
+   "group": 3,
+   "fields": [
+    {
+     "name": "recipientName",
+     "type": "String"
+    },
+    {
+     "name": "street",
+     "type": "String"
+    },
+    {
+     "name": "city",
+     "type": "String"
+    },
+    {
+     "name": "postalCode",
+     "type": "String"
+    },
+    {
+     "name": "countryCode",
+     "type": "String"
+    }
+   ],
+   "methods": [],
+   "removed": [
+    "createShippingAddress"
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/OrderDraft.kt",
+   "kindWord": "data class",
+   "name": "OrderDraft",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "customerId",
+     "type": "String"
+    },
+    {
+     "name": "lines",
+     "type": "List<LineDraft>"
+    },
+    {
+     "name": "couponCode",
+     "type": "String?"
+    },
+    {
+     "name": "paymentInstruments",
+     "type": "PaymentInstruments"
+    },
+    {
+     "name": "shippingAddress",
+     "type": "ShippingAddress"
+    }
+   ],
+   "methods": [],
+   "removed": [
+    "cardToken",
+    "items"
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/OrderDraft.kt",
+   "kindWord": "data class",
+   "name": "OrderDraft.LineDraft",
+   "exposed": false,
+   "group": 3,
+   "fields": [
+    {
+     "name": "productId",
+     "type": "String"
+    },
+    {
+     "name": "quantity",
+     "type": "Int"
+    }
+   ],
+   "methods": [],
+   "oldName": "Item"
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/OrderService.kt",
+   "kindWord": "class",
+   "name": "OrderService",
+   "does": "coordinates",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "productRepository",
+     "type": "ProductRepository"
+    },
+    {
+     "name": "couponRepository",
+     "type": "CouponRepository"
+    },
+    {
+     "name": "orderPaymentService",
+     "type": "OrderPaymentService"
+    },
+    {
+     "name": "orderRepository",
+     "type": "OrderRepository"
+    },
+    {
+     "name": "invoiceIssuer",
+     "type": "InvoiceIssuer"
+    },
+    {
+     "name": "shipmentScheduler",
+     "type": "ShipmentScheduler"
+    },
+    {
+     "name": "clock",
+     "type": "Clock"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "placeOrder",
+     "parameters": [
+      {
+       "name": "draft",
+       "type": "OrderDraft"
+      }
+     ],
+     "returns": "Order",
+     "uses": [
+      "createOrder",
+      "orderPaymentService",
+      "orderRepository",
+      "invoiceIssuer",
+      "shipmentScheduler"
+     ],
+     "calls": [
+      "OrderPaymentService#pay",
+      "OrderRepository#save",
+      "InvoiceIssuer#issueInvoice",
+      "ShipmentScheduler#scheduleShipment"
+     ],
+     "body": "val order = createOrder(draft)\n\nval payment = orderPaymentService.pay(order.id, order.calculateTotal(), draft.paymentInstruments)\norderRepository.save(order)\ninvoiceIssuer.issueInvoice(order, payment)\nshipmentScheduler.scheduleShipment(order.id, draft.shippingAddress)\n\nreturn order"
+    },
+    {
+     "visibility": "private",
+     "name": "createOrder",
+     "parameters": [
+      {
+       "name": "draft",
+       "type": "OrderDraft"
+      }
+     ],
+     "returns": "Order",
+     "uses": [
+      "createOrderLines",
+      "getValidCoupon",
+      "clock"
+     ],
+     "body": "val lines = createOrderLines(draft.lines)\nval appliedCoupon = getValidCoupon(draft.couponCode)\n\nreturn Order(UUID.randomUUID().toString(), draft.customerId, lines, appliedCoupon, Instant.now(clock))"
+    },
+    {
+     "visibility": "private",
+     "name": "createOrderLines",
+     "parameters": [
+      {
+       "name": "lineDrafts",
+       "type": "List<OrderDraft.LineDraft>"
+      }
+     ],
+     "returns": "List<OrderLine>",
+     "uses": [
+      "productRepository"
+     ],
+     "calls": [
+      "ProductRepository#findAllById"
+     ],
+     "body": "val productIds = lineDrafts.map(OrderDraft.LineDraft::productId)\nval productsByIdMap = productRepository.findAllById(productIds).associateBy(Product::id)\n\nval lines = mutableListOf<OrderLine>()\nfor (lineDraft in lineDrafts) {\n    val product = productsByIdMap[lineDraft.productId]\n        ?: throw OrderRejectedException(OrderRejectedException.ErrorType.UNKNOWN_PRODUCT, lineDraft.productId)\n    lines.add(OrderLine(product.id, product.name, product.price, lineDraft.quantity))\n}\nreturn lines\n// I/O: findAllById fails fast and the framework answers 500; a missing product rejects the order"
+    },
+    {
+     "visibility": "private",
+     "name": "getValidCoupon",
+     "parameters": [
+      {
+       "name": "couponCode",
+       "type": "String?"
+      }
+     ],
+     "returns": "Coupon?",
+     "uses": [
+      "couponRepository",
+      "clock"
+     ],
+     "unchanged": true,
+     "calls": [
+      "CouponRepository#findByCode"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "kindWord": "data class",
+   "name": "Invoice",
+   "exposed": true,
+   "group": 3,
+   "removed": [
+    "cardPaymentId"
+   ],
+   "fields": [
+    {
+     "name": "orderId",
+     "type": "String"
+    },
+    {
+     "name": "customerId",
+     "type": "String"
+    },
+    {
+     "name": "lines",
+     "type": "List<InvoiceLine>"
+    },
+    {
+     "name": "discount",
+     "type": "Money"
+    },
+    {
+     "name": "total",
+     "type": "Money"
+    },
+    {
+     "name": "payments",
+     "type": "List<InvoicePayment>"
+    },
+    {
+     "name": "issuedAt",
+     "type": "Instant"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "kindWord": "data class",
+   "name": "InvoiceLine",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "description",
+     "type": "String"
+    },
+    {
+     "name": "quantity",
+     "type": "Int"
+    },
+    {
+     "name": "unitPrice",
+     "type": "Money"
+    },
+    {
+     "name": "lineTotal",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "kindWord": "sealed interface",
+   "name": "InvoicePayment",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "amount",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "kindWord": "data class",
+   "name": "InvoicePayment.GiftCard",
+   "implements": [
+    "InvoicePayment"
+   ],
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "amount",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "kindWord": "data class",
+   "name": "InvoicePayment.Card",
+   "implements": [
+    "InvoicePayment"
+   ],
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "paymentId",
+     "type": "String"
+    },
+    {
+     "name": "amount",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/InvoiceIssuer.kt",
+   "kindWord": "class",
+   "name": "InvoiceIssuer",
+   "does": "coordinates",
+   "exposed": true,
+   "group": 3,
+   "fields": [
+    {
+     "name": "invoiceRepository",
+     "type": "InvoiceRepository"
+    },
+    {
+     "name": "clock",
+     "type": "Clock"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "issueInvoice",
+     "parameters": [
+      {
+       "name": "order",
+       "type": "Order"
+      },
+      {
+       "name": "payment",
+       "type": "OrderPayment"
+      }
+     ],
+     "returns": "Invoice",
+     "uses": [
+      "createInvoiceLine",
+      "createInvoicePayments",
+      "invoiceRepository",
+      "clock"
+     ],
+     "calls": [
+      "Invoice",
+      "InvoiceRepository#save"
+     ],
+     "body": "val lines = order.lines.map(::createInvoiceLine)\nval invoice = Invoice(\n    orderId = order.id,\n    customerId = order.customerId,\n    lines = lines,\n    discount = order.calculateDiscount(),\n    total = order.calculateTotal(),\n    payments = createInvoicePayments(payment),\n    issuedAt = Instant.now(clock),\n)\n\nreturn invoiceRepository.save(invoice)\n// I/O: save fails fast and the framework answers 500"
+    },
+    {
+     "visibility": "private",
+     "name": "createInvoiceLine",
+     "parameters": [
+      {
+       "name": "orderLine",
+       "type": "OrderLine"
+      }
+     ],
+     "returns": "InvoiceLine",
+     "unchanged": true
+    },
+    {
+     "visibility": "private",
+     "name": "createInvoicePayments",
+     "parameters": [
+      {
+       "name": "payment",
+       "type": "OrderPayment"
+      }
+     ],
+     "returns": "List<InvoicePayment>",
+     "calls": [
+      "InvoicePayment.GiftCard",
+      "InvoicePayment.Card"
+     ],
+     "body": "val cardPayment = InvoicePayment.Card(payment.cardPayment.paymentId, payment.cardPayment.amount)\nval giftCardPayment = payment.giftCardPayment ?: return listOf(cardPayment)\n\nreturn listOf(InvoicePayment.GiftCard(giftCardPayment.amount), cardPayment)"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/ShopExceptionHandler.kt",
+   "kindWord": "class",
+   "name": "ShopExceptionHandler",
+   "does": "computes",
+   "exposed": true,
+   "group": 3,
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "handleOrderRejected",
+     "parameters": [
+      {
+       "name": "exception",
+       "type": "OrderRejectedException"
+      }
+     ],
+     "returns": "ProblemDetail",
+     "unchanged": true
+    },
+    {
+     "visibility": "public",
+     "name": "handlePaymentFailed",
+     "parameters": [
+      {
+       "name": "exception",
+       "type": "PaymentFailedException"
+      }
+     ],
+     "returns": "ProblemDetail",
+     "unchanged": true
+    },
+    {
+     "visibility": "public",
+     "name": "handleUnknownGiftCard",
+     "parameters": [
+      {
+       "name": "exception",
+       "type": "UnknownGiftCardException"
+      }
+     ],
+     "returns": "ProblemDetail"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/PlaceOrderController.kt",
+   "kindWord": "class",
+   "name": "PlaceOrderController",
+   "fields": [
+    {
+     "name": "orderService",
+     "type": "OrderService"
+    }
+   ],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "placeOrder",
+     "parameters": [
+      {
+       "name": "request",
+       "type": "PlaceOrderRequest"
+      }
+     ],
+     "returns": "PlaceOrderResponse",
+     "uses": [
+      "orderService",
+      "createOrderDraft"
+     ],
+     "calls": [
+      "OrderService#placeOrder",
+      "PlaceOrderResponse"
+     ],
+     "body": "val order = orderService.placeOrder(createOrderDraft(request))\n\nreturn PlaceOrderResponse(order.id, order.calculateTotal().amountInCents)"
+    },
+    {
+     "visibility": "private",
+     "name": "createOrderDraft",
+     "parameters": [
+      {
+       "name": "request",
+       "type": "PlaceOrderRequest"
+      }
+     ],
+     "returns": "OrderDraft",
+     "uses": [
+      "createLineDraft",
+      "createShippingAddress"
+     ],
+     "calls": [
+      "OrderDraft",
+      "PaymentInstruments"
+     ],
+     "body": "return OrderDraft(\n    request.customerId,\n    request.items.map(::createLineDraft),\n    request.couponCode,\n    PaymentInstruments(request.cardToken, request.giftCardCode),\n    createShippingAddress(request.shippingAddress),\n)"
+    },
+    {
+     "visibility": "private",
+     "name": "createLineDraft",
+     "parameters": [
+      {
+       "name": "line",
+       "type": "PlaceOrderRequest.LineRequest"
+      }
+     ],
+     "returns": "OrderDraft.LineDraft"
+    },
+    {
+     "visibility": "private",
+     "name": "createShippingAddress",
+     "parameters": [
+      {
+       "name": "address",
+       "type": "PlaceOrderRequest.Address"
+      }
+     ],
+     "returns": "ShippingAddress"
+    }
+   ],
+   "does": "coordinates",
+   "exposed": true,
+   "group": 3
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/OrderRepository.kt",
+   "kindWord": "interface",
+   "name": "OrderRepository",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "save",
+     "parameters": [
+      {
+       "name": "order",
+       "type": "Order"
+      }
+     ],
+     "returns": "Order"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/OrderRejectedException.kt",
+   "kindWord": "class",
+   "name": "OrderRejectedException",
+   "fields": [
+    {
+     "name": "errorType",
+     "type": "ErrorType"
+    },
+    {
+     "name": "rejectedValue",
+     "type": "String"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/invoice/InvoiceRepository.kt",
+   "kindWord": "interface",
+   "name": "InvoiceRepository",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "save",
+     "parameters": [
+      {
+       "name": "invoice",
+       "type": "Invoice"
+      }
+     ],
+     "returns": "Invoice"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/payment/PaymentClient.kt",
+   "kindWord": "class",
+   "name": "PaymentClient",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "chargeCard",
+     "parameters": [
+      {
+       "name": "charge",
+       "type": "CardCharge"
+      }
+     ],
+     "returns": "CardPaymentReceipt"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/payment/CardPayment.kt",
+   "kindWord": "data class",
+   "name": "CardCharge",
+   "fields": [
+    {
+     "name": "orderId",
+     "type": "String"
+    },
+    {
+     "name": "amount",
+     "type": "Money"
+    },
+    {
+     "name": "cardToken",
+     "type": "String"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/payment/CardPayment.kt",
+   "kindWord": "data class",
+   "name": "CardPaymentReceipt",
+   "fields": [
+    {
+     "name": "paymentId",
+     "type": "String"
+    },
+    {
+     "name": "amount",
+     "type": "Money"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/payment/PaymentFailedException.kt",
+   "kindWord": "class",
+   "name": "PaymentFailedException",
+   "fields": [
+    {
+     "name": "errorType",
+     "type": "ErrorType"
+    },
+    {
+     "name": "orderId",
+     "type": "String"
+    }
+   ],
+   "methods": []
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/catalog/ProductRepository.kt",
+   "kindWord": "interface",
+   "name": "ProductRepository",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "findAllById",
+     "parameters": [
+      {
+       "name": "ids",
+       "type": "Collection<String>"
+      }
+     ],
+     "returns": "List<Product>"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/coupon/CouponRepository.kt",
+   "kindWord": "interface",
+   "name": "CouponRepository",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "findByCode",
+     "parameters": [
+      {
+       "name": "code",
+       "type": "String"
+      }
+     ],
+     "returns": "Coupon?"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/shipping/ShipmentScheduler.kt",
+   "kindWord": "class",
+   "name": "ShipmentScheduler",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "scheduleShipment",
+     "parameters": [
+      {
+       "name": "orderId",
+       "type": "String"
+      },
+      {
+       "name": "address",
+       "type": "ShippingAddress"
+      }
+     ],
+     "returns": "Shipment",
+     "calls": [
+      "ShipmentRepository#save"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/shipping/ShipmentRepository.kt",
+   "kindWord": "interface",
+   "name": "ShipmentRepository",
+   "fields": [],
+   "methods": [
+    {
+     "visibility": "public",
+     "name": "save",
+     "parameters": [
+      {
+       "name": "shipment",
+       "type": "Shipment"
+      }
+     ],
+     "returns": "Shipment"
+    }
+   ]
+  },
+  {
+   "file": "src/main/kotlin/com/example/shop/order/PlaceOrderResponse.kt",
+   "kindWord": "data class",
+   "name": "PlaceOrderResponse",
+   "fields": [
+    {
+     "name": "orderId",
+     "type": "String"
+    },
+    {
+     "name": "totalInCents",
+     "type": "Long"
+    }
+   ],
+   "methods": []
+  }
+ ],
+ "decisions": {
+  "referencesRead": ["references/naming.md", "references/methods.md", "references/correctness.md", "references/comments.md", "references/performance.md", "references/tests.md", "references/classes.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12", "references/modules.md sections 1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 13"],
+  "owners": [
+   {
+    "decision": "how much of the order total a gift card pays: as much as its balance allows",
+    "owner": "GiftCard#calculatePayableAmount",
+    "callers": [
+     "GiftCardService#charge"
+    ],
+    "forecast": {
+     "sixMonths": "low",
+     "oneYear": "medium",
+     "threeYears": "medium",
+     "change": "new rule",
+     "evidence": "domain",
+     "reason": "Gift card redemption rules (minimum use, excluded items, shipping or tax coverage, combining several cards) commonly grow in shops that sell gift cards, though the input text names none of them; giftcard folder is new, so no churn."
+    },
+    "placement": "The rule reads only the balance of the card and the amount due, so it stays on the gift card that holds the balance, and GiftCardService#charge is its only reader."
+   },
+   {
+    "decision": "the balance of a gift card goes down by a payment and up by a refund, and never below zero",
+    "owner": "GiftCard",
+    "callers": [
+     "GiftCardService#charge",
+     "GiftCardService#refund"
+    ],
+    "forecast": {
+     "sixMonths": "low",
+     "oneYear": "low",
+     "threeYears": "medium",
+     "change": "new rule",
+     "evidence": "domain",
+     "reason": "A balance that falls by payment, rises by refund and never goes below zero is a stable invariant; only expiry or currency rules are known to be added to gift cards over years (new owner, no churn)."
+    },
+    "placement": "Only the gift card holds its balance, so the payment and the refund change it through its own methods, which GiftCardService calls."
+   },
+   {
+    "decision": "an unknown gift card code rejects the order",
+    "owner": "GiftCardService#charge",
+    "callers": [
+     "OrderPaymentService#pay"
+    ],
+    "forecast": {
+     "sixMonths": "low",
+     "oneYear": "medium",
+     "threeYears": "medium",
+     "change": "new rule",
+     "evidence": "domain",
+     "reason": "Code lookup and validation of gift cards usually gains rules such as expiry, blocked or fraudulent codes, and may move to an outside gift card provider; the input text names none, and the giftcard folder is new (no churn)."
+    },
+    "placement": "The lookup of the code is the first step of a gift card payment, and only the gift card module reads its repository, so OrderPaymentService reaches it through GiftCardService."
+   },
+   {
+    "decision": "the card pays the rest of the total, and a failed card payment gives the gift card amount back so no order is placed",
+    "owner": "OrderPaymentService#pay",
+    "callers": [
+     "OrderService#placeOrder"
+    ],
+    "forecast": {
+     "sixMonths": "medium",
+     "oneYear": "high",
+     "threeYears": "high",
+     "change": "replaced technology",
+     "evidence": "domain",
+     "reason": "It sits on the card payment, an outside provider whose API and rules change by nature, and it holds the compensation step that grows with each new payment method (churn 1 commit in 12 months supports only, does not raise)."
+    },
+    "depth": {
+     "shape": "1 concrete class that calls PaymentClient directly, with the refund as a named private part",
+     "takenBy": "designer",
+     "reason": "the card provider has 1 answer in this system today and the input names no second provider or payment method, so a boundary over the provider would hide no choice; the forecast stays a record"
+    },
+    "placement": "The split between gift card and card and the refund on a failed card payment need both GiftCardService and PaymentClient, so they stand in a coordinator above both, in its own folder orderpayment, which OrderService calls."
+   },
+   {
+    "decision": "the invoice lists the gift card payment and the card payment of the order",
+    "owner": "InvoiceIssuer#issueInvoice",
+    "callers": [
+     "OrderService#placeOrder"
+    ],
+    "forecast": {
+     "sixMonths": "low",
+     "oneYear": "medium",
+     "threeYears": "high",
+     "change": "new rule",
+     "evidence": "domain",
+     "reason": "Invoice content and format are set by tax and regulation and by outside formats, which change by nature, and each new payment kind adds a line (churn 1 commit in 12 months supports only)."
+    },
+    "placement": "The invoice already reads the order and its payment there, so the list of payments is built where the invoice is built, from the OrderPayment that OrderService hands over."
+   },
+   {
+    "decision": "the response to an unknown gift card code",
+    "owner": "ShopExceptionHandler#handleUnknownGiftCard",
+    "callers": [
+     "framework"
+    ],
+    "forecast": {
+     "sixMonths": "low",
+     "oneYear": "low",
+     "threeYears": "low",
+     "change": "new caller",
+     "evidence": "none",
+     "reason": "No domain fact or roadmap word names a change of this error response; churn of the shop folder is 1 commit in 12 months, so this is a guess that it stays stable."
+    },
+    "placement": "Every failure of the shop turns into a response in the 1 global handler, so the answer to an unknown gift card stands beside the answer to a rejected order."
+   }
+  ],
+  "exits": [
+   {
+    "exit": "ProductRepository#findAllById",
+    "from": "OrderService#createOrderLines",
+    "does": "reads the products of the order lines",
+    "failure": {
+     "absent": "a product missing from the list rejects the order with OrderRejectedException UNKNOWN_PRODUCT",
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "CouponRepository#findByCode",
+    "from": "OrderService#getValidCoupon",
+    "does": "reads the coupon of the code",
+    "failure": {
+     "absent": "null rejects the order with OrderRejectedException UNKNOWN_COUPON",
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "GiftCardRepository#findByCode",
+    "from": "GiftCardService#charge",
+    "does": "reads the gift card of the code",
+    "failure": {
+     "absent": "null rejects the order with UnknownGiftCardException, answered by ShopExceptionHandler#handleUnknownGiftCard",
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "GiftCardRepository#save",
+    "from": "GiftCardService#charge",
+    "does": "stores the lowered balance of the gift card",
+    "failure": {
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "PaymentClient#chargeCard",
+    "from": "OrderPaymentService#pay",
+    "does": "charges the rest of the total to the card",
+    "failure": {
+     "failed": "PaymentFailedException",
+     "handledAt": "ShopExceptionHandler#handlePaymentFailed"
+    }
+   },
+   {
+    "exit": "GiftCardRepository#findByCode",
+    "from": "GiftCardService#refund",
+    "does": "reads the charged gift card again to give the amount back, a compensation of a failed card payment; a failed read or save is added as suppressed to the PaymentFailedException of the card, so the caller and the handler see the card failure first",
+    "failure": {
+     "absent": "never normal, the card was charged a moment ago: IllegalStateException",
+     "failed": "PaymentFailedException",
+     "handledAt": "ShopExceptionHandler#handlePaymentFailed"
+    }
+   },
+   {
+    "exit": "GiftCardRepository#save",
+    "from": "GiftCardService#refund",
+    "does": "stores the restored balance, a compensation of a failed card payment; a failed read or save is added as suppressed to the PaymentFailedException of the card, so the caller and the handler see the card failure first",
+    "failure": {
+     "failed": "PaymentFailedException",
+     "handledAt": "ShopExceptionHandler#handlePaymentFailed"
+    }
+   },
+   {
+    "exit": "OrderRepository#save",
+    "from": "OrderService#placeOrder",
+    "does": "stores the placed order",
+    "failure": {
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "InvoiceRepository#save",
+    "from": "InvoiceIssuer#issueInvoice",
+    "does": "stores the invoice with both payments",
+    "failure": {
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   },
+   {
+    "exit": "ShipmentRepository#save",
+    "from": "ShipmentScheduler#scheduleShipment",
+    "does": "stores the shipment",
+    "failure": {
+     "failed": "RuntimeException",
+     "handledAt": "framework"
+    }
+   }
+  ],
+  "findings": [
+   {
+    "run": 1,
+    "number": 1,
+    "closedBy": "OrderDraft.Item is renamed OrderDraft.LineDraft, and the field items of OrderDraft becomes lines"
+   },
+   {
+    "run": 1,
+    "number": 2,
+    "closedBy": "OrderPaymentService#refundGiftCardAfterCardFailure becomes OrderPaymentService#refundGiftCard, and the log and the attached failure move into the named part OrderPaymentService#recordLostRefund"
+   },
+   {
+    "run": 1,
+    "number": 3,
+    "closedBy": "the data types GiftCard, GiftCardPayment and UnknownGiftCardException move into the created folder giftcard/model, and giftcard keeps GiftCardService and GiftCardRepository at its root"
+   },
+   {
+    "run": 1,
+    "number": 4,
+    "closedBy": "Invoice holds payments: List<InvoicePayment>, a sealed type of the invoice with InvoicePayment.GiftCard and InvoicePayment.Card, which InvoiceIssuer#createInvoicePayments builds, so the invoice names its payments as its own part"
+   },
+   {
+    "run": 1,
+    "number": 5,
+    "closedBy": "OrderDraft holds paymentInstruments: PaymentInstruments, a created class of orderpayment/model with cardToken and giftCardCode, in place of cardToken, and OrderPaymentService#pay takes it"
+   },
+   {
+    "run": 1,
+    "number": 6,
+    "closedBy": "PlaceOrderRequest, PlaceOrderRequest.LineRequest and PlaceOrderRequest.Address keep only the fields of the request, and the private part PlaceOrderController#createOrderDraft builds the OrderDraft at the entry"
+   },
+   {
+    "run": 2,
+    "number": 1,
+    "closedBy": "OrderDraft.Item is renamed OrderDraft.LineDraft, which names the kind of the outer type, and the field items of OrderDraft becomes lines"
+   },
+   {
+    "run": 2,
+    "number": 2,
+    "closedBy": "PlaceOrderRequest.Item is renamed PlaceOrderRequest.LineRequest, which names the kind of the outer type; the JSON field items stays"
+   },
+   {
+    "run": 2,
+    "number": 3,
+    "closedBy": "OrderPaymentService#refundGiftCardOrAttachFailure becomes OrderPaymentService#refundGiftCard, and the log line and the attached failure move into the named part OrderPaymentService#recordLostRefund"
+   },
+   {
+    "run": 2,
+    "number": 4,
+    "closedBy": "GiftCardRepository moves into the created folder giftcard/repository, so giftcard keeps GiftCardService at its root beside the folders model and repository"
+   },
+   {
+    "run": 2,
+    "number": 5,
+    "closedBy": "the folder order gains no file: the class PlaceOrderRequestConverter is dropped, and PlaceOrderController#createOrderDraft builds the draft as a private part of the entry"
+   },
+   {
+    "run": 2,
+    "number": 6,
+    "closedBy": "the folder payment gains no file: OrderPaymentService moves to the created folder orderpayment, with OrderPayment and PaymentInstruments in orderpayment/model"
+   },
+   {
+    "run": 2,
+    "number": 7,
+    "closedBy": "OrderPaymentService#chargeCardOrRefundGiftCard calls OrderPaymentService#refundGiftCard, whose name is 1 part, and the attached failure is a step of the named part OrderPaymentService#recordLostRefund"
+   },
+   {
+    "run": 3,
+    "number": 1,
+    "closedBy": "OrderPaymentService#refundGiftCard is renamed OrderPaymentService#refundGiftCardOrRecordLoss, which names that a failed refund is recorded as a lost refund in place of reaching the caller"
+   }
+  ],
+  "stops": [],
+  "existingDefects": [
+   {
+    "class": "OrderService",
+    "member": "placeOrder",
+    "defect": "a failed save of the order, the invoice or the shipment after the payments leaves the card charge, and now the gift card charge, in place",
+    "notFixed": "the change asks to give the gift card amount back only where the card payment fails, and the card charge has the same gap today, so the fix of a failed save is a decision of its own"
+   }
+  ],
+  "scriptCases": [{"code": "name-finding-on-kept-name", "name": "InvoicePayment.GiftCard", "text": "finding 2 (S2) on GiftCard#amount says the name predicts behavior the code does not have, and the model keeps the name amount, so a writer can only change the body; give the new name by `oldName`, or answer with the change of the body that makes the name true", "reason": "the change of the body makes the name true: amount holds the face value of the gift card in every body that reads it"}],
+  "conventions": {
+   "folder": ".claude/rules/conventions",
+   "found": false,
+   "files": [],
+   "zoneOrder": "default",
+   "testNameForms": [
+    "should<Outcome>When<Condition>"
+   ]
+  },
+  "entries": [
+   {
+    "entry": "PlaceOrderController#placeOrder",
+    "changed": true,
+    "reads": [
+     "body customerId",
+     "body items with productId and quantity",
+     "body couponCode",
+     "body cardToken",
+     "body shippingAddress",
+     "body giftCardCode"
+    ],
+    "validates": [
+     {
+      "data": "customerId",
+      "check": "present, not blank",
+      "at": "PlaceOrderController#placeOrder"
+     },
+     {
+      "data": "items",
+      "check": "at least 1; each productId not blank, each quantity positive",
+      "at": "PlaceOrderController#placeOrder"
+     },
+     {
+      "data": "couponCode",
+      "check": "absent, or 1 to 32 characters",
+      "at": "PlaceOrderController#placeOrder"
+     },
+     {
+      "data": "cardToken",
+      "check": "present, not blank",
+      "at": "PlaceOrderController#placeOrder"
+     },
+     {
+      "data": "shippingAddress",
+      "check": "each line not blank, countryCode of 2 characters",
+      "at": "PlaceOrderController#placeOrder"
+     },
+     {
+      "data": "giftCardCode",
+      "check": "absent, or 1 to 32 characters, by the bean validation marker on PlaceOrderRequest",
+      "at": "PlaceOrderController#placeOrder"
+     }
+    ],
+    "invariants": [
+     {
+      "type": "GiftCard",
+      "carries": "the balance is a Money, so a payment or a refund never sets it below zero"
+     },
+     {
+      "type": "Invoice",
+      "carries": "the amounts of the payments add up to the total, checked in the constructor"
+     }
+    ],
+    "handler": "framework",
+    "responses": [
+     {
+      "outcome": "order placed",
+      "status": "201",
+      "type": "PlaceOrderResponse"
+     },
+     {
+      "outcome": "request fails a bean validation check",
+      "status": "400",
+      "type": "ProblemDetail",
+      "handledAt": "framework"
+     },
+     {
+      "outcome": "unknown product, unknown coupon or expired coupon",
+      "status": "422",
+      "type": "ProblemDetail"
+     },
+     {
+      "outcome": "unknown gift card code, title UNKNOWN_GIFT_CARD and the code as detail",
+      "status": "422",
+      "type": "ProblemDetail"
+     },
+     {
+      "outcome": "card declined, gift card amount given back",
+      "status": "402",
+      "type": "ProblemDetail"
+     },
+     {
+      "outcome": "payment provider unavailable, gift card amount given back",
+      "status": "503",
+      "type": "ProblemDetail"
+     },
+     {
+      "outcome": "a store fails",
+      "status": "500",
+      "type": "ProblemDetail",
+      "handledAt": "framework"
+     }
+    ]
+   }
+  ],
+  "tests": {
+   "integration": [
+    {
+     "entry": "PlaceOrderController#placeOrder",
+     "file": "src/test/kotlin/com/example/shop/order/PlaceOrderControllerTest.kt",
+     "substitutes": [
+      "ProductRepository",
+      "CouponRepository",
+      "GiftCardRepository",
+      "PaymentClient",
+      "OrderRepository",
+      "InvoiceRepository",
+      "ShipmentRepository"
+     ],
+     "tests": [
+      "shouldChargeTheDiscountedTotalToTheCardWhenNoGiftCardIsGiven",
+      "shouldChargeOnlyTheRestToTheCardWhenTheGiftCardBalanceIsBelowTheTotal",
+      "shouldLowerTheGiftCardBalanceByThePaidAmountWhenAGiftCardIsGiven",
+      "shouldChargeZeroToTheCardWhenTheGiftCardBalanceCoversTheTotal",
+      "shouldListTheGiftCardAndTheCardPaymentOnTheInvoiceWhenAGiftCardPaysPart",
+      "shouldGiveTheGiftCardAmountBackAndPlaceNoOrderWhenTheCardIsDeclined",
+      "shouldAnswerServiceUnavailableAndGiveTheGiftCardAmountBackWhenThePaymentProviderFails",
+      "shouldAnswerTheCardFailureWhenTheGiftCardRefundFails",
+      "shouldRejectTheOrderWhenTheGiftCardCodeIsUnknown",
+      "shouldRejectTheOrderWhenTheCouponIsExpired",
+      "shouldRejectTheOrderWhenTheCouponIsUnknown",
+      "shouldRejectTheOrderWhenAProductIsUnknown",
+      "shouldRejectTheRequestWhenTheGiftCardCodeIsLongerThan32Characters"
+     ]
+    }
+   ],
+   "unit": []
+  },
+  "questions": []
+ }
+}

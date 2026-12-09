@@ -1,0 +1,2302 @@
+{
+ "mode": "SHAPE",
+ "target": "/tmp/laminar-review/piece-2/repo",
+ "filter": {
+  "judges": [
+   "judge-simplicity-module",
+   "judge-simplicity-class",
+   "judge-simplicity-method"
+  ],
+  "paths": [],
+  "scales": []
+ },
+ "counts": {
+  "codeUnderReview": 35,
+  "checks": 70,
+  "byTrack": {
+   "SIMPLICITY": 35,
+   "DESIGN": 0,
+   "PREVENTION": 0,
+   "TEST_METHOD": 0,
+   "TEST_PLAN": 0,
+   "PERFORMANCE": 0,
+   "DECISION": 0,
+   "COMMENT": 0,
+   "IO_PATHS": 0,
+   "ENTRY_BOUNDARY": 0,
+   "BOUNDARY": 0
+  },
+  "byJudgeType": {
+   "judge-simplicity-module": 6,
+   "judge-simplicity-class": 17,
+   "judge-simplicity-method": 12
+  },
+  "screenBatches": 0,
+  "endCalls": 0,
+  "ioRuleScreenCalls": 0,
+  "ioEndMethods": 0,
+  "waves": 1
+ },
+ "notAnswered": [],
+ "codeUnderReview": [
+  {
+   "id": "U1",
+   "abstractionId": "A1",
+   "displayName": "src/main/java/com/example/workshop",
+   "name": "src/main/java/com/example/workshop",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "createdSubfolders",
+      "lines": [
+       "subfolder: src/main/java/com/example/workshop/checkout/",
+       "src/main/java/com/example/workshop/checkout/JobCheckout.java"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 6 · files: 0 · folders: 6"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/checkout",
+       "src/main/java/com/example/workshop/customer",
+       "src/main/java/com/example/workshop/invoicing",
+       "src/main/java/com/example/workshop/parts",
+       "src/main/java/com/example/workshop/repair",
+       "src/main/java/com/example/workshop/web",
+       "src/main/java/com/example/workshop/checkout/JobCheckout.java",
+       "src/main/java/com/example/workshop/customer/CustomerMessenger.java",
+       "src/main/java/com/example/workshop/invoicing/Invoice.java",
+       "src/main/java/com/example/workshop/invoicing/InvoiceLine.java",
+       "src/main/java/com/example/workshop/invoicing/InvoiceRepository.java",
+       "src/main/java/com/example/workshop/invoicing/issuing",
+       "src/main/java/com/example/workshop/parts/Part.java",
+       "src/main/java/com/example/workshop/parts/PartsCatalogue.java",
+       "src/main/java/com/example/workshop/repair/RepairDesk.java",
+       "src/main/java/com/example/workshop/repair/RepairJob.java",
+       "src/main/java/com/example/workshop/repair/RepairJobException.java",
+       "src/main/java/com/example/workshop/repair/RepairJobRepository.java",
+       "src/main/java/com/example/workshop/repair/RepairStatus.java",
+       "src/main/java/com/example/workshop/repair/WorkDone.java",
+       "src/main/java/com/example/workshop/web/InvalidRequestException.java",
+       "src/main/java/com/example/workshop/web/RepairJobController.java",
+       "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java"
+      ]
+     }
+    ],
+    "bytes": 1493,
+    "sourceRoot": "src/main/java/com/example"
+   }
+  },
+  {
+   "id": "U2",
+   "abstractionId": "A2",
+   "displayName": "src/main/java/com/example/workshop/checkout",
+   "name": "src/main/java/com/example/workshop/checkout",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/checkout",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 1 · files: 1 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/checkout/JobCheckout.java"
+      ]
+     }
+    ],
+    "bytes": 140,
+    "sourceRoot": "src/main/java/com/example/workshop"
+   }
+  },
+  {
+   "id": "U3",
+   "abstractionId": "A3",
+   "displayName": "JobCheckout",
+   "name": "JobCheckout",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/checkout/JobCheckout.java",
+   "lines": {
+    "from": 1,
+    "to": 17
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class JobCheckout {",
+       "2:     repairDesk: RepairDesk",
+       "3:     jobInvoicing: JobInvoicing",
+       "4:     customerMessenger: CustomerMessenger",
+       "5: ",
+       "6:     checkOutJob(jobId: String, workDone: WorkDone): RepairJob {",
+       "7:         List<InvoiceLine> invoiceLines = jobInvoicing.priceWork(workDone);",
+       "8:         RepairJob finishedJob = repairDesk.finishJob(jobId);",
+       "9:         Invoice invoice = jobInvoicing.issueInvoice(finishedJob, invoiceLines);",
+       "10:         sendReadyToCollect(finishedJob, invoice);",
+       "11:         return finishedJob;",
+       "12:     }",
+       "13: ",
+       "14:     private sendReadyToCollect(finishedJob: RepairJob, invoice: Invoice): void {",
+       "15:         customerMessenger.send(finishedJob.customerId(), \"Your \" + finishedJob.bikeDescription() + \" is ready to collect. Invoice total: \" + invoice.getTotal() + \".\");",
+       "16:     }",
+       "17: }"
+      ]
+     }
+    ],
+    "bytes": 800
+   }
+  },
+  {
+   "id": "U4",
+   "abstractionId": "A4",
+   "displayName": "JobCheckout#checkOutJob",
+   "name": "checkOutJob",
+   "enclosing": "JobCheckout",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/checkout/JobCheckout.java",
+   "lines": {
+    "from": 6,
+    "to": 12
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "6:     checkOutJob(jobId: String, workDone: WorkDone): RepairJob {",
+       "7:         List<InvoiceLine> invoiceLines = jobInvoicing.priceWork(workDone);",
+       "8:         RepairJob finishedJob = repairDesk.finishJob(jobId);",
+       "9:         Invoice invoice = jobInvoicing.issueInvoice(finishedJob, invoiceLines);",
+       "10:         sendReadyToCollect(finishedJob, invoice);",
+       "11:         return finishedJob;",
+       "12:     }"
+      ]
+     }
+    ],
+    "bytes": 387
+   }
+  },
+  {
+   "id": "U5",
+   "abstractionId": "A5",
+   "displayName": "JobCheckout#sendReadyToCollect",
+   "name": "sendReadyToCollect",
+   "enclosing": "JobCheckout",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/checkout/JobCheckout.java",
+   "lines": {
+    "from": 14,
+    "to": 16
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "14:     private sendReadyToCollect(finishedJob: RepairJob, invoice: Invoice): void {",
+       "15:         customerMessenger.send(finishedJob.customerId(), \"Your \" + finishedJob.bikeDescription() + \" is ready to collect. Invoice total: \" + invoice.getTotal() + \".\");",
+       "16:     }"
+      ]
+     }
+    ],
+    "bytes": 266
+   }
+  },
+  {
+   "id": "U6",
+   "abstractionId": "A6",
+   "displayName": "src/main/java/com/example/workshop/invoicing",
+   "name": "src/main/java/com/example/workshop/invoicing",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/invoicing",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "createdSubfolders",
+      "lines": [
+       "subfolder: src/main/java/com/example/workshop/invoicing/issuing/",
+       "src/main/java/com/example/workshop/invoicing/issuing/InvoicePricing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/UnknownPartsException.java"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 4 · files: 3 · folders: 1"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/invoicing/Invoice.java",
+       "src/main/java/com/example/workshop/invoicing/InvoiceLine.java",
+       "src/main/java/com/example/workshop/invoicing/InvoiceRepository.java",
+       "src/main/java/com/example/workshop/invoicing/issuing",
+       "src/main/java/com/example/workshop/invoicing/issuing/InvoicePricing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/UnknownPartsException.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "src/main/java/com/example/workshop/checkout",
+       "src/main/java/com/example/workshop/customer",
+       "src/main/java/com/example/workshop/parts",
+       "src/main/java/com/example/workshop/repair",
+       "src/main/java/com/example/workshop/web"
+      ]
+     }
+    ],
+    "bytes": 1041,
+    "sourceRoot": "src/main/java/com/example/workshop"
+   }
+  },
+  {
+   "id": "U7",
+   "abstractionId": "A7",
+   "displayName": "src/main/java/com/example/workshop/invoicing/issuing",
+   "name": "src/main/java/com/example/workshop/invoicing/issuing",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 3 · files: 3 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/invoicing/issuing/InvoicePricing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+       "src/main/java/com/example/workshop/invoicing/issuing/UnknownPartsException.java"
+      ]
+     }
+    ],
+    "bytes": 303,
+    "sourceRoot": "src/main/java/com/example/workshop"
+   }
+  },
+  {
+   "id": "U8",
+   "abstractionId": "A8",
+   "displayName": "InvoicePricing",
+   "name": "InvoicePricing",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/InvoicePricing.java",
+   "lines": {
+    "from": 1,
+    "to": 8
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class InvoicePricing {",
+       "2:     LABOUR_PRICE_PER_HOUR: BigDecimal",
+       "3:     BILLED_MINUTES_PER_STEP: int",
+       "4: ",
+       "5:     priceLabour(labourMinutes: int): InvoiceLine",
+       "6: ",
+       "7:     pricePart(part: Part, quantity: int): InvoiceLine",
+       "8: }"
+      ]
+     }
+    ],
+    "bytes": 224
+   }
+  },
+  {
+   "id": "U9",
+   "abstractionId": "A9",
+   "displayName": "JobInvoicing",
+   "name": "JobInvoicing",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+   "lines": {
+    "from": 1,
+    "to": 37
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class JobInvoicing {",
+       "2:     partsCatalogue: PartsCatalogue",
+       "3:     invoicePricing: InvoicePricing",
+       "4:     invoiceRepository: InvoiceRepository",
+       "5: ",
+       "6:     priceWork(workDone: WorkDone): List<InvoiceLine> {",
+       "7:         List<InvoiceLine> invoiceLines = new ArrayList<>();",
+       "8:         invoiceLines.add(invoicePricing.priceLabour(workDone.labourMinutes()));",
+       "9:         invoiceLines.addAll(priceParts(workDone.partsUsed()));",
+       "10:         return invoiceLines;",
+       "11:     }",
+       "12: ",
+       "13:     issueInvoice(finishedJob: RepairJob, invoiceLines: List<InvoiceLine>): Invoice {",
+       "14:         Invoice invoice = new Invoice(UUID.randomUUID().toString(), finishedJob.customerId(), finishedJob.jobId(), invoiceLines);",
+       "15:         invoiceRepository.save(invoice);",
+       "16:         return invoice;",
+       "17:     }",
+       "18: ",
+       "19:     private priceParts(partsUsed: List<WorkDone.PartUsed>): List<InvoiceLine> {",
+       "20:         Map<String, Part> partByPartNumberMap = findCataloguePartsByPartNumber(partsUsed);",
+       "21:         checkAllPartsKnown(partsUsed, partByPartNumberMap);",
+       "22:         List<InvoiceLine> partLines = new ArrayList<>();",
+       "23:         for (WorkDone.PartUsed partUsed : partsUsed) partLines.add(invoicePricing.pricePart(partByPartNumberMap.get(partUsed.partNumber()), partUsed.quantity()));",
+       "24:         return partLines;",
+       "25:     }",
+       "26: ",
+       "27:     private findCataloguePartsByPartNumber(partsUsed: List<WorkDone.PartUsed>): Map<String, Part> {",
+       "28:         List<String> partNumbers = new ArrayList<>();",
+       "29:         for (WorkDone.PartUsed partUsed : partsUsed) partNumbers.add(partUsed.partNumber());",
+       "30:         List<Part> parts = partsCatalogue.findAllByPartNumber(partNumbers);",
+       "31:         Map<String, Part> partByPartNumberMap = new HashMap<>();",
+       "32:         for (Part part : parts) partByPartNumberMap.put(part.partNumber(), part);",
+       "33:         return partByPartNumberMap;",
+       "34:     }",
+       "35: ",
+       "36:     private checkAllPartsKnown(partsUsed: List<WorkDone.PartUsed>, partByPartNumberMap: Map<String, Part>): void",
+       "37: }"
+      ]
+     }
+    ],
+    "bytes": 1964
+   }
+  },
+  {
+   "id": "U10",
+   "abstractionId": "A10",
+   "displayName": "JobInvoicing#priceWork",
+   "name": "priceWork",
+   "enclosing": "JobInvoicing",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+   "lines": {
+    "from": 6,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "6:     priceWork(workDone: WorkDone): List<InvoiceLine> {",
+       "7:         List<InvoiceLine> invoiceLines = new ArrayList<>();",
+       "8:         invoiceLines.add(invoicePricing.priceLabour(workDone.labourMinutes()));",
+       "9:         invoiceLines.addAll(priceParts(workDone.partsUsed()));",
+       "10:         return invoiceLines;",
+       "11:     }"
+      ]
+     }
+    ],
+    "bytes": 312
+   }
+  },
+  {
+   "id": "U11",
+   "abstractionId": "A11",
+   "displayName": "JobInvoicing#issueInvoice",
+   "name": "issueInvoice",
+   "enclosing": "JobInvoicing",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+   "lines": {
+    "from": 13,
+    "to": 17
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "13:     issueInvoice(finishedJob: RepairJob, invoiceLines: List<InvoiceLine>): Invoice {",
+       "14:         Invoice invoice = new Invoice(UUID.randomUUID().toString(), finishedJob.customerId(), finishedJob.jobId(), invoiceLines);",
+       "15:         invoiceRepository.save(invoice);",
+       "16:         return invoice;",
+       "17:     }"
+      ]
+     }
+    ],
+    "bytes": 305
+   }
+  },
+  {
+   "id": "U12",
+   "abstractionId": "A12",
+   "displayName": "JobInvoicing#priceParts",
+   "name": "priceParts",
+   "enclosing": "JobInvoicing",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+   "lines": {
+    "from": 19,
+    "to": 25
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "19:     private priceParts(partsUsed: List<WorkDone.PartUsed>): List<InvoiceLine> {",
+       "20:         Map<String, Part> partByPartNumberMap = findCataloguePartsByPartNumber(partsUsed);",
+       "21:         checkAllPartsKnown(partsUsed, partByPartNumberMap);",
+       "22:         List<InvoiceLine> partLines = new ArrayList<>();",
+       "23:         for (WorkDone.PartUsed partUsed : partsUsed) partLines.add(invoicePricing.pricePart(partByPartNumberMap.get(partUsed.partNumber()), partUsed.quantity()));",
+       "24:         return partLines;",
+       "25:     }"
+      ]
+     }
+    ],
+    "bytes": 510
+   }
+  },
+  {
+   "id": "U13",
+   "abstractionId": "A13",
+   "displayName": "JobInvoicing#findCataloguePartsByPartNumber",
+   "name": "findCataloguePartsByPartNumber",
+   "enclosing": "JobInvoicing",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/JobInvoicing.java",
+   "lines": {
+    "from": 27,
+    "to": 34
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "27:     private findCataloguePartsByPartNumber(partsUsed: List<WorkDone.PartUsed>): Map<String, Part> {",
+       "28:         List<String> partNumbers = new ArrayList<>();",
+       "29:         for (WorkDone.PartUsed partUsed : partsUsed) partNumbers.add(partUsed.partNumber());",
+       "30:         List<Part> parts = partsCatalogue.findAllByPartNumber(partNumbers);",
+       "31:         Map<String, Part> partByPartNumberMap = new HashMap<>();",
+       "32:         for (Part part : parts) partByPartNumberMap.put(part.partNumber(), part);",
+       "33:         return partByPartNumberMap;",
+       "34:     }"
+      ]
+     }
+    ],
+    "bytes": 543
+   }
+  },
+  {
+   "id": "U14",
+   "abstractionId": "A14",
+   "displayName": "UnknownPartsException",
+   "name": "UnknownPartsException",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/invoicing/issuing/UnknownPartsException.java",
+   "lines": {
+    "from": 1,
+    "to": 3
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class UnknownPartsException extends RuntimeException {",
+       "2:     partNumbers: List<String>",
+       "3: }"
+      ]
+     }
+    ],
+    "bytes": 95
+   }
+  },
+  {
+   "id": "U15",
+   "abstractionId": "A15",
+   "displayName": "src/main/java/com/example/workshop/repair",
+   "name": "src/main/java/com/example/workshop/repair",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/repair",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 6 · files: 6 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/repair/RepairDesk.java",
+       "src/main/java/com/example/workshop/repair/RepairJob.java",
+       "src/main/java/com/example/workshop/repair/RepairJobException.java",
+       "src/main/java/com/example/workshop/repair/RepairJobRepository.java",
+       "src/main/java/com/example/workshop/repair/RepairStatus.java",
+       "src/main/java/com/example/workshop/repair/WorkDone.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "src/main/java/com/example/workshop/checkout",
+       "src/main/java/com/example/workshop/customer",
+       "src/main/java/com/example/workshop/invoicing",
+       "src/main/java/com/example/workshop/parts",
+       "src/main/java/com/example/workshop/web"
+      ]
+     }
+    ],
+    "bytes": 655,
+    "sourceRoot": "src/main/java/com/example/workshop"
+   }
+  },
+  {
+   "id": "U16",
+   "abstractionId": "A16",
+   "displayName": "WorkDone",
+   "name": "WorkDone",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/WorkDone.java",
+   "lines": {
+    "from": 1,
+    "to": 4
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: record WorkDone {",
+       "2:     labourMinutes: int",
+       "3:     partsUsed: List<WorkDone.PartUsed>",
+       "4: }"
+      ]
+     }
+    ],
+    "bytes": 93
+   }
+  },
+  {
+   "id": "U17",
+   "abstractionId": "A17",
+   "displayName": "WorkDone.PartUsed",
+   "name": "WorkDone.PartUsed",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/WorkDone.java",
+   "lines": {
+    "from": 6,
+    "to": 9
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "6: record WorkDone.PartUsed {",
+       "7:     partNumber: String",
+       "8:     quantity: int",
+       "9: }"
+      ]
+     }
+    ],
+    "bytes": 81
+   }
+  },
+  {
+   "id": "U18",
+   "abstractionId": "A18",
+   "displayName": "RepairJobException",
+   "name": "RepairJobException",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/RepairJobException.java",
+   "lines": {
+    "from": 1,
+    "to": 6
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class RepairJobException extends RuntimeException {",
+       "2:     errorType: RepairJobException.ErrorType",
+       "3:     jobId: String",
+       "4: ",
+       "5:     getErrorType(): RepairJobException.ErrorType",
+       "6: }"
+      ]
+     }
+    ],
+    "bytes": 183
+   }
+  },
+  {
+   "id": "U19",
+   "abstractionId": "A19",
+   "displayName": "RepairJobException.ErrorType",
+   "name": "RepairJobException.ErrorType",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/RepairJobException.java",
+   "lines": {
+    "from": 8,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "8: enum RepairJobException.ErrorType {",
+       "9:     UNKNOWN_JOB",
+       "10:     JOB_NOT_OPEN",
+       "11: }"
+      ]
+     }
+    ],
+    "bytes": 84
+   }
+  },
+  {
+   "id": "U20",
+   "abstractionId": "A20",
+   "displayName": "RepairJob",
+   "name": "RepairJob",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/repair/RepairJob.java",
+   "lines": {
+    "from": 1,
+    "to": 13
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: record RepairJob {",
+       "2:     jobId: String",
+       "3:     customerId: String",
+       "4:     bikeDescription: String",
+       "5:     status: RepairStatus",
+       "6:     openedOn: LocalDate",
+       "7:     finishedOn: LocalDate",
+       "8: ",
+       "9:     finishOn(day: LocalDate): RepairJob {",
+       "10:         if (status != RepairStatus.OPEN) throw new RepairJobException(RepairJobException.ErrorType.JOB_NOT_OPEN, jobId);",
+       "11:         return new RepairJob(jobId, customerId, bikeDescription, RepairStatus.FINISHED, openedOn, day);",
+       "12:     }",
+       "13: }"
+      ]
+     }
+    ],
+    "bytes": 481
+   }
+  },
+  {
+   "id": "U21",
+   "abstractionId": "A21",
+   "displayName": "RepairJob#finishOn",
+   "name": "finishOn",
+   "enclosing": "RepairJob",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/RepairJob.java",
+   "lines": {
+    "from": 9,
+    "to": 12
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "9:     finishOn(day: LocalDate): RepairJob {",
+       "10:         if (status != RepairStatus.OPEN) throw new RepairJobException(RepairJobException.ErrorType.JOB_NOT_OPEN, jobId);",
+       "11:         return new RepairJob(jobId, customerId, bikeDescription, RepairStatus.FINISHED, openedOn, day);",
+       "12:     }"
+      ]
+     }
+    ],
+    "bytes": 287
+   }
+  },
+  {
+   "id": "U22",
+   "abstractionId": "A22",
+   "displayName": "RepairDesk",
+   "name": "RepairDesk",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/repair/RepairDesk.java",
+   "lines": {
+    "from": 1,
+    "to": 20
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class RepairDesk {",
+       "2:     repairJobRepository: RepairJobRepository",
+       "3:     customerMessenger: CustomerMessenger",
+       "4:     clock: Clock",
+       "5: ",
+       "6:     openJob(customerId: String, bikeDescription: String): RepairJob {",
+       "7:         RepairJob job = new RepairJob(UUID.randomUUID().toString(), customerId, bikeDescription, RepairStatus.OPEN, LocalDate.now(clock), null);",
+       "8:         repairJobRepository.save(job);",
+       "9:         customerMessenger.send(customerId, \"We received your \" + bikeDescription + \". Your job number is \" + job.jobId() + \".\");",
+       "10:         return job;",
+       "11:     }",
+       "12: ",
+       "13:     finishJob(jobId: String): RepairJob {",
+       "14:         RepairJob job = repairJobRepository.findById(jobId);",
+       "15:         if (job == null) throw new RepairJobException(RepairJobException.ErrorType.UNKNOWN_JOB, jobId);",
+       "16:         RepairJob finishedJob = job.finishOn(LocalDate.now(clock));",
+       "17:         repairJobRepository.save(finishedJob);",
+       "18:         return finishedJob;",
+       "19:     }",
+       "20: }"
+      ]
+     }
+    ],
+    "bytes": 961
+   }
+  },
+  {
+   "id": "U23",
+   "abstractionId": "A23",
+   "displayName": "RepairDesk#openJob",
+   "name": "openJob",
+   "enclosing": "RepairDesk",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/RepairDesk.java",
+   "lines": {
+    "from": 6,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "6:     openJob(customerId: String, bikeDescription: String): RepairJob {",
+       "7:         RepairJob job = new RepairJob(UUID.randomUUID().toString(), customerId, bikeDescription, RepairStatus.OPEN, LocalDate.now(clock), null);",
+       "8:         repairJobRepository.save(job);",
+       "9:         customerMessenger.send(customerId, \"We received your \" + bikeDescription + \". Your job number is \" + job.jobId() + \".\");",
+       "10:         return job;",
+       "11:     }"
+      ]
+     }
+    ],
+    "bytes": 428
+   }
+  },
+  {
+   "id": "U24",
+   "abstractionId": "A24",
+   "displayName": "RepairDesk#finishJob",
+   "name": "finishJob",
+   "enclosing": "RepairDesk",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/repair/RepairDesk.java",
+   "lines": {
+    "from": 13,
+    "to": 19
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "13:     finishJob(jobId: String): RepairJob {",
+       "14:         RepairJob job = repairJobRepository.findById(jobId);",
+       "15:         if (job == null) throw new RepairJobException(RepairJobException.ErrorType.UNKNOWN_JOB, jobId);",
+       "16:         RepairJob finishedJob = job.finishOn(LocalDate.now(clock));",
+       "17:         repairJobRepository.save(finishedJob);",
+       "18:         return finishedJob;",
+       "19:     }"
+      ]
+     }
+    ],
+    "bytes": 383
+   }
+  },
+  {
+   "id": "U25",
+   "abstractionId": "A25",
+   "displayName": "src/main/java/com/example/workshop/web",
+   "name": "src/main/java/com/example/workshop/web",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/web",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 3 · files: 3 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/java/com/example/workshop/web/InvalidRequestException.java",
+       "src/main/java/com/example/workshop/web/RepairJobController.java",
+       "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "src/main/java/com/example/workshop/checkout",
+       "src/main/java/com/example/workshop/customer",
+       "src/main/java/com/example/workshop/invoicing",
+       "src/main/java/com/example/workshop/parts",
+       "src/main/java/com/example/workshop/repair"
+      ]
+     }
+    ],
+    "bytes": 492,
+    "sourceRoot": "src/main/java/com/example/workshop"
+   }
+  },
+  {
+   "id": "U26",
+   "abstractionId": "A26",
+   "displayName": "RepairJobController",
+   "name": "RepairJobController",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 1,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class RepairJobController {",
+       "2:     repairDesk: RepairDesk",
+       "3:     jobCheckout: JobCheckout",
+       "4: ",
+       "5:     openJob(request: OpenJobRequest): RepairJob",
+       "6: ",
+       "7:     finishJob(jobId: String, request: FinishJobRequest): RepairJob {",
+       "8:         WorkDone workDone = request.createWorkDone();",
+       "9:         return jobCheckout.checkOutJob(jobId, workDone);",
+       "10:     }",
+       "11: }"
+      ]
+     }
+    ],
+    "bytes": 356
+   }
+  },
+  {
+   "id": "U27",
+   "abstractionId": "A27",
+   "displayName": "RepairJobController#finishJob",
+   "name": "finishJob",
+   "enclosing": "RepairJobController",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 7,
+    "to": 10
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "7:     finishJob(jobId: String, request: FinishJobRequest): RepairJob {",
+       "8:         WorkDone workDone = request.createWorkDone();",
+       "9:         return jobCheckout.checkOutJob(jobId, workDone);",
+       "10:     }"
+      ]
+     }
+    ],
+    "bytes": 198
+   }
+  },
+  {
+   "id": "U28",
+   "abstractionId": "A28",
+   "displayName": "OpenJobRequest",
+   "name": "OpenJobRequest",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 13,
+    "to": 16
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "13: record OpenJobRequest {",
+       "14:     customerId: String",
+       "15:     bikeDescription: String",
+       "16: }"
+      ]
+     }
+    ],
+    "bytes": 92
+   }
+  },
+  {
+   "id": "U29",
+   "abstractionId": "A29",
+   "displayName": "FinishJobRequest",
+   "name": "FinishJobRequest",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 18,
+    "to": 34
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "18: record FinishJobRequest {",
+       "19:     labourMinutes: Integer",
+       "20:     partsUsed: List<PartUsedRequest>",
+       "21: ",
+       "22:     createWorkDone(): WorkDone {",
+       "23:         checkValid();",
+       "24:         List<WorkDone.PartUsed> partsUsedList = new ArrayList<>();",
+       "25:         for (PartUsedRequest partUsedRequest : partsUsed) partsUsedList.add(partUsedRequest.createPartUsed());",
+       "26:         return new WorkDone(labourMinutes, partsUsedList);",
+       "27:     }",
+       "28: ",
+       "29:     private checkValid(): void {",
+       "30:         if (labourMinutes == null || labourMinutes < 0) throw new InvalidRequestException(\"labourMinutes must be present and not negative\");",
+       "31:         if (partsUsed == null) throw new InvalidRequestException(\"partsUsed must be present\");",
+       "32:         for (PartUsedRequest partUsedRequest : partsUsed) partUsedRequest.checkValid();",
+       "33:     }",
+       "34: }"
+      ]
+     }
+    ],
+    "bytes": 822
+   }
+  },
+  {
+   "id": "U30",
+   "abstractionId": "A30",
+   "displayName": "FinishJobRequest#createWorkDone",
+   "name": "createWorkDone",
+   "enclosing": "FinishJobRequest",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 22,
+    "to": 27
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "22:     createWorkDone(): WorkDone {",
+       "23:         checkValid();",
+       "24:         List<WorkDone.PartUsed> partsUsedList = new ArrayList<>();",
+       "25:         for (PartUsedRequest partUsedRequest : partsUsed) partsUsedList.add(partUsedRequest.createPartUsed());",
+       "26:         return new WorkDone(labourMinutes, partsUsedList);",
+       "27:     }"
+      ]
+     }
+    ],
+    "bytes": 321
+   }
+  },
+  {
+   "id": "U31",
+   "abstractionId": "A31",
+   "displayName": "FinishJobRequest#checkValid",
+   "name": "checkValid",
+   "enclosing": "FinishJobRequest",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 29,
+    "to": 33
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "29:     private checkValid(): void {",
+       "30:         if (labourMinutes == null || labourMinutes < 0) throw new InvalidRequestException(\"labourMinutes must be present and not negative\");",
+       "31:         if (partsUsed == null) throw new InvalidRequestException(\"partsUsed must be present\");",
+       "32:         for (PartUsedRequest partUsedRequest : partsUsed) partUsedRequest.checkValid();",
+       "33:     }"
+      ]
+     }
+    ],
+    "bytes": 382
+   }
+  },
+  {
+   "id": "U32",
+   "abstractionId": "A32",
+   "displayName": "PartUsedRequest",
+   "name": "PartUsedRequest",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobController.java",
+   "lines": {
+    "from": 36,
+    "to": 43
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "36: record PartUsedRequest {",
+       "37:     partNumber: String",
+       "38:     quantity: Integer",
+       "39: ",
+       "40:     checkValid(): void",
+       "41: ",
+       "42:     createPartUsed(): WorkDone.PartUsed",
+       "43: }"
+      ]
+     }
+    ],
+    "bytes": 168
+   }
+  },
+  {
+   "id": "U33",
+   "abstractionId": "A33",
+   "displayName": "InvalidRequestException",
+   "name": "InvalidRequestException",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/InvalidRequestException.java",
+   "lines": {
+    "from": 1,
+    "to": 3
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class InvalidRequestException extends RuntimeException {",
+       "2:     reason: String",
+       "3: }"
+      ]
+     }
+    ],
+    "bytes": 86
+   }
+  },
+  {
+   "id": "U34",
+   "abstractionId": "A34",
+   "displayName": "RepairJobErrorHandler",
+   "name": "RepairJobErrorHandler",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java",
+   "lines": {
+    "from": 1,
+    "to": 7
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class RepairJobErrorHandler {",
+       "2:     answerFailure(failure: RepairJobException): ResponseEntity<FailureResponse>",
+       "3: ",
+       "4:     answerUnknownParts(failure: UnknownPartsException): ResponseEntity<FailureResponse>",
+       "5: ",
+       "6:     answerInvalidRequest(failure: InvalidRequestException): ResponseEntity<FailureResponse>",
+       "7: }"
+      ]
+     }
+    ],
+    "bytes": 314
+   }
+  },
+  {
+   "id": "U35",
+   "abstractionId": "A35",
+   "displayName": "FailureResponse",
+   "name": "FailureResponse",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/workshop/web/RepairJobErrorHandler.java",
+   "lines": {
+    "from": 9,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "9: record FailureResponse {",
+       "10:     reason: String",
+       "11: }"
+      ]
+     }
+    ],
+    "bytes": 56
+   }
+  }
+ ],
+ "screenBatches": [],
+ "gate": {
+  "D3": [
+   "namesMechanism"
+  ],
+  "CP1": [
+   "encodesCaseAsPrimitiveOrFallback"
+  ],
+  "CP3": [
+   "changesStateBeyondTheCall"
+  ],
+  "CP4": [
+   "signalsFailureAsValueOrError"
+  ],
+  "CP7": [
+   "recoversFromFailureInPlace"
+  ],
+  "P2": [
+   "repeatsWork",
+   "callsOutsideProcess"
+  ],
+  "P3": [
+   "callsOutsideProcess"
+  ],
+  "P4": [
+   "createsReusableResource"
+  ]
+ },
+ "checkNames": {
+  "S1": "Incomplete Mental Model",
+  "S2": "Prediction Failure",
+  "S4": "Compression Failure",
+  "S5": "Unnamed Part Failure",
+  "S6": "Open Construct Overload",
+  "D1": "Over-Extraction",
+  "D2": "Scoped Parameters",
+  "D3": "Leaked Details",
+  "D4": "Missing Boundary",
+  "CP1": "Exclude Illegal States",
+  "CP3": "Protect the State",
+  "CP4": "Remove Edge Cases",
+  "CP5": "Remove Hidden Dependencies",
+  "CP6": "Validate at the Boundary",
+  "CP7": "Fail Fast",
+  "CD2": "Test Behavior",
+  "CD4": "Integration Test Needed",
+  "CD5": "Unit Test Needed",
+  "CD6": "Unit Test to Remove",
+  "CD7": "Partial Path Test",
+  "P1": "Looped I/O",
+  "P2": "Repeated Retrieval",
+  "P3": "Excess Retrieval",
+  "P4": "Resource Recreation"
+ },
+ "ioRuleScreenCall": null,
+ "ioCachedRules": null,
+ "ioGroups": [],
+ "ioPaths": [],
+ "ioRuleKey": "",
+ "ioEnds": [],
+ "entryBoundaries": {
+  "boundaries": 0,
+  "applications": 0,
+  "judged": 0,
+  "noCaller": 0,
+  "notJudged": 0
+ },
+ "boundaryPaths": {
+  "paths": 0,
+  "inner": 0,
+  "entry": 0,
+  "judged": 0,
+  "notJudged": 0
+ },
+ "waves": [
+  {
+   "number": 1,
+   "agentCalls": 35,
+   "screenBatches": [],
+   "ioRules": false,
+   "codeUnderReview": [
+    [
+     1,
+     35
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -4,0 +5,1 @@ package com.fable.lending.domain;
++import com.fable.lending.domain.LoanEvent.Renewed;
+@@ -60,0 +61,4 @@ public class LoanLedger {
++    private boolean wasRenewed(Loan loan) {
++        return loan.history().stream().anyMatch(Renewed.class::isInstance);
++    }

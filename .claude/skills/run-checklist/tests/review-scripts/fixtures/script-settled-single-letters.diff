@@ -1,0 +1,48 @@
+diff --git a/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedShelf.java b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedShelf.java
+new file mode 100644
+--- /dev/null
++++ b/seedlibrary/src/main/java/com/example/seedlibrary/loans/SeedShelf.java
+@@ -0,0 +1,27 @@
++package com.example.seedlibrary.loans;
++
++import java.util.List;
++
++public class SeedShelf {
++
++    private final int r;
++
++    public SeedShelf(int r) {
++        this.r = r;
++    }
++
++    public int countPacketsOf(List<SeedPacket> packets, String variety) {
++        int n = 0;
++        for (int i = 0; i < packets.size(); i++) {
++            SeedPacket p = packets.get(i);
++            if (p.variety().equals(variety)) {
++                n++;
++            }
++        }
++        return n;
++    }
++
++    public long countSownPackets(List<SeedPacket> packets) {
++        return packets.stream().filter(s -> s.isSown()).count();
++    }
++}
+diff --git a/toollibrary/lending/count.go b/toollibrary/lending/count.go
+new file mode 100644
+--- /dev/null
++++ b/toollibrary/lending/count.go
+@@ -0,0 +1,11 @@
++package lending
++
++func (d *LendingDesk) CountLentTools(tools []Tool) int {
++	c := 0
++	for _, t := range tools {
++		if t.IsLent() {
++			c++
++		}
++	}
++	return c
++}

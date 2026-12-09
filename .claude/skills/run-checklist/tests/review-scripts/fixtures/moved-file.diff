@@ -1,0 +1,9 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/Borrower.java b/lending/src/main/java/com/fable/lending/api/Borrower.java
+similarity index 98%
+rename from lending/src/main/java/com/fable/lending/domain/Borrower.java
+rename to lending/src/main/java/com/fable/lending/api/Borrower.java
+--- a/lending/src/main/java/com/fable/lending/domain/Borrower.java
++++ b/lending/src/main/java/com/fable/lending/api/Borrower.java
+@@ -1,1 +1,1 @@
+-package com.fable.lending.domain;
++package com.fable.lending.api;

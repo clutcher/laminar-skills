@@ -1,0 +1,1945 @@
+{
+ "mode": "SHAPE",
+ "target": "/tmp/laminar-review/feature-f/repo",
+ "filter": {
+  "judges": [
+   "judge-simplicity-module",
+   "judge-simplicity-class",
+   "judge-simplicity-method"
+  ],
+  "paths": [],
+  "scales": []
+ },
+ "counts": {
+  "codeUnderReview": 29,
+  "checks": 58,
+  "byTrack": {
+   "SIMPLICITY": 29,
+   "DESIGN": 0,
+   "PREVENTION": 0,
+   "TEST_METHOD": 0,
+   "TEST_PLAN": 0,
+   "PERFORMANCE": 0,
+   "DECISION": 0,
+   "COMMENT": 0,
+   "IO_PATHS": 0,
+   "ENTRY_BOUNDARY": 0,
+   "BOUNDARY": 0
+  },
+  "byJudgeType": {
+   "judge-simplicity-module": 3,
+   "judge-simplicity-class": 18,
+   "judge-simplicity-method": 8
+  },
+  "screenBatches": 0,
+  "endCalls": 0,
+  "ioRuleScreenCalls": 0,
+  "ioEndMethods": 0,
+  "waves": 1
+ },
+ "notAnswered": [],
+ "codeUnderReview": [
+  {
+   "id": "U1",
+   "abstractionId": "A1",
+   "displayName": "src/main/kotlin/com/example/shop",
+   "name": "src/main/kotlin/com/example/shop",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "createdSubfolders",
+      "lines": [
+       "subfolder: src/main/kotlin/com/example/shop/giftcard/",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCard.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardPayment.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardRepository.kt"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 11 · files: 3 · folders: 8"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/kotlin/com/example/shop/ShopApplication.kt",
+       "src/main/kotlin/com/example/shop/ShopClockConfiguration.kt",
+       "src/main/kotlin/com/example/shop/ShopExceptionHandler.kt",
+       "src/main/kotlin/com/example/shop/catalog",
+       "src/main/kotlin/com/example/shop/coupon",
+       "src/main/kotlin/com/example/shop/giftcard",
+       "src/main/kotlin/com/example/shop/invoice",
+       "src/main/kotlin/com/example/shop/money",
+       "src/main/kotlin/com/example/shop/order",
+       "src/main/kotlin/com/example/shop/payment",
+       "src/main/kotlin/com/example/shop/shipping",
+       "src/main/kotlin/com/example/shop/catalog/Product.kt",
+       "src/main/kotlin/com/example/shop/catalog/ProductRepository.kt",
+       "src/main/kotlin/com/example/shop/coupon/Coupon.kt",
+       "src/main/kotlin/com/example/shop/coupon/CouponRepository.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCard.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardPayment.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardRepository.kt",
+       "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+       "src/main/kotlin/com/example/shop/invoice/InvoiceIssuer.kt",
+       "src/main/kotlin/com/example/shop/invoice/InvoiceRepository.kt",
+       "src/main/kotlin/com/example/shop/money/Money.kt",
+       "src/main/kotlin/com/example/shop/order/Order.kt",
+       "src/main/kotlin/com/example/shop/order/OrderDraft.kt",
+       "src/main/kotlin/com/example/shop/order/OrderRejectedException.kt",
+       "src/main/kotlin/com/example/shop/order/OrderRepository.kt",
+       "src/main/kotlin/com/example/shop/order/OrderService.kt",
+       "src/main/kotlin/com/example/shop/order/PlaceOrderController.kt",
+       "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+       "src/main/kotlin/com/example/shop/order/PlaceOrderResponse.kt",
+       "src/main/kotlin/com/example/shop/payment/CardPayment.kt",
+       "src/main/kotlin/com/example/shop/payment/OrderPayment.kt",
+       "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+       "src/main/kotlin/com/example/shop/payment/PaymentClient.kt",
+       "src/main/kotlin/com/example/shop/payment/PaymentFailedException.kt",
+       "src/main/kotlin/com/example/shop/shipping/Shipment.kt",
+       "src/main/kotlin/com/example/shop/shipping/ShipmentRepository.kt",
+       "src/main/kotlin/com/example/shop/shipping/ShipmentScheduler.kt"
+      ]
+     }
+    ],
+    "bytes": 2374,
+    "sourceRoot": "src/main/kotlin"
+   }
+  },
+  {
+   "id": "U2",
+   "abstractionId": "A2",
+   "displayName": "src/main/kotlin/com/example/shop/giftcard",
+   "name": "src/main/kotlin/com/example/shop/giftcard",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/giftcard",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 3 · files: 3 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/kotlin/com/example/shop/giftcard/GiftCard.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardPayment.kt",
+       "src/main/kotlin/com/example/shop/giftcard/GiftCardRepository.kt"
+      ]
+     }
+    ],
+    "bytes": 258,
+    "sourceRoot": "src/main/kotlin"
+   }
+  },
+  {
+   "id": "U3",
+   "abstractionId": "A3",
+   "displayName": "GiftCard",
+   "name": "GiftCard",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/giftcard/GiftCard.kt",
+   "lines": {
+    "from": 1,
+    "to": 10
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class GiftCard {",
+       "2:     code: String",
+       "3:     balance: Money",
+       "4: ",
+       "5:     calculatePayment(orderTotal: Money): GiftCardPayment",
+       "6: ",
+       "7:     reduceBalance(amount: Money): GiftCard",
+       "8: ",
+       "9:     restoreBalance(amount: Money): GiftCard",
+       "10: }"
+      ]
+     }
+    ],
+    "bytes": 237
+   }
+  },
+  {
+   "id": "U4",
+   "abstractionId": "A4",
+   "displayName": "GiftCardPayment",
+   "name": "GiftCardPayment",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/giftcard/GiftCardPayment.kt",
+   "lines": {
+    "from": 1,
+    "to": 4
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class GiftCardPayment {",
+       "2:     giftCardCode: String",
+       "3:     amount: Money",
+       "4: }"
+      ]
+     }
+    ],
+    "bytes": 85
+   }
+  },
+  {
+   "id": "U5",
+   "abstractionId": "A5",
+   "displayName": "GiftCardRepository",
+   "name": "GiftCardRepository",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/giftcard/GiftCardRepository.kt",
+   "lines": {
+    "from": 1,
+    "to": 5
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: interface GiftCardRepository {",
+       "2:     findByCode(code: String): GiftCard?",
+       "3: ",
+       "4:     save(giftCard: GiftCard): GiftCard",
+       "5: }"
+      ]
+     }
+    ],
+    "bytes": 127
+   }
+  },
+  {
+   "id": "U6",
+   "abstractionId": "A6",
+   "displayName": "src/main/kotlin/com/example/shop/payment",
+   "name": "src/main/kotlin/com/example/shop/payment",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/payment",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · no module form for this language"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 5 · files: 5 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "src/main/kotlin/com/example/shop/payment/CardPayment.kt",
+       "src/main/kotlin/com/example/shop/payment/OrderPayment.kt",
+       "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+       "src/main/kotlin/com/example/shop/payment/PaymentClient.kt",
+       "src/main/kotlin/com/example/shop/payment/PaymentFailedException.kt"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "src/main/kotlin/com/example/shop/ShopApplication.kt",
+       "src/main/kotlin/com/example/shop/ShopClockConfiguration.kt",
+       "src/main/kotlin/com/example/shop/ShopExceptionHandler.kt",
+       "src/main/kotlin/com/example/shop/catalog",
+       "src/main/kotlin/com/example/shop/coupon",
+       "src/main/kotlin/com/example/shop/giftcard",
+       "src/main/kotlin/com/example/shop/invoice",
+       "src/main/kotlin/com/example/shop/money",
+       "src/main/kotlin/com/example/shop/order",
+       "src/main/kotlin/com/example/shop/shipping"
+      ]
+     }
+    ],
+    "bytes": 832,
+    "sourceRoot": "src/main/kotlin"
+   }
+  },
+  {
+   "id": "U7",
+   "abstractionId": "A7",
+   "displayName": "OrderCharge",
+   "name": "OrderCharge",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPayment.kt",
+   "lines": {
+    "from": 1,
+    "to": 6
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class OrderCharge {",
+       "2:     orderId: String",
+       "3:     total: Money",
+       "4:     cardToken: String",
+       "5:     giftCard: GiftCard?",
+       "6: }"
+      ]
+     }
+    ],
+    "bytes": 127
+   }
+  },
+  {
+   "id": "U8",
+   "abstractionId": "A8",
+   "displayName": "OrderPayment",
+   "name": "OrderPayment",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPayment.kt",
+   "lines": {
+    "from": 8,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "8: data class OrderPayment {",
+       "9:     cardPayment: CardPaymentReceipt",
+       "10:     giftCardPayment: GiftCardPayment?",
+       "11: }"
+      ]
+     }
+    ],
+    "bytes": 115
+   }
+  },
+  {
+   "id": "U9",
+   "abstractionId": "A9",
+   "displayName": "OrderPaymentService",
+   "name": "OrderPaymentService",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+   "lines": {
+    "from": 1,
+    "to": 28
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class OrderPaymentService {",
+       "2:     giftCardRepository: GiftCardRepository",
+       "3:     paymentClient: PaymentClient",
+       "4: ",
+       "5:     payOrder(charge: OrderCharge): OrderPayment {",
+       "6:         val giftCard = charge.giftCard ?: return OrderPayment(chargeCard(charge, charge.total), null)",
+       "7:         return payWithGiftCard(giftCard, charge)",
+       "8:     }",
+       "9: ",
+       "10:     private payWithGiftCard(giftCard: GiftCard, charge: OrderCharge): OrderPayment {",
+       "11:         val giftCardPayment = giftCard.calculatePayment(charge.total)",
+       "12:         val chargedGiftCard = giftCard.reduceBalance(giftCardPayment.amount)",
+       "13:         giftCardRepository.save(chargedGiftCard) // I/O: stores the lower balance; fails fast with the exception of the store, which the framework answers",
+       "14:         val cardPayment = try {",
+       "15:             chargeCard(charge, charge.total - giftCardPayment.amount)",
+       "16:         } catch (exception: PaymentFailedException) {",
+       "17:             refundGiftCard(chargedGiftCard, giftCardPayment.amount)",
+       "18:             throw exception",
+       "19:         }",
+       "20:         return OrderPayment(cardPayment, giftCardPayment)",
+       "21:     }",
+       "22: ",
+       "23:     return paymentClient.chargeCard(CardCharge(charge.orderId, amount, charge.cardToken)) // I/O: charges the card; a failed charge throws PaymentFailedException, which ShopExceptionHandler#handlePaymentFailed answers",
+       "24: ",
+       "25:     private refundGiftCard(chargedGiftCard: GiftCard, amount: Money): Unit {",
+       "26:         giftCardRepository.save(chargedGiftCard.restoreBalance(amount)) // I/O: gives the amount back to the balance; fails fast with the exception of the store, which the framework answers",
+       "27:     }",
+       "28: }"
+      ]
+     }
+    ],
+    "bytes": 1623
+   }
+  },
+  {
+   "id": "U10",
+   "abstractionId": "A10",
+   "displayName": "OrderPaymentService#payOrder",
+   "name": "payOrder",
+   "enclosing": "OrderPaymentService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+   "lines": {
+    "from": 5,
+    "to": 8
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "5:     payOrder(charge: OrderCharge): OrderPayment {",
+       "6:         val giftCard = charge.giftCard ?: return OrderPayment(chargeCard(charge, charge.total), null)",
+       "7:         return payWithGiftCard(giftCard, charge)",
+       "8:     }"
+      ]
+     }
+    ],
+    "bytes": 218
+   }
+  },
+  {
+   "id": "U11",
+   "abstractionId": "A11",
+   "displayName": "OrderPaymentService#payWithGiftCard",
+   "name": "payWithGiftCard",
+   "enclosing": "OrderPaymentService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+   "lines": {
+    "from": 10,
+    "to": 21
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "10:     private payWithGiftCard(giftCard: GiftCard, charge: OrderCharge): OrderPayment {",
+       "11:         val giftCardPayment = giftCard.calculatePayment(charge.total)",
+       "12:         val chargedGiftCard = giftCard.reduceBalance(giftCardPayment.amount)",
+       "13:         giftCardRepository.save(chargedGiftCard) // I/O: stores the lower balance; fails fast with the exception of the store, which the framework answers",
+       "14:         val cardPayment = try {",
+       "15:             chargeCard(charge, charge.total - giftCardPayment.amount)",
+       "16:         } catch (exception: PaymentFailedException) {",
+       "17:             refundGiftCard(chargedGiftCard, giftCardPayment.amount)",
+       "18:             throw exception",
+       "19:         }",
+       "20:         return OrderPayment(cardPayment, giftCardPayment)",
+       "21:     }"
+      ]
+     }
+    ],
+    "bytes": 760
+   }
+  },
+  {
+   "id": "U12",
+   "abstractionId": "A12",
+   "displayName": "OrderPaymentService#chargeCard",
+   "name": "chargeCard",
+   "enclosing": "OrderPaymentService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+   "lines": {
+    "from": 23,
+    "to": 23
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "23:     return paymentClient.chargeCard(CardCharge(charge.orderId, amount, charge.cardToken)) // I/O: charges the card; a failed charge throws PaymentFailedException, which ShopExceptionHandler#handlePaymentFailed answers"
+      ]
+     }
+    ],
+    "bytes": 221
+   }
+  },
+  {
+   "id": "U13",
+   "abstractionId": "A13",
+   "displayName": "OrderPaymentService#refundGiftCard",
+   "name": "refundGiftCard",
+   "enclosing": "OrderPaymentService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/payment/OrderPaymentService.kt",
+   "lines": {
+    "from": 25,
+    "to": 27
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "25:     private refundGiftCard(chargedGiftCard: GiftCard, amount: Money): Unit {",
+       "26:         giftCardRepository.save(chargedGiftCard.restoreBalance(amount)) // I/O: gives the amount back to the balance; fails fast with the exception of the store, which the framework answers",
+       "27:     }"
+      ]
+     }
+    ],
+    "bytes": 284
+   }
+  },
+  {
+   "id": "U14",
+   "abstractionId": "A15",
+   "displayName": "OrderService",
+   "name": "OrderService",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderService.kt",
+   "lines": {
+    "from": 1,
+    "to": 35
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class OrderService {",
+       "2:     productRepository: ProductRepository",
+       "3:     couponRepository: CouponRepository",
+       "4:     giftCardRepository: GiftCardRepository",
+       "5:     orderPaymentService: OrderPaymentService",
+       "6:     orderRepository: OrderRepository",
+       "7:     invoiceIssuer: InvoiceIssuer",
+       "8:     shipmentScheduler: ShipmentScheduler",
+       "9:     clock: Clock",
+       "10: ",
+       "11:     placeOrder(draft: OrderDraft): Order {",
+       "12:         val order = createOrder(draft)",
+       "13:         val giftCard = getGiftCard(draft.giftCardCode)",
+       "14: ",
+       "15:         val payment = orderPaymentService.payOrder(OrderCharge(order.id, order.calculateTotal(), draft.cardToken, giftCard))",
+       "16:         orderRepository.save(order) // I/O: stores the order; fails fast with the exception of the store, which the framework answers",
+       "17:         invoiceIssuer.issueInvoice(order, payment)",
+       "18:         shipmentScheduler.scheduleShipment(order.id, draft.shippingAddress)",
+       "19: ",
+       "20:         return order",
+       "21:     }",
+       "22: ",
+       "23:     private createOrder(draft: OrderDraft): Order",
+       "24: ",
+       "25:     private createOrderLines(items: List<OrderDraft.Item>): List<OrderLine>",
+       "26: ",
+       "27:     private getValidCoupon(couponCode: String?): Coupon?",
+       "28: ",
+       "29:     private getGiftCard(giftCardCode: String?): GiftCard? {",
+       "30:         if (giftCardCode == null) return null",
+       "31: ",
+       "32:         return giftCardRepository.findByCode(giftCardCode) // I/O: reads the gift card; null for an unknown code, which rejects the order; a failed read fails fast with the exception of the store",
+       "33:             ?: throw OrderRejectedException(OrderRejectedException.ErrorType.UNKNOWN_GIFT_CARD, giftCardCode)",
+       "34:     }",
+       "35: }"
+      ]
+     }
+    ],
+    "bytes": 1608
+   }
+  },
+  {
+   "id": "U15",
+   "abstractionId": "A16",
+   "displayName": "OrderService#placeOrder",
+   "name": "placeOrder",
+   "enclosing": "OrderService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderService.kt",
+   "lines": {
+    "from": 11,
+    "to": 21
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "11:     placeOrder(draft: OrderDraft): Order {",
+       "12:         val order = createOrder(draft)",
+       "13:         val giftCard = getGiftCard(draft.giftCardCode)",
+       "14: ",
+       "15:         val payment = orderPaymentService.payOrder(OrderCharge(order.id, order.calculateTotal(), draft.cardToken, giftCard))",
+       "16:         orderRepository.save(order) // I/O: stores the order; fails fast with the exception of the store, which the framework answers",
+       "17:         invoiceIssuer.issueInvoice(order, payment)",
+       "18:         shipmentScheduler.scheduleShipment(order.id, draft.shippingAddress)",
+       "19: ",
+       "20:         return order",
+       "21:     }"
+      ]
+     }
+    ],
+    "bytes": 595
+   }
+  },
+  {
+   "id": "U16",
+   "abstractionId": "A17",
+   "displayName": "OrderService#getGiftCard",
+   "name": "getGiftCard",
+   "enclosing": "OrderService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderService.kt",
+   "lines": {
+    "from": 29,
+    "to": 34
+   },
+   "isTest": false,
+   "boundaryRank": "UNKNOWN",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_CALLERS_IN_FILE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "29:     private getGiftCard(giftCardCode: String?): GiftCard? {",
+       "30:         if (giftCardCode == null) return null",
+       "31: ",
+       "32:         return giftCardRepository.findByCode(giftCardCode) // I/O: reads the gift card; null for an unknown code, which rejects the order; a failed read fails fast with the exception of the store",
+       "33:             ?: throw OrderRejectedException(OrderRejectedException.ErrorType.UNKNOWN_GIFT_CARD, giftCardCode)",
+       "34:     }"
+      ]
+     }
+    ],
+    "bytes": 442
+   }
+  },
+  {
+   "id": "U17",
+   "abstractionId": "A18",
+   "displayName": "OrderDraft",
+   "name": "OrderDraft",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderDraft.kt",
+   "lines": {
+    "from": 1,
+    "to": 8
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class OrderDraft {",
+       "2:     customerId: String",
+       "3:     items: List<Item>",
+       "4:     couponCode: String?",
+       "5:     giftCardCode: String?",
+       "6:     cardToken: String",
+       "7:     shippingAddress: ShippingAddress",
+       "8: }"
+      ]
+     }
+    ],
+    "bytes": 203
+   }
+  },
+  {
+   "id": "U18",
+   "abstractionId": "A19",
+   "displayName": "OrderDraft.Item",
+   "name": "OrderDraft.Item",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderDraft.kt",
+   "lines": {
+    "from": 10,
+    "to": 13
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "10: data class OrderDraft.Item {",
+       "11:     productId: String",
+       "12:     quantity: Int",
+       "13: }"
+      ]
+     }
+    ],
+    "bytes": 86
+   }
+  },
+  {
+   "id": "U19",
+   "abstractionId": "A20",
+   "displayName": "PlaceOrderRequest",
+   "name": "PlaceOrderRequest",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "lines": {
+    "from": 1,
+    "to": 12
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class PlaceOrderRequest {",
+       "2:     customerId: String",
+       "3:     items: List<Item>",
+       "4:     couponCode: String?",
+       "5:     giftCardCode: String?",
+       "6:     cardToken: String",
+       "7:     shippingAddress: Address",
+       "8: ",
+       "9:     createOrderDraft(): OrderDraft {",
+       "10:         return OrderDraft(customerId, items.map(Item::createDraftItem), couponCode, giftCardCode, cardToken, shippingAddress.createShippingAddress())",
+       "11:     }",
+       "12: }"
+      ]
+     }
+    ],
+    "bytes": 411
+   }
+  },
+  {
+   "id": "U20",
+   "abstractionId": "A21",
+   "displayName": "PlaceOrderRequest#createOrderDraft",
+   "name": "createOrderDraft",
+   "enclosing": "PlaceOrderRequest",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "lines": {
+    "from": 9,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "9:     createOrderDraft(): OrderDraft {",
+       "10:         return OrderDraft(customerId, items.map(Item::createDraftItem), couponCode, giftCardCode, cardToken, shippingAddress.createShippingAddress())",
+       "11:     }"
+      ]
+     }
+    ],
+    "bytes": 203
+   }
+  },
+  {
+   "id": "U21",
+   "abstractionId": "A22",
+   "displayName": "PlaceOrderRequest.Item",
+   "name": "PlaceOrderRequest.Item",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "lines": {
+    "from": 14,
+    "to": 19
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "14: data class PlaceOrderRequest.Item {",
+       "15:     productId: String",
+       "16:     quantity: Int",
+       "17: ",
+       "18:     createDraftItem(): OrderDraft.Item",
+       "19: }"
+      ]
+     }
+    ],
+    "bytes": 141
+   }
+  },
+  {
+   "id": "U22",
+   "abstractionId": "A23",
+   "displayName": "PlaceOrderRequest.Address",
+   "name": "PlaceOrderRequest.Address",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/PlaceOrderRequest.kt",
+   "lines": {
+    "from": 21,
+    "to": 29
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "21: data class PlaceOrderRequest.Address {",
+       "22:     recipientName: String",
+       "23:     street: String",
+       "24:     city: String",
+       "25:     postalCode: String",
+       "26:     countryCode: String",
+       "27: ",
+       "28:     createShippingAddress(): ShippingAddress",
+       "29: }"
+      ]
+     }
+    ],
+    "bytes": 231
+   }
+  },
+  {
+   "id": "U23",
+   "abstractionId": "A24",
+   "displayName": "OrderRejectedException",
+   "name": "OrderRejectedException",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderRejectedException.kt",
+   "lines": {
+    "from": 1,
+    "to": 4
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class OrderRejectedException extends RuntimeException {",
+       "2:     errorType: ErrorType",
+       "3:     rejectedValue: String",
+       "4: }"
+      ]
+     }
+    ],
+    "bytes": 120
+   }
+  },
+  {
+   "id": "U24",
+   "abstractionId": "A25",
+   "displayName": "OrderRejectedException.ErrorType",
+   "name": "OrderRejectedException.ErrorType",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/OrderRejectedException.kt",
+   "lines": {
+    "from": 6,
+    "to": 11
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "6: enum OrderRejectedException.ErrorType {",
+       "7:     UNKNOWN_PRODUCT",
+       "8:     UNKNOWN_COUPON",
+       "9:     EXPIRED_COUPON",
+       "10:     UNKNOWN_GIFT_CARD",
+       "11: }"
+      ]
+     }
+    ],
+    "bytes": 141
+   }
+  },
+  {
+   "id": "U25",
+   "abstractionId": "A26",
+   "displayName": "PlaceOrderResponse",
+   "name": "PlaceOrderResponse",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/order/PlaceOrderResponse.kt",
+   "lines": {
+    "from": 1,
+    "to": 4
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class PlaceOrderResponse {",
+       "2:     orderId: String",
+       "3:     totalInCents: Long",
+       "4: }"
+      ]
+     }
+    ],
+    "bytes": 88
+   }
+  },
+  {
+   "id": "U26",
+   "abstractionId": "A28",
+   "displayName": "Invoice",
+   "name": "Invoice",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "lines": {
+    "from": 1,
+    "to": 9
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: data class Invoice {",
+       "2:     orderId: String",
+       "3:     customerId: String",
+       "4:     lines: List<InvoiceLine>",
+       "5:     discount: Money",
+       "6:     total: Money",
+       "7:     payment: OrderPayment",
+       "8:     issuedAt: Instant",
+       "9: }"
+      ]
+     }
+    ],
+    "bytes": 206
+   }
+  },
+  {
+   "id": "U27",
+   "abstractionId": "A29",
+   "displayName": "InvoiceLine",
+   "name": "InvoiceLine",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/invoice/Invoice.kt",
+   "lines": {
+    "from": 11,
+    "to": 16
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "11: data class InvoiceLine {",
+       "12:     description: String",
+       "13:     quantity: Int",
+       "14:     unitPrice: Money",
+       "15:     lineTotal: Money",
+       "16: }"
+      ]
+     }
+    ],
+    "bytes": 134
+   }
+  },
+  {
+   "id": "U28",
+   "abstractionId": "A30",
+   "displayName": "InvoiceIssuer",
+   "name": "InvoiceIssuer",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/kotlin/com/example/shop/invoice/InvoiceIssuer.kt",
+   "lines": {
+    "from": 1,
+    "to": 21
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "1: class InvoiceIssuer {",
+       "2:     invoiceRepository: InvoiceRepository",
+       "3:     clock: Clock",
+       "4: ",
+       "5:     issueInvoice(order: Order, payment: OrderPayment): Invoice {",
+       "6:         val lines = order.lines.map(::createInvoiceLine)",
+       "7:         val invoice = Invoice(",
+       "8:             orderId = order.id,",
+       "9:             customerId = order.customerId,",
+       "10:             lines = lines,",
+       "11:             discount = order.calculateDiscount(),",
+       "12:             total = order.calculateTotal(),",
+       "13:             payment = payment,",
+       "14:             issuedAt = Instant.now(clock),",
+       "15:         )",
+       "16: ",
+       "17:         return invoiceRepository.save(invoice) // I/O: stores the invoice; fails fast with the exception of the store, which the framework answers",
+       "18:     }",
+       "19: ",
+       "20:     private createInvoiceLine(orderLine: OrderLine): InvoiceLine",
+       "21: }"
+      ]
+     }
+    ],
+    "bytes": 810
+   }
+  },
+  {
+   "id": "U29",
+   "abstractionId": "A31",
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "name": "issueInvoice",
+   "enclosing": "InvoiceIssuer",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/kotlin/com/example/shop/invoice/InvoiceIssuer.kt",
+   "lines": {
+    "from": 5,
+    "to": 18
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-method",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "5:     issueInvoice(order: Order, payment: OrderPayment): Invoice {",
+       "6:         val lines = order.lines.map(::createInvoiceLine)",
+       "7:         val invoice = Invoice(",
+       "8:             orderId = order.id,",
+       "9:             customerId = order.customerId,",
+       "10:             lines = lines,",
+       "11:             discount = order.calculateDiscount(),",
+       "12:             total = order.calculateTotal(),",
+       "13:             payment = payment,",
+       "14:             issuedAt = Instant.now(clock),",
+       "15:         )",
+       "16: ",
+       "17:         return invoiceRepository.save(invoice) // I/O: stores the invoice; fails fast with the exception of the store, which the framework answers",
+       "18:     }"
+      ]
+     }
+    ],
+    "bytes": 637
+   }
+  }
+ ],
+ "screenBatches": [],
+ "gate": {
+  "D3": [
+   "namesMechanism"
+  ],
+  "CP1": [
+   "encodesCaseAsPrimitiveOrFallback"
+  ],
+  "CP3": [
+   "changesStateBeyondTheCall"
+  ],
+  "CP4": [
+   "signalsFailureAsValueOrError"
+  ],
+  "CP7": [
+   "recoversFromFailureInPlace"
+  ],
+  "P2": [
+   "repeatsWork",
+   "callsOutsideProcess"
+  ],
+  "P3": [
+   "callsOutsideProcess"
+  ],
+  "P4": [
+   "createsReusableResource"
+  ]
+ },
+ "checkNames": {
+  "S1": "Incomplete Mental Model",
+  "S2": "Prediction Failure",
+  "S4": "Compression Failure",
+  "S5": "Unnamed Part Failure",
+  "S6": "Open Construct Overload",
+  "D1": "Over-Extraction",
+  "D2": "Scoped Parameters",
+  "D3": "Leaked Details",
+  "D4": "Missing Boundary",
+  "CP1": "Exclude Illegal States",
+  "CP3": "Protect the State",
+  "CP4": "Remove Edge Cases",
+  "CP5": "Remove Hidden Dependencies",
+  "CP6": "Validate at the Boundary",
+  "CP7": "Fail Fast",
+  "CD2": "Test Behavior",
+  "CD4": "Integration Test Needed",
+  "CD5": "Unit Test Needed",
+  "CD6": "Unit Test to Remove",
+  "CD7": "Partial Path Test",
+  "P1": "Looped I/O",
+  "P2": "Repeated Retrieval",
+  "P3": "Excess Retrieval",
+  "P4": "Resource Recreation"
+ },
+ "ioRuleScreenCall": null,
+ "ioCachedRules": null,
+ "ioGroups": [],
+ "ioPaths": [],
+ "ioRuleKey": "",
+ "ioEnds": [],
+ "entryBoundaries": {
+  "boundaries": 0,
+  "applications": 0,
+  "judged": 0,
+  "noCaller": 0,
+  "notJudged": 0
+ },
+ "boundaryPaths": {
+  "paths": 0,
+  "inner": 0,
+  "entry": 0,
+  "judged": 0,
+  "notJudged": 0
+ },
+ "waves": [
+  {
+   "number": 1,
+   "agentCalls": 29,
+   "screenBatches": [],
+   "ioRules": false,
+   "codeUnderReview": [
+    [
+     1,
+     29
+    ]
+   ]
+  }
+ ]
+}

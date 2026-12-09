@@ -1,0 +1,11 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+--- a/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
++++ b/lending/src/main/java/com/fable/lending/domain/LoanLedger.java
+@@ -30,0 +31,7 @@ public class LoanLedger {
++    private Money accruedFees(Borrower borrower) {
++        Money fees = Money.zero();
++        for (Loan loan : openLoans(borrower)) {
++            fees = fees.plus(loan.lateFee());
++        }
++        return fees;
++    }

@@ -1,0 +1,1921 @@
+{
+ "codeUnderReview": [
+  {
+   "displayName": "ShopExceptionHandler#handleUnknownGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExceptionHandler#handleUnknownGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP5"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExceptionHandler#handleUnknownGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExceptionHandler#handleUnknownGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "problem in ShopExceptionHandler#handleUnknownGiftCard",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "giftCard in GiftCardService#charge",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "amount in GiftCardService#charge",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#refund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#refund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#refund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#refund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "giftCard in GiftCardService#refund",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#code, balance",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#calculatePayableAmount",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#calculatePayableAmount",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#calculatePayableAmount",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#withdraw",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#withdraw",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#withdraw",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#deposit",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#deposit",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#deposit",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardPayment#giftCardCode, amount",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "UnknownGiftCardException#giftCardCode",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#findByCode",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#findByCode",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#findByCode",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#save",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#save",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardRepository#save",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#payments",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCard#amount",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "Card#paymentId, amount",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoicePayment#amount",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#init",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#init",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP5"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#init",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "paidAmount in Invoice#init",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#require",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#require",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "Invoice#require",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#createInvoicePayments",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#createInvoicePayments",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#createInvoicePayments",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#createInvoicePayments",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "cardPayment in InvoiceIssuer#createInvoicePayments",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "giftCardPayment in InvoiceIssuer#createInvoicePayments",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderDraft#lines",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "productIds in OrderService#createOrderLines",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "product in OrderService#createOrderLines",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "payment in OrderService#placeOrder",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "lines in OrderService#createOrder",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createOrderDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createOrderDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createOrderDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createOrderDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createLineDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createLineDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createLineDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createLineDraft",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createShippingAddress",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createShippingAddress",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createShippingAddress",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#createShippingAddress",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderController#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "order in PlaceOrderController#placeOrder",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderRequest#items",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#pay",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#pay",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP5"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#pay",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "giftCardPayment in OrderPaymentService#pay",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "cardAmount in OrderPaymentService#pay",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "cardPayment in OrderPaymentService#pay",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#chargeCardOrRefundGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#chargeCardOrRefundGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#chargeCardOrRefundGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#chargeCardOrRefundGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#refundGiftCardOrRecordLoss",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#refundGiftCardOrRecordLoss",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#refundGiftCardOrRecordLoss",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#refundGiftCardOrRecordLoss",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#recordLostRefund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#recordLostRefund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP1"
+    },
+    {
+     "id": "CP3"
+    },
+    {
+     "id": "CP4"
+    },
+    {
+     "id": "CP7"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#recordLostRefund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P2"
+    },
+    {
+     "id": "P3"
+    },
+    {
+     "id": "P4"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#recordLostRefund",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S1"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPayment#cardPayment",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "PaymentInstruments#cardToken, giftCardCode",
+   "scale": "VARIABLE",
+   "checks": [
+    {
+     "id": "S2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldChargeTheDiscountedTotalToTheCardWhenNoGiftCardIsGiven",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldChargeOnlyTheRestToTheCardWhenTheGiftCardBalanceIsBelowTheTotal",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldLowerTheGiftCardBalanceByThePaidAmountWhenAGiftCardIsGiven",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldChargeZeroToTheCardWhenTheGiftCardBalanceCoversTheTotal",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldListTheGiftCardAndTheCardPaymentOnTheInvoiceWhenAGiftCardPaysPart",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldGiveTheGiftCardAmountBackAndPlaceNoOrderWhenTheCardIsDeclined",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldAnswerServiceUnavailableAndGiveTheGiftCardAmountBackWhenThePaymentProviderFails",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldAnswerTheCardFailureWhenTheGiftCardRefundFails",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldRejectTheOrderWhenTheGiftCardCodeIsUnknown",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldRejectTheOrderWhenTheCouponIsExpired",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldRejectTheOrderWhenTheCouponIsUnknown",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldRejectTheOrderWhenAProductIsUnknown",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#shouldRejectTheRequestWhenTheGiftCardCodeIsLongerThan32Characters",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S4"
+    },
+    {
+     "id": "S5"
+    },
+    {
+     "id": "CD2"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#acceptCardCharges",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "PlaceOrderControllerTest#failCardCharges",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createProductRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createCouponRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createGiftCardRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createOrderRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createInvoiceRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createShipmentRepository",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "ShopExitSubstitutesConfiguration#createPaymentClientSubstitute",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InMemoryGiftCardRepositoryWithOutage#findByCode",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InMemoryGiftCardRepositoryWithOutage#save",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InMemoryGiftCardRepositoryWithOutage#startOutage",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "InMemoryGiftCardRepositoryWithOutage#checkStoreIsUp",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "S2"
+    },
+    {
+     "id": "S5"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "P1"
+    },
+    {
+     "id": "P2"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "D1"
+    }
+   ]
+  },
+  {
+   "displayName": "GiftCardService#charge",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#issueInvoice",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "InvoiceIssuer#createInvoicePayments",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#placeOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrder",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderService#createOrderLines",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#pay",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#chargeCardOrRefundGiftCard",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  },
+  {
+   "displayName": "OrderPaymentService#refundGiftCardOrRecordLoss",
+   "scale": "METHOD",
+   "checks": [
+    {
+     "id": "CP6"
+    }
+   ]
+  }
+ ]
+}

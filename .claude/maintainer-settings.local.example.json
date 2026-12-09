@@ -1,0 +1,31 @@
+{
+  "$schema": "./maintainer-settings.schema.json#/$defs/localSettings",
+  "book": {
+    "root": "~/path/to/laminar-software-design"
+  },
+  "projectsRoot": "~/path/to/projects",
+  "gateFolder": "~/path/to/gate-folder",
+  "measurementSetFolder": "~/path/to/measurement-set",
+  "deciderRecordsFolder": "~/path/to/decider-records",
+  "excluded": {
+    "folder": "~/path/to/excluded-folder",
+    "namesThatAreNotExcludedFiles": [],
+    "bannedStrings": []
+  },
+  "forbiddenReferences": [
+    "name-of-a-private-folder",
+    "name-of-a-private-tool"
+  ],
+  "spending": {
+    "abTestOrReplayDollarsWithoutAsking": 5,
+    "codeStyleEvalsWithoutAsking": false,
+    "fullSuiteNeedsGo": true,
+    "fullReviewRunNeedsGo": true,
+    "runsAtOnceNeedGo": true
+  },
+  "evalCasesAtOnce": 5,
+  "leftOut": {
+    "clientWords": [],
+    "bannedStrings": []
+  }
+}

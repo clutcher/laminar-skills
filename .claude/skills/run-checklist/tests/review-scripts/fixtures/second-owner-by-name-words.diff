@@ -1,0 +1,15 @@
+diff --git a/lending/src/main/java/com/fable/lending/domain/RebateResolver.java b/lending/src/main/java/com/fable/lending/domain/RebateResolver.java
+--- a/lending/src/main/java/com/fable/lending/domain/RebateResolver.java
++++ b/lending/src/main/java/com/fable/lending/domain/RebateResolver.java
+@@ -40,0 +41,4 @@ public class RebateResolver {
++    private List<Notice> suppressRebateWhenTariffFailed(List<Notice> notices) {
++        boolean tariffFailed = notices.stream().anyMatch(TariffPricingFailed.class::isInstance);
++        return tariffFailed ? withoutRebate(notices) : notices;
++    }
+diff --git a/lending/src/main/java/com/fable/lending/domain/PricingOutcome.java b/lending/src/main/java/com/fable/lending/domain/PricingOutcome.java
+--- a/lending/src/main/java/com/fable/lending/domain/PricingOutcome.java
++++ b/lending/src/main/java/com/fable/lending/domain/PricingOutcome.java
+@@ -18,0 +19,3 @@ public record PricingOutcome(List<Breach> breaches) {
++    public boolean hasAnyPricingFailure() {
++        return breachesAbout(Subject.TARIFF).size() > 0;
++    }
