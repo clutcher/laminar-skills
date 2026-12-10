@@ -1,0 +1,154 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop warehouse and customers
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/customer/Customer.java b/src/main/java/com/example/shop/customer/Customer.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/customer/Customer.java
+@@ -0,0 +1,20 @@
++package com.example.shop.customer;
++
++public class Customer {
++
++    private final String id;
++    private final String email;
++
++    public Customer(String id, String email) {
++        this.id = id;
++        this.email = email;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String email() {
++        return email;
++    }
++}
+diff --git a/src/main/java/com/example/shop/customer/CustomerRepository.java b/src/main/java/com/example/shop/customer/CustomerRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/customer/CustomerRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.customer;
++
++import java.util.Optional;
++
++public interface CustomerRepository {
++
++    Optional<Customer> findById(String id);
++
++    void save(Customer customer);
++}
+diff --git a/src/main/java/com/example/shop/customer/OrderPlacement.java b/src/main/java/com/example/shop/customer/OrderPlacement.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/customer/OrderPlacement.java
+@@ -0,0 +1,15 @@
++package com.example.shop.customer;
++
++public class OrderPlacement {
++
++    private final CustomerRepository customerRepository;
++
++    public OrderPlacement(CustomerRepository customerRepository) {
++        this.customerRepository = customerRepository;
++    }
++
++    public void checkCustomerMayOrder(String customerId) {
++        customerRepository.findById(customerId)
++                .orElseThrow(() -> new IllegalArgumentException("No customer " + customerId));
++    }
++}
+diff --git a/src/main/java/com/example/shop/parcel/Parcel.java b/src/main/java/com/example/shop/parcel/Parcel.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/parcel/Parcel.java
+@@ -0,0 +1,33 @@
++package com.example.shop.parcel;
++
++public class Parcel {
++
++    private final String id;
++    private final String orderId;
++    private ParcelStatus status;
++
++    public Parcel(String id, String orderId, ParcelStatus status) {
++        this.id = id;
++        this.orderId = orderId;
++        this.status = status;
++    }
++
++    public void ship() {
++        if (status != ParcelStatus.PICKED) {
++            throw new IllegalStateException("Parcel " + id + " cannot be shipped in status " + status);
++        }
++        status = ParcelStatus.SHIPPED;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String orderId() {
++        return orderId;
++    }
++
++    public ParcelStatus status() {
++        return status;
++    }
++}
+diff --git a/src/main/java/com/example/shop/parcel/ParcelRepository.java b/src/main/java/com/example/shop/parcel/ParcelRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/parcel/ParcelRepository.java
+@@ -0,0 +1,13 @@
++package com.example.shop.parcel;
++
++import java.util.List;
++import java.util.Optional;
++
++public interface ParcelRepository {
++
++    Optional<Parcel> findById(String id);
++
++    List<Parcel> findByStatus(ParcelStatus status);
++
++    void save(Parcel parcel);
++}
+diff --git a/src/main/java/com/example/shop/parcel/ParcelStatus.java b/src/main/java/com/example/shop/parcel/ParcelStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/parcel/ParcelStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.parcel;
++
++public enum ParcelStatus { PICKED, SHIPPED }
+diff --git a/src/main/java/com/example/shop/parcel/ShippingDesk.java b/src/main/java/com/example/shop/parcel/ShippingDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/parcel/ShippingDesk.java
+@@ -0,0 +1,17 @@
++package com.example.shop.parcel;
++
++public class ShippingDesk {
++
++    private final ParcelRepository parcelRepository;
++
++    public ShippingDesk(ParcelRepository parcelRepository) {
++        this.parcelRepository = parcelRepository;
++    }
++
++    public void shipParcel(String parcelId) {
++        Parcel parcel = parcelRepository.findById(parcelId)
++                .orElseThrow(() -> new IllegalArgumentException("No parcel " + parcelId));
++        parcel.ship();
++        parcelRepository.save(parcel);
++    }
++}

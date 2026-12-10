@@ -1,0 +1,27 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+--- a/shop/src/main/java/com/example/shop/catalog/Product.java
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -6,11 +6,13 @@
+     private final String sku;
+     private final String name;
+     private final Set<SpecialCondition> specialConditions;
++    private final boolean hazardous;
+ 
+-    public Product(String sku, String name, Set<SpecialCondition> specialConditions) {
++    public Product(String sku, String name, Set<SpecialCondition> specialConditions, boolean hazardous) {
+         this.sku = sku;
+         this.name = name;
+         this.specialConditions = Set.copyOf(specialConditions);
++        this.hazardous = hazardous;
+     }
+ 
+     public String sku() {
+@@ -24,4 +26,8 @@
+     public boolean hasCondition(SpecialCondition condition) {
+         return specialConditions.contains(condition);
+     }
++
++    public boolean isHazardous() {
++        return hazardous;
++    }
+ }

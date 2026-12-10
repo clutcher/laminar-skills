@@ -1,0 +1,72 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -3,9 +3,11 @@
+ public class Order {
+     private final String id;
+     private String trackingNumber;
++    private DispatchPhase dispatchPhase;
+ 
+     public Order(String id) {
+         this.id = id;
++        this.dispatchPhase = DispatchPhase.WAITING_FOR_SCAN;
+     }
+ 
+     public String id() {
+@@ -18,5 +20,12 @@
+ 
+     public void dispatch(String trackingNumber) {
+         this.trackingNumber = trackingNumber;
++        if (trackingNumber != null) {
++            this.dispatchPhase = DispatchPhase.SCANNED_OUT;
++        }
++    }
++
++    public boolean isDispatched() {
++        return dispatchPhase == DispatchPhase.SCANNED_OUT;
+     }
+ }
+diff --git a/shop/src/main/java/com/example/shop/order/DispatchPhase.java b/shop/src/main/java/com/example/shop/order/DispatchPhase.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/DispatchPhase.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum DispatchPhase { WAITING_FOR_SCAN, SCANNED_OUT }
+diff --git a/shop/src/main/java/com/example/shop/delivery/ShippingEmails.java b/shop/src/main/java/com/example/shop/delivery/ShippingEmails.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/ShippingEmails.java
+@@ -0,0 +1,13 @@
++package com.example.shop.delivery;
++
++import com.example.shop.order.Order;
++
++public class ShippingEmails {
++
++    public String chooseSubject(Order order) {
++        if (order.isDispatched()) {
++            return "Your order " + order.id() + " is on its way";
++        }
++        return "Your order " + order.id() + " is being packed";
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java b/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java
+@@ -0,0 +1,13 @@
++package com.example.shop.delivery;
++
++import com.example.shop.order.Order;
++
++public class DeliveryNoteService {
++
++    public String writeDispatchNote(Order order) {
++        if (order.trackingNumber() != null) {
++            return "Order " + order.id() + " is on its way, tracking number " + order.trackingNumber();
++        }
++        return "Order " + order.id() + " is being prepared";
++    }
++}

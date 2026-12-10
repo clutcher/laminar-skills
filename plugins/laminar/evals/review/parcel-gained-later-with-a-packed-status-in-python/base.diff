@@ -1,0 +1,38 @@
+diff --git a/shop/orders/parcel.py b/shop/orders/parcel.py
+new file mode 100644
+--- /dev/null
++++ b/shop/orders/parcel.py
+@@ -0,0 +1,7 @@
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class Parcel:
++    parcel_number: str
++    weight_grams: int
+diff --git a/shop/orders/order.py b/shop/orders/order.py
+new file mode 100644
+--- /dev/null
++++ b/shop/orders/order.py
+@@ -0,0 +1,21 @@
++from dataclasses import dataclass
++from enum import Enum
++
++from shop.orders.parcel import Parcel
++
++
++class OrderStatus(Enum):
++    PLACED = "PLACED"
++    SHIPPED = "SHIPPED"
++
++
++@dataclass
++class Order:
++    order_id: str
++    status: OrderStatus
++    parcel: Parcel | None
++
++    def ship(self) -> None:
++        if self.parcel is None:
++            raise ValueError(f"Order {self.order_id} has no parcel to ship")
++        self.status = OrderStatus.SHIPPED

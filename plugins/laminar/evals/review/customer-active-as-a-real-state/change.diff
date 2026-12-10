@@ -1,0 +1,29 @@
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+--- a/shop/src/main/java/com/example/shop/customer/Customer.java
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -3,10 +3,12 @@
+ public class Customer {
+     private final String id;
+     private final String email;
++    private boolean active;
+ 
+     public Customer(String id, String email) {
+         this.id = id;
+         this.email = email;
++        this.active = true;
+     }
+ 
+     public String id() {
+@@ -16,4 +18,12 @@
+     public String email() {
+         return email;
+     }
++
++    public boolean isActive() {
++        return active;
++    }
++
++    public void deactivate() {
++        active = false;
++    }
+ }

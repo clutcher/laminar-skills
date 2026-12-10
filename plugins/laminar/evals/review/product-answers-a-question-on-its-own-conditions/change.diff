@@ -1,0 +1,52 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -0,0 +1,34 @@
++package com.example.shop.catalog;
++
++import java.util.Set;
++
++public class Product {
++
++    private final String id;
++    private final String name;
++    private final int weightGrams;
++    private final Set<SpecialCondition> specialConditions;
++
++    public Product(String id, String name, int weightGrams, Set<SpecialCondition> specialConditions) {
++        this.id = id;
++        this.name = name;
++        this.weightGrams = weightGrams;
++        this.specialConditions = Set.copyOf(specialConditions);
++    }
++
++    public boolean hasCondition(SpecialCondition condition) {
++        return specialConditions.contains(condition);
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String name() {
++        return name;
++    }
++
++    public int weightGrams() {
++        return weightGrams;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java b/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java
+@@ -0,0 +1,8 @@
++package com.example.shop.catalog;
++
++public enum SpecialCondition {
++    HAZARDOUS,
++    LOOSE_LITHIUM_BATTERY,
++    FRAGILE,
++    PERISHABLE
++}

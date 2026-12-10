@@ -1,0 +1,53 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,30 @@
++package com.example.shop.order;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Order {
++    private final String id;
++    private final List<PaymentTransaction> paymentTransactions = new ArrayList<>();
++
++    public Order(String id) {
++        this.id = id;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public void recordPayment(PaymentTransaction transaction) {
++        paymentTransactions.add(transaction);
++    }
++
++    public boolean isPaid() {
++        for (PaymentTransaction transaction : paymentTransactions) {
++            if (transaction.isSettled()) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/invoice/InvoiceDesk.java b/shop/src/main/java/com/example/shop/invoice/InvoiceDesk.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/invoice/InvoiceDesk.java
+@@ -0,0 +1,13 @@
++package com.example.shop.invoice;
++
++import com.example.shop.order.Order;
++
++public class InvoiceDesk {
++
++    public String describePaymentState(Order order) {
++        if (order.isPaid()) {
++            return "Order " + order.id() + " is paid";
++        }
++        return "Order " + order.id() + " waits for payment";
++    }
++}

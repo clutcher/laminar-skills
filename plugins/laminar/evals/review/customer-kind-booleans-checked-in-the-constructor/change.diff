@@ -1,0 +1,66 @@
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+--- a/shop/src/main/java/com/example/shop/customer/Customer.java
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -4,14 +4,17 @@
+     private final String id;
+     private final boolean retail;
+     private final boolean wholesale;
++    private final boolean staff;
+ 
+-    public Customer(String id, boolean retail, boolean wholesale) {
+-        if (retail == wholesale) {
+-            throw new IllegalArgumentException("Customer " + id + " must be either retail or wholesale");
++    public Customer(String id, boolean retail, boolean wholesale, boolean staff) {
++        int kindCount = (retail ? 1 : 0) + (wholesale ? 1 : 0) + (staff ? 1 : 0);
++        if (kindCount != 1) {
++            throw new IllegalArgumentException("Customer " + id + " must be exactly 1 of retail, wholesale or staff");
+         }
+         this.id = id;
+         this.retail = retail;
+         this.wholesale = wholesale;
++        this.staff = staff;
+     }
+ 
+     public String id() {
+@@ -25,4 +28,8 @@
+     public boolean isWholesale() {
+         return wholesale;
+     }
++
++    public boolean isStaff() {
++        return staff;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java b/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java
+--- a/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java
+@@ -8,7 +8,7 @@
+     private static final BigDecimal STANDARD_DELIVERY_FEE = new BigDecimal("4.90");
+ 
+     public BigDecimal calculateFee(Customer customer) {
+-        boolean tradeCustomer = customer.isWholesale();
++        boolean tradeCustomer = customer.isWholesale() || customer.isStaff();
+         if (tradeCustomer) {
+             return TRADE_DELIVERY_FEE;
+         }
+diff --git a/shop/src/main/java/com/example/shop/invoice/InvoiceTermsPolicy.java b/shop/src/main/java/com/example/shop/invoice/InvoiceTermsPolicy.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/invoice/InvoiceTermsPolicy.java
+@@ -0,0 +1,16 @@
++package com.example.shop.invoice;
++
++import com.example.shop.customer.Customer;
++
++public class InvoiceTermsPolicy {
++    private static final int TRADE_PAYMENT_TERM_DAYS = 30;
++    private static final int STANDARD_PAYMENT_TERM_DAYS = 0;
++
++    public int choosePaymentTermDays(Customer customer) {
++        boolean tradeCustomer = customer.isWholesale() || customer.isStaff();
++        if (tradeCustomer) {
++            return TRADE_PAYMENT_TERM_DAYS;
++        }
++        return STANDARD_PAYMENT_TERM_DAYS;
++    }
++}

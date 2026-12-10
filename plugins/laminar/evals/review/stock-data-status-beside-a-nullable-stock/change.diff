@@ -1,0 +1,102 @@
+diff --git a/shop/src/main/java/com/example/shop/savedlist/SavedListItem.java b/shop/src/main/java/com/example/shop/savedlist/SavedListItem.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/SavedListItem.java
+@@ -0,0 +1,4 @@
++package com.example.shop.savedlist;
++
++public record SavedListItem(String productId, Stock stock, StockDataStatus stockDataStatus) {
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/SavedListMailer.java b/shop/src/main/java/com/example/shop/savedlist/SavedListMailer.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/SavedListMailer.java
+@@ -0,0 +1,17 @@
++package com.example.shop.savedlist;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class SavedListMailer {
++
++    public List<String> listItemsToMention(List<SavedListItem> items) {
++        List<String> productIds = new ArrayList<>();
++        for (SavedListItem item : items) {
++            if (item.stockDataStatus() == StockDataStatus.FOUND) {
++                productIds.add(item.productId());
++            }
++        }
++        return productIds;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/SavedListPage.java b/shop/src/main/java/com/example/shop/savedlist/SavedListPage.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/SavedListPage.java
+@@ -0,0 +1,11 @@
++package com.example.shop.savedlist;
++
++public class SavedListPage {
++
++    public String renderItem(SavedListItem item) {
++        if (item.stock() != null) {
++            return item.productId() + ": " + item.stock().quantity() + " in stock";
++        }
++        return item.productId() + ": stock not known";
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/SavedListService.java b/shop/src/main/java/com/example/shop/savedlist/SavedListService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/SavedListService.java
+@@ -0,0 +1,22 @@
++package com.example.shop.savedlist;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class SavedListService {
++    private final StockClient stockClient;
++
++    public SavedListService(StockClient stockClient) {
++        this.stockClient = stockClient;
++    }
++
++    public List<SavedListItem> createSavedListItems(List<String> productIds) {
++        List<SavedListItem> items = new ArrayList<>();
++        for (String productId : productIds) {
++            Stock stock = stockClient.findStock(productId);
++            StockDataStatus stockDataStatus = stock == null ? StockDataStatus.NOT_FOUND : StockDataStatus.FOUND;
++            items.add(new SavedListItem(productId, stock, stockDataStatus));
++        }
++        return items;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/Stock.java b/shop/src/main/java/com/example/shop/savedlist/Stock.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/Stock.java
+@@ -0,0 +1,4 @@
++package com.example.shop.savedlist;
++
++public record Stock(int quantity, String warehouseId) {
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/StockClient.java b/shop/src/main/java/com/example/shop/savedlist/StockClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/StockClient.java
+@@ -0,0 +1,6 @@
++package com.example.shop.savedlist;
++
++public interface StockClient {
++
++    Stock findStock(String productId);
++}
+diff --git a/shop/src/main/java/com/example/shop/savedlist/StockDataStatus.java b/shop/src/main/java/com/example/shop/savedlist/StockDataStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/savedlist/StockDataStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.savedlist;
++
++public enum StockDataStatus { FOUND, NOT_FOUND }

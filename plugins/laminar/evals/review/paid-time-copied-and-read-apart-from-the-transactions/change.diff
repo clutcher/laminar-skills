@@ -1,0 +1,56 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,11 +1,13 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+ public class Order {
+     private final String id;
+     private final List<PaymentTransaction> paymentTransactions = new ArrayList<>();
++    private Instant paidAt;
+ 
+     public Order(String id) {
+         this.id = id;
+@@ -15,8 +17,15 @@
+         return id;
+     }
+ 
++    public Instant paidAt() {
++        return paidAt;
++    }
++
+     public void recordPayment(PaymentTransaction transaction) {
+         paymentTransactions.add(transaction);
++        if (transaction.isSettled()) {
++            paidAt = transaction.settledAt();
++        }
+     }
+ 
+     public boolean isPaid() {
+diff --git a/shop/src/main/java/com/example/shop/packing/PackingQueue.java b/shop/src/main/java/com/example/shop/packing/PackingQueue.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/packing/PackingQueue.java
+@@ -0,0 +1,18 @@
++package com.example.shop.packing;
++
++import com.example.shop.order.Order;
++import java.util.ArrayList;
++import java.util.List;
++
++public class PackingQueue {
++
++    public List<Order> selectOrdersToPack(List<Order> orders) {
++        List<Order> ordersToPack = new ArrayList<>();
++        for (Order order : orders) {
++            if (order.paidAt() != null) {
++                ordersToPack.add(order);
++            }
++        }
++        return ordersToPack;
++    }
++}

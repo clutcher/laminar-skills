@@ -1,0 +1,66 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden tool hire shop
++
++Java 21. Domain packages under `com.example.toolhire`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/toolhire/rental/Rental.java b/src/main/java/com/example/toolhire/rental/Rental.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/toolhire/rental/Rental.java
+@@ -0,0 +1,6 @@
++package com.example.toolhire.rental;
++
++import java.time.LocalDate;
++
++public record Rental(String id, String customerId, String toolId, LocalDate rentedOn, LocalDate dueOn) {
++}
+diff --git a/src/main/java/com/example/toolhire/rental/RentalCounterService.java b/src/main/java/com/example/toolhire/rental/RentalCounterService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/toolhire/rental/RentalCounterService.java
+@@ -0,0 +1,25 @@
++package com.example.toolhire.rental;
++
++import java.time.Clock;
++import java.time.LocalDate;
++import java.util.UUID;
++
++public class RentalCounterService {
++
++    private static final int RENTAL_PERIOD_DAYS = 7;
++
++    private final RentalRepository rentalRepository;
++    private final Clock clock;
++
++    public RentalCounterService(RentalRepository rentalRepository, Clock clock) {
++        this.rentalRepository = rentalRepository;
++        this.clock = clock;
++    }
++
++    public Rental rentTool(String customerId, String toolId) {
++        LocalDate today = LocalDate.now(clock);
++        Rental rental = new Rental(UUID.randomUUID().toString(), customerId, toolId, today, today.plusDays(RENTAL_PERIOD_DAYS));
++        rentalRepository.save(rental);
++        return rental;
++    }
++}
+diff --git a/src/main/java/com/example/toolhire/rental/RentalRepository.java b/src/main/java/com/example/toolhire/rental/RentalRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/toolhire/rental/RentalRepository.java
+@@ -0,0 +1,12 @@
++package com.example.toolhire.rental;
++
++import java.util.List;
++
++public interface RentalRepository {
++
++    Rental getRental(String rentalId);
++
++    List<Rental> findRentalsOfCustomer(String customerId);
++
++    void save(Rental rental);
++}

@@ -1,0 +1,43 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Toy shop shipping
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/shop/src/main/java/com/example/shop/shipping/Carrier.java b/shop/src/main/java/com/example/shop/shipping/Carrier.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Carrier.java
+@@ -0,0 +1,4 @@
++package com.example.shop.shipping;
++
++public record Carrier(String code, String name, String trackingUrl) {
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/CarrierRepository.java b/shop/src/main/java/com/example/shop/shipping/CarrierRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/CarrierRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++import org.jspecify.annotations.Nullable;
++
++public interface CarrierRepository {
++
++    @Nullable Carrier findByCode(String code);
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/LockerRepository.java b/shop/src/main/java/com/example/shop/shipping/LockerRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/LockerRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++import java.util.Set;
++
++public interface LockerRepository {
++
++    Set<String> findAllCodes();
++}

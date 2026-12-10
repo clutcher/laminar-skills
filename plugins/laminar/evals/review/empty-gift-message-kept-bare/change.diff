@@ -1,0 +1,45 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -3,10 +3,12 @@
+ public class Order {
+     private final String id;
+     private final String customerName;
++    private final String giftMessage;
+ 
+-    public Order(String id, String customerName) {
++    public Order(String id, String customerName, String giftMessage) {
+         this.id = id;
+         this.customerName = customerName;
++        this.giftMessage = giftMessage;
+     }
+ 
+     public String id() {
+@@ -16,4 +18,8 @@
+     public String customerName() {
+         return customerName;
+     }
++
++    public String giftMessage() {
++        return giftMessage;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/packing/PackingSlipPrinter.java b/shop/src/main/java/com/example/shop/packing/PackingSlipPrinter.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/packing/PackingSlipPrinter.java
+@@ -0,0 +1,14 @@
++package com.example.shop.packing;
++
++import com.example.shop.order.Order;
++
++public class PackingSlipPrinter {
++
++    public String printPackingSlip(Order order) {
++        String slip = "Order " + order.id() + " for " + order.customerName();
++        if (order.giftMessage().isEmpty()) {
++            return slip;
++        }
++        return slip + "\nGift message: " + order.giftMessage();
++    }
++}

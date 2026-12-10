@@ -1,0 +1,37 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/ProductReview.java b/shop/src/main/java/com/example/shop/catalog/ProductReview.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/ProductReview.java
+@@ -0,0 +1,10 @@
++package com.example.shop.catalog;
++
++public sealed interface ProductReview permits ReviewWithReply, ReviewWithoutReply {
++
++    String customerId();
++
++    int stars();
++
++    String text();
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/ReviewWithReply.java b/shop/src/main/java/com/example/shop/catalog/ReviewWithReply.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/ReviewWithReply.java
+@@ -0,0 +1,4 @@
++package com.example.shop.catalog;
++
++public record ReviewWithReply(String customerId, int stars, String text, String sellerReply) implements ProductReview {
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/ReviewWithoutReply.java b/shop/src/main/java/com/example/shop/catalog/ReviewWithoutReply.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/ReviewWithoutReply.java
+@@ -0,0 +1,8 @@
++package com.example.shop.catalog;
++
++public record ReviewWithoutReply(String customerId, int stars, String text) implements ProductReview {
++
++    public ReviewWithReply answer(String sellerReply) {
++        return new ReviewWithReply(customerId, stars, text, sellerReply);
++    }
++}

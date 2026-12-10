@@ -1,0 +1,70 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Bike parts shop payments
++
++Java 21. Domain packages under `com.example.shop`. The card gateway and the invoice desk are clients of other systems, which are not in this repository slice.
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++import com.example.shop.payment.PaymentMethod;
++
++import java.math.BigDecimal;
++
++public record Order(String id, String customerId, BigDecimal total, PaymentMethod paymentMethod) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/CardGateway.java b/shop/src/main/java/com/example/shop/payment/CardGateway.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/CardGateway.java
+@@ -0,0 +1,10 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++
++public interface CardGateway {
++
++    Receipt charge(Order order);
++
++    void refund(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/InvoiceDesk.java b/shop/src/main/java/com/example/shop/payment/InvoiceDesk.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/InvoiceDesk.java
+@@ -0,0 +1,10 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++
++public interface InvoiceDesk {
++
++    Receipt sendInvoice(Order order);
++
++    void cancelInvoice(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentMethod.java b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+@@ -0,0 +1,3 @@
++package com.example.shop.payment;
++
++public enum PaymentMethod { CARD, INVOICE }
+diff --git a/shop/src/main/java/com/example/shop/payment/Receipt.java b/shop/src/main/java/com/example/shop/payment/Receipt.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Receipt.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record Receipt(String orderId, BigDecimal amount, String reference) {
++}

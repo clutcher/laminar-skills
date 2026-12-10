@@ -1,0 +1,54 @@
+diff --git a/shop-api/src/main/resources/graphql/returns.graphqls b/shop-api/src/main/resources/graphql/returns.graphqls
+--- a/shop-api/src/main/resources/graphql/returns.graphqls
++++ b/shop-api/src/main/resources/graphql/returns.graphqls
+@@ -5,6 +5,7 @@
+ type ReturnInfo {
+     returnId: ID!
+     status: ReturnStatus!
++    canBeRefunded: Boolean!
+ }
+ 
+ enum ReturnStatus {
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java b/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java
+--- a/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java
++++ b/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java
+@@ -2,6 +2,7 @@
+ 
+ import org.springframework.graphql.data.method.annotation.Argument;
+ import org.springframework.graphql.data.method.annotation.QueryMapping;
++import org.springframework.graphql.data.method.annotation.SchemaMapping;
+ import org.springframework.stereotype.Controller;
+ 
+ @Controller
+@@ -16,4 +17,9 @@
+     public ProductReturn returnInfo(@Argument String returnId) {
+         return returnRepository.findById(returnId);
+     }
++
++    @SchemaMapping(typeName = "ReturnInfo", field = "canBeRefunded")
++    public boolean canBeRefunded(ProductReturn productReturn) {
++        return productReturn.status() == ReturnStatus.RECEIVED || productReturn.status() == ReturnStatus.INSPECTED;
++    }
+ }
+diff --git a/shop-api/src/main/java/com/example/shop/returns/RefundService.java b/shop-api/src/main/java/com/example/shop/returns/RefundService.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/RefundService.java
+@@ -0,0 +1,17 @@
++package com.example.shop.returns;
++
++public class RefundService {
++    private final ReturnRepository returnRepository;
++
++    public RefundService(ReturnRepository returnRepository) {
++        this.returnRepository = returnRepository;
++    }
++
++    public void refund(String returnId) {
++        ProductReturn productReturn = returnRepository.findById(returnId);
++        if (productReturn.status() != ReturnStatus.RECEIVED && productReturn.status() != ReturnStatus.INSPECTED) {
++            throw new IllegalStateException("Return " + returnId + " cannot be refunded");
++        }
++        returnRepository.save(new ProductReturn(productReturn.returnId(), productReturn.orderId(), ReturnStatus.REFUNDED));
++    }
++}

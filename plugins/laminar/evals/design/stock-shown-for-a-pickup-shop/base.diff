@@ -1,0 +1,98 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop stock
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/shop/Shop.java b/src/main/java/com/example/shop/shop/Shop.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shop/Shop.java
+@@ -0,0 +1,4 @@
++package com.example.shop.shop;
++
++public record Shop(String id, String name, String city) {
++}
+diff --git a/src/main/java/com/example/shop/shop/ShopRepository.java b/src/main/java/com/example/shop/shop/ShopRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shop/ShopRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.shop;
++
++import java.util.List;
++
++public interface ShopRepository {
++
++    Shop getShop(String shopId);
++
++    List<Shop> findAllShops();
++}
+diff --git a/src/main/java/com/example/shop/stock/NotEnoughStockException.java b/src/main/java/com/example/shop/stock/NotEnoughStockException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/stock/NotEnoughStockException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.stock;
++
++public class NotEnoughStockException extends RuntimeException {
++
++    public NotEnoughStockException(String productId, String shopId) {
++        super("Not enough stock of product " + productId + " in shop " + shopId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/stock/StockLevel.java b/src/main/java/com/example/shop/stock/StockLevel.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/stock/StockLevel.java
+@@ -0,0 +1,11 @@
++package com.example.shop.stock;
++
++public record StockLevel(String productId, String shopId, int quantity) {
++
++    public StockLevel removeQuantity(int removedQuantity) {
++        if (removedQuantity > quantity) {
++            throw new NotEnoughStockException(productId, shopId);
++        }
++        return new StockLevel(productId, shopId, quantity - removedQuantity);
++    }
++}
+diff --git a/src/main/java/com/example/shop/stock/StockRemovalService.java b/src/main/java/com/example/shop/stock/StockRemovalService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/stock/StockRemovalService.java
+@@ -0,0 +1,15 @@
++package com.example.shop.stock;
++
++public class StockRemovalService {
++
++    private final StockRepository stockRepository;
++
++    public StockRemovalService(StockRepository stockRepository) {
++        this.stockRepository = stockRepository;
++    }
++
++    public void removeSoldItems(String productId, String shopId, int soldQuantity) {
++        StockLevel stockLevel = stockRepository.getStockLevel(productId, shopId);
++        stockRepository.save(stockLevel.removeQuantity(soldQuantity));
++    }
++}
+diff --git a/src/main/java/com/example/shop/stock/StockRepository.java b/src/main/java/com/example/shop/stock/StockRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/stock/StockRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.stock;
++
++import java.util.List;
++
++public interface StockRepository {
++
++    StockLevel getStockLevel(String productId, String shopId);
++
++    List<StockLevel> findStockLevelsOfProduct(String productId);
++
++    void save(StockLevel stockLevel);
++}

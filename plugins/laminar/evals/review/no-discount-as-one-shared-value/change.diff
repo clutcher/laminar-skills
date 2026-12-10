@@ -1,0 +1,41 @@
+diff --git a/shop/src/main/java/com/example/shop/pricing/Discount.java b/shop/src/main/java/com/example/shop/pricing/Discount.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/pricing/Discount.java
+@@ -0,0 +1,11 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++
++public record Discount(BigDecimal rate) {
++    public static final Discount NONE = new Discount(BigDecimal.ZERO);
++
++    public BigDecimal applyTo(BigDecimal price) {
++        return price.subtract(price.multiply(rate));
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/pricing/DiscountPolicy.java b/shop/src/main/java/com/example/shop/pricing/DiscountPolicy.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/pricing/DiscountPolicy.java
+@@ -0,0 +1,20 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++import java.util.Map;
++
++public class DiscountPolicy {
++    private final Map<String, BigDecimal> ratesByVoucherCode;
++
++    public DiscountPolicy(Map<String, BigDecimal> ratesByVoucherCode) {
++        this.ratesByVoucherCode = Map.copyOf(ratesByVoucherCode);
++    }
++
++    public Discount chooseDiscount(String voucherCode) {
++        BigDecimal rate = ratesByVoucherCode.get(voucherCode);
++        if (rate == null) {
++            return Discount.NONE;
++        }
++        return new Discount(rate);
++    }
++}

@@ -1,0 +1,95 @@
+diff --git a/shop/src/main/java/com/example/shop/order/PaidOrder.java b/shop/src/main/java/com/example/shop/order/PaidOrder.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PaidOrder.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++
++public record PaidOrder(Order order, Instant paidAt) {
++}
+diff --git a/shop/src/main/java/com/example/shop/packing/PickListService.java b/shop/src/main/java/com/example/shop/packing/PickListService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/packing/PickListService.java
+@@ -0,0 +1,21 @@
++package com.example.shop.packing;
++
++import com.example.shop.order.PaidOrder;
++
++import java.util.ArrayList;
++import java.util.Comparator;
++import java.util.List;
++
++public class PickListService {
++
++    public List<String> createPickList(List<PaidOrder> paidOrders) {
++        List<PaidOrder> oldestFirst = new ArrayList<>(paidOrders);
++        oldestFirst.sort(Comparator.comparing(PaidOrder::paidAt));
++        List<String> pickList = new ArrayList<>();
++        for (PaidOrder paidOrder : oldestFirst) {
++            pickList.add(paidOrder.order().id());
++        }
++
++        return pickList;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/CheckoutService.java b/shop/src/main/java/com/example/shop/payment/CheckoutService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/CheckoutService.java
+@@ -0,0 +1,30 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++import com.example.shop.order.OrderRepository;
++import com.example.shop.order.OrderStatus;
++
++import java.math.BigDecimal;
++import java.time.Clock;
++import java.util.UUID;
++
++public class CheckoutService {
++
++    private final OrderRepository orderRepository;
++    private final PaymentRepository paymentRepository;
++    private final Clock clock;
++
++    public CheckoutService(OrderRepository orderRepository, PaymentRepository paymentRepository, Clock clock) {
++        this.orderRepository = orderRepository;
++        this.paymentRepository = paymentRepository;
++        this.clock = clock;
++    }
++
++    public Payment payOrder(String orderId, BigDecimal amount) {
++        Order order = orderRepository.getById(orderId);
++        Payment payment = new Payment(UUID.randomUUID().toString(), order.id(), clock.instant(), amount);
++        paymentRepository.save(payment);
++        orderRepository.save(new Order(order.id(), order.customerId(), order.lines(), OrderStatus.PAID));
++        return payment;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/Payment.java b/shop/src/main/java/com/example/shop/payment/Payment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Payment.java
+@@ -0,0 +1,7 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Payment(String id, String orderId, Instant paidAt, BigDecimal amount) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentRepository.java b/shop/src/main/java/com/example/shop/payment/PaymentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentRepository.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++public interface PaymentRepository {
++
++    void save(Payment payment);
++}

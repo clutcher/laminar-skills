@@ -1,0 +1,141 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Pet food shop orders
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,35 @@
++package com.example.shop.order;
++
++import org.jspecify.annotations.Nullable;
++
++import java.util.List;
++
++public class Order {
++
++    private final String id;
++    private final String customerId;
++    private final List<OrderLine> lines;
++    private OrderStatus status;
++    private @Nullable String trackingNumber;
++
++    public Order(String id, String customerId, List<OrderLine> lines, OrderStatus status, @Nullable String trackingNumber) {
++        this.id = id;
++        this.customerId = customerId;
++        this.lines = List.copyOf(lines);
++        this.status = status;
++        this.trackingNumber = trackingNumber;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++
++    public void dispatch(String trackingNumber) {
++        this.trackingNumber = trackingNumber;
++        this.status = OrderStatus.DISPATCHED;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderLine.java b/shop/src/main/java/com/example/shop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderLine(String sku, int quantity) {
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderStatus.java b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,9 @@
++package com.example.shop.order;
++
++public enum OrderStatus {
++    PLACED,
++    PAID,
++    DISPATCHED,
++    DELIVERED,
++    CANCELLED
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -0,0 +1,22 @@
++package com.example.shop.shipping;
++
++import org.jspecify.annotations.Nullable;
++
++import java.time.Instant;
++
++public class Parcel {
++
++    private final String id;
++    private final String orderId;
++    private @Nullable Instant dispatchedAt;
++
++    public Parcel(String id, String orderId, @Nullable Instant dispatchedAt) {
++        this.id = id;
++        this.orderId = orderId;
++        this.dispatchedAt = dispatchedAt;
++    }
++
++    public void dispatch(Instant at) {
++        this.dispatchedAt = at;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/Shipment.java b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -0,0 +1,25 @@
++package com.example.shop.shipping;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Shipment {
++
++    private final String id;
++    private final List<String> parcelIds;
++    private ShipmentStatus status;
++
++    public Shipment(String id, List<String> parcelIds, ShipmentStatus status) {
++        this.id = id;
++        this.parcelIds = new ArrayList<>(parcelIds);
++        this.status = status;
++    }
++
++    public void addParcel(String parcelId) {
++        parcelIds.add(parcelId);
++    }
++
++    public void handOver() {
++        this.status = ShipmentStatus.HANDED_OVER;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/ShipmentStatus.java b/shop/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++public enum ShipmentStatus {
++    OPEN,
++    HANDED_OVER,
++    DELIVERED,
++    RETURNED
++}

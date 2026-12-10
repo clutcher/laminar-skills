@@ -1,0 +1,59 @@
+diff --git a/shop/src/main/java/com/example/shop/stock/ProductStock.java b/shop/src/main/java/com/example/shop/stock/ProductStock.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/ProductStock.java
+@@ -0,0 +1,12 @@
++package com.example.shop.stock;
++
++public record ProductStock(String productId, StockDataStatus stockDataStatus, int quantity) {
++
++    public boolean isOutOfStock() {
++        return stockDataStatus == StockDataStatus.FOUND && quantity == 0;
++    }
++
++    public boolean needsShelfCount() {
++        return stockDataStatus == StockDataStatus.NOT_FOUND;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/stock/StockClient.java b/shop/src/main/java/com/example/shop/stock/StockClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/StockClient.java
+@@ -0,0 +1,6 @@
++package com.example.shop.stock;
++
++public interface StockClient {
++
++    Integer findQuantity(String productId);
++}
+diff --git a/shop/src/main/java/com/example/shop/stock/StockDataStatus.java b/shop/src/main/java/com/example/shop/stock/StockDataStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/StockDataStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.stock;
++
++public enum StockDataStatus { FOUND, NOT_FOUND }
+diff --git a/shop/src/main/java/com/example/shop/stock/StockService.java b/shop/src/main/java/com/example/shop/stock/StockService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/StockService.java
+@@ -0,0 +1,18 @@
++package com.example.shop.stock;
++
++public class StockService {
++    private final StockClient stockClient;
++
++    public StockService(StockClient stockClient) {
++        this.stockClient = stockClient;
++    }
++
++    public ProductStock findProductStock(String productId) {
++        Integer quantity = stockClient.findQuantity(productId);
++        if (quantity == null) {
++            return new ProductStock(productId, StockDataStatus.NOT_FOUND, 0);
++        }
++
++        return new ProductStock(productId, StockDataStatus.FOUND, quantity);
++    }
++}

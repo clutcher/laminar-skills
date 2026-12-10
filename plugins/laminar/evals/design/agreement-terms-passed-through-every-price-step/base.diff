@@ -1,0 +1,76 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop orders
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/pricing/AgreementRates.java b/src/main/java/com/example/shop/pricing/AgreementRates.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/pricing/AgreementRates.java
+@@ -0,0 +1,10 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++
++public interface AgreementRates {
++
++    BigDecimal getRate(String agreementId, int quantity);
++
++    BigDecimal getMinimumCharge(String agreementId, String currency);
++}
+diff --git a/src/main/java/com/example/shop/pricing/PriceCalculator.java b/src/main/java/com/example/shop/pricing/PriceCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/pricing/PriceCalculator.java
+@@ -0,0 +1,35 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++import java.math.RoundingMode;
++
++public class PriceCalculator {
++
++    private final PriceList priceList;
++    private final AgreementRates agreementRates;
++
++    public PriceCalculator(PriceList priceList, AgreementRates agreementRates) {
++        this.priceList = priceList;
++        this.agreementRates = agreementRates;
++    }
++
++    public BigDecimal calculateLinePrice(String productId, int quantity, String agreementId, String currency) {
++        BigDecimal listPrice = readListPrice(productId, quantity, agreementId, currency);
++        BigDecimal agreedPrice = applyAgreementRate(listPrice, quantity, agreementId, currency);
++        return roundToCurrency(agreedPrice, quantity, agreementId, currency);
++    }
++
++    private BigDecimal readListPrice(String productId, int quantity, String agreementId, String currency) {
++        return priceList.getUnitPrice(productId, currency).multiply(BigDecimal.valueOf(quantity));
++    }
++
++    private BigDecimal applyAgreementRate(BigDecimal listPrice, int quantity, String agreementId, String currency) {
++        BigDecimal rate = agreementRates.getRate(agreementId, quantity);
++        return listPrice.multiply(BigDecimal.ONE.subtract(rate));
++    }
++
++    private BigDecimal roundToCurrency(BigDecimal price, int quantity, String agreementId, String currency) {
++        int decimals = "JPY".equals(currency) ? 0 : 2;
++        return price.setScale(decimals, RoundingMode.HALF_UP);
++    }
++}
+diff --git a/src/main/java/com/example/shop/pricing/PriceList.java b/src/main/java/com/example/shop/pricing/PriceList.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/pricing/PriceList.java
+@@ -0,0 +1,8 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++
++public interface PriceList {
++
++    BigDecimal getUnitPrice(String productId, String currency);
++}

@@ -1,0 +1,79 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop product reviews
++
++Java 21, Spring Boot. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/review/ProductReviewController.java b/src/main/java/com/example/shop/review/ProductReviewController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/review/ProductReviewController.java
+@@ -0,0 +1,26 @@
++package com.example.shop.review;
++
++import java.util.ArrayList;
++import java.util.List;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class ProductReviewController {
++
++    private final ReviewRepository reviewRepository;
++
++    public ProductReviewController(ReviewRepository reviewRepository) {
++        this.reviewRepository = reviewRepository;
++    }
++
++    @GetMapping("/products/{productId}/reviews")
++    public List<ReviewResponse> listReviews(@PathVariable String productId) {
++        List<ReviewResponse> responses = new ArrayList<>();
++        for (Review review : reviewRepository.findByProductId(productId)) {
++            responses.add(new ReviewResponse(review.id(), review.rating(), review.text(), review.writtenAt()));
++        }
++        return responses;
++    }
++}
+diff --git a/src/main/java/com/example/shop/review/Review.java b/src/main/java/com/example/shop/review/Review.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/review/Review.java
+@@ -0,0 +1,6 @@
++package com.example.shop.review;
++
++import java.time.Instant;
++
++public record Review(String id, String productId, String customerId, int rating, String text, Instant writtenAt) {
++}
+diff --git a/src/main/java/com/example/shop/review/ReviewRepository.java b/src/main/java/com/example/shop/review/ReviewRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/review/ReviewRepository.java
+@@ -0,0 +1,13 @@
++package com.example.shop.review;
++
++import java.util.List;
++import java.util.Optional;
++
++public interface ReviewRepository {
++
++    Optional<Review> findById(String id);
++
++    List<Review> findByProductId(String productId);
++
++    void save(Review review);
++}
+diff --git a/src/main/java/com/example/shop/review/ReviewResponse.java b/src/main/java/com/example/shop/review/ReviewResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/review/ReviewResponse.java
+@@ -0,0 +1,6 @@
++package com.example.shop.review;
++
++import java.time.Instant;
++
++public record ReviewResponse(String reviewId, int rating, String text, Instant writtenAt) {
++}

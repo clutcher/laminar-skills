@@ -1,0 +1,30 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -16,4 +16,26 @@
+     public OrderStatus status() {
+         return status;
+     }
++
++    public void cancel() {
++        if (!isAwaitingPayment()) {
++            throw new IllegalStateException("Order " + id + " can be cancelled only before payment");
++        }
++        status = OrderStatus.CANCELLED;
++    }
++
++    public void requestReturn() {
++        if (!isShipped()) {
++            throw new IllegalStateException("Order " + id + " can be returned only after shipping");
++        }
++        status = OrderStatus.RETURN_REQUESTED;
++    }
++
++    private boolean isAwaitingPayment() {
++        return status == OrderStatus.AWAITING_PAYMENT;
++    }
++
++    private boolean isShipped() {
++        return status == OrderStatus.SHIPPED;
++    }
+ }

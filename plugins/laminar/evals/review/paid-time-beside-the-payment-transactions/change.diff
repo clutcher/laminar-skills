@@ -1,0 +1,32 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,5 +1,6 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+@@ -7,6 +8,7 @@
+     private final String id;
+     private OrderStatus status;
+     private final List<PaymentTransaction> paymentTransactions = new ArrayList<>();
++    private Instant paidAt;
+ 
+     public Order(String id) {
+         this.id = id;
+@@ -25,8 +27,13 @@
+         return List.copyOf(paymentTransactions);
+     }
+ 
++    public Instant paidAt() {
++        return paidAt;
++    }
++
+     public void recordPayment(PaymentTransaction transaction) {
+         paymentTransactions.add(transaction);
+         status = OrderStatus.PAID;
++        paidAt = transaction.settledAt();
+     }
+ }

@@ -1,0 +1,70 @@
+diff --git a/shop/src/main/java/com/example/shop/order/OrderStatus.java b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum OrderStatus { WAITING_FOR_PAYMENT, PAID, SHIPPED }
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,33 @@
++package com.example.shop.order;
++
++public class Order {
++    private final String id;
++    private OrderStatus status;
++
++    public Order(String id) {
++        this.id = id;
++        this.status = OrderStatus.WAITING_FOR_PAYMENT;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++
++    public void markPaid() {
++        if (status != OrderStatus.WAITING_FOR_PAYMENT) {
++            throw new IllegalStateException("Order " + id + " is not waiting for payment");
++        }
++        status = OrderStatus.PAID;
++    }
++
++    public void ship() {
++        if (status != OrderStatus.PAID) {
++            throw new IllegalStateException("Order " + id + " is not ready to ship");
++        }
++        status = OrderStatus.SHIPPED;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/packing/PackingQueue.java b/shop/src/main/java/com/example/shop/packing/PackingQueue.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/packing/PackingQueue.java
+@@ -0,0 +1,19 @@
++package com.example.shop.packing;
++
++import com.example.shop.order.Order;
++import com.example.shop.order.OrderStatus;
++import java.util.ArrayList;
++import java.util.List;
++
++public class PackingQueue {
++
++    public List<Order> selectOrdersToPack(List<Order> orders) {
++        List<Order> ordersToPack = new ArrayList<>();
++        for (Order order : orders) {
++            if (order.status() == OrderStatus.PAID) {
++                ordersToPack.add(order);
++            }
++        }
++        return ordersToPack;
++    }
++}

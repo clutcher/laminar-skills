@@ -1,0 +1,68 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -2,5 +2,11 @@
+ 
+ import java.util.List;
+ 
+-public record Order(String id, List<OrderLine> lines, String customerId) {
++public sealed interface Order permits PlacedOrder, PaidOrder {
++
++    String id();
++
++    List<OrderLine> lines();
++
++    String customerId();
+ }
+diff --git a/shop/src/main/java/com/example/shop/order/PlacedOrder.java b/shop/src/main/java/com/example/shop/order/PlacedOrder.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PlacedOrder.java
+@@ -0,0 +1,11 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++import java.util.List;
++
++public record PlacedOrder(String id, List<OrderLine> lines, String customerId) implements Order {
++
++    public PaidOrder markPaid(Instant paidAt) {
++        return new PaidOrder(id, lines, customerId, paidAt);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/PaidOrder.java b/shop/src/main/java/com/example/shop/order/PaidOrder.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PaidOrder.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++import java.util.List;
++
++public record PaidOrder(String id, List<OrderLine> lines, String customerId, Instant paidAt) implements Order {
++}
+diff --git a/shop/src/main/java/com/example/shop/picking/PickListService.java b/shop/src/main/java/com/example/shop/picking/PickListService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/picking/PickListService.java
+@@ -0,0 +1,19 @@
++package com.example.shop.picking;
++
++import com.example.shop.order.OrderLine;
++import com.example.shop.order.PaidOrder;
++import java.util.ArrayList;
++import java.util.List;
++
++public class PickListService {
++
++    public PickList createPickList(PaidOrder order) {
++        List<String> skus = new ArrayList<>();
++        for (OrderLine line : order.lines()) {
++            for (int unit = 0; unit < line.quantity(); unit++) {
++                skus.add(line.sku());
++            }
++        }
++        return new PickList(order.id(), skus);
++    }
++}

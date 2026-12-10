@@ -1,0 +1,69 @@
+diff --git a/shop/src/main/java/com/example/shop/cart/Cart.java b/shop/src/main/java/com/example/shop/cart/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/Cart.java
+@@ -0,0 +1,27 @@
++package com.example.shop.cart;
++
++import java.math.BigDecimal;
++
++public class Cart {
++    private final String id;
++    private final String customerId;
++    private final BigDecimal total;
++
++    public Cart(String id, String customerId, BigDecimal total) {
++        this.id = id;
++        this.customerId = customerId;
++        this.total = total;
++    }
++
++    public String getId() {
++        return id;
++    }
++
++    public String getCustomerId() {
++        return customerId;
++    }
++
++    public BigDecimal getTotal() {
++        return total;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/checkout/CheckoutService.java b/shop/src/main/java/com/example/shop/checkout/CheckoutService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/checkout/CheckoutService.java
+@@ -0,0 +1,13 @@
++package com.example.shop.checkout;
++
++import com.example.shop.cart.Cart;
++
++public class CheckoutService {
++
++    public String chooseCheckoutPage(Cart cart) {
++        if (cart.getCustomerId() == null) {
++            return "/checkout/guest";
++        }
++        return "/checkout/account";
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/ShippingOptionService.java b/shop/src/main/java/com/example/shop/shipping/ShippingOptionService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/ShippingOptionService.java
+@@ -0,0 +1,14 @@
++package com.example.shop.shipping;
++
++import com.example.shop.cart.Cart;
++import java.util.List;
++
++public class ShippingOptionService {
++
++    public List<String> listShippingOptions(Cart cart) {
++        if (cart.getCustomerId() == null) {
++            return List.of("STANDARD");
++        }
++        return List.of("STANDARD", "EXPRESS", "PICKUP_POINT");
++    }
++}

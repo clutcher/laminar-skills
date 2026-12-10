@@ -1,0 +1,19 @@
+diff --git a/shop/src/refunds/refund.js b/shop/src/refunds/refund.js
+new file mode 100644
+--- /dev/null
++++ b/shop/src/refunds/refund.js
+@@ -0,0 +1,14 @@
++export const RefundState = Object.freeze({
++  REQUESTED: "REQUESTED",
++  PAID_OUT: "PAID_OUT",
++  DECLINED: "DECLINED",
++});
++
++export class Refund {
++  constructor(orderId) {
++    this.orderId = orderId;
++    this.state = RefundState.REQUESTED;
++    this.payoutId = null;
++    this.declineReason = null;
++  }
++}

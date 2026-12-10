@@ -1,0 +1,107 @@
+diff --git a/shop/src/main/java/com/example/shop/returns/ReturnLabelService.java b/shop/src/main/java/com/example/shop/returns/ReturnLabelService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/returns/ReturnLabelService.java
+@@ -0,0 +1,19 @@
++package com.example.shop.returns;
++
++import com.example.shop.shipping.CarrierDirectory;
++import com.example.shop.shipping.CarrierLookup;
++
++public class ReturnLabelService {
++
++    private final CarrierDirectory carrierDirectory;
++
++    public ReturnLabelService(CarrierDirectory carrierDirectory) {
++        this.carrierDirectory = carrierDirectory;
++    }
++
++    public void checkReturnCarrier(String carrierCode) {
++        if (!(carrierDirectory.findCarrier(carrierCode) instanceof CarrierLookup.Found)) {
++            throw new IllegalArgumentException("Unknown return carrier " + carrierCode);
++        }
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/CarrierDirectory.java b/shop/src/main/java/com/example/shop/shipping/CarrierDirectory.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/CarrierDirectory.java
+@@ -0,0 +1,19 @@
++package com.example.shop.shipping;
++
++public class CarrierDirectory {
++
++    private final CarrierRepository carrierRepository;
++
++    public CarrierDirectory(CarrierRepository carrierRepository) {
++        this.carrierRepository = carrierRepository;
++    }
++
++    public CarrierLookup findCarrier(String code) {
++        Carrier carrier = carrierRepository.findByCode(code);
++        if (carrier == null) {
++            return new CarrierLookup.NotFound();
++        }
++
++        return new CarrierLookup.Found(carrier);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/CarrierLookup.java b/shop/src/main/java/com/example/shop/shipping/CarrierLookup.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/CarrierLookup.java
+@@ -0,0 +1,10 @@
++package com.example.shop.shipping;
++
++public sealed interface CarrierLookup {
++
++    record Found(Carrier carrier) implements CarrierLookup {
++    }
++
++    record NotFound() implements CarrierLookup {
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/DeliveryOptionService.java b/shop/src/main/java/com/example/shop/shipping/DeliveryOptionService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/DeliveryOptionService.java
+@@ -0,0 +1,20 @@
++package com.example.shop.shipping;
++
++public class DeliveryOptionService {
++
++    private final CarrierDirectory carrierDirectory;
++    private final LockerDirectory lockerDirectory;
++
++    public DeliveryOptionService(CarrierDirectory carrierDirectory, LockerDirectory lockerDirectory) {
++        this.carrierDirectory = carrierDirectory;
++        this.lockerDirectory = lockerDirectory;
++    }
++
++    public boolean canDeliverToLocker(String carrierCode, String lockerCode) {
++        if (carrierDirectory.findCarrier(carrierCode) instanceof CarrierLookup.NotFound) {
++            return false;
++        }
++
++        return lockerDirectory.isLockerRegistered(lockerCode);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/LockerDirectory.java b/shop/src/main/java/com/example/shop/shipping/LockerDirectory.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/LockerDirectory.java
+@@ -0,0 +1,14 @@
++package com.example.shop.shipping;
++
++public class LockerDirectory {
++
++    private final LockerRepository lockerRepository;
++
++    public LockerDirectory(LockerRepository lockerRepository) {
++        this.lockerRepository = lockerRepository;
++    }
++
++    public boolean isLockerRegistered(String code) {
++        return lockerRepository.findAllCodes().contains(code);
++    }
++}

@@ -1,0 +1,58 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop orders and warehouse
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++import java.util.List;
++
++public record Order(String id, String customerId, List<OrderLine> lines, OrderStatus status) {
++}
+diff --git a/src/main/java/com/example/shop/order/OrderLine.java b/src/main/java/com/example/shop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderLine(String sku, int quantity) {
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++import java.util.List;
++
++public interface OrderRepository {
++
++    List<Order> findAllById(List<String> ids);
++}
+diff --git a/src/main/java/com/example/shop/order/OrderStatus.java b/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum OrderStatus { PLACED, PAID, SHIPPED, CANCELLED }
+diff --git a/src/main/java/com/example/shop/warehouse/PickListLine.java b/src/main/java/com/example/shop/warehouse/PickListLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/warehouse/PickListLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.warehouse;
++
++public record PickListLine(String sku, int quantity) {
++}

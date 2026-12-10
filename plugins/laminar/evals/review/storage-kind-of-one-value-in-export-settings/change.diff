@@ -1,0 +1,48 @@
+diff --git a/shop/src/main/java/com/example/shop/export/ExportSettings.java b/shop/src/main/java/com/example/shop/export/ExportSettings.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/export/ExportSettings.java
+@@ -0,0 +1,4 @@
++package com.example.shop.export;
++
++public record ExportSettings(StorageKind storageKind) {
++}
+diff --git a/shop/src/main/java/com/example/shop/export/OrderExportService.java b/shop/src/main/java/com/example/shop/export/OrderExportService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/export/OrderExportService.java
+@@ -0,0 +1,15 @@
++package com.example.shop.export;
++
++public class OrderExportService {
++    private final OrderExportStore orderExportStore;
++
++    public OrderExportService(OrderExportStore orderExportStore) {
++        this.orderExportStore = orderExportStore;
++    }
++
++    public int exportOrders(ExportSettings settings) {
++        return switch (settings.storageKind()) {
++            case DATABASE -> orderExportStore.copyOpenOrdersToExportTable();
++        };
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/export/OrderExportStore.java b/shop/src/main/java/com/example/shop/export/OrderExportStore.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/export/OrderExportStore.java
+@@ -0,0 +1,6 @@
++package com.example.shop.export;
++
++public interface OrderExportStore {
++
++    int copyOpenOrdersToExportTable();
++}
+diff --git a/shop/src/main/java/com/example/shop/export/StorageKind.java b/shop/src/main/java/com/example/shop/export/StorageKind.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/export/StorageKind.java
+@@ -0,0 +1,3 @@
++package com.example.shop.export;
++
++public enum StorageKind { DATABASE }

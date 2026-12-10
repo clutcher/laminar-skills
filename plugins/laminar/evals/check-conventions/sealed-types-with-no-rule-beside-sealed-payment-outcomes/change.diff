@@ -1,0 +1,81 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,6 +1,19 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
+ import java.util.List;
+ 
+-public record Order(String id, String customerId, List<OrderLine> lines) {
++public sealed interface Order {
++
++    String id();
++
++    String customerId();
++
++    List<OrderLine> lines();
++
++    record PlacedOrder(String id, String customerId, List<OrderLine> lines) implements Order {
++    }
++
++    record PaidOrder(String id, String customerId, List<OrderLine> lines, Instant paidAt) implements Order {
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/packing/PickListService.java b/shop/src/main/java/com/example/shop/packing/PickListService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/packing/PickListService.java
+@@ -0,0 +1,14 @@
++package com.example.shop.packing;
++
++import com.example.shop.order.Order;
++import com.example.shop.order.OrderLine;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class PickListService {
++
++    public List<OrderLine> createPickList(Order.PaidOrder order) {
++        return new ArrayList<>(order.lines());
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java b/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java
+@@ -0,0 +1,12 @@
++package com.example.shop.payment;
++
++public sealed interface PaymentOutcome {
++
++    String orderId();
++
++    record Completed(String orderId, String transactionId) implements PaymentOutcome {
++    }
++
++    record Failed(String orderId, String errorMessage) implements PaymentOutcome {
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/review/ProductReview.java b/shop/src/main/java/com/example/shop/review/ProductReview.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ProductReview.java
+@@ -0,0 +1,16 @@
++package com.example.shop.review;
++
++public sealed interface ProductReview {
++
++    String productSku();
++
++    int stars();
++
++    String text();
++
++    record ReviewWithReply(String productSku, int stars, String text, String sellerReply) implements ProductReview {
++    }
++
++    record ReviewWithoutReply(String productSku, int stars, String text) implements ProductReview {
++    }
++}

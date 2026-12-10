@@ -1,0 +1,11 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentRequest.java b/shop/src/main/java/com/example/shop/payment/PaymentRequest.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentRequest.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record PaymentRequest(String orderId, BigDecimal amount) {
++}

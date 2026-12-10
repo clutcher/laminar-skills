@@ -1,0 +1,53 @@
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+--- a/shop/src/main/java/com/example/shop/customer/Customer.java
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -4,13 +4,23 @@
+ 
+     private final String id;
+     private final String email;
++    private boolean active;
+ 
+     public Customer(String id, String email) {
+         this.id = id;
+         this.email = email;
++        this.active = true;
+     }
+ 
+     public String id() {
+         return id;
+     }
++
++    public boolean isActive() {
++        return active;
++    }
++
++    public void deactivate() {
++        this.active = false;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+--- a/shop/src/main/java/com/example/shop/shipping/Parcel.java
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -9,6 +9,7 @@
+     private final String id;
+     private final String orderId;
+     private @Nullable Instant pickedAt;
++    private boolean packed;
+     private @Nullable Instant shippedAt;
+ 
+     public Parcel(String id, String orderId) {
+@@ -20,6 +21,14 @@
+         this.pickedAt = at;
+     }
+ 
++    public void markPacked() {
++        this.packed = true;
++    }
++
++    public boolean isPacked() {
++        return packed;
++    }
++
+     public void markShipped(Instant at) {
+         this.shippedAt = at;
+     }

@@ -1,0 +1,50 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,37 @@
++package com.example.shop.order;
++
++public class Order {
++    private final String id;
++    private OrderStatus status;
++
++    public Order(String id) {
++        this.id = id;
++        this.status = OrderStatus.PLACED;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++
++    public void markPaid() {
++        status = OrderStatus.PAID;
++    }
++
++    public void hold() {
++        if (status != OrderStatus.PAID) {
++            throw new IllegalStateException("Order " + id + " can be held only after payment");
++        }
++        status = OrderStatus.ON_HOLD;
++    }
++
++    public void ship() {
++        if (status != OrderStatus.PAID) {
++            throw new IllegalStateException("Order " + id + " can be shipped only when paid and not held");
++        }
++        status = OrderStatus.SHIPPED;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderStatus.java b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum OrderStatus { PLACED, PAID, ON_HOLD, SHIPPED }

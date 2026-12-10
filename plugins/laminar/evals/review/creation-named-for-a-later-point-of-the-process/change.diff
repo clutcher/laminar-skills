@@ -1,0 +1,50 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,36 @@
++package com.example.shop.order;
++
++import java.util.List;
++
++public class Order {
++
++    private final String id;
++    private final List<OrderLine> lines;
++    private String trackingNumber;
++
++    private Order(String id, List<OrderLine> lines, String trackingNumber) {
++        this.id = id;
++        this.lines = List.copyOf(lines);
++        this.trackingNumber = trackingNumber;
++    }
++
++    public static Order startUndispatched(String id, List<OrderLine> lines) {
++        return new Order(id, lines, null);
++    }
++
++    public void dispatch(String trackingNumber) {
++        this.trackingNumber = trackingNumber;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public List<OrderLine> lines() {
++        return lines;
++    }
++
++    public String trackingNumber() {
++        return trackingNumber;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderLine.java b/shop/src/main/java/com/example/shop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderLine(String productId, int quantity) {
++}

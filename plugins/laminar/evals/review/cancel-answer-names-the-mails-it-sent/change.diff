@@ -1,0 +1,50 @@
+diff --git a/shop/src/main/java/com/example/shop/order/OrderCancellation.java b/shop/src/main/java/com/example/shop/order/OrderCancellation.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderCancellation.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++import java.util.Set;
++
++public record OrderCancellation(OrderId orderId, Set<SentMail> sentMails) {
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderCancellationService.java b/shop/src/main/java/com/example/shop/order/OrderCancellationService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderCancellationService.java
+@@ -0,0 +1,26 @@
++package com.example.shop.order;
++
++import java.util.EnumSet;
++import java.util.Set;
++
++public class OrderCancellationService {
++    private final OrderRepository orderRepository;
++    private final MailSender mailSender;
++
++    public OrderCancellationService(OrderRepository orderRepository, MailSender mailSender) {
++        this.orderRepository = orderRepository;
++        this.mailSender = mailSender;
++    }
++
++    public OrderCancellation cancelOrder(OrderId orderId) {
++        Order order = orderRepository.getOrder(orderId);
++        order.cancel();
++        orderRepository.saveOrder(order);
++
++        Set<SentMail> sentMails = EnumSet.noneOf(SentMail.class);
++        if (mailSender.sendMail(order.customerEmail(), "Your order " + orderId.value() + " is cancelled.")) {
++            sentMails.add(SentMail.CUSTOMER_CONFIRMATION);
++        }
++        return new OrderCancellation(orderId, sentMails);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/SentMail.java b/shop/src/main/java/com/example/shop/order/SentMail.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/SentMail.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum SentMail { CUSTOMER_CONFIRMATION }

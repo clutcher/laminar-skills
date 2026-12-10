@@ -1,0 +1,98 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java b/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java
+@@ -0,0 +1,8 @@
++package com.example.shop.payment;
++
++public interface CardPaymentClient {
++
++    Receipt charge(Order order);
++
++    void refund(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/InvoiceClient.java b/shop/src/main/java/com/example/shop/payment/InvoiceClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/InvoiceClient.java
+@@ -0,0 +1,8 @@
++package com.example.shop.payment;
++
++public interface InvoiceClient {
++
++    Receipt issueInvoice(Order order);
++
++    void cancelInvoice(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/Order.java b/shop/src/main/java/com/example/shop/payment/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Order.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record Order(String id, BigDecimal total, PaymentMethod paymentMethod) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentMethod.java b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++public enum PaymentMethod {
++    CARD,
++    INVOICE
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentProvider.java b/shop/src/main/java/com/example/shop/payment/PaymentProvider.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentProvider.java
+@@ -0,0 +1,7 @@
++package com.example.shop.payment;
++
++import java.util.function.Consumer;
++import java.util.function.Function;
++
++public record PaymentProvider(Function<Order, Receipt> charge, Consumer<Order> refund) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentService.java b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+@@ -0,0 +1,22 @@
++package com.example.shop.payment;
++
++import java.util.Map;
++
++public class PaymentService {
++
++    private final Map<PaymentMethod, PaymentProvider> providersByPaymentMethodMap;
++
++    public PaymentService(CardPaymentClient cardPaymentClient, InvoiceClient invoiceClient) {
++        this.providersByPaymentMethodMap = Map.of(
++                PaymentMethod.CARD, new PaymentProvider(cardPaymentClient::charge, cardPaymentClient::refund),
++                PaymentMethod.INVOICE, new PaymentProvider(invoiceClient::issueInvoice, invoiceClient::cancelInvoice));
++    }
++
++    public Receipt chargeOrder(Order order) {
++        return providersByPaymentMethodMap.get(order.paymentMethod()).charge().apply(order);
++    }
++
++    public void refundOrder(Order order) {
++        providersByPaymentMethodMap.get(order.paymentMethod()).refund().accept(order);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/Receipt.java b/shop/src/main/java/com/example/shop/payment/Receipt.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Receipt.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record Receipt(String orderId, BigDecimal amount, String reference) {
++}

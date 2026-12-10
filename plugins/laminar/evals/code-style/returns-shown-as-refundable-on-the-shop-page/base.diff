@@ -1,0 +1,120 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop returns
++
++Java 21, Spring Boot, Spring for GraphQL. Domain packages under `com.example.shop`. The schema stands under `src/main/resources/graphql`. Repositories are interfaces implemented by the persistence module, and `PaymentRefunds` by the adapter of the payment provider; neither is in this repository slice.
+diff --git a/src/main/java/com/example/shop/returns/PaymentRefunds.java b/src/main/java/com/example/shop/returns/PaymentRefunds.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/PaymentRefunds.java
+@@ -0,0 +1,6 @@
++package com.example.shop.returns;
++
++public interface PaymentRefunds {
++
++    void refundOrder(String orderId);
++}
+diff --git a/src/main/java/com/example/shop/returns/ProductReturn.java b/src/main/java/com/example/shop/returns/ProductReturn.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ProductReturn.java
+@@ -0,0 +1,26 @@
++package com.example.shop.returns;
++
++public class ProductReturn {
++
++    private final String id;
++    private final String orderId;
++    private ReturnStatus status;
++
++    public ProductReturn(String id, String orderId, ReturnStatus status) {
++        this.id = id;
++        this.orderId = orderId;
++        this.status = status;
++    }
++
++    public String getId() {
++        return id;
++    }
++
++    public String getOrderId() {
++        return orderId;
++    }
++
++    public ReturnStatus getStatus() {
++        return status;
++    }
++}
+diff --git a/src/main/java/com/example/shop/returns/ReturnQueryController.java b/src/main/java/com/example/shop/returns/ReturnQueryController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ReturnQueryController.java
+@@ -0,0 +1,20 @@
++package com.example.shop.returns;
++
++import org.springframework.graphql.data.method.annotation.Argument;
++import org.springframework.graphql.data.method.annotation.QueryMapping;
++import org.springframework.stereotype.Controller;
++
++@Controller
++public class ReturnQueryController {
++
++    private final ReturnRepository returnRepository;
++
++    public ReturnQueryController(ReturnRepository returnRepository) {
++        this.returnRepository = returnRepository;
++    }
++
++    @QueryMapping
++    public ProductReturn productReturn(@Argument String id) {
++        return returnRepository.findById(id).orElse(null);
++    }
++}
+diff --git a/src/main/java/com/example/shop/returns/ReturnRepository.java b/src/main/java/com/example/shop/returns/ReturnRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ReturnRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.returns;
++
++import java.util.Optional;
++
++public interface ReturnRepository {
++
++    Optional<ProductReturn> findById(String id);
++
++    void save(ProductReturn productReturn);
++}
+diff --git a/src/main/java/com/example/shop/returns/ReturnStatus.java b/src/main/java/com/example/shop/returns/ReturnStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ReturnStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.returns;
++
++public enum ReturnStatus { REQUESTED, RECEIVED, ACCEPTED, REJECTED, REFUNDED }
+diff --git a/src/main/resources/graphql/returns.graphqls b/src/main/resources/graphql/returns.graphqls
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/graphql/returns.graphqls
+@@ -0,0 +1,17 @@
++type Query {
++    productReturn(id: ID!): ProductReturn
++}
++
++type ProductReturn {
++    id: ID!
++    orderId: ID!
++    status: ReturnStatus!
++}
++
++enum ReturnStatus {
++    REQUESTED
++    RECEIVED
++    ACCEPTED
++    REJECTED
++    REFUNDED
++}

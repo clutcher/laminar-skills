@@ -1,0 +1,41 @@
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+--- a/shop/src/main/java/com/example/shop/shipping/Parcel.java
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -4,6 +4,7 @@
+     private final String id;
+     private final boolean active;
+     private ParcelStatus status;
++    private boolean packed;
+ 
+     public Parcel(String id, boolean active) {
+         this.id = id;
+@@ -23,6 +24,10 @@
+         return status;
+     }
+ 
++    public boolean isPacked() {
++        return packed;
++    }
++
+     public void pick() {
+         if (status != ParcelStatus.CREATED) {
+             throw new IllegalStateException("Parcel " + id + " is already picked");
+@@ -30,10 +35,17 @@
+         status = ParcelStatus.PICKED;
+     }
+ 
+-    public void ship() {
++    public void pack() {
+         if (status != ParcelStatus.PICKED) {
+             throw new IllegalStateException("Parcel " + id + " is not picked");
+         }
++        packed = true;
++    }
++
++    public void ship() {
++        if (!packed) {
++            throw new IllegalStateException("Parcel " + id + " is not packed");
++        }
+         status = ParcelStatus.SHIPPED;
+     }
+ }

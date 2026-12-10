@@ -1,0 +1,1 @@
+correctness-prevention,design-type-per-variant,simplicity-class,simplicity-method

@@ -1,0 +1,1 @@
+Design the fix of every finding of the review run in `<run folder>`, for the repository in the current folder, which holds the change `main...change`. base: `main`. mode: autonomous. results: `<results folder>`. The ceiling is 3 shape runs. The skill ends at the plan and starts no writer, so change no file of the repository.

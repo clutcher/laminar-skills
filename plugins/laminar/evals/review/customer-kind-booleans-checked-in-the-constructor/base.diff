@@ -1,0 +1,55 @@
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -0,0 +1,28 @@
++package com.example.shop.customer;
++
++public class Customer {
++    private final String id;
++    private final boolean retail;
++    private final boolean wholesale;
++
++    public Customer(String id, boolean retail, boolean wholesale) {
++        if (retail == wholesale) {
++            throw new IllegalArgumentException("Customer " + id + " must be either retail or wholesale");
++        }
++        this.id = id;
++        this.retail = retail;
++        this.wholesale = wholesale;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public boolean isRetail() {
++        return retail;
++    }
++
++    public boolean isWholesale() {
++        return wholesale;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java b/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryFeeCalculator.java
+@@ -0,0 +1,17 @@
++package com.example.shop.delivery;
++
++import com.example.shop.customer.Customer;
++import java.math.BigDecimal;
++
++public class DeliveryFeeCalculator {
++    private static final BigDecimal TRADE_DELIVERY_FEE = BigDecimal.ZERO;
++    private static final BigDecimal STANDARD_DELIVERY_FEE = new BigDecimal("4.90");
++
++    public BigDecimal calculateFee(Customer customer) {
++        boolean tradeCustomer = customer.isWholesale();
++        if (tradeCustomer) {
++            return TRADE_DELIVERY_FEE;
++        }
++        return STANDARD_DELIVERY_FEE;
++    }
++}

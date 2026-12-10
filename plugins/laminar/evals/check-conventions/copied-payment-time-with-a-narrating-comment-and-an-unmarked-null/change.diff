@@ -1,0 +1,75 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,5 +1,8 @@
+ package com.example.shop.order;
+ 
++import org.jspecify.annotations.Nullable;
++
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+@@ -9,6 +12,11 @@
+     private final String customerId;
+     private final List<PaymentTransaction> transactions;
+     private OrderStatus status;
++    // Copy of the time of the first successful transaction. recordTransaction writes it in the same call
++    // that adds the transaction, so the copy and the list never drift apart, and the order list of the
++    // staff sorts by this column instead of joining the transactions, which took 4 seconds on 2 million rows.
++    private @Nullable Instant paidAt;
++    private Instant cancelledAt;
+ 
+     public Order(String id, String customerId) {
+         this.id = id;
+@@ -24,4 +32,17 @@
+     public OrderStatus status() {
+         return status;
+     }
++
++    public void recordTransaction(PaymentTransaction transaction) {
++        transactions.add(transaction);
++        if (transaction.succeeded() && paidAt == null) {
++            paidAt = transaction.at();
++            status = OrderStatus.PAID;
++        }
++    }
++
++    public void cancel(Instant at) {
++        cancelledAt = at;
++        status = OrderStatus.CANCELLED;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/shipping/Shipment.java b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+--- a/shop/src/main/java/com/example/shop/shipping/Shipment.java
++++ b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -1,5 +1,8 @@
+ package com.example.shop.shipping;
+ 
++import org.jspecify.annotations.Nullable;
++
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+@@ -7,6 +10,8 @@
+ 
+     private final String id;
+     private final List<ParcelScan> scans;
++    // Performance improvement for sorting
++    private @Nullable Instant deliveredAt;
+ 
+     public Shipment(String id) {
+         this.id = id;
+@@ -16,4 +21,11 @@
+     public String id() {
+         return id;
+     }
++
++    public void recordScan(ParcelScan scan) {
++        scans.add(scan);
++        if (scan.delivered() && deliveredAt == null) {
++            deliveredAt = scan.at();
++        }
++    }
+ }

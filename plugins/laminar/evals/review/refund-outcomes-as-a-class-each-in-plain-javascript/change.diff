@@ -1,0 +1,67 @@
+diff --git a/shop/src/refunds/paid-out-refund.js b/shop/src/refunds/paid-out-refund.js
+new file mode 100644
+--- /dev/null
++++ b/shop/src/refunds/paid-out-refund.js
+@@ -0,0 +1,17 @@
++export class PaidOutRefund {
++  #orderId;
++  #payoutId;
++
++  constructor(orderId, payoutId) {
++    this.#orderId = orderId;
++    this.#payoutId = payoutId;
++  }
++
++  get orderId() {
++    return this.#orderId;
++  }
++
++  get payoutId() {
++    return this.#payoutId;
++  }
++}
+diff --git a/shop/src/refunds/declined-refund.js b/shop/src/refunds/declined-refund.js
+new file mode 100644
+--- /dev/null
++++ b/shop/src/refunds/declined-refund.js
+@@ -0,0 +1,17 @@
++export class DeclinedRefund {
++  #orderId;
++  #declineReason;
++
++  constructor(orderId, declineReason) {
++    this.#orderId = orderId;
++    this.#declineReason = declineReason;
++  }
++
++  get orderId() {
++    return this.#orderId;
++  }
++
++  get declineReason() {
++    return this.#declineReason;
++  }
++}
+diff --git a/shop/src/refunds/refund-desk.js b/shop/src/refunds/refund-desk.js
+new file mode 100644
+--- /dev/null
++++ b/shop/src/refunds/refund-desk.js
+@@ -0,0 +1,18 @@
++import { PaidOutRefund } from "./paid-out-refund.js";
++import { DeclinedRefund } from "./declined-refund.js";
++
++export class RefundDesk {
++  #payoutClient;
++
++  constructor(payoutClient) {
++    this.#payoutClient = payoutClient;
++  }
++
++  async settleRefund(orderId, amount) {
++    const answer = await this.#payoutClient.sendPayout(orderId, amount);
++    if (answer.accepted) {
++      return new PaidOutRefund(orderId, answer.payoutId);
++    }
++    return new DeclinedRefund(orderId, answer.reason);
++  }
++}

@@ -1,0 +1,34 @@
+diff --git a/shop/src/main/java/com/example/shop/order/OrderCancellation.java b/shop/src/main/java/com/example/shop/order/OrderCancellation.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderCancellation.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderCancellation(Order order, boolean mailSent) {
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderCancellationService.java b/shop/src/main/java/com/example/shop/order/OrderCancellationService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderCancellationService.java
+@@ -0,0 +1,20 @@
++package com.example.shop.order;
++
++public class OrderCancellationService {
++    private final OrderRepository orderRepository;
++    private final MailSender mailSender;
++
++    public OrderCancellationService(OrderRepository orderRepository, MailSender mailSender) {
++        this.orderRepository = orderRepository;
++        this.mailSender = mailSender;
++    }
++
++    public OrderCancellation cancelOrder(OrderId orderId) {
++        Order order = orderRepository.getOrder(orderId);
++        order.cancel();
++        orderRepository.saveOrder(order);
++
++        boolean mailSent = mailSender.sendMail(order.customerEmail(), "Your order " + orderId.value() + " is cancelled.");
++        return new OrderCancellation(order, mailSent);
++    }
++}

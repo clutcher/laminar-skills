@@ -1,0 +1,91 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java b/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/CardPaymentClient.java
+@@ -0,0 +1,8 @@
++package com.example.shop.payment;
++
++public interface CardPaymentClient {
++
++    Receipt charge(Order order);
++
++    void refund(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/InvoiceClient.java b/shop/src/main/java/com/example/shop/payment/InvoiceClient.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/InvoiceClient.java
+@@ -0,0 +1,8 @@
++package com.example.shop.payment;
++
++public interface InvoiceClient {
++
++    Receipt issueInvoice(Order order);
++
++    void cancelInvoice(Order order);
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/Order.java b/shop/src/main/java/com/example/shop/payment/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Order.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record Order(String id, BigDecimal total, PaymentMethod paymentMethod) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentMethod.java b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentMethod.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++public enum PaymentMethod {
++    CARD,
++    INVOICE
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentService.java b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+@@ -0,0 +1,27 @@
++package com.example.shop.payment;
++
++public class PaymentService {
++
++    private final CardPaymentClient cardPaymentClient;
++    private final InvoiceClient invoiceClient;
++
++    public PaymentService(CardPaymentClient cardPaymentClient, InvoiceClient invoiceClient) {
++        this.cardPaymentClient = cardPaymentClient;
++        this.invoiceClient = invoiceClient;
++    }
++
++    public Receipt chargeOrder(Order order) {
++        return switch (order.paymentMethod()) {
++            case CARD -> chargeByCard(order);
++            case INVOICE -> chargeByInvoice(order);
++        };
++    }
++
++    private Receipt chargeByCard(Order order) {
++        return cardPaymentClient.charge(order);
++    }
++
++    private Receipt chargeByInvoice(Order order) {
++        return invoiceClient.issueInvoice(order);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/Receipt.java b/shop/src/main/java/com/example/shop/payment/Receipt.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Receipt.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record Receipt(String orderId, BigDecimal amount, String reference) {
++}

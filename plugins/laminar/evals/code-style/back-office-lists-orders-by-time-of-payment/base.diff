@@ -1,0 +1,108 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop orders and back office
++
++Java 21, Spring Boot. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice; it stores the orders and their payment transactions in 2 tables of 1 relational database. It answers each find that a repository declares with 1 query, and it can join the 2 tables and sort by a column of either table through an index.
+diff --git a/src/main/java/com/example/shop/backoffice/BackOfficeOrderController.java b/src/main/java/com/example/shop/backoffice/BackOfficeOrderController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/backoffice/BackOfficeOrderController.java
+@@ -0,0 +1,28 @@
++package com.example.shop.backoffice;
++
++import com.example.shop.order.Order;
++import com.example.shop.order.OrderRepository;
++import java.util.ArrayList;
++import java.util.List;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class BackOfficeOrderController {
++
++    private final OrderRepository orderRepository;
++
++    public BackOfficeOrderController(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    @GetMapping("/back-office/customers/{customerId}/orders")
++    public List<OrderSummary> listOrdersOfCustomer(@PathVariable String customerId) {
++        List<OrderSummary> summaries = new ArrayList<>();
++        for (Order order : orderRepository.findByCustomerId(customerId)) {
++            summaries.add(new OrderSummary(order.id(), order.customerId(), order.total()));
++        }
++        return summaries;
++    }
++}
+diff --git a/src/main/java/com/example/shop/backoffice/OrderSummary.java b/src/main/java/com/example/shop/backoffice/OrderSummary.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/backoffice/OrderSummary.java
+@@ -0,0 +1,6 @@
++package com.example.shop.backoffice;
++
++import java.math.BigDecimal;
++
++public record OrderSummary(String orderId, String customerId, BigDecimal total) {
++}
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,16 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.util.List;
++
++public record Order(String id, String customerId, BigDecimal total, List<PaymentTransaction> paymentTransactions) {
++
++    public boolean isPaid() {
++        for (PaymentTransaction transaction : paymentTransactions) {
++            if (transaction.outcome() == TransactionOutcome.SUCCEEDED) {
++                return true;
++            }
++        }
++        return false;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order;
++
++import java.util.List;
++
++public interface OrderRepository {
++
++    List<Order> findByCustomerId(String customerId);
++
++    void save(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/PaymentTransaction.java b/src/main/java/com/example/shop/order/PaymentTransaction.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/PaymentTransaction.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record PaymentTransaction(String id, BigDecimal amount, TransactionOutcome outcome, Instant finishedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/TransactionOutcome.java b/src/main/java/com/example/shop/order/TransactionOutcome.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/TransactionOutcome.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum TransactionOutcome { SUCCEEDED, FAILED }

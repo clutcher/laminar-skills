@@ -1,0 +1,67 @@
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -0,0 +1,40 @@
++package com.example.shop.shipping;
++
++public class Parcel {
++    private final String id;
++    private boolean picked;
++    private boolean packed;
++    private boolean shipped;
++
++    public Parcel(String id) {
++        this.id = id;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public boolean isPicked() {
++        return picked;
++    }
++
++    public boolean isPacked() {
++        return packed;
++    }
++
++    public boolean isShipped() {
++        return shipped;
++    }
++
++    public void pick() {
++        picked = true;
++    }
++
++    public void pack() {
++        packed = true;
++    }
++
++    public void ship() {
++        shipped = true;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/ParcelProgressPage.java b/shop/src/main/java/com/example/shop/shipping/ParcelProgressPage.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/ParcelProgressPage.java
+@@ -0,0 +1,17 @@
++package com.example.shop.shipping;
++
++public class ParcelProgressPage {
++
++    public String describeProgress(Parcel parcel) {
++        if (parcel.isShipped()) {
++            return "On its way";
++        }
++        if (parcel.isPacked()) {
++            return "Packed and waiting for the carrier";
++        }
++        if (parcel.isPicked()) {
++            return "Being packed";
++        }
++        return "Waiting in the warehouse";
++    }
++}

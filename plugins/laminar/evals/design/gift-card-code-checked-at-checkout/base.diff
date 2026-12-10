@@ -1,0 +1,109 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop checkout
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/giftcard/GiftCard.java b/src/main/java/com/example/shop/giftcard/GiftCard.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/giftcard/GiftCard.java
+@@ -0,0 +1,7 @@
++package com.example.shop.giftcard;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record GiftCard(String code, BigDecimal balance, Instant soldAt) {
++}
+diff --git a/src/main/java/com/example/shop/giftcard/GiftCardRepository.java b/src/main/java/com/example/shop/giftcard/GiftCardRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/giftcard/GiftCardRepository.java
+@@ -0,0 +1,6 @@
++package com.example.shop.giftcard;
++
++public interface GiftCardRepository {
++
++    void save(GiftCard giftCard);
++}
+diff --git a/src/main/java/com/example/shop/giftcard/GiftCardSaleService.java b/src/main/java/com/example/shop/giftcard/GiftCardSaleService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/giftcard/GiftCardSaleService.java
+@@ -0,0 +1,24 @@
++package com.example.shop.giftcard;
++
++import java.math.BigDecimal;
++import java.time.Clock;
++import java.time.Instant;
++import java.util.UUID;
++
++public class GiftCardSaleService {
++
++    private final GiftCardRepository giftCardRepository;
++
++    private final Clock clock;
++
++    public GiftCardSaleService(GiftCardRepository giftCardRepository, Clock clock) {
++        this.giftCardRepository = giftCardRepository;
++        this.clock = clock;
++    }
++
++    public GiftCard sellGiftCard(BigDecimal amount) {
++        GiftCard giftCard = new GiftCard(UUID.randomUUID().toString(), amount, Instant.now(clock));
++        giftCardRepository.save(giftCard);
++        return giftCard;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,16 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++import java.util.List;
++
++public record Order(String id, String customerId, List<OrderLine> lines, Instant placedAt) {
++
++    public BigDecimal calculateTotal() {
++        BigDecimal total = BigDecimal.ZERO;
++        for (OrderLine line : lines) {
++            total = total.add(line.calculateLineTotal());
++        }
++        return total;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderLine.java b/src/main/java/com/example/shop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderLine.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++
++public record OrderLine(String productId, int quantity, BigDecimal unitPrice) {
++
++    public BigDecimal calculateLineTotal() {
++        return unitPrice.multiply(BigDecimal.valueOf(quantity));
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++public interface OrderRepository {
++
++    Order getOrder(String orderId);
++
++    void save(Order order);
++}

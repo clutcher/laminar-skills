@@ -1,0 +1,47 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -19,4 +19,8 @@
+     public void dispatch(String trackingNumber) {
+         this.trackingNumber = trackingNumber;
+     }
++
++    public boolean hasTrackingNumber() {
++        return trackingNumber != null;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java b/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java
+--- a/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryNoteService.java
+@@ -5,7 +5,7 @@
+ public class DeliveryNoteService {
+ 
+     public String writeDeliveryNote(Order order) {
+-        if (order.trackingNumber() != null) {
++        if (order.hasTrackingNumber()) {
+             return "Order " + order.id() + " is on its way, tracking number " + order.trackingNumber();
+         }
+         return "Order " + order.id() + " is being prepared";
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryTracker.java b/shop/src/main/java/com/example/shop/delivery/DeliveryTracker.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryTracker.java
+@@ -0,0 +1,18 @@
++package com.example.shop.delivery;
++
++import com.example.shop.order.Order;
++import java.util.ArrayList;
++import java.util.List;
++
++public class DeliveryTracker {
++
++    public List<String> listTrackingNumbers(List<Order> orders) {
++        List<String> trackingNumbers = new ArrayList<>();
++        for (Order order : orders) {
++            if (order.hasTrackingNumber()) {
++                trackingNumbers.add(order.trackingNumber());
++            }
++        }
++        return trackingNumbers;
++    }
++}

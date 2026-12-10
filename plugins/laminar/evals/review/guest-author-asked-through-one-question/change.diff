@@ -1,0 +1,16 @@
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewModeration.java b/shop/src/main/java/com/example/shop/review/ReviewModeration.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ReviewModeration.java
+@@ -0,0 +1,11 @@
++package com.example.shop.review;
++
++public class ReviewModeration {
++
++    public boolean needsModeration(ReviewAuthor author, int stars) {
++        if (author.isGuest()) {
++            return true;
++        }
++        return stars == 1;
++    }
++}

@@ -1,0 +1,15 @@
+diff --git a/src/main/java/com/example/shop/payment/PaymentService.java b/src/main/java/com/example/shop/payment/PaymentService.java
+--- a/src/main/java/com/example/shop/payment/PaymentService.java
++++ b/src/main/java/com/example/shop/payment/PaymentService.java
+@@ -19,4 +19,11 @@
+             case INVOICE -> invoiceLedger.addInvoice(order.customerId(), order.id(), order.total());
+         }
+     }
++
++    public void refundOrder(Order order) {
++        switch (order.paymentMethod()) {
++            case CARD -> cardGateway.refundCard(order.id(), order.total());
++            case INVOICE -> invoiceLedger.cancelInvoice(order.id());
++        }
++    }
+ }
