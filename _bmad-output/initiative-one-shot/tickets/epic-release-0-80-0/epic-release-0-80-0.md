@@ -4,6 +4,7 @@ title: "Release 0.80.0 fixes the design-skill faults of the compare runs"
 parent: initiative-one-shot
 sources: [docs/records/decisions.md]
 refined: false
+status: in-progress
 ---
 
 # Release 0.80.0 fixes the design-skill faults of the compare runs

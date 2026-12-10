@@ -78,3 +78,154 @@ notes = ["2026-12-09: filed from the retrospective of the epic cut-over-and-afte
 hitl = true
 after = []
 refine = true
+
+[[entry]]
+id = 112
+type = "story"
+title = "Ask a project to set up a type checker where its language can run one"
+description = "Where the language of a project can use a type checker, such as mypy or pyright for Python, the plugin asks the project to set it up in the same way as it asks for unit and integration tests, because a type check is a test that the compiler runs. A project may override the ask by its conventions, as a project may already override unit tests for its UI. For plain JavaScript the plugin may suggest a move to TypeScript."
+verify = "Done when the plugin asks for a type checker in each language that can run one, a project convention overrides the ask in a test case, and the book's author has confirmed the wording."
+after = []
+hitl = true
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "context — docs/records/decisions.md, the rulings of story 2.19 that wait in .workspace/rulings-pending/2026-12-09-story-2-19.md"]
+notes = ["2026-12-10: filed from story 2.19 as ruled by the maintainer; status draft."]
+refine = true
+
+[[entry]]
+id = 113
+type = "story"
+title = "Check the words of a contract and of type names against the business vocabulary"
+description = "A word that a source system or the writer coins is not a domain word. Check the words of a contract and of the type names of a change against the business vocabulary that the input names, so such a word is not taken as a domain word. The design harness cannot test the reading of names that a change coined, because the judge reads no task of the change there, so this ticket also holds the check of such names in a design case: a case where the change coins a set or a name and a case where the input names it, run in the harness or at $0 on stored design models."
+verify = "Done when a case with a coined word in a contract and in a type name is flagged and a case with a word of the business vocabulary is not flagged, both at $0 or in a run of stored material. The check of names that a change coined has a case in each direction in the design harness or on stored models."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19"]
+notes = ["2026-12-10: filed from story 2.19 as ruled by the maintainer; status draft.", "2026-12-11: extended with the check of names that the change coined (C01 of the case table), which the design case run could not test; no second ticket."]
+refine = true
+
+[[entry]]
+id = 114
+type = "story"
+title = "A design check for a type named as another type plus a state word outside 1 parent type"
+description = "A design check that flags a type whose name is another type plus a state word, outside 1 parent type. Measured on 179 stored design models it flagged 2, both legitimate business types, so its precision was 0 of 2, and its recall is not measurable today. It waits for a set of labelled cases before it is built."
+verify = "Done when a set of labelled cases exists, the check run on it states its precision and recall, and the check is built only if both are acceptable to the maintainer."
+after = []
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19"]
+notes = ["2026-12-10: filed from story 2.19 as ruled by the maintainer; status draft; it waits for a set of labelled cases."]
+refine = true
+
+[[entry]]
+id = 115
+type = "story"
+title = "A type that holds UI wording as a domain type and a type that merges 2 abstractions"
+description = "The review of the investigation of story 2.19 found 2 more shapes that stay outside its scope: a type that holds UI wording as a domain type, and a type that merges 2 abstractions. Inspect how the plugin treats each today and rule whether a text of the plugin should change."
+verify = "Done when each shape has a ruling in the decisions record, and a changed text has passed its wording A/B or design case run."
+after = []
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19"]
+notes = ["2026-12-10: filed from the review of the investigation of story 2.19; left out of its scope by the maintainer; status draft."]
+refine = true
+
+[[entry]]
+id = 116
+type = "story"
+title = "Search the store query of a copied fact, so the verifier can drop it where the item does not show the query"
+description = "A copied fact that a store query sorts or filters by is a legitimate copy for a performance need. The refuter and the verifier may drop such a finding only where the item quotes the query, and no item shows the query today, so the final stage of the review keeps a finding that the code does not support. Add a search of the code for a store query that reads the field, so the item carries it. Until it is built, the eval case `copied-payment-time-sorted-in-a-store-query` is graded at the judge stage only, and an expected line never rewards the blind spot."
+verify = "Done when an item whose field is sorted or filtered by in a store query carries that query, the verifier drops the finding in the case `copied-payment-time-sorted-in-a-store-query` and keeps it in a twin where no query reads the field, and a wording test or review run shows no new forbidden line."
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "context — docs/records/decisions.md, the rulings of story 2.19 that wait in .workspace/rulings-pending/2026-12-09-story-2-19.md", "source — .workspace/plans/2026-12-11-pretend-domain-types-diff-review.md, finding I8"]
+notes = ["2026-12-11: filed from story 2.19; status draft. It closes the open part of requirement 13 of story 2.19 for the store query."]
+
+[[entry]]
+id = 117
+type = "story"
+title = "A prepare-step script fact that no other use of a type exists, for the carrier entry of the class judge"
+description = "The carrier entry of the class judge keeps its condition that the code under review shows no other use of the type, and files a finding it cannot confirm at low confidence. The fact that no field, parameter or other method names the type should come from a script of the prepare step, as a fact on the item, so the judge reads it and does not guess. The check never moves to a judge that sees references, because the finding is on the name of the type, which only the class judge judges."
+verify = "Done when a script of the prepare step writes the fact for each type of the item, the class judge reads it in the carrier entry, a test of the script covers a type with 1 use and a type with 2, and the 2 carrier eval cases pass in both directions."
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "context — docs/records/decisions.md, the rulings of story 2.19 that wait in .workspace/rulings-pending/2026-12-09-story-2-19.md", "source — .workspace/plans/2026-12-10-pretend-domain-types-audit-fixes.md, section 4, the fact `returnedOnlyBy` (A22)"]
+notes = ["2026-12-11: filed from story 2.19; status draft."]
+
+[[entry]]
+id = 118
+type = "spike"
+title = "Is a single property such as fragile a real property or 1 value of a category of handling"
+description = "In the design case run of story 2.19, a design made from 1 boolean of fragile goods a closed set of handling with a value STANDARD. The author reads an enum as the default and a boolean only for a real property, so the question is for the book's author: is fragile a real property of goods, or 1 value of a category of handling, and is STANDARD then a value the change coined. The class judge and the section of the classes reference that say 1 boolean already calls for a set are the suspect texts. The eval case `boolean-names-one-value-of-a-category` stays a known item of the class judge, at or below 5 of 12 in every arm, until the author answers. The question waits on the author, who answers it; the story does not stop on it."
+verify = "Done when the book's author has ruled on the case, the ruling stands in the decisions record, and a text of the plugin that the ruling changes has passed its wording A/B or design case run."
+hitl = true
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "context — docs/records/decisions.md, the rulings of story 2.19 that wait in .workspace/rulings-pending/2026-12-09-story-2-19.md", "source — .workspace/reports/2026-12-10-pretend-domain-types-design-run.md, the section on shapes still to watch (case 5)"]
+notes = ["2026-12-11: filed from story 2.19; status draft. For the book's author; the shape of the case: a box handling set with the values STANDARD and BY_HAND made from 1 boolean."]
+
+[[entry]]
+id = 119
+type = "bug"
+title = "The eval case collection-holder-that-limits-rentals-per-member holds a fixture fault"
+description = "The clean twin `collection-holder-that-limits-rentals-per-member` holds a plural holder `MemberRentals` that keeps the rentals of every member, while its name predicts the rentals of 1 member. The class judge raises Prediction Failure on it in 11 and 12 of 12 calls, in both arms of the A/B of story 2.19, so the old body does the same and the fault is the case, not the wording. The case is older than the story and tests a form that the rule of the author no longer accepts. Reproduce: run the case against the class judge and read the forbidden line `Class MemberRentals, Prediction Failure`. Cause hypothesis: the fixture holder is named for the member while it holds all members; the case needs the ruling of the author to rename it to a singular holder such as `MemberRentalLedger` and keep it clean, or to retire it."
+verify = "Done when the case is renamed or retired by a ruling of the book's author, and the class judge raises no forbidden line on the renamed case in a run of 12 calls, or the case is out of the suite."
+hitl = true
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .claude/skills/test-agent-wording/records/2026-12-10-judge-class-pretend-domain-types.md, the readings of the A/B arms", "source — .workspace/reports/2026-11-19-java-evals-by-project-conventions-plan.md, the plural names that are the fault"]
+notes = ["2026-12-11: filed from story 2.19; status draft."]
+
+[[entry]]
+id = 120
+type = "story"
+title = "A closed set whose values only repeat the names of types the code declares"
+description = "An enum with 1 value for each generated carrier client was read to find the client, so the list of clients stands twice: as types and as enum values. The wording that fits is that a closed set whose values only repeat the names of types the code declares holds that list a second time, and the code keys by the type itself. Rule whether a text of the classes reference and the matching judge should say it, and where it stands against the rules on a closed set of story 2.19."
+verify = "Done when a ruling in the decisions record says whether the text is added, and where it is added, a case with an enum of 1 value for each generated client is a finding, its twin keyed by the client class is clean, and the changed text has passed its wording A/B."
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/plans/2026-12-10-pretend-domain-types-fix-table-summary.md, F03", "source — .workspace/plans/2026-12-10-pretend-domain-types-eval-coverage.md, row F03"]
+notes = ["2026-12-11: filed from story 2.19; status draft. Eval coverage of story 2.19 marks it out of scope until this ticket is filed."]
+
+[[entry]]
+id = 121
+type = "story"
+title = "Two repositories for 1 object that search the same type"
+description = "A review comment on a real change asked why the code splits the repository of an object into 2, one for the object and one for its detail read, when both work with the same object and search it. No text of the plugin speaks on 2 repositories of 1 object. It is not an invented domain type, so story 2.19 left it out. Inspect how the plugin treats 2 repositories or 2 read types of 1 object today and rule whether a text should change."
+verify = "Done when a ruling in the decisions record says whether the plugin should flag 2 repositories of 1 object, an eval case holds the shape in both directions if a text changes, and a changed text has passed its wording A/B or design case run."
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/plans/2026-12-10-pretend-domain-types-eval-coverage.md, row J02"]
+notes = ["2026-12-11: filed from story 2.19; status draft."]
+
+[[entry]]
+id = 122
+type = "spike"
+title = "Two types that hold the answer of 1 listing call, a carrier to rename or an aggregate to remove"
+description = "The convention for a record of known keys made the convention check ask a data class for each JSON print of an existing object; the part on the printed dictionary is fixed in story 2.19 and has eval cases. The open part is a question: are 2 types that hold the answer of 1 listing call, the items or a failure, a carrier to rename or an invented aggregate to remove. No eval case holds it, so no text changes until it is ruled."
+verify = "Done when the question has a ruling in the decisions record, a case for each answer exists in both directions, and a changed text has passed its wording A/B or design case run."
+hitl = true
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/plans/2026-12-10-pretend-domain-types-fix-table-summary.md, A15, part", "source — .workspace/plans/2026-12-10-pretend-domain-types-eval-coverage.md, row A15"]
+notes = ["2026-12-11: filed from story 2.19; status draft. The ruling on the question may belong to the book's author."]
+
+[[entry]]
+id = 123
+type = "story"
+title = "Resolve the 15 conflicts of the maintainer rules that the branch of story 2.19 does not touch"
+description = "The consistency check of the maintainer rules of 2026-12-10 found 19 rows, and 4 of them stand on lines that the branch of story 2.19 changes (the limits and their ruling, and the token limit text). The other 15 stay: the new word scope in the checklist skill, who runs the checklist before the stage, the spending key of a writer A/B, the control of a batched release and the writer A/B against the deploy that needs main, the measure of a writer body, the push outside the prompt, who starts the set-up skill, the local files that are exceptions of the scratch rule, where a ruling is written, the TMPDIR line of ticket 104, the coherence ground of ticket 98, and 3 rulings with no carrier (no LAMINAR environment variable, counts of a project in a tracked file, no hook on session start). Each row names its 2 places, its ruling and its owner; a decider rules the rows that no ruling decides, and the ruling decides the others."
+verify = "Done when each of the 15 rows is fixed in its file by the ruling that decides it or carries a ruling of a decider, the tickets 104 and 98 are closed with their evidence lines or changed, and the consistency check of the maintainer rules finds none of the 15 again."
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/reports/2026-12-10-consistency-maintainer-rules.md, the rows M1 to M6, M9 to M12 and M104 to M108"]
+notes = ["2026-12-11: filed from story 2.19; status draft. Rows M7, M8, M101 and M103 stand on lines of the branch and are fixed there."]
+
+[[entry]]
+id = 124
+type = "story"
+title = "Resolve the 17 conflicts of the consistency check that lie outside story 2.19"
+description = "The consistency check of the plugin texts, the book and the rules of the registered project found 49 conflicts, 32 inside story 2.19 and 17 outside it. 12 concern the plugin or the book: a rule of the class judge on a closed list of cases, the last sentence of the prevention judge on a fallback where the language checks every case, a tag a person types and a state a producer declares as closed set (2 questions for a decider), the book pairs on a mail permission, a policy against an object method and a factory, a refusal of a quantity beside its validator, the visibility of a field with no mark in the design writer, the type of a module contract, a public field with rules on its transitions, and a finding that takes a field off a type, with the owner of each (the plugin, the book project, the book's author or a decider) and its fix. 5 are rules of the registered project, which stay with the project and go to its own session; this ticket holds only their shapes: the place of an act that needs storage, a source prefix on domain fields, the factory of a named case, the answer of an act, and 2 names for 1 enum."
+verify = "Done when each of the 12 conflicts has its owner's answer or its fix through the wording test of the skill, the 5 project shapes are handed to the project's own session by the maintainer, and the consistency check finds none of the 17 again."
+hitl = true
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/reports/2026-12-10-pretend-domain-types-consistency-triage.md, the conflicts outside the story"]
+notes = ["2026-12-11: filed from story 2.19; status draft. The conflicts of the book are notes for the book project, which the book's author decides."]
