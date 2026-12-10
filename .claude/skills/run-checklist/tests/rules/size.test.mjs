@@ -38,7 +38,7 @@ test("should report nothing when every file stays inside its limits", (context) 
 test("should report a defect for each file that grows past its limit", (context) => {
   // given
   const repository = new FixtureRepository()
-    .writeFile(JUDGE_BODY_PATH, judgeBodyOfBytes(30000))
+    .writeFile(JUDGE_BODY_PATH, judgeBodyOfBytes(50000))
     .writeFile(SKILL_PATH, "# Code style\n".repeat(100))
     .writeFile(REFERENCE_PATH, referenceFile(3, { withContents: false }))
     .writeFile(CONVENTIONS_PATH, `# Java\n\n${RULE_LINE.repeat(90)}`);
@@ -70,5 +70,23 @@ test("should report a defect when a short skill file holds sections and no Conte
 
   // then
   assert.deepEqual(result.places, [`${conventionCheckSkillPath} skill-file-without-contents`]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("should accept a reference file of 150 lines and report one of 151 lines", (context) => {
+  // given
+  const fullPath = "plugins/laminar/skills/code-style/references/naming.md";
+  const longPath = "plugins/laminar/skills/code-style/references/tests.md";
+  const bodyLines = (count) => ["# Naming", "", ...Array.from({ length: count - 2 }, () => "Write a name that says what it returns.")].join("\n");
+  const repository = new FixtureRepository()
+    .writeFile(fullPath, bodyLines(150))
+    .writeFile(longPath, bodyLines(151));
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("size");
+
+  // then
+  assert.deepEqual(result.places, [`${longPath} reference-file-too-long`]);
   assert.equal(result.exitCode, 1);
 });

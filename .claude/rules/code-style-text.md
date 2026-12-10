@@ -56,7 +56,7 @@ Prefer in `code-style` the form that draws no consideration from a judge, where 
 
 ## 12. The line limits
 
-Keep `code-style/SKILL.md` and `check-conventions/SKILL.md` under 100 lines, every file under `references/` and `conventions/` at 100 lines or fewer with a `Contents:` line that lists every section, and every conventions file within its character limit, because the hook adds a conventions file whole. A long file is often read only in part, so a new rule replaces or tightens text and adds no lines. The limits stand in `limits` of `.claude/maintainer-settings.json`.
+Keep each short skill file under its line limit, each short reference and conventions file within its line limit with a `Contents:` line that lists every section, and every conventions file within its character limit, because the hook adds a conventions file whole. The files and the limits stand in `scopes` and `limits` of `.claude/maintainer-settings.json`: the files of the skills `code-style`, `check-conventions` and `design`. A new rule first replaces or tightens text, and adds lines only where a cut would remove reasoning that a reader needs.
 
 The rules check `size` and the test `code-style-files.test.mjs` report a file over a limit.
 

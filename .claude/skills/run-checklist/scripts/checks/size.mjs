@@ -32,8 +32,8 @@ export const sizeCheck = {
     for (const file of skillFiles) {
       const lines = linesOf(file.text);
 
-      if (lines.length >= limits.codeStyleLines) {
-        recorder.add(file.path, "skill-file-too-long", `holds ${lines.length} lines; a skill file holds fewer than ${limits.codeStyleLines}`);
+      if (lines.length >= limits.codeStyleSkillLines) {
+        recorder.add(file.path, "skill-file-too-long", `holds ${lines.length} lines; a skill file holds fewer than ${limits.codeStyleSkillLines}`);
       }
 
       if (lacksContentsLine(lines, limits.contentsLineWindow)) {
@@ -44,8 +44,8 @@ export const sizeCheck = {
     for (const file of referenceFiles) {
       const lines = linesOf(file.text);
 
-      if (lines.length > limits.codeStyleLines) {
-        recorder.add(file.path, "reference-file-too-long", `holds ${lines.length} lines; a reference or conventions file holds ${limits.codeStyleLines} or fewer`);
+      if (lines.length > limits.codeStyleReferenceLines) {
+        recorder.add(file.path, "reference-file-too-long", `holds ${lines.length} lines; a reference or conventions file holds ${limits.codeStyleReferenceLines} or fewer`);
       }
 
       if (lacksContentsLine(lines, limits.contentsLineWindow)) {
