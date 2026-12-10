@@ -47,7 +47,7 @@ The comments of 1 abstraction, and never its code. The code under review lists t
 
 - A comment that explains why the code has its shape is a finding wherever it stands, on a block, a method, a class or a field, unless it holds 1 of the 2 exceptions: domain knowledge from outside the code, or the requirement or the deadline of a deliberate sacrifice. A comment that only tells the steps the code takes is never such an exception.
 - Unnamed Part Failure: how a system the code calls behaves is never knowledge that only a comment can carry, because the edge that talks to that system can translate it into the terms of the domain. A comment that explains that behavior inside the domain layer is a finding.
-- Unnamed Part Failure: a comment that passes as an exception is still judged on its form: it states its knowledge short, direct and compressed, and never repeats what the code says. A comment that runs longer than the knowledge it carries, that narrates what the code does instead of stating the knowledge, or that repeats the code beside the knowledge, is a finding.
+- Unnamed Part Failure: a comment that passes as an exception is still judged on its form: it states its knowledge short, direct and compressed, and never repeats what the code says. A comment that runs longer than the knowledge it carries, that narrates what the code does instead of stating the knowledge, or that repeats the code beside the knowledge, is a finding. A comment of a deliberate sacrifice names the need that forced it in a few words, with its threshold where one is set. A comment that tells how the sacrificed code works runs longer than its knowledge.
 
 ## When to report
 
