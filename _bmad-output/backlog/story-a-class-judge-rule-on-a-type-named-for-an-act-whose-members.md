@@ -11,7 +11,7 @@ hitl: false
 
 ## Description
 
-An interface named for an act, whose 1 method only answers yes or no, passed the review. A convention marked narrower than the book is drafted with fictional fixtures, and the class body is at its token limit.
+An interface named for an act, whose 1 method only answers yes or no, passed the review. A convention marked narrower than the book is drafted with fictional fixtures, and the class body stands at about 10.9k of its 15k tokens since the raise of the limit in story 2.19, so a rule has room.
 
 ## Requirements
 
