@@ -43,7 +43,7 @@ const REVIEW_TEXT = [
   "### Production code",
   "3. Method `recordInspection` in `HiveLog`",
   "   - Exclude Illegal States: The queen status is free text, so a caller can store any other word.",
-  "   - Direction: Encapsulate: change the types so an invalid value cannot be built, or reject it in the constructor.",
+  "   - Direction: Encapsulate: use 1 closed set of values; a type for each case only where a business rule forbids a field.",
   "",
   "## Performance",
   "### Production code",

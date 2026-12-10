@@ -26,7 +26,7 @@ When generated code arrives with comments that explain each block, do not only d
 
 ## 4. The reason of a deliberate sacrifice
 
-Where a deadline or a measured hot path forces you to lower a quality, put the lowered code inside its own abstraction, and add a comment that names the reason the code cannot show. Return to the default order of the qualities when the pressure ends.
+Where a deadline or a measured hot path forces you to lower a quality, put the lowered code inside its own abstraction, and add a comment that names the reason the code cannot show. Return to the default order of the qualities when the pressure ends. Where you keep that comment, write it in a few words that name the need, with its threshold where one is set, such as performance improvement for sorting. Never tell in it how the lowered code works, because the isolated code already shows what it does. A copy whose use already shows the need in the code, such as a sort by the copied field in a query of the store, needs no comment. This is derived from the rule that "A comment completes the discipline only where the reason cannot live in code". This form is a rule of the skill, narrower than the book.
 
 - Book (*What Software Design Means*, *When Business Overrides Design*): "The discipline for handling sacrifice begins with isolation: keep the compromised code separate from the system rather than allowing it to spread." · "A comment completes the discipline only where the reason cannot live in code: the performance requirement or the deadline that forced the sacrifice, which future maintainers have no other way to learn."
 - Limits: "What separates the legitimate case from the damaging one is whether the sacrifice stays a decision or becomes a habit."

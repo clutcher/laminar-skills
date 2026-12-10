@@ -73,7 +73,7 @@ test("should report a defect when a short skill file holds sections and no Conte
   assert.equal(result.exitCode, 1);
 });
 
-test("should accept a reference file of 150 lines and report one of 151 lines", (context) => {
+test("should accept a reference file at the reference line limit and report one a line over it", (context) => {
   // given
   const fullPath = "plugins/laminar/skills/code-style/references/naming.md";
   const longPath = "plugins/laminar/skills/code-style/references/tests.md";

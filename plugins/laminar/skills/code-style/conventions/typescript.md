@@ -6,9 +6,9 @@ These are rules of this skill for TypeScript and JavaScript, narrower than the b
 
 ## 1. Types on every function
 
-Use strict type checking, and write the parameter types and the return type of every function. Never use any. Give a record of known keys a named type, not an untyped map of strings. A signature with no types gives the reader nothing to predict from (methods, section 12).
+Use strict type checking, and write the parameter types and the return type of every function. Never use any. Give a record of known keys that the code reads by key a named type, not an untyped map of strings; a record built only to write an object that exists in another spelling takes none (modules, section 7). A signature with no types gives the reader nothing to predict from (methods, section 12).
 
-- Limits: a value whose type truly cannot be known, such as raw outside data before its check at the entry, is unknown, and the entry checks it (correctness, section 8).
+- Limits: a value whose type truly cannot be known, such as raw outside data before its check at the entry, is unknown, and the entry checks it (correctness, section 8). In plain JavaScript, types written in comments are never asked for, so the design counts no type checker as running. A record of known keys still gets a class as its named type, and the forms of a type for each case stand in correctness, section 2.
 
 ## 2. Names and test names
 

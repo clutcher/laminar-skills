@@ -78,7 +78,7 @@ No second read is sent for a consideration, a finding of the test plan judge or 
 2. Method `getCurrentVoyage` in `CurrentVoyageService`
    - Remove Edge Cases / Fail Fast: The voyage is read from the session store and cast with no check, so a missing or wrong value has no decided behavior.
    - Directions:
-     - Remove Edge Cases: Encapsulate: return a normal result for the special case, such as an empty list, or reject it early.
+     - Remove Edge Cases: Encapsulate: return a normal result, such as an empty list, or reject early, unless the business names that absence.
      - Fail Fast: Encapsulate: stop and signal the failure.
 ```
 

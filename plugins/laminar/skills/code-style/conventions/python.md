@@ -6,7 +6,7 @@ These are rules of this skill for Python, narrower than the book. Read this file
 
 ## 1. Type hints everywhere
 
-Write type hints on every parameter and every return value. Give a record of known keys a named type, such as a data class, not a dictionary of strings. A signature with no types gives the reader nothing to predict from (methods, section 12).
+Write type hints on every parameter and every return value. Give a record of known keys that the code reads by key a named type, such as a data class, not a dictionary of strings; a record built only to write an object that exists in another spelling takes none (modules, section 7). A signature with no types gives the reader nothing to predict from (methods, section 12).
 
 ## 2. Names and test names
 

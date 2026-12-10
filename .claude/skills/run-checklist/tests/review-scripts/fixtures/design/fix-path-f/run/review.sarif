@@ -116,7 +116,7 @@
                 "text": "Types can catch more than that, because they can also prevent an invalid mix of fields."
               },
               "help": {
-                "text": "Encapsulate: change the types so an invalid value cannot be built, or reject it in the constructor."
+                "text": "Encapsulate: use 1 closed set of values; a type for each case only where a business rule forbids a field."
               }
             },
             {
@@ -136,7 +136,7 @@
                 "text": "When an operation treats these as normal results rather than errors, its callers never have to check for them or handle a failure."
               },
               "help": {
-                "text": "Encapsulate: return a normal result for the special case, such as an empty list, or reject it early."
+                "text": "Encapsulate: return a normal result, such as an empty list, or reject early, unless the business names that absence."
               }
             },
             {
