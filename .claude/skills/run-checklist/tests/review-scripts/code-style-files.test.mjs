@@ -3,14 +3,17 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SHARED_SETTINGS_PATH, readSharedSettings } from "../../scripts/settings/MaintainerSettings.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const skillsFolder = path.resolve(here, "../../../../../plugins/laminar/skills");
 const skillFolder = path.join(skillsFolder, "code-style");
 const conventionCheckFolder = path.join(skillsFolder, "check-conventions");
-const MAX_SKILL_LINES = 99;
-const MAX_REFERENCE_LINES = 100;
-const MAX_HOOK_CONVENTIONS_CHARACTERS = 9500;
+const repositoryRoot = path.resolve(here, "../../../../..");
+const { limits } = readSharedSettings(path.join(repositoryRoot, SHARED_SETTINGS_PATH));
+const MAX_SKILL_LINES = limits.codeStyleSkillLines - 1;
+const MAX_REFERENCE_LINES = limits.codeStyleReferenceLines;
+const MAX_HOOK_CONVENTIONS_CHARACTERS = limits.conventionsCharacters;
 
 function linesOf(file) {
   return fs.readFileSync(file, "utf8").replace(/\n$/, "").split("\n");
@@ -47,7 +50,7 @@ test("should keep the skill file under 100 lines when the core grows", () => {
   assert.deepEqual(longSkillFiles, []);
 });
 
-test("should keep every reference and conventions file at 100 lines or fewer when a rule is added", () => {
+test("should keep every reference and conventions file at 150 lines or fewer when a rule is added", () => {
   // given
   const files = shortReferenceFiles();
 

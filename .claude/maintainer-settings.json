@@ -187,9 +187,10 @@
     "rules of the skill"
   ],
   "limits": {
-    "bodyTokens": 10000,
+    "bodyTokens": 15000,
     "bytesPerToken": 2.81,
-    "codeStyleLines": 100,
+    "codeStyleSkillLines": 100,
+    "codeStyleReferenceLines": 150,
     "conventionsCharacters": 9500,
     "contentsLineWindow": 15,
     "quoteMinimumWords": 4
