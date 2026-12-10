@@ -1,0 +1,20 @@
+# Wording test: method judge, a creation named for a point that has not come yet, after the audit fix set
+
+- File: plugins/laminar/agents/review/simplicity/judge-method.md
+- Old body hash: c7b979d929d4060cfb24affbab3b8193a592179a24c2113255c8cf80219f39ab
+- New body hash: 1381a14290b14e65bd2230e0a649034159031e7290bba2bffac52346962cc1a8
+- Old behaviour hash: 392b70d8f7c712a9e74139f79d8d5e1e7478b1928b2d106ef5e25b1ae690ae1b
+- New behaviour hash: 392b70d8f7c712a9e74139f79d8d5e1e7478b1928b2d106ef5e25b1ae690ae1b
+- Kind: A/B, targets only; the suite of the release is the control
+- Change: the entry starts "a method that creates an object, and whose name names a field that it leaves without a value, predicts a kind of the object that the code does not hold". The audit fix set replaces its 2 examples, which copied the names of the 2 target cases, with an empty playlist that songs are added to and unbilled for a subscription, words that no eval case holds, and says that a name that says a later point of a process has not come yet names a field left without a value, also where every new object starts so.
+- Why: with the examples of the cases, the earlier A/B could not tell the rule from the word. A first A/B of the new examples alone lost the later-point positive (12 against 6 of 12): the misses read "undispatched" as the start state that every new order has. The words "also where every new object starts so" bring it back.
+- Harness: F4a. The arms are the project agent types `ab-arm-pdtmeth-old` and `ab-arm-pdtmeth-new`, each the agent file with only its `name` line changed (sonnet at low), in a neutral start folder outside every git working tree, with 1 headless Sonnet operator started with `--strict-mcp-config`. Each call gets the production judge message of its item, the path of the code under review and `Checks to answer:`, with the production schema, model and effort of the judge; the arms are interleaved call by call in 1 Workflow call, 12 calls per arm. The items come from the prepare of each eval case by the eval integrity check, copied to neutral paths. Each batch first asked every arm an identity question about a phrase that only the new body holds, and every arm answered as expected.
+- Arm body hashes (sha256, frontmatter stripped): ab-arm-pdtmeth-old c7b979d929d4060cfb24affbab3b8193a592179a24c2113255c8cf80219f39ab; ab-arm-pdtmeth-new 1381a14290b14e65bd2230e0a649034159031e7290bba2bffac52346962cc1a8
+- Arms and counts: calls that raise S2 on the unit, of 12, old / new, 2 runs of the final body. `creation-named-for-a-field-left-empty` (expected): 12 / 12 and 12 / 12. `creation-named-for-a-later-point-of-the-process` (expected): 12 / 12 and 12 / 12. `creations-named-for-the-act-and-a-start-state` (forbidden S2 and S5), unit `Order#place`: 0 / 0 and 0 / 0; unit `Shipment#createEmptyShipment`: 0 / 0. The first A/B of the new examples alone, body e7fa012701351127b4e70103844d26fb146cf972846d20c69eee15a0ba2c0f85: 11 / 12, 12 / 6, 0 / 0.
+- Earlier A/B of the story: the old body of main c74d063a9d250ba676223410706f6c0bdee71cd1a1109e6f868f994f881f1450 against c7b979d929d4060cfb24affbab3b8193a592179a24c2113255c8cf80219f39ab: 0 / 12, 0 / 12, 0 / 0 on the same 3 lines.
+- Controls and counts: none run in this A/B; the suite of the release is the control.
+- Verify stage: the stored runs of the suite eval-r790b merged again with the branch head; the counts stand in the record `2026-12-10-verifier-pretend-domain-types.md`. This entry clears no finding, so no positive control of the refuter is owed.
+- Reading: PASS: both positives stay at 12 of 12 with neutral examples, and the 2 units of the clean case stay at 0 of 12.
+- Run folder: `.workspace/evals/review/ab-pdt-bodies/` (`results/method-v1.json`, `results/method-v2.json`, `results/method.json`, `operator/audit-method*`, `targets-audit-full.json`); the earlier A/B of the story stands in `results-pdt-first/`.
+- Output cost: $0.74, $0.74 and $0.83 the 3 operators, measured by the operator results; estimate $0.7 each.
+- Date: 2026-12-10
