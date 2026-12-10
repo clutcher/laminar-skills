@@ -14,7 +14,7 @@ Write a type for values as a record, and a part of it as a nested record. A reco
 
 Do not use Optional. A method that finds 1 item that can be missing returns null and carries a nullable marker on its return type, in the interface and in every implementation, a substitute in a test too, and its name says it finds. In Java only a method named to find returns null for a missing item, which is narrower than naming, section 3, where get may return no item too. A method that returns a collection returns an empty collection, never null (correctness, section 6). The marker tells the reader where a missing value can appear, with no wrapper type to unpack.
 
-- Limits: null is for the result of a find, not for a state. When you declare a field that is null in some states of its object, such as a value that a later step of its life sets, give each state its own type (correctness, section 2). Where the field stays in 1 type, a factory on the type builds the state in which it is missing, and a method of the type answers whether it is missing, so no caller passes or compares null for it (classes, section 6).
+- Limits: null marks the missing item of a find and a field that holds no value, and such a field keeps its nullable marker. Where it belongs stands in classes, section 5, whether a rule forbids it in a state in correctness, section 2, and whether its missing value takes a name in classes, section 6.
 
 ## 3. Streams only where they read better than a loop
 
@@ -32,7 +32,7 @@ Where a value is 1 of a closed set of cases, use a sealed interface with a recor
 
 ## 5. Failures as unchecked exceptions with an error kind
 
-Signal a failure with an exception that extends RuntimeException. Before you write a second exception type, compare its data with the exceptions the code already has: where the failures carry the same data, such as the id of a missing item, write 1 exception with an enum of the kinds of error named ErrorType, nested in the exception (modules, section 3), and let the place that turns it into a response read the kind (correctness, section 10). Where a kind carries data of its own, such as the items it rejects, give that kind an exception type of its own, so no caller reads data that its kind never has (correctness, section 2). Do not declare checked exceptions. A checked exception forces recovery code into every caller, while 1 global place must turn every failure into a response (correctness, section 10).
+Signal a failure with an exception that extends RuntimeException. Before you write a second exception type, compare its data with the exceptions the code already has: where the failures carry the same data, such as the id of a missing item, write 1 exception with an enum of the kinds of error named ErrorType, nested in the exception (modules, section 3), and let the place that turns it into a response read the kind (correctness, section 10). Where a kind carries data of its own, such as the items it rejects, give that kind an exception type of its own, because 2 kinds of error are alternatives, so no caller reads data that its kind never has (correctness, section 2). Do not declare checked exceptions. A checked exception forces recovery code into every caller, while 1 global place must turn every failure into a response (correctness, section 10).
 
 ## 6. Fields, constructor, methods in a fixed order
 

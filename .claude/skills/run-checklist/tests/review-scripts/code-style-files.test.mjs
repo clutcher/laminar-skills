@@ -39,7 +39,7 @@ function frontmatterOf(file) {
   return lines.slice(1, end);
 }
 
-test("should keep the skill file under 100 lines when the core grows", () => {
+test("should keep the skill file under the skill line limit when the core grows", () => {
   // given
   const skillFiles = shortSkillFiles();
 
@@ -50,7 +50,7 @@ test("should keep the skill file under 100 lines when the core grows", () => {
   assert.deepEqual(longSkillFiles, []);
 });
 
-test("should keep every reference and conventions file at 150 lines or fewer when a rule is added", () => {
+test("should keep every reference and conventions file at or under the reference line limit when a rule is added", () => {
   // given
   const files = shortReferenceFiles();
 

@@ -31,7 +31,7 @@ The change created class `Crossing` and method `BelaySupervision#supervisorsNeed
 
 2. Class `Crossing`
    - Exclude Illegal States: Crossing holds its status as free text compared with BOARDING, DEPARTED and ARRIVED, so a caller can store any other value.
-   - Direction: Encapsulate: change the types so an invalid value cannot be built, or reject it in the constructor.
+   - Direction: Encapsulate: use 1 closed set of values; a type for each case only where a business rule forbids a field.
    - Also in `Crossing#isOpenForBoarding`; `Crossing#hasLeftPort`.
 
 ## Limits
