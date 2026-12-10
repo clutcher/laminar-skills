@@ -1,0 +1,58 @@
+diff --git a/shop/src/main/java/com/example/shop/shipping/DeliveryEstimate.java b/shop/src/main/java/com/example/shop/shipping/DeliveryEstimate.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/DeliveryEstimate.java
+@@ -0,0 +1,11 @@
++package com.example.shop.shipping;
++
++public class DeliveryEstimate {
++
++    public int estimateDeliveryDays(Region region) {
++        if (region.isUnknown()) {
++            return 7;
++        }
++        return 2;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/Region.java b/shop/src/main/java/com/example/shop/shipping/Region.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Region.java
+@@ -0,0 +1,13 @@
++package com.example.shop.shipping;
++
++public record Region(String code, String country) {
++    private static final String UNKNOWN_CODE = "UNKNOWN";
++
++    public static Region unknown(String country) {
++        return new Region(UNKNOWN_CODE, country);
++    }
++
++    public boolean isUnknown() {
++        return UNKNOWN_CODE.equals(code);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/RegionLookup.java b/shop/src/main/java/com/example/shop/shipping/RegionLookup.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/RegionLookup.java
+@@ -0,0 +1,19 @@
++package com.example.shop.shipping;
++
++import java.util.Map;
++
++public class RegionLookup {
++    private final Map<String, Region> regionsByPostalPrefix;
++
++    public RegionLookup(Map<String, Region> regionsByPostalPrefix) {
++        this.regionsByPostalPrefix = Map.copyOf(regionsByPostalPrefix);
++    }
++
++    public Region findRegion(String country, String postalCode) {
++        Region region = regionsByPostalPrefix.get(postalCode.substring(0, 2));
++        if (region == null) {
++            return Region.unknown(country);
++        }
++        return region;
++    }
++}

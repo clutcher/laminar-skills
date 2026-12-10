@@ -1,0 +1,277 @@
+{
+ "mode": "REPOSITORY",
+ "target": "/tmp/laminar-review/fixture/.claude/worktrees/laminar-review-change-12ea12",
+ "filter": {
+  "judges": [
+   "judge-simplicity-decision"
+  ],
+  "paths": [],
+  "scales": []
+ },
+ "counts": {
+  "codeUnderReview": 1,
+  "checks": 1,
+  "byTrack": {
+   "SIMPLICITY": 0,
+   "DESIGN": 0,
+   "PREVENTION": 0,
+   "TEST_METHOD": 0,
+   "TEST_PLAN": 0,
+   "PERFORMANCE": 0,
+   "DECISION": 1,
+   "COMMENT": 0,
+   "IO_PATHS": 0,
+   "ENTRY_BOUNDARY": 0,
+   "BOUNDARY": 0
+  },
+  "byJudgeType": {
+   "judge-simplicity-decision": 1
+  },
+  "screenBatches": 0,
+  "endCalls": 0,
+  "ioRuleScreenCalls": 0,
+  "ioEndMethods": 0,
+  "waves": 1
+ },
+ "notAnswered": [],
+ "codeUnderReview": [
+  {
+   "id": "U1",
+   "abstractionId": "A3",
+   "displayName": "PaymentService#refundOrder",
+   "name": "refundOrder",
+   "enclosing": "PaymentService",
+   "usedIn": "",
+   "scale": "METHOD",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/shop/payment/PaymentService.java",
+   "lines": {
+    "from": 23,
+    "to": 28
+   },
+   "isTest": false,
+   "boundaryRank": "MODULE_BOUNDARY",
+   "track": "DECISION",
+   "judgeType": "judge-simplicity-decision",
+   "checks": [
+    {
+     "id": "S1",
+     "name": "Incomplete Mental Model",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": {
+    "deepestLine": null,
+    "constructs": []
+   },
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [
+    {
+     "key": "refundOrder",
+     "kind": "NAME_STEMS",
+     "places": [
+      {
+       "path": "src/main/java/com/example/shop/payment/CardGateway.java",
+       "line": 9,
+       "text": "void refundCard(String orderId, BigDecimal amount);",
+       "moduleRoot": ""
+      }
+     ]
+    },
+    {
+     "key": "cardGateway",
+     "kind": "READ_IDENTIFIER",
+     "places": [
+      {
+       "path": "src/main/java/com/example/shop/payment/PaymentService.java",
+       "line": 18,
+       "text": "case CARD -> cardGateway.chargeCard(order.id(), order.total());",
+       "moduleRoot": ""
+      }
+     ]
+    },
+    {
+     "key": "total",
+     "kind": "READ_IDENTIFIER",
+     "places": [
+      {
+       "path": "src/main/java/com/example/shop/payment/PaymentService.java",
+       "line": 18,
+       "text": "case CARD -> cardGateway.chargeCard(order.id(), order.total());",
+       "moduleRoot": ""
+      },
+      {
+       "path": "src/main/java/com/example/shop/payment/PaymentService.java",
+       "line": 19,
+       "text": "case INVOICE -> invoiceLedger.addInvoice(order.customerId(), order.id(), order.total());",
+       "moduleRoot": ""
+      }
+     ]
+    },
+    {
+     "key": "invoiceLedger",
+     "kind": "READ_IDENTIFIER",
+     "places": [
+      {
+       "path": "src/main/java/com/example/shop/payment/PaymentService.java",
+       "line": 19,
+       "text": "case INVOICE -> invoiceLedger.addInvoice(order.customerId(), order.id(), order.total());",
+       "moduleRoot": ""
+      }
+     ]
+    }
+   ],
+   "homeModule": {
+    "root": "",
+    "rootForm": "",
+    "reason": "no module form for this language"
+   },
+   "searchScope": {
+    "family": "jvm",
+    "minifiedSkipped": 0
+   },
+   "slice": {
+    "need": "THE_MEMBER_AND_EVERY_REFERENCE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "23:     public void refundOrder(Order order) {",
+       "24:         switch (order.paymentMethod()) {",
+       "25:             case CARD -> cardGateway.refundCard(order.id(), order.total());",
+       "26:             case INVOICE -> invoiceLedger.cancelInvoice(order.id());",
+       "27:         }",
+       "28:     }"
+      ]
+     },
+     {
+      "section": "typeHeads",
+      "lines": [
+       "5: public class PaymentService {",
+       "7: private final CardGateway cardGateway;",
+       "9: private final InvoiceLedger invoiceLedger;",
+       "11: public PaymentService(CardGateway cardGateway, InvoiceLedger invoiceLedger) {",
+       "16: public void chargeOrder(Order order) {"
+      ]
+     },
+     {
+      "section": "references",
+      "lines": [
+       "src/main/java/com/example/shop/payment/InvoiceLedger.java:9: void cancelInvoice(String orderId);",
+       "src/main/java/com/example/shop/payment/PaymentService.java:16: public void chargeOrder(Order order) {",
+       "src/main/java/com/example/shop/payment/PaymentService.java:17: switch (order.paymentMethod()) {",
+       "src/main/java/com/example/shop/payment/PaymentService.java:18: case CARD -> cardGateway.chargeCard(order.id(), order.total());",
+       "src/main/java/com/example/shop/order/PaymentMethod.java:4: CARD,",
+       "src/main/java/com/example/shop/order/PaymentMethod.java:5: INVOICE",
+       "src/main/java/com/example/shop/payment/PaymentService.java:19: case INVOICE -> invoiceLedger.addInvoice(order.customerId(), order.id(), order.total());",
+       "src/main/java/com/example/shop/order/Order.java:6: public record Order(String id, String customerId, BigDecimal total, PaymentMethod paymentMethod, Instant placedAt) {",
+       "src/main/java/com/example/shop/payment/PaymentService.java:7: private final CardGateway cardGateway;",
+       "src/main/java/com/example/shop/payment/PaymentService.java:11: public PaymentService(CardGateway cardGateway, InvoiceLedger invoiceLedger) {",
+       "src/main/java/com/example/shop/payment/PaymentService.java:12: this.cardGateway = cardGateway;",
+       "src/main/java/com/example/shop/payment/PaymentService.java:9: private final InvoiceLedger invoiceLedger;",
+       "src/main/java/com/example/shop/payment/PaymentService.java:5: public class PaymentService {",
+       "src/main/java/com/example/shop/order/PaymentMethod.java:3: public enum PaymentMethod {"
+      ]
+     }
+    ],
+    "bytes": 2007
+   }
+  }
+ ],
+ "screenBatches": [],
+ "gate": {
+  "D3": [
+   "namesMechanism"
+  ],
+  "CP1": [
+   "encodesCaseAsPrimitiveOrFallback"
+  ],
+  "CP3": [
+   "changesStateBeyondTheCall"
+  ],
+  "CP4": [
+   "signalsFailureAsValueOrError"
+  ],
+  "CP7": [
+   "recoversFromFailureInPlace"
+  ],
+  "P2": [
+   "repeatsWork",
+   "callsOutsideProcess"
+  ],
+  "P3": [
+   "callsOutsideProcess"
+  ],
+  "P4": [
+   "createsReusableResource"
+  ]
+ },
+ "checkNames": {
+  "S1": "Incomplete Mental Model",
+  "S2": "Prediction Failure",
+  "S4": "Compression Failure",
+  "S5": "Unnamed Part Failure",
+  "S6": "Open Construct Overload",
+  "D1": "Over-Extraction",
+  "D2": "Scoped Parameters",
+  "D3": "Leaked Details",
+  "D4": "Missing Boundary",
+  "D5": "Type per Variant",
+  "CP1": "Exclude Illegal States",
+  "CP3": "Protect the State",
+  "CP4": "Remove Edge Cases",
+  "CP5": "Remove Hidden Dependencies",
+  "CP6": "Validate at the Boundary",
+  "CP7": "Fail Fast",
+  "CD2": "Test Behavior",
+  "CD4": "Integration Test Needed",
+  "CD5": "Unit Test Needed",
+  "CD6": "Unit Test to Remove",
+  "CD7": "Partial Path Test",
+  "P1": "Looped I/O",
+  "P2": "Repeated Retrieval",
+  "P3": "Excess Retrieval",
+  "P4": "Resource Recreation"
+ },
+ "ioRuleScreenCall": null,
+ "ioCachedRules": null,
+ "ioGroups": [],
+ "ioPaths": [],
+ "ioRuleKey": "93d44394680fe278af3ea1227ff81672d04e29a247a7879befc1df5f1ddfbed5",
+ "ioEnds": [],
+ "entryBoundaries": {
+  "boundaries": 0,
+  "applications": 0,
+  "judged": 0,
+  "noCaller": 0,
+  "notJudged": 0
+ },
+ "boundaryPaths": {
+  "paths": 0,
+  "inner": 0,
+  "entry": 0,
+  "judged": 0,
+  "notJudged": 0
+ },
+ "waves": [
+  {
+   "number": 1,
+   "agentCalls": 1,
+   "screenBatches": [],
+   "ioRules": false,
+   "codeUnderReview": [
+    [
+     1,
+     1
+    ]
+   ]
+  }
+ ]
+}

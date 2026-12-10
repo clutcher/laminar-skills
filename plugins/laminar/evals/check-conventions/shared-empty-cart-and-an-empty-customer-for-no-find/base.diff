@@ -1,0 +1,117 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Book shop checkout
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/shop/src/main/java/com/example/shop/cart/Cart.java b/shop/src/main/java/com/example/shop/cart/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/Cart.java
+@@ -0,0 +1,21 @@
++package com.example.shop.cart;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Cart {
++
++    private final List<CartLine> lines;
++
++    public Cart(List<CartLine> lines) {
++        this.lines = new ArrayList<>(lines);
++    }
++
++    public void addLine(CartLine line) {
++        lines.add(line);
++    }
++
++    public List<CartLine> lines() {
++        return List.copyOf(lines);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/CartLine.java b/shop/src/main/java/com/example/shop/cart/CartLine.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CartLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.cart;
++
++public record CartLine(String isbn, int quantity) {
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/CartRepository.java b/shop/src/main/java/com/example/shop/cart/CartRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CartRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.cart;
++
++import org.jspecify.annotations.Nullable;
++
++public interface CartRepository {
++
++    @Nullable Cart findBySessionId(String sessionId);
++}
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -0,0 +1,26 @@
++package com.example.shop.customer;
++
++public class Customer {
++
++    private final String id;
++    private final String email;
++    private final String name;
++
++    public Customer(String id, String email, String name) {
++        this.id = id;
++        this.email = email;
++        this.name = name;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String email() {
++        return email;
++    }
++
++    public String name() {
++        return name;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/customer/CustomerRepository.java b/shop/src/main/java/com/example/shop/customer/CustomerRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/CustomerRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.customer;
++
++import org.jspecify.annotations.Nullable;
++
++public interface CustomerRepository {
++
++    @Nullable Customer findById(String id);
++
++    @Nullable Customer findByEmail(String email);
++}
+diff --git a/shop/src/main/java/com/example/shop/pricing/Discount.java b/shop/src/main/java/com/example/shop/pricing/Discount.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/pricing/Discount.java
+@@ -0,0 +1,10 @@
++package com.example.shop.pricing;
++
++import java.math.BigDecimal;
++
++public record Discount(BigDecimal percent) {
++
++    public BigDecimal applyTo(BigDecimal amount) {
++        return amount.subtract(amount.multiply(percent).movePointLeft(2));
++    }
++}

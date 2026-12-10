@@ -1,0 +1,66 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -20,6 +20,10 @@
+         this.trackingNumber = trackingNumber;
+     }
+ 
++    public static Order place(String id, String customerId, List<OrderLine> lines) {
++        return new Order(id, customerId, lines, OrderStatus.PLACED, null);
++    }
++
+     public String id() {
+         return id;
+     }
+diff --git a/shop/src/main/java/com/example/shop/order/OrderStatus.java b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+--- a/shop/src/main/java/com/example/shop/order/OrderStatus.java
++++ b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -5,5 +5,12 @@
+     PAID,
+     DISPATCHED,
+     DELIVERED,
+-    CANCELLED
++    CANCELLED;
++
++    public boolean isClosed() {
++        return switch (this) {
++            case DELIVERED, CANCELLED -> true;
++            case PLACED, PAID, DISPATCHED -> false;
++        };
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+--- a/shop/src/main/java/com/example/shop/shipping/Parcel.java
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -16,6 +16,10 @@
+         this.dispatchedAt = dispatchedAt;
+     }
+ 
++    public static Parcel startUndispatched(String id, String orderId) {
++        return new Parcel(id, orderId, null);
++    }
++
+     public void dispatch(Instant at) {
+         this.dispatchedAt = at;
+     }
+diff --git a/shop/src/main/java/com/example/shop/shipping/Shipment.java b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+--- a/shop/src/main/java/com/example/shop/shipping/Shipment.java
++++ b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -15,6 +15,17 @@
+         this.status = status;
+     }
+ 
++    public static Shipment createEmpty(String id) {
++        return new Shipment(id, List.of(), ShipmentStatus.OPEN);
++    }
++
++    public boolean isFinished() {
++        return switch (status) {
++            case DELIVERED, RETURNED -> true;
++            case OPEN, HANDED_OVER -> false;
++        };
++    }
++
+     public void addParcel(String parcelId) {
+         parcelIds.add(parcelId);
+     }

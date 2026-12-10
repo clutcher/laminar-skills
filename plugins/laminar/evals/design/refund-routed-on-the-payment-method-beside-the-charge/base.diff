@@ -1,0 +1,88 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop payments
++
++Java 21. Domain packages under `com.example.shop`. Gateways and repositories are interfaces implemented by the integration and persistence modules, which are not in this repository slice.
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Order(String id, String customerId, BigDecimal total, PaymentMethod paymentMethod, Instant placedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/PaymentMethod.java b/src/main/java/com/example/shop/order/PaymentMethod.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/PaymentMethod.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++public enum PaymentMethod {
++    CARD,
++    INVOICE
++}
+diff --git a/src/main/java/com/example/shop/payment/CardGateway.java b/src/main/java/com/example/shop/payment/CardGateway.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/CardGateway.java
+@@ -0,0 +1,10 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public interface CardGateway {
++
++    void chargeCard(String orderId, BigDecimal amount);
++
++    void refundCard(String orderId, BigDecimal amount);
++}
+diff --git a/src/main/java/com/example/shop/payment/InvoiceLedger.java b/src/main/java/com/example/shop/payment/InvoiceLedger.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/InvoiceLedger.java
+@@ -0,0 +1,10 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public interface InvoiceLedger {
++
++    void addInvoice(String customerId, String orderId, BigDecimal amount);
++
++    void cancelInvoice(String orderId);
++}
+diff --git a/src/main/java/com/example/shop/payment/PaymentService.java b/src/main/java/com/example/shop/payment/PaymentService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/PaymentService.java
+@@ -0,0 +1,22 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++
++public class PaymentService {
++
++    private final CardGateway cardGateway;
++
++    private final InvoiceLedger invoiceLedger;
++
++    public PaymentService(CardGateway cardGateway, InvoiceLedger invoiceLedger) {
++        this.cardGateway = cardGateway;
++        this.invoiceLedger = invoiceLedger;
++    }
++
++    public void chargeOrder(Order order) {
++        switch (order.paymentMethod()) {
++            case CARD -> cardGateway.chargeCard(order.id(), order.total());
++            case INVOICE -> invoiceLedger.addInvoice(order.customerId(), order.id(), order.total());
++        }
++    }
++}

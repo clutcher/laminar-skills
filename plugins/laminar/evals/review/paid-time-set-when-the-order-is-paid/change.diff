@@ -1,0 +1,32 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,27 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++
++public class Order {
++    private final String id;
++    private Instant paidAt;
++
++    public Order(String id) {
++        this.id = id;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public Instant paidAt() {
++        return paidAt;
++    }
++
++    public void markPaid(Instant paidAt) {
++        if (this.paidAt != null) {
++            throw new IllegalStateException("Order " + id + " is already paid");
++        }
++        this.paidAt = paidAt;
++    }
++}

@@ -1,0 +1,46 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -0,0 +1,25 @@
++package com.example.shop.catalog;
++
++public class Product {
++    private final String sku;
++    private final String name;
++    private final boolean organicCertified;
++
++    public Product(String sku, String name, boolean organicCertified) {
++        this.sku = sku;
++        this.name = name;
++        this.organicCertified = organicCertified;
++    }
++
++    public String sku() {
++        return sku;
++    }
++
++    public String name() {
++        return name;
++    }
++
++    public boolean isOrganicCertified() {
++        return organicCertified;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java b/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java
+@@ -0,0 +1,11 @@
++package com.example.shop.catalog;
++
++public class ShelfLabelPrinter {
++
++    public String printLabel(Product product) {
++        if (product.isOrganicCertified()) {
++            return product.name() + " (certified)";
++        }
++        return product.name();
++    }
++}

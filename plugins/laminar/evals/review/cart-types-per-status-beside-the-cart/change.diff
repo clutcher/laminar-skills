@@ -1,0 +1,46 @@
+diff --git a/shop/src/main/java/com/example/shop/cart/OpenCart.java b/shop/src/main/java/com/example/shop/cart/OpenCart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/OpenCart.java
+@@ -0,0 +1,10 @@
++package com.example.shop.cart;
++
++import java.util.List;
++
++public record OpenCart(String id, String customerId, List<CartLine> lines) {
++
++    public ClosedCart checkOut() {
++        return new ClosedCart(id, customerId, lines);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/ClosedCart.java b/shop/src/main/java/com/example/shop/cart/ClosedCart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/ClosedCart.java
+@@ -0,0 +1,6 @@
++package com.example.shop.cart;
++
++import java.util.List;
++
++public record ClosedCart(String id, String customerId, List<CartLine> lines) {
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/CheckoutService.java b/shop/src/main/java/com/example/shop/cart/CheckoutService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CheckoutService.java
+@@ -0,0 +1,15 @@
++package com.example.shop.cart;
++
++public class CheckoutService {
++    private final CartRepository cartRepository;
++
++    public CheckoutService(CartRepository cartRepository) {
++        this.cartRepository = cartRepository;
++    }
++
++    public ClosedCart checkOut(OpenCart openCart) {
++        ClosedCart closedCart = openCart.checkOut();
++        cartRepository.save(new Cart(closedCart.id(), closedCart.customerId(), closedCart.lines()));
++        return closedCart;
++    }
++}

@@ -1,0 +1,87 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,5 +1,6 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
+ import java.util.ArrayList;
+ import java.util.List;
+ 
+@@ -8,6 +9,7 @@
+     private final String id;
+     private final List<OrderLine> lines;
+     private final List<PaymentTransaction> paymentTransactions;
++    private Instant paidAt;
+ 
+     public Order(String id, List<OrderLine> lines) {
+         this.id = id;
+@@ -17,6 +19,9 @@
+ 
+     public void recordPayment(PaymentTransaction transaction) {
+         paymentTransactions.add(transaction);
++        if (transaction.status() == TransactionStatus.SUCCEEDED) {
++            paidAt = transaction.settledAt();
++        }
+     }
+ 
+     public boolean hasSucceededPayment() {
+@@ -28,6 +33,10 @@
+         return false;
+     }
+ 
++    public boolean isPaid() {
++        return paidAt != null;
++    }
++
+     public String id() {
+         return id;
+     }
+@@ -39,4 +48,8 @@
+     public List<PaymentTransaction> paymentTransactions() {
+         return List.copyOf(paymentTransactions);
+     }
++
++    public Instant paidAt() {
++        return paidAt;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/order/OrderRepository.java b/shop/src/main/java/com/example/shop/order/OrderRepository.java
+--- a/shop/src/main/java/com/example/shop/order/OrderRepository.java
++++ b/shop/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -8,4 +8,7 @@
+ 
+     @Query("select o from Order o where o.closed = false")
+     List<Order> findOpenOrders();
++
++    @Query("select o from Order o where o.paidAt is not null order by o.paidAt desc")
++    List<Order> findPaidOrdersLatestPaidFirst();
+ }
+diff --git a/shop/src/main/java/com/example/shop/order/PaymentReminderService.java b/shop/src/main/java/com/example/shop/order/PaymentReminderService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PaymentReminderService.java
+@@ -0,0 +1,23 @@
++package com.example.shop.order;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class PaymentReminderService {
++
++    private final OrderRepository orderRepository;
++
++    public PaymentReminderService(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public List<String> createPaymentReminders() {
++        List<String> reminders = new ArrayList<>();
++        for (Order order : orderRepository.findOpenOrders()) {
++            if (!order.isPaid()) {
++                reminders.add("Order " + order.id() + " is waiting for payment");
++            }
++        }
++        return reminders;
++    }
++}

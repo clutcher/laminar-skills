@@ -1,0 +1,32 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -7,12 +7,16 @@
+     private OrderStatus status;
+     private Instant paidAt;
+ 
+-    public Order(String id, OrderStatus status, Instant paidAt) {
++    private Order(String id, OrderStatus status, Instant paidAt) {
+         this.id = id;
+         this.status = status;
+         this.paidAt = paidAt;
+     }
+ 
++    public static Order withoutPaidAt(String id) {
++        return new Order(id, OrderStatus.WAITING_FOR_PAYMENT, null);
++    }
++
+     public String id() {
+         return id;
+     }
+@@ -25,6 +29,10 @@
+         return paidAt;
+     }
+ 
++    public boolean hasPaidAt() {
++        return paidAt != null;
++    }
++
+     public void markPaid(Instant paidAt) {
+         this.paidAt = paidAt;
+         this.status = OrderStatus.PAID;

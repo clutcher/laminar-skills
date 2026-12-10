@@ -1,0 +1,57 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,8 +1,11 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
++
+ public class Order {
+     private final String id;
+     private OrderStatus status;
++    private Instant paidAt;
+ 
+     public Order(String id) {
+         this.id = id;
+@@ -17,10 +20,15 @@
+         return status;
+     }
+ 
+-    public void markPaid() {
++    public Instant paidAt() {
++        return paidAt;
++    }
++
++    public void markPaid(Instant paidAt) {
+         if (status != OrderStatus.WAITING_FOR_PAYMENT) {
+             throw new IllegalStateException("Order " + id + " is not waiting for payment");
+         }
+-        status = OrderStatus.PAID;
++        this.status = OrderStatus.PAID;
++        this.paidAt = paidAt;
+     }
+ }
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentReport.java b/shop/src/main/java/com/example/shop/payment/PaymentReport.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentReport.java
+@@ -0,0 +1,19 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++import com.example.shop.order.OrderStatus;
++import java.util.ArrayList;
++import java.util.List;
++
++public class PaymentReport {
++
++    public List<String> listPaymentLines(List<Order> orders) {
++        List<String> paymentLines = new ArrayList<>();
++        for (Order order : orders) {
++            if (order.status() == OrderStatus.PAID) {
++                paymentLines.add(order.id() + " paid at " + order.paidAt());
++            }
++        }
++        return paymentLines;
++    }
++}

@@ -1,0 +1,44 @@
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewAuthor.java b/shop/src/main/java/com/example/shop/review/ReviewAuthor.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ReviewAuthor.java
+@@ -0,0 +1,23 @@
++package com.example.shop.review;
++
++public class ReviewAuthor {
++    private final String customerId;
++    private final String displayName;
++
++    public ReviewAuthor(String customerId, String displayName) {
++        this.customerId = customerId;
++        this.displayName = displayName;
++    }
++
++    public String customerId() {
++        return customerId;
++    }
++
++    public String displayName() {
++        return displayName;
++    }
++
++    public boolean isGuestAuthor() {
++        return customerId == null;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewBadges.java b/shop/src/main/java/com/example/shop/review/ReviewBadges.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ReviewBadges.java
+@@ -0,0 +1,11 @@
++package com.example.shop.review;
++
++public class ReviewBadges {
++
++    public String chooseBadge(ReviewAuthor author) {
++        if (author.isGuestAuthor()) {
++            return "Guest review";
++        }
++        return "Verified customer";
++    }
++}

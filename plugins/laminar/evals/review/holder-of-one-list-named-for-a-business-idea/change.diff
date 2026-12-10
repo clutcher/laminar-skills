@@ -1,0 +1,66 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Assortment.java b/shop/src/main/java/com/example/shop/catalog/Assortment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Assortment.java
+@@ -0,0 +1,25 @@
++package com.example.shop.catalog;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Assortment {
++
++    private final List<Product> products = new ArrayList<>();
++
++    public void add(Product product) {
++        products.add(product);
++    }
++
++    public void remove(Product product) {
++        products.remove(product);
++    }
++
++    public List<Product> getProducts() {
++        return List.copyOf(products);
++    }
++
++    public int size() {
++        return products.size();
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/ProductCatalog.java b/shop/src/main/java/com/example/shop/catalog/ProductCatalog.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/ProductCatalog.java
+@@ -0,0 +1,22 @@
++package com.example.shop.catalog;
++
++public class ProductCatalog {
++
++    private final Assortment assortment;
++
++    public ProductCatalog(Assortment assortment) {
++        this.assortment = assortment;
++    }
++
++    public void listProduct(Product product) {
++        assortment.add(product);
++    }
++
++    public void delistProduct(Product product) {
++        assortment.remove(product);
++    }
++
++    public int countProducts() {
++        return assortment.size();
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -0,0 +1,4 @@
++package com.example.shop.catalog;
++
++public record Product(String sku, String title) {
++}

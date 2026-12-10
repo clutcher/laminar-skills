@@ -1,0 +1,97 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop product pages
++
++Java 21, Spring Boot. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice. The warehouse service of the company answers stock questions over HTTP.
+diff --git a/src/main/java/com/example/shop/product/Product.java b/src/main/java/com/example/shop/product/Product.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/product/Product.java
+@@ -0,0 +1,6 @@
++package com.example.shop.product;
++
++import java.math.BigDecimal;
++
++public record Product(String sku, String name, BigDecimal price) {
++}
+diff --git a/src/main/java/com/example/shop/product/ProductPage.java b/src/main/java/com/example/shop/product/ProductPage.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/product/ProductPage.java
+@@ -0,0 +1,6 @@
++package com.example.shop.product;
++
++import java.math.BigDecimal;
++
++public record ProductPage(String sku, String name, BigDecimal price) {
++}
+diff --git a/src/main/java/com/example/shop/product/ProductPageService.java b/src/main/java/com/example/shop/product/ProductPageService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/product/ProductPageService.java
+@@ -0,0 +1,16 @@
++package com.example.shop.product;
++
++public class ProductPageService {
++
++    private final ProductRepository productRepository;
++
++    public ProductPageService(ProductRepository productRepository) {
++        this.productRepository = productRepository;
++    }
++
++    public ProductPage getProductPage(String sku) {
++        Product product = productRepository.findBySku(sku)
++                .orElseThrow(() -> new IllegalArgumentException("No product " + sku));
++        return new ProductPage(product.sku(), product.name(), product.price());
++    }
++}
+diff --git a/src/main/java/com/example/shop/product/ProductRepository.java b/src/main/java/com/example/shop/product/ProductRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/product/ProductRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.product;
++
++import java.util.Optional;
++
++public interface ProductRepository {
++
++    Optional<Product> findBySku(String sku);
++}
+diff --git a/src/main/java/com/example/shop/warehouse/WarehouseClient.java b/src/main/java/com/example/shop/warehouse/WarehouseClient.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/warehouse/WarehouseClient.java
+@@ -0,0 +1,19 @@
++package com.example.shop.warehouse;
++
++import org.springframework.web.client.RestClient;
++
++public class WarehouseClient {
++
++    private final RestClient restClient;
++
++    public WarehouseClient(RestClient restClient) {
++        this.restClient = restClient;
++    }
++
++    public WarehouseStockResponse fetchStock(String sku) {
++        return restClient.get()
++                .uri("/stock/{sku}", sku)
++                .retrieve()
++                .body(WarehouseStockResponse.class);
++    }
++}
+diff --git a/src/main/java/com/example/shop/warehouse/WarehouseStockResponse.java b/src/main/java/com/example/shop/warehouse/WarehouseStockResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/warehouse/WarehouseStockResponse.java
+@@ -0,0 +1,4 @@
++package com.example.shop.warehouse;
++
++public record WarehouseStockResponse(String sku, Integer quantityOnHand) {
++}

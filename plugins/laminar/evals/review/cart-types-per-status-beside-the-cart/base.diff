@@ -1,0 +1,33 @@
+diff --git a/shop/src/main/java/com/example/shop/cart/CartLine.java b/shop/src/main/java/com/example/shop/cart/CartLine.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CartLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.cart;
++
++public record CartLine(String sku, int quantity) {
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/Cart.java b/shop/src/main/java/com/example/shop/cart/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/Cart.java
+@@ -0,0 +1,6 @@
++package com.example.shop.cart;
++
++import java.util.List;
++
++public record Cart(String id, String customerId, List<CartLine> lines) {
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/CartRepository.java b/shop/src/main/java/com/example/shop/cart/CartRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CartRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.cart;
++
++public interface CartRepository {
++
++    Cart findById(String cartId);
++
++    void save(Cart cart);
++}

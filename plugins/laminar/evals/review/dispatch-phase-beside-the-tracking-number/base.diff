@@ -1,0 +1,27 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,22 @@
++package com.example.shop.order;
++
++public class Order {
++    private final String id;
++    private String trackingNumber;
++
++    public Order(String id) {
++        this.id = id;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String trackingNumber() {
++        return trackingNumber;
++    }
++
++    public void dispatch(String trackingNumber) {
++        this.trackingNumber = trackingNumber;
++    }
++}

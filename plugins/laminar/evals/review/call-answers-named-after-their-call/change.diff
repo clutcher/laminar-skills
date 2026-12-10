@@ -1,0 +1,127 @@
+diff --git a/shop/src/main/java/com/example/shop/delivery/Address.java b/shop/src/main/java/com/example/shop/delivery/Address.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/Address.java
+@@ -0,0 +1,4 @@
++package com.example.shop.delivery;
++
++public record Address(String street, String postalCode, String city, String countryCode) {
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/AddressOutsideDeliveryAreaException.java b/shop/src/main/java/com/example/shop/delivery/AddressOutsideDeliveryAreaException.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/AddressOutsideDeliveryAreaException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.delivery;
++
++public class AddressOutsideDeliveryAreaException extends RuntimeException {
++
++    public AddressOutsideDeliveryAreaException(String reasons) {
++        super("The address is outside the delivery area: " + reasons);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/CheckoutAddressService.java b/shop/src/main/java/com/example/shop/delivery/CheckoutAddressService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/CheckoutAddressService.java
+@@ -0,0 +1,17 @@
++package com.example.shop.delivery;
++
++public class CheckoutAddressService {
++
++    private final DeliveryAreaChecker deliveryAreaChecker;
++
++    public CheckoutAddressService(DeliveryAreaChecker deliveryAreaChecker) {
++        this.deliveryAreaChecker = deliveryAreaChecker;
++    }
++
++    public void confirmDeliveryAddress(Address address) {
++        DeliveryAreaCheckResult checkResult = deliveryAreaChecker.checkDeliveryArea(address);
++        if (!checkResult.delivered()) {
++            throw new AddressOutsideDeliveryAreaException(String.join("; ", checkResult.reasons()));
++        }
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryAreaCheckResult.java b/shop/src/main/java/com/example/shop/delivery/DeliveryAreaCheckResult.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryAreaCheckResult.java
+@@ -0,0 +1,6 @@
++package com.example.shop.delivery;
++
++import java.util.List;
++
++public record DeliveryAreaCheckResult(boolean delivered, List<String> reasons) {
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryAreaChecker.java b/shop/src/main/java/com/example/shop/delivery/DeliveryAreaChecker.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryAreaChecker.java
+@@ -0,0 +1,6 @@
++package com.example.shop.delivery;
++
++public interface DeliveryAreaChecker {
++
++    DeliveryAreaCheckResult checkDeliveryArea(Address address);
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryCalendar.java b/shop/src/main/java/com/example/shop/delivery/DeliveryCalendar.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryCalendar.java
+@@ -0,0 +1,8 @@
++package com.example.shop.delivery;
++
++import java.time.LocalDate;
++
++public interface DeliveryCalendar {
++
++    LocalDate findNextDeliveryDay(String postalCode);
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryPlanner.java b/shop/src/main/java/com/example/shop/delivery/DeliveryPlanner.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryPlanner.java
+@@ -0,0 +1,23 @@
++package com.example.shop.delivery;
++
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++
++public class DeliveryPlanner {
++
++    private final DeliveryCalendar deliveryCalendar;
++
++    public DeliveryPlanner(DeliveryCalendar deliveryCalendar) {
++        this.deliveryCalendar = deliveryCalendar;
++    }
++
++    public List<PlannedDelivery> planDeliveries(List<ShippedOrder> orders) {
++        List<PlannedDelivery> plannedDeliveries = new ArrayList<>();
++        for (ShippedOrder order : orders) {
++            LocalDate deliveryDay = deliveryCalendar.findNextDeliveryDay(order.address().postalCode());
++            plannedDeliveries.add(new PlannedDelivery(order.orderId(), order.address(), deliveryDay));
++        }
++        return plannedDeliveries;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/PlannedDelivery.java b/shop/src/main/java/com/example/shop/delivery/PlannedDelivery.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/PlannedDelivery.java
+@@ -0,0 +1,6 @@
++package com.example.shop.delivery;
++
++import java.time.LocalDate;
++
++public record PlannedDelivery(String orderId, Address address, LocalDate deliveryDay) {
++}
+diff --git a/shop/src/main/java/com/example/shop/delivery/ShippedOrder.java b/shop/src/main/java/com/example/shop/delivery/ShippedOrder.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/ShippedOrder.java
+@@ -0,0 +1,4 @@
++package com.example.shop.delivery;
++
++public record ShippedOrder(String orderId, Address address) {
++}

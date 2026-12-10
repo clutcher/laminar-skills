@@ -1,0 +1,51 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop tools
++
++Python 3.12. The shop package holds the orders; the scripts folder holds the scripts the staff run by hand.
+diff --git a/shop/__init__.py b/shop/__init__.py
+new file mode 100644
+--- /dev/null
++++ b/shop/__init__.py
+@@ -0,0 +1 @@
++"""The orders of the garden shop."""
+diff --git a/shop/order_store.py b/shop/order_store.py
+new file mode 100644
+--- /dev/null
++++ b/shop/order_store.py
+@@ -0,0 +1,9 @@
++from shop.orders import Order
++
++
++class OrderStore:
++    def __init__(self, orders: list[Order]) -> None:
++        self._orders = orders
++
++    def find_placed_on(self, day: str) -> list[Order]:
++        return [order for order in self._orders if order.placed_at.date().isoformat() == day]
+diff --git a/shop/orders.py b/shop/orders.py
+new file mode 100644
+--- /dev/null
++++ b/shop/orders.py
+@@ -0,0 +1,18 @@
++from dataclasses import dataclass
++from datetime import datetime
++from decimal import Decimal
++
++
++@dataclass(frozen=True)
++class OrderLine:
++    sku: str
++    quantity: int
++
++
++@dataclass(frozen=True)
++class Order:
++    order_id: str
++    customer_id: str
++    placed_at: datetime
++    lines: list[OrderLine]
++    total: Decimal

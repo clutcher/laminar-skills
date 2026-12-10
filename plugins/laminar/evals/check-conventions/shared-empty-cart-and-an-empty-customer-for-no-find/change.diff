@@ -1,0 +1,113 @@
+diff --git a/shop/src/main/java/com/example/shop/cart/Cart.java b/shop/src/main/java/com/example/shop/cart/Cart.java
+--- a/shop/src/main/java/com/example/shop/cart/Cart.java
++++ b/shop/src/main/java/com/example/shop/cart/Cart.java
+@@ -5,6 +5,8 @@
+ 
+ public class Cart {
+ 
++    public static final Cart EMPTY = new Cart(new ArrayList<>());
++
+     private final List<CartLine> lines;
+ 
+     public Cart(List<CartLine> lines) {
+diff --git a/shop/src/main/java/com/example/shop/cart/CartService.java b/shop/src/main/java/com/example/shop/cart/CartService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/CartService.java
+@@ -0,0 +1,19 @@
++package com.example.shop.cart;
++
++public class CartService {
++
++    private final CartRepository cartRepository;
++
++    public CartService(CartRepository cartRepository) {
++        this.cartRepository = cartRepository;
++    }
++
++    public Cart getCartOfSession(String sessionId) {
++        Cart cart = cartRepository.findBySessionId(sessionId);
++        if (cart == null) {
++            return Cart.EMPTY;
++        }
++
++        return cart;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+--- a/shop/src/main/java/com/example/shop/customer/Customer.java
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -12,6 +12,10 @@
+         this.name = name;
+     }
+ 
++    public static Customer empty() {
++        return new Customer(null, null, null);
++    }
++
+     public String id() {
+         return id;
+     }
+diff --git a/shop/src/main/java/com/example/shop/customer/CustomerDirectory.java b/shop/src/main/java/com/example/shop/customer/CustomerDirectory.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/CustomerDirectory.java
+@@ -0,0 +1,25 @@
++package com.example.shop.customer;
++
++import org.jspecify.annotations.Nullable;
++
++public class CustomerDirectory {
++
++    private final CustomerRepository customerRepository;
++
++    public CustomerDirectory(CustomerRepository customerRepository) {
++        this.customerRepository = customerRepository;
++    }
++
++    public Customer getCustomerByEmail(String email) {
++        Customer customer = customerRepository.findByEmail(email);
++        if (customer == null) {
++            return Customer.empty();
++        }
++
++        return customer;
++    }
++
++    public @Nullable Customer findCustomerById(String id) {
++        return customerRepository.findById(id);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/pricing/Discount.java b/shop/src/main/java/com/example/shop/pricing/Discount.java
+--- a/shop/src/main/java/com/example/shop/pricing/Discount.java
++++ b/shop/src/main/java/com/example/shop/pricing/Discount.java
+@@ -4,6 +4,8 @@
+ 
+ public record Discount(BigDecimal percent) {
+ 
++    public static final Discount NONE = new Discount(BigDecimal.ZERO);
++
+     public BigDecimal applyTo(BigDecimal amount) {
+         return amount.subtract(amount.multiply(percent).movePointLeft(2));
+     }
+diff --git a/shop/src/main/java/com/example/shop/pricing/DiscountService.java b/shop/src/main/java/com/example/shop/pricing/DiscountService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/pricing/DiscountService.java
+@@ -0,0 +1,16 @@
++package com.example.shop.pricing;
++
++import java.util.Map;
++
++public class DiscountService {
++
++    private final Map<String, Discount> discountsByCodeMap;
++
++    public DiscountService(Map<String, Discount> discountsByCodeMap) {
++        this.discountsByCodeMap = Map.copyOf(discountsByCodeMap);
++    }
++
++    public Discount getDiscountOfCode(String code) {
++        return discountsByCodeMap.getOrDefault(code, Discount.NONE);
++    }
++}

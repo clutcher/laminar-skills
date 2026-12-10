@@ -1,0 +1,48 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java b/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentOutcome.java
+@@ -0,0 +1,10 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public sealed interface PaymentOutcome permits CompletedPayment, FailedPayment {
++
++    String orderId();
++
++    BigDecimal amount();
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/CompletedPayment.java b/shop/src/main/java/com/example/shop/payment/CompletedPayment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/CompletedPayment.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record CompletedPayment(String orderId, BigDecimal amount, String transactionId) implements PaymentOutcome {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/FailedPayment.java b/shop/src/main/java/com/example/shop/payment/FailedPayment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/FailedPayment.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public record FailedPayment(String orderId, BigDecimal amount, String errorMessage) implements PaymentOutcome {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentGateway.java b/shop/src/main/java/com/example/shop/payment/PaymentGateway.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentGateway.java
+@@ -0,0 +1,6 @@
++package com.example.shop.payment;
++
++public interface PaymentGateway {
++
++    PaymentOutcome charge(PaymentRequest request);
++}

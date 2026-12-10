@@ -1,0 +1,74 @@
+diff --git a/ferry/src/main/java/com/example/harbourferry/fleet/domain/Vessel.java b/ferry/src/main/java/com/example/harbourferry/fleet/domain/Vessel.java
+new file mode 100644
+--- /dev/null
++++ b/ferry/src/main/java/com/example/harbourferry/fleet/domain/Vessel.java
+@@ -0,0 +1,26 @@
++package com.example.harbourferry.fleet.domain;
++
++public class Vessel {
++
++    private final String name;
++    private final int passengerCapacity;
++    private final boolean active;
++
++    public Vessel(String name, int passengerCapacity, boolean active) {
++        this.name = name;
++        this.passengerCapacity = passengerCapacity;
++        this.active = active;
++    }
++
++    public String name() {
++        return name;
++    }
++
++    public int passengerCapacity() {
++        return passengerCapacity;
++    }
++
++    public boolean isActive() {
++        return active;
++    }
++}
+diff --git a/ferry/src/main/java/com/example/harbourferry/sailing/domain/CargoKind.java b/ferry/src/main/java/com/example/harbourferry/sailing/domain/CargoKind.java
+new file mode 100644
+--- /dev/null
++++ b/ferry/src/main/java/com/example/harbourferry/sailing/domain/CargoKind.java
+@@ -0,0 +1,3 @@
++package com.example.harbourferry.sailing.domain;
++
++public enum CargoKind { GENERAL, REFRIGERATED, HAZARDOUS }
+diff --git a/ferry/src/main/java/com/example/harbourferry/sailing/domain/Sailing.java b/ferry/src/main/java/com/example/harbourferry/sailing/domain/Sailing.java
+new file mode 100644
+--- /dev/null
++++ b/ferry/src/main/java/com/example/harbourferry/sailing/domain/Sailing.java
+@@ -0,0 +1,30 @@
++package com.example.harbourferry.sailing.domain;
++
++import com.example.harbourferry.fleet.domain.Vessel;
++import java.time.LocalDateTime;
++import java.util.Set;
++
++public class Sailing {
++
++    private final Vessel vessel;
++    private final LocalDateTime departsAt;
++    private final Set<CargoKind> bookedCargoKinds;
++
++    public Sailing(Vessel vessel, LocalDateTime departsAt, Set<CargoKind> bookedCargoKinds) {
++        this.vessel = vessel;
++        this.departsAt = departsAt;
++        this.bookedCargoKinds = Set.copyOf(bookedCargoKinds);
++    }
++
++    public Vessel vessel() {
++        return vessel;
++    }
++
++    public LocalDateTime departsAt() {
++        return departsAt;
++    }
++
++    public boolean carriesCargo(CargoKind cargoKind) {
++        return bookedCargoKinds.contains(cargoKind);
++    }
++}

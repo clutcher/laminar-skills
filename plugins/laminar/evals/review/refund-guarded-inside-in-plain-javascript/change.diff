@@ -1,0 +1,61 @@
+diff --git a/shop/src/refunds/refund.js b/shop/src/refunds/refund.js
+new file mode 100644
+--- /dev/null
++++ b/shop/src/refunds/refund.js
+@@ -0,0 +1,56 @@
++export const RefundState = Object.freeze({
++  REQUESTED: "REQUESTED",
++  PAID_OUT: "PAID_OUT",
++  DECLINED: "DECLINED",
++});
++
++export class Refund {
++  #orderId;
++  #state = RefundState.REQUESTED;
++  #payoutId = null;
++  #declineReason = null;
++
++  constructor(orderId) {
++    this.#orderId = orderId;
++  }
++
++  get orderId() {
++    return this.#orderId;
++  }
++
++  get state() {
++    return this.#state;
++  }
++
++  payOut(payoutId) {
++    this.#requireRequested();
++    this.#payoutId = payoutId;
++    this.#state = RefundState.PAID_OUT;
++  }
++
++  decline(declineReason) {
++    this.#requireRequested();
++    this.#declineReason = declineReason;
++    this.#state = RefundState.DECLINED;
++  }
++
++  get payoutId() {
++    if (this.#state !== RefundState.PAID_OUT) {
++      throw new Error(`Refund of order ${this.#orderId} has no payout`);
++    }
++    return this.#payoutId;
++  }
++
++  get declineReason() {
++    if (this.#state !== RefundState.DECLINED) {
++      throw new Error(`Refund of order ${this.#orderId} was not declined`);
++    }
++    return this.#declineReason;
++  }
++
++  #requireRequested() {
++    if (this.#state !== RefundState.REQUESTED) {
++      throw new Error(`Refund of order ${this.#orderId} is already ${this.#state}`);
++    }
++  }
++}

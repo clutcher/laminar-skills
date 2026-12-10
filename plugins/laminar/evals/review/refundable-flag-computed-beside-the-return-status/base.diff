@@ -1,0 +1,75 @@
+diff --git a/shop-api/src/main/resources/graphql/returns.graphqls b/shop-api/src/main/resources/graphql/returns.graphqls
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/resources/graphql/returns.graphqls
+@@ -0,0 +1,16 @@
++type Query {
++    returnInfo(returnId: ID!): ReturnInfo
++}
++
++type ReturnInfo {
++    returnId: ID!
++    status: ReturnStatus!
++}
++
++enum ReturnStatus {
++    REQUESTED
++    RECEIVED
++    INSPECTED
++    REJECTED
++    REFUNDED
++}
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ReturnStatus.java b/shop-api/src/main/java/com/example/shop/returns/ReturnStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/ReturnStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.returns;
++
++public enum ReturnStatus { REQUESTED, RECEIVED, INSPECTED, REJECTED, REFUNDED }
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java b/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java
+@@ -0,0 +1,4 @@
++package com.example.shop.returns;
++
++public record ProductReturn(String returnId, String orderId, ReturnStatus status) {
++}
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java b/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/ReturnInfoController.java
+@@ -0,0 +1,19 @@
++package com.example.shop.returns;
++
++import org.springframework.graphql.data.method.annotation.Argument;
++import org.springframework.graphql.data.method.annotation.QueryMapping;
++import org.springframework.stereotype.Controller;
++
++@Controller
++public class ReturnInfoController {
++    private final ReturnRepository returnRepository;
++
++    public ReturnInfoController(ReturnRepository returnRepository) {
++        this.returnRepository = returnRepository;
++    }
++
++    @QueryMapping
++    public ProductReturn returnInfo(@Argument String returnId) {
++        return returnRepository.findById(returnId);
++    }
++}
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ReturnRepository.java b/shop-api/src/main/java/com/example/shop/returns/ReturnRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/ReturnRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.returns;
++
++public interface ReturnRepository {
++
++    ProductReturn findById(String returnId);
++
++    void save(ProductReturn productReturn);
++}

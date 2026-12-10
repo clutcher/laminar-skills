@@ -1,0 +1,50 @@
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java b/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java
+--- a/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java
++++ b/shop-api/src/main/java/com/example/shop/returns/ProductReturn.java
+@@ -1,4 +1,8 @@
+ package com.example.shop.returns;
+ 
+ public record ProductReturn(String returnId, String orderId, ReturnStatus status) {
++
++    public boolean canBeRefunded() {
++        return status == ReturnStatus.RECEIVED || status == ReturnStatus.INSPECTED;
++    }
+ }
+diff --git a/shop-api/src/main/java/com/example/shop/returns/RefundService.java b/shop-api/src/main/java/com/example/shop/returns/RefundService.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/RefundService.java
+@@ -0,0 +1,17 @@
++package com.example.shop.returns;
++
++public class RefundService {
++    private final ReturnRepository returnRepository;
++
++    public RefundService(ReturnRepository returnRepository) {
++        this.returnRepository = returnRepository;
++    }
++
++    public void refund(String returnId) {
++        ProductReturn productReturn = returnRepository.findById(returnId);
++        if (!productReturn.canBeRefunded()) {
++            throw new IllegalStateException("Return " + returnId + " cannot be refunded");
++        }
++        returnRepository.save(new ProductReturn(productReturn.returnId(), productReturn.orderId(), ReturnStatus.REFUNDED));
++    }
++}
+diff --git a/shop-api/src/main/java/com/example/shop/returns/ReturnLabelService.java b/shop-api/src/main/java/com/example/shop/returns/ReturnLabelService.java
+new file mode 100644
+--- /dev/null
++++ b/shop-api/src/main/java/com/example/shop/returns/ReturnLabelService.java
+@@ -0,0 +1,11 @@
++package com.example.shop.returns;
++
++public class ReturnLabelService {
++
++    public String describeRefundState(ProductReturn productReturn) {
++        if (productReturn.canBeRefunded()) {
++            return "Return " + productReturn.returnId() + " is ready for a refund";
++        }
++        return "Return " + productReturn.returnId() + " is not ready for a refund";
++    }
++}

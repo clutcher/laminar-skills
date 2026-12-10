@@ -1,0 +1,60 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Plant shop warehouse
++
++Java 21. Domain packages under `com.example.shop`. A parcel is picked, packed and shipped from the warehouse. Nullable fields and results carry the JSpecify `@Nullable` marker.
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -0,0 +1,16 @@
++package com.example.shop.customer;
++
++public class Customer {
++
++    private final String id;
++    private final String email;
++
++    public Customer(String id, String email) {
++        this.id = id;
++        this.email = email;
++    }
++
++    public String id() {
++        return id;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/Parcel.java b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Parcel.java
+@@ -0,0 +1,26 @@
++package com.example.shop.shipping;
++
++import org.jspecify.annotations.Nullable;
++
++import java.time.Instant;
++
++public class Parcel {
++
++    private final String id;
++    private final String orderId;
++    private @Nullable Instant pickedAt;
++    private @Nullable Instant shippedAt;
++
++    public Parcel(String id, String orderId) {
++        this.id = id;
++        this.orderId = orderId;
++    }
++
++    public void markPicked(Instant at) {
++        this.pickedAt = at;
++    }
++
++    public void markShipped(Instant at) {
++        this.shippedAt = at;
++    }
++}

@@ -1,0 +1,144 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop customer accounts
++
++Java 21, Spring Boot, Spring Data JPA. Domain packages under `com.example.shop`. The database schema is migrated by Flyway scripts under `src/main/resources/db/migration`.
+diff --git a/src/main/java/com/example/shop/account/AccountSettingsController.java b/src/main/java/com/example/shop/account/AccountSettingsController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/account/AccountSettingsController.java
+@@ -0,0 +1,40 @@
++package com.example.shop.account;
++
++import jakarta.validation.Valid;
++import org.springframework.http.HttpStatus;
++import org.springframework.transaction.annotation.Transactional;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PutMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.RestController;
++import org.springframework.web.server.ResponseStatusException;
++
++@RestController
++public class AccountSettingsController {
++
++    private final CustomerAccountRepository customerAccountRepository;
++
++    public AccountSettingsController(CustomerAccountRepository customerAccountRepository) {
++        this.customerAccountRepository = customerAccountRepository;
++    }
++
++    @GetMapping("/accounts/{accountId}/settings")
++    public AccountSettingsResponse getSettings(@PathVariable String accountId) {
++        CustomerAccountEntity account = findAccount(accountId);
++        return new AccountSettingsResponse(account.getEmail(), account.getDisplayName());
++    }
++
++    @PutMapping("/accounts/{accountId}/settings")
++    @Transactional
++    public AccountSettingsResponse updateSettings(@PathVariable String accountId, @Valid @RequestBody AccountSettingsRequest request) {
++        CustomerAccountEntity account = findAccount(accountId);
++        account.setDisplayName(request.displayName());
++        return new AccountSettingsResponse(account.getEmail(), account.getDisplayName());
++    }
++
++    private CustomerAccountEntity findAccount(String accountId) {
++        return customerAccountRepository.findById(accountId)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No account " + accountId));
++    }
++}
+diff --git a/src/main/java/com/example/shop/account/AccountSettingsRequest.java b/src/main/java/com/example/shop/account/AccountSettingsRequest.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/account/AccountSettingsRequest.java
+@@ -0,0 +1,7 @@
++package com.example.shop.account;
++
++import jakarta.validation.constraints.NotBlank;
++import jakarta.validation.constraints.Size;
++
++public record AccountSettingsRequest(@NotBlank @Size(max = 100) String displayName) {
++}
+diff --git a/src/main/java/com/example/shop/account/AccountSettingsResponse.java b/src/main/java/com/example/shop/account/AccountSettingsResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/account/AccountSettingsResponse.java
+@@ -0,0 +1,4 @@
++package com.example.shop.account;
++
++public record AccountSettingsResponse(String email, String displayName) {
++}
+diff --git a/src/main/java/com/example/shop/account/CustomerAccountEntity.java b/src/main/java/com/example/shop/account/CustomerAccountEntity.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/account/CustomerAccountEntity.java
+@@ -0,0 +1,44 @@
++package com.example.shop.account;
++
++import jakarta.persistence.Column;
++import jakarta.persistence.Entity;
++import jakarta.persistence.Id;
++import jakarta.persistence.Table;
++
++@Entity
++@Table(name = "customer_account")
++public class CustomerAccountEntity {
++
++    @Id
++    private String id;
++
++    @Column(name = "email", nullable = false)
++    private String email;
++
++    @Column(name = "display_name", nullable = false)
++    private String displayName;
++
++    public String getId() {
++        return id;
++    }
++
++    public void setId(String id) {
++        this.id = id;
++    }
++
++    public String getEmail() {
++        return email;
++    }
++
++    public void setEmail(String email) {
++        this.email = email;
++    }
++
++    public String getDisplayName() {
++        return displayName;
++    }
++
++    public void setDisplayName(String displayName) {
++        this.displayName = displayName;
++    }
++}
+diff --git a/src/main/java/com/example/shop/account/CustomerAccountRepository.java b/src/main/java/com/example/shop/account/CustomerAccountRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/account/CustomerAccountRepository.java
+@@ -0,0 +1,6 @@
++package com.example.shop.account;
++
++import org.springframework.data.jpa.repository.JpaRepository;
++
++public interface CustomerAccountRepository extends JpaRepository<CustomerAccountEntity, String> {
++}
+diff --git a/src/main/resources/db/migration/V1__customer_account.sql b/src/main/resources/db/migration/V1__customer_account.sql
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/db/migration/V1__customer_account.sql
+@@ -0,0 +1,5 @@
++CREATE TABLE customer_account (
++    id VARCHAR(36) PRIMARY KEY,
++    email VARCHAR(320) NOT NULL UNIQUE,
++    display_name VARCHAR(100) NOT NULL
++);

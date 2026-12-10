@@ -1,0 +1,62 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+--- a/shop/src/main/java/com/example/shop/catalog/Product.java
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -4,11 +4,13 @@
+     private final String sku;
+     private final String name;
+     private final boolean organicCertified;
++    private final boolean fairTradeCertified;
+ 
+-    public Product(String sku, String name, boolean organicCertified) {
++    public Product(String sku, String name, boolean organicCertified, boolean fairTradeCertified) {
+         this.sku = sku;
+         this.name = name;
+         this.organicCertified = organicCertified;
++        this.fairTradeCertified = fairTradeCertified;
+     }
+ 
+     public String sku() {
+@@ -22,4 +24,8 @@
+     public boolean isOrganicCertified() {
+         return organicCertified;
+     }
++
++    public boolean isFairTradeCertified() {
++        return fairTradeCertified;
++    }
+ }
+diff --git a/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java b/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java
+--- a/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java
++++ b/shop/src/main/java/com/example/shop/catalog/ShelfLabelPrinter.java
+@@ -3,7 +3,7 @@
+ public class ShelfLabelPrinter {
+ 
+     public String printLabel(Product product) {
+-        if (product.isOrganicCertified()) {
++        if (product.isOrganicCertified() || product.isFairTradeCertified()) {
+             return product.name() + " (certified)";
+         }
+         return product.name();
+diff --git a/shop/src/main/java/com/example/shop/search/CertifiedProductFilter.java b/shop/src/main/java/com/example/shop/search/CertifiedProductFilter.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/search/CertifiedProductFilter.java
+@@ -0,0 +1,18 @@
++package com.example.shop.search;
++
++import com.example.shop.catalog.Product;
++import java.util.ArrayList;
++import java.util.List;
++
++public class CertifiedProductFilter {
++
++    public List<Product> selectCertifiedProducts(List<Product> products) {
++        List<Product> certifiedProducts = new ArrayList<>();
++        for (Product product : products) {
++            if (product.isOrganicCertified() || product.isFairTradeCertified()) {
++                certifiedProducts.add(product);
++            }
++        }
++        return certifiedProducts;
++    }
++}

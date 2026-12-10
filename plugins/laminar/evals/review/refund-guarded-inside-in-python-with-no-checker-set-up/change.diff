@@ -1,0 +1,54 @@
+diff --git a/shop/refunds/refund.py b/shop/refunds/refund.py
+new file mode 100644
+--- /dev/null
++++ b/shop/refunds/refund.py
+@@ -0,0 +1,49 @@
++from enum import Enum
++
++
++class RefundState(Enum):
++    REQUESTED = "REQUESTED"
++    PAID_OUT = "PAID_OUT"
++    DECLINED = "DECLINED"
++
++
++class Refund:
++    def __init__(self, order_id: str) -> None:
++        self._order_id = order_id
++        self._state = RefundState.REQUESTED
++        self._payout_id: str | None = None
++        self._decline_reason: str | None = None
++
++    @property
++    def order_id(self) -> str:
++        return self._order_id
++
++    @property
++    def state(self) -> RefundState:
++        return self._state
++
++    def pay_out(self, payout_id: str) -> None:
++        self._require_requested()
++        self._payout_id = payout_id
++        self._state = RefundState.PAID_OUT
++
++    def decline(self, decline_reason: str) -> None:
++        self._require_requested()
++        self._decline_reason = decline_reason
++        self._state = RefundState.DECLINED
++
++    @property
++    def payout_id(self) -> str:
++        if self._state is not RefundState.PAID_OUT:
++            raise ValueError(f"Refund of order {self._order_id} has no payout")
++        return self._payout_id
++
++    @property
++    def decline_reason(self) -> str:
++        if self._state is not RefundState.DECLINED:
++            raise ValueError(f"Refund of order {self._order_id} was not declined")
++        return self._decline_reason
++
++    def _require_requested(self) -> None:
++        if self._state is not RefundState.REQUESTED:
++            raise ValueError(f"Refund of order {self._order_id} is already {self._state.value}")

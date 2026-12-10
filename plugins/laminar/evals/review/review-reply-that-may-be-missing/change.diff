@@ -1,0 +1,78 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -0,0 +1,25 @@
++package com.example.shop.catalog;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Product {
++    private final String sku;
++    private final List<Review> reviews = new ArrayList<>();
++
++    public Product(String sku) {
++        this.sku = sku;
++    }
++
++    public String sku() {
++        return sku;
++    }
++
++    public List<Review> reviews() {
++        return List.copyOf(reviews);
++    }
++
++    public void addReview(Review review) {
++        reviews.add(review);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/Review.java b/shop/src/main/java/com/example/shop/catalog/Review.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Review.java
+@@ -0,0 +1,34 @@
++package com.example.shop.catalog;
++
++public class Review {
++    private final String customerId;
++    private final int stars;
++    private final String text;
++    private Reply reply;
++
++    public Review(String customerId, int stars, String text) {
++        this.customerId = customerId;
++        this.stars = stars;
++        this.text = text;
++    }
++
++    public String customerId() {
++        return customerId;
++    }
++
++    public int stars() {
++        return stars;
++    }
++
++    public String text() {
++        return text;
++    }
++
++    public Reply reply() {
++        return reply;
++    }
++
++    public void answer(Reply reply) {
++        this.reply = reply;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/Reply.java b/shop/src/main/java/com/example/shop/catalog/Reply.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Reply.java
+@@ -0,0 +1,4 @@
++package com.example.shop.catalog;
++
++public record Reply(String sellerId, String text) {
++}

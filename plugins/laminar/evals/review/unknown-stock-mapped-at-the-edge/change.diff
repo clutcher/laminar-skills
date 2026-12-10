@@ -1,0 +1,38 @@
+diff --git a/shop/src/main/java/com/example/shop/stock/domain/StockAvailability.java b/shop/src/main/java/com/example/shop/stock/domain/StockAvailability.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/domain/StockAvailability.java
+@@ -0,0 +1,3 @@
++package com.example.shop.stock.domain;
++
++public enum StockAvailability { IN_STOCK, OUT_OF_STOCK, UNKNOWN }
+diff --git a/shop/src/main/java/com/example/shop/stock/out/WarehouseStockMapper.java b/shop/src/main/java/com/example/shop/stock/out/WarehouseStockMapper.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/out/WarehouseStockMapper.java
+@@ -0,0 +1,16 @@
++package com.example.shop.stock.out;
++
++import com.example.shop.stock.domain.StockAvailability;
++
++public class WarehouseStockMapper {
++
++    public StockAvailability mapAvailability(WarehouseStockResponse response) {
++        if (response.quantity() == null) {
++            return StockAvailability.UNKNOWN;
++        }
++        if (response.quantity() > 0) {
++            return StockAvailability.IN_STOCK;
++        }
++        return StockAvailability.OUT_OF_STOCK;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/stock/out/WarehouseStockResponse.java b/shop/src/main/java/com/example/shop/stock/out/WarehouseStockResponse.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/stock/out/WarehouseStockResponse.java
+@@ -0,0 +1,4 @@
++package com.example.shop.stock.out;
++
++public record WarehouseStockResponse(String sku, Integer quantity) {
++}

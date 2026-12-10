@@ -1,0 +1,129 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop order service
++
++Java 21, Spring Boot. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,52 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public class Order {
++
++    private final String id;
++    private final String customerId;
++    private final BigDecimal total;
++    private final Instant placedAt;
++    private OrderStatus status;
++
++    public Order(String id, String customerId, BigDecimal total, Instant placedAt, OrderStatus status) {
++        this.id = id;
++        this.customerId = customerId;
++        this.total = total;
++        this.placedAt = placedAt;
++        this.status = status;
++    }
++
++    public static Order place(String id, String customerId, BigDecimal total, Instant placedAt) {
++        return new Order(id, customerId, total, placedAt, OrderStatus.WAITING_FOR_PAYMENT);
++    }
++
++    public void ship() {
++        if (status != OrderStatus.PAID) {
++            throw new IllegalStateException("Order " + id + " cannot be shipped in status " + status);
++        }
++        status = OrderStatus.SHIPPED;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String customerId() {
++        return customerId;
++    }
++
++    public BigDecimal total() {
++        return total;
++    }
++
++    public Instant placedAt() {
++        return placedAt;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderDetailsController.java b/src/main/java/com/example/shop/order/OrderDetailsController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderDetailsController.java
+@@ -0,0 +1,24 @@
++package com.example.shop.order;
++
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++import org.springframework.web.server.ResponseStatusException;
++
++@RestController
++public class OrderDetailsController {
++
++    private final OrderRepository orderRepository;
++
++    public OrderDetailsController(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    @GetMapping("/orders/{orderId}")
++    public OrderDetailsResponse getOrderDetails(@PathVariable String orderId) {
++        Order order = orderRepository.findById(orderId)
++                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No order " + orderId));
++        return new OrderDetailsResponse(order.id(), order.total(), order.placedAt(), order.status().name());
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderDetailsResponse.java b/src/main/java/com/example/shop/order/OrderDetailsResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderDetailsResponse.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record OrderDetailsResponse(String orderId, BigDecimal total, Instant placedAt, String status) {
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order;
++
++import java.util.Optional;
++
++public interface OrderRepository {
++
++    Optional<Order> findById(String id);
++
++    void save(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/OrderStatus.java b/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum OrderStatus { WAITING_FOR_PAYMENT, PAID, SHIPPED }

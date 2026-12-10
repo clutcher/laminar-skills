@@ -1,0 +1,48 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentTransaction.java b/shop/src/main/java/com/example/shop/payment/PaymentTransaction.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentTransaction.java
+@@ -0,0 +1,35 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public class PaymentTransaction {
++    private final String id;
++    private final BigDecimal amount;
++    private PaymentTransactionStatus status;
++
++    public PaymentTransaction(String id, BigDecimal amount) {
++        this.id = id;
++        this.amount = amount;
++        this.status = PaymentTransactionStatus.WAITING;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public BigDecimal amount() {
++        return amount;
++    }
++
++    public PaymentTransactionStatus status() {
++        return status;
++    }
++
++    public void succeed() {
++        status = PaymentTransactionStatus.SUCCEEDED;
++    }
++
++    public void fail() {
++        status = PaymentTransactionStatus.FAILED;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentTransactionStatus.java b/shop/src/main/java/com/example/shop/payment/PaymentTransactionStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentTransactionStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.payment;
++
++public enum PaymentTransactionStatus { WAITING, SUCCEEDED, FAILED }

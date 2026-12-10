@@ -1,0 +1,46 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -3,6 +3,7 @@
+ public class Order {
+     private final String id;
+     private OrderStatus status;
++    private boolean active;
+ 
+     public Order(String id) {
+         this.id = id;
+@@ -17,6 +18,18 @@
+         return status;
+     }
+ 
++    public boolean isActive() {
++        return active;
++    }
++
++    public void sendToPaymentProvider() {
++        active = true;
++    }
++
++    public void returnFromPaymentProvider() {
++        active = false;
++    }
++
+     public void markPaid() {
+         status = OrderStatus.PAID;
+     }
+diff --git a/shop/src/main/java/com/example/shop/order/PaymentReturnHandler.java b/shop/src/main/java/com/example/shop/order/PaymentReturnHandler.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PaymentReturnHandler.java
+@@ -0,0 +1,11 @@
++package com.example.shop.order;
++
++public class PaymentReturnHandler {
++
++    public void handleReturn(Order order, boolean paid) {
++        order.returnFromPaymentProvider();
++        if (paid) {
++            order.markPaid();
++        }
++    }
++}

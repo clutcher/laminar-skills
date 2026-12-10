@@ -1,0 +1,59 @@
+diff --git a/scripts/import_prices.py b/scripts/import_prices.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/import_prices.py
+@@ -0,0 +1,28 @@
++import csv
++from decimal import Decimal
++from pathlib import Path
++
++
++def import_prices(path: Path) -> dict[str, Decimal]:
++    prices_by_sku: dict[str, Decimal] = {}
++    for row in read_price_rows(path):
++        if is_on_sale(row):
++            prices_by_sku[row["sku"]] = calculate_sale_price(row)
++        else:
++            prices_by_sku[row["sku"]] = Decimal(row["price"])
++
++    return prices_by_sku
++
++
++def read_price_rows(path: Path) -> list[dict[str, str]]:
++    with path.open(newline="") as price_file:
++        return list(csv.DictReader(price_file))
++
++
++def is_on_sale(row: dict[str, str]) -> bool:
++    return row["sale_percent"] != ""
++
++
++def calculate_sale_price(row: dict[str, str]) -> Decimal:
++    percent_kept = Decimal(100) - Decimal(row["sale_percent"])
++    return Decimal(row["price"]) * percent_kept / Decimal(100)
+diff --git a/scripts/print_orders.py b/scripts/print_orders.py
+new file mode 100644
+--- /dev/null
++++ b/scripts/print_orders.py
+@@ -0,0 +1,21 @@
++import json
++import sys
++
++from shop.order_store import OrderStore
++from shop.orders import Order
++
++
++def print_orders_of_day(store: OrderStore, day: str) -> None:
++    for order in store.find_placed_on(day):
++        print_order(order)
++
++
++def print_order(order: Order) -> None:
++    printed = {
++        "orderId": order.order_id,
++        "customerId": order.customer_id,
++        "placedAt": order.placed_at.isoformat(),
++        "lines": [{"sku": line.sku, "quantity": line.quantity} for line in order.lines],
++        "total": str(order.total),
++    }
++    sys.stdout.write(json.dumps(printed) + "\n")

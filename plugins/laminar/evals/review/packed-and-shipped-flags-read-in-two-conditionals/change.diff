@@ -1,0 +1,16 @@
+diff --git a/shop/src/main/java/com/example/shop/shipping/ParcelCancellation.java b/shop/src/main/java/com/example/shop/shipping/ParcelCancellation.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/ParcelCancellation.java
+@@ -0,0 +1,11 @@
++package com.example.shop.shipping;
++
++public class ParcelCancellation {
++
++    public boolean canCancel(Parcel parcel) {
++        if (parcel.isPacked() || parcel.isShipped()) {
++            return false;
++        }
++        return true;
++    }
++}

@@ -1,0 +1,47 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,33 @@
++package com.example.shop.order;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public class Order {
++
++    private final String id;
++    private final List<OrderLine> lines;
++    private final LocalDate placedOn;
++
++    private Order(String id, List<OrderLine> lines, LocalDate placedOn) {
++        this.id = id;
++        this.lines = List.copyOf(lines);
++        this.placedOn = placedOn;
++    }
++
++    public static Order createWithCurrentDate(String id, List<OrderLine> lines) {
++        return new Order(id, lines, LocalDate.now());
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public List<OrderLine> lines() {
++        return lines;
++    }
++
++    public LocalDate placedOn() {
++        return placedOn;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderLine.java b/shop/src/main/java/com/example/shop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderLine(String productId, int quantity) {
++}

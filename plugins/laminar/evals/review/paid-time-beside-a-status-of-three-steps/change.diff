@@ -1,0 +1,34 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -1,8 +1,11 @@
+ package com.example.shop.order;
+ 
++import java.time.Instant;
++
+ public class Order {
+     private final String id;
+     private OrderStatus status;
++    private Instant paidAt;
+ 
+     public Order(String id) {
+         this.id = id;
+@@ -17,11 +20,16 @@
+         return status;
+     }
+ 
+-    public void markPaid() {
++    public Instant paidAt() {
++        return paidAt;
++    }
++
++    public void markPaid(Instant paidAt) {
+         if (status != OrderStatus.WAITING_FOR_PAYMENT) {
+             throw new IllegalStateException("Order " + id + " is not waiting for payment");
+         }
+-        status = OrderStatus.PAID;
++        this.status = OrderStatus.PAID;
++        this.paidAt = paidAt;
+     }
+ 
+     public void ship() {

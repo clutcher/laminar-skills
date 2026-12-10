@@ -1,0 +1,70 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentState.java b/shop/src/main/java/com/example/shop/payment/PaymentState.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentState.java
+@@ -0,0 +1,3 @@
++package com.example.shop.payment;
++
++public enum PaymentState { PENDING, COMPLETED, FAILED }
+diff --git a/shop/src/main/java/com/example/shop/payment/Payment.java b/shop/src/main/java/com/example/shop/payment/Payment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Payment.java
+@@ -0,0 +1,57 @@
++package com.example.shop.payment;
++
++public class Payment {
++    private final String orderId;
++    private PaymentState state;
++    private String transactionId;
++    private String errorMessage;
++
++    public Payment(String orderId) {
++        this.orderId = orderId;
++        this.state = PaymentState.PENDING;
++    }
++
++    public String orderId() {
++        return orderId;
++    }
++
++    public PaymentState state() {
++        return state;
++    }
++
++    public void complete(String transactionId) {
++        requirePending();
++        this.transactionId = transactionId;
++        this.state = PaymentState.COMPLETED;
++    }
++
++    public void fail(String errorMessage) {
++        requirePending();
++        this.errorMessage = errorMessage;
++        this.state = PaymentState.FAILED;
++    }
++
++    public String transactionId() {
++        if (state != PaymentState.COMPLETED) {
++            throw new IllegalStateException("Payment of order " + orderId + " has no transaction");
++        }
++        return transactionId;
++    }
++
++    public String errorMessage() {
++        if (state != PaymentState.FAILED) {
++            throw new IllegalStateException("Payment of order " + orderId + " has no error");
++        }
++        return errorMessage;
++    }
++
++    public void setErrorMessage(String errorMessage) {
++        this.errorMessage = errorMessage;
++    }
++
++    private void requirePending() {
++        if (state != PaymentState.PENDING) {
++            throw new IllegalStateException("Payment of order " + orderId + " is already " + state);
++        }
++    }
++}

@@ -1,0 +1,29 @@
+diff --git a/shop/orders/order.py b/shop/orders/order.py
+--- a/shop/orders/order.py
++++ b/shop/orders/order.py
+@@ -6,6 +6,7 @@
+ 
+ class OrderStatus(Enum):
+     PLACED = "PLACED"
++    PACKED = "PACKED"
+     SHIPPED = "SHIPPED"
+ 
+ 
+@@ -15,6 +16,17 @@
+     status: OrderStatus
+     parcel: Parcel | None
+ 
++    @classmethod
++    def start_unpacked(cls, order_id: str) -> "Order":
++        return cls(order_id, OrderStatus.PLACED, None)
++
++    def is_packed(self) -> bool:
++        return self.parcel is not None
++
++    def pack(self, parcel: Parcel) -> None:
++        self.parcel = parcel
++        self.status = OrderStatus.PACKED
++
+     def ship(self) -> None:
+         if self.parcel is None:
+             raise ValueError(f"Order {self.order_id} has no parcel to ship")

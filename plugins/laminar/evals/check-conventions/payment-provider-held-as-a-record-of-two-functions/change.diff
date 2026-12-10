@@ -1,0 +1,43 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentRoute.java b/shop/src/main/java/com/example/shop/payment/PaymentRoute.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentRoute.java
+@@ -0,0 +1,9 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++
++import java.util.function.Consumer;
++import java.util.function.Function;
++
++public record PaymentRoute(Function<Order, Receipt> charge, Consumer<Order> refund) {
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentService.java b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentService.java
+@@ -0,0 +1,24 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++
++import java.util.Map;
++
++public class PaymentService {
++
++    private final Map<PaymentMethod, PaymentRoute> routesByPaymentMethodMap;
++
++    public PaymentService(CardGateway cardGateway, InvoiceDesk invoiceDesk) {
++        this.routesByPaymentMethodMap = Map.of(
++                PaymentMethod.CARD, new PaymentRoute(cardGateway::charge, cardGateway::refund),
++                PaymentMethod.INVOICE, new PaymentRoute(invoiceDesk::sendInvoice, invoiceDesk::cancelInvoice));
++    }
++
++    public Receipt chargeOrder(Order order) {
++        return routesByPaymentMethodMap.get(order.paymentMethod()).charge().apply(order);
++    }
++
++    public void refundOrder(Order order) {
++        routesByPaymentMethodMap.get(order.paymentMethod()).refund().accept(order);
++    }
++}

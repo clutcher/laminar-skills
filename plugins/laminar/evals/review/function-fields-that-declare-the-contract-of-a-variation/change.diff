@@ -1,0 +1,105 @@
+diff --git a/shop/src/payment/Order.ts b/shop/src/payment/Order.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/Order.ts
+@@ -0,0 +1,7 @@
++export type PaymentMethod = "card" | "invoice";
++
++export interface Order {
++  id: string;
++  total: number;
++  paymentMethod: PaymentMethod;
++}
+diff --git a/shop/src/payment/PaymentProvider.ts b/shop/src/payment/PaymentProvider.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/PaymentProvider.ts
+@@ -0,0 +1,7 @@
++import type { Order } from "./Order";
++import type { Receipt } from "./Receipt";
++
++export interface PaymentProvider {
++  charge: (order: Order) => Promise<Receipt>;
++  refund: (order: Order) => Promise<void>;
++}
+diff --git a/shop/src/payment/Receipt.ts b/shop/src/payment/Receipt.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/Receipt.ts
+@@ -0,0 +1,5 @@
++export interface Receipt {
++  orderId: string;
++  amount: number;
++  reference: string;
++}
+diff --git a/shop/src/payment/cardPaymentProvider.ts b/shop/src/payment/cardPaymentProvider.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/cardPaymentProvider.ts
+@@ -0,0 +1,23 @@
++import type { Order } from "./Order";
++import type { PaymentProvider } from "./PaymentProvider";
++import type { Receipt } from "./Receipt";
++
++const CARD_GATEWAY_URL = "https://card-gateway.example.com/v1";
++
++async function chargeCard(order: Order): Promise<Receipt> {
++  const response = await fetch(`${CARD_GATEWAY_URL}/charges`, {
++    method: "POST",
++    body: JSON.stringify({ orderId: order.id, amount: order.total }),
++  });
++  const charge = (await response.json()) as { reference: string };
++  return { orderId: order.id, amount: order.total, reference: charge.reference };
++}
++
++async function refundCard(order: Order): Promise<void> {
++  await fetch(`${CARD_GATEWAY_URL}/refunds`, {
++    method: "POST",
++    body: JSON.stringify({ orderId: order.id }),
++  });
++}
++
++export const cardPaymentProvider: PaymentProvider = { charge: chargeCard, refund: refundCard };
+diff --git a/shop/src/payment/findPaymentProvider.ts b/shop/src/payment/findPaymentProvider.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/findPaymentProvider.ts
+@@ -0,0 +1,13 @@
++import { cardPaymentProvider } from "./cardPaymentProvider";
++import { invoicePaymentProvider } from "./invoicePaymentProvider";
++import type { PaymentMethod } from "./Order";
++import type { PaymentProvider } from "./PaymentProvider";
++
++export function findPaymentProvider(paymentMethod: PaymentMethod): PaymentProvider {
++  switch (paymentMethod) {
++    case "card":
++      return cardPaymentProvider;
++    case "invoice":
++      return invoicePaymentProvider;
++  }
++}
+diff --git a/shop/src/payment/invoicePaymentProvider.ts b/shop/src/payment/invoicePaymentProvider.ts
+new file mode 100644
+--- /dev/null
++++ b/shop/src/payment/invoicePaymentProvider.ts
+@@ -0,0 +1,20 @@
++import type { Order } from "./Order";
++import type { PaymentProvider } from "./PaymentProvider";
++import type { Receipt } from "./Receipt";
++
++const INVOICE_SERVICE_URL = "https://invoices.example.com/v2";
++
++async function issueInvoice(order: Order): Promise<Receipt> {
++  const response = await fetch(`${INVOICE_SERVICE_URL}/invoices`, {
++    method: "POST",
++    body: JSON.stringify({ orderId: order.id, amount: order.total }),
++  });
++  const invoice = (await response.json()) as { invoiceNumber: string };
++  return { orderId: order.id, amount: order.total, reference: invoice.invoiceNumber };
++}
++
++async function cancelInvoice(order: Order): Promise<void> {
++  await fetch(`${INVOICE_SERVICE_URL}/invoices/${order.id}`, { method: "DELETE" });
++}
++
++export const invoicePaymentProvider: PaymentProvider = { charge: issueInvoice, refund: cancelInvoice };

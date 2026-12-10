@@ -1,0 +1,21 @@
+diff --git a/shop/refunds/refund.py b/shop/refunds/refund.py
+new file mode 100644
+--- /dev/null
++++ b/shop/refunds/refund.py
+@@ -0,0 +1,16 @@
++from dataclasses import dataclass
++from enum import Enum
++
++
++class RefundState(Enum):
++    REQUESTED = "REQUESTED"
++    PAID_OUT = "PAID_OUT"
++    DECLINED = "DECLINED"
++
++
++@dataclass
++class Refund:
++    order_id: str
++    state: RefundState
++    payout_id: str | None = None
++    decline_reason: str | None = None

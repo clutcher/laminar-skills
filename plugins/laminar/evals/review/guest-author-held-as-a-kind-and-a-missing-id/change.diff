@@ -1,0 +1,72 @@
+diff --git a/shop/src/main/java/com/example/shop/review/AuthorKind.java b/shop/src/main/java/com/example/shop/review/AuthorKind.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/AuthorKind.java
+@@ -0,0 +1,3 @@
++package com.example.shop.review;
++
++public enum AuthorKind { GUEST, CUSTOMER }
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewAuthor.java b/shop/src/main/java/com/example/shop/review/ReviewAuthor.java
+--- a/shop/src/main/java/com/example/shop/review/ReviewAuthor.java
++++ b/shop/src/main/java/com/example/shop/review/ReviewAuthor.java
+@@ -3,10 +3,12 @@
+ public class ReviewAuthor {
+     private final String customerId;
+     private final String displayName;
++    private final AuthorKind authorKind;
+ 
+-    public ReviewAuthor(String customerId, String displayName) {
++    public ReviewAuthor(String customerId, String displayName, AuthorKind authorKind) {
+         this.customerId = customerId;
+         this.displayName = displayName;
++        this.authorKind = authorKind;
+     }
+ 
+     public String customerId() {
+@@ -17,6 +19,10 @@
+         return displayName;
+     }
+ 
++    public AuthorKind authorKind() {
++        return authorKind;
++    }
++
+     public boolean isGuestAuthor() {
+         return customerId == null;
+     }
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewModeration.java b/shop/src/main/java/com/example/shop/review/ReviewModeration.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ReviewModeration.java
+@@ -0,0 +1,15 @@
++package com.example.shop.review;
++
++public class ReviewModeration {
++
++    public boolean needsModeration(ReviewAuthor author, int stars) {
++        switch (author.authorKind()) {
++            case GUEST:
++                return true;
++            case CUSTOMER:
++                return stars == 1;
++            default:
++                throw new IllegalArgumentException("Unknown author kind " + author.authorKind());
++        }
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/review/ReviewNotices.java b/shop/src/main/java/com/example/shop/review/ReviewNotices.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/review/ReviewNotices.java
+@@ -0,0 +1,11 @@
++package com.example.shop.review;
++
++public class ReviewNotices {
++
++    public String chooseGuestNotice(ReviewAuthor author) {
++        if (author.authorKind() == AuthorKind.GUEST) {
++            return "Written by a guest, with no purchase on record";
++        }
++        return "";
++    }
++}

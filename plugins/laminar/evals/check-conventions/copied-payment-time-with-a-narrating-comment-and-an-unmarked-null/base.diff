@@ -1,0 +1,94 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Coffee shop orders
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice. Nullable fields and results carry the JSpecify `@Nullable` marker.
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,27 @@
++package com.example.shop.order;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Order {
++
++    private final String id;
++    private final String customerId;
++    private final List<PaymentTransaction> transactions;
++    private OrderStatus status;
++
++    public Order(String id, String customerId) {
++        this.id = id;
++        this.customerId = customerId;
++        this.transactions = new ArrayList<>();
++        this.status = OrderStatus.WAITING_FOR_PAYMENT;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderStatus.java b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.order;
++
++public enum OrderStatus { WAITING_FOR_PAYMENT, PAID, SHIPPED, CANCELLED }
+diff --git a/shop/src/main/java/com/example/shop/order/PaymentTransaction.java b/shop/src/main/java/com/example/shop/order/PaymentTransaction.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/PaymentTransaction.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++
++public record PaymentTransaction(String transactionId, boolean succeeded, Instant at) {
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/ParcelScan.java b/shop/src/main/java/com/example/shop/shipping/ParcelScan.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/ParcelScan.java
+@@ -0,0 +1,6 @@
++package com.example.shop.shipping;
++
++import java.time.Instant;
++
++public record ParcelScan(String depot, boolean delivered, Instant at) {
++}
+diff --git a/shop/src/main/java/com/example/shop/shipping/Shipment.java b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -0,0 +1,19 @@
++package com.example.shop.shipping;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Shipment {
++
++    private final String id;
++    private final List<ParcelScan> scans;
++
++    public Shipment(String id) {
++        this.id = id;
++        this.scans = new ArrayList<>();
++    }
++
++    public String id() {
++        return id;
++    }
++}

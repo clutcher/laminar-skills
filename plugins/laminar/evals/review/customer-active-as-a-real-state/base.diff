@@ -1,0 +1,24 @@
+diff --git a/shop/src/main/java/com/example/shop/customer/Customer.java b/shop/src/main/java/com/example/shop/customer/Customer.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/customer/Customer.java
+@@ -0,0 +1,19 @@
++package com.example.shop.customer;
++
++public class Customer {
++    private final String id;
++    private final String email;
++
++    public Customer(String id, String email) {
++        this.id = id;
++        this.email = email;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String email() {
++        return email;
++    }
++}

@@ -1,0 +1,15 @@
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+--- a/shop/src/main/java/com/example/shop/order/Order.java
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -23,4 +23,11 @@
+         }
+         status = OrderStatus.PAID;
+     }
++
++    public void ship() {
++        if (status != OrderStatus.PAID) {
++            throw new IllegalStateException("Order " + id + " cannot be shipped before it is paid");
++        }
++        status = OrderStatus.SHIPPED;
++    }
+ }

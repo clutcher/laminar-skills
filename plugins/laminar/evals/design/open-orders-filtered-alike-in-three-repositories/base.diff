@@ -1,0 +1,86 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop orders
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/picking/PickingOrderRepository.java b/src/main/java/com/example/shop/picking/PickingOrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/picking/PickingOrderRepository.java
+@@ -0,0 +1,22 @@
++package com.example.shop.picking;
++
++import java.util.List;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class PickingOrderRepository {
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public PickingOrderRepository(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    public List<String> findOrderIdsToPick(String warehouseId) {
++        return jdbcTemplate.queryForList("""
++                SELECT id FROM shop_order
++                WHERE warehouse_id = ?
++                  AND status IN ('PLACED', 'PAID') AND cancelled_at IS NULL
++                ORDER BY placed_at
++                """, String.class, warehouseId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/reminder/ReminderOrderRepository.java b/src/main/java/com/example/shop/reminder/ReminderOrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/reminder/ReminderOrderRepository.java
+@@ -0,0 +1,22 @@
++package com.example.shop.reminder;
++
++import java.time.LocalDate;
++import java.util.List;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class ReminderOrderRepository {
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public ReminderOrderRepository(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    public List<String> findCustomerIdsWithOpenOrdersPlacedBefore(LocalDate day) {
++        return jdbcTemplate.queryForList("""
++                SELECT DISTINCT customer_id FROM shop_order
++                WHERE placed_at < ?
++                  AND status IN ('PLACED', 'PAID') AND cancelled_at IS NULL
++                """, String.class, day);
++    }
++}
+diff --git a/src/main/java/com/example/shop/report/ReportOrderRepository.java b/src/main/java/com/example/shop/report/ReportOrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/report/ReportOrderRepository.java
+@@ -0,0 +1,19 @@
++package com.example.shop.report;
++
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class ReportOrderRepository {
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public ReportOrderRepository(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    public int countOpenOrders() {
++        return jdbcTemplate.queryForObject("""
++                SELECT COUNT(*) FROM shop_order
++                WHERE status IN ('PLACED', 'PAID') AND cancelled_at IS NULL
++                """, Integer.class);
++    }
++}

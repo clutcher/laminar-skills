@@ -1,0 +1,40 @@
+diff --git a/shop/src/main/java/com/example/shop/catalog/Product.java b/shop/src/main/java/com/example/shop/catalog/Product.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/Product.java
+@@ -0,0 +1,27 @@
++package com.example.shop.catalog;
++
++import java.util.Set;
++
++public class Product {
++    private final String sku;
++    private final String name;
++    private final Set<SpecialCondition> specialConditions;
++
++    public Product(String sku, String name, Set<SpecialCondition> specialConditions) {
++        this.sku = sku;
++        this.name = name;
++        this.specialConditions = Set.copyOf(specialConditions);
++    }
++
++    public String sku() {
++        return sku;
++    }
++
++    public String name() {
++        return name;
++    }
++
++    public boolean hasCondition(SpecialCondition condition) {
++        return specialConditions.contains(condition);
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java b/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/catalog/SpecialCondition.java
+@@ -0,0 +1,3 @@
++package com.example.shop.catalog;
++
++public enum SpecialCondition { FRAGILE, PERISHABLE, OVERSIZED }

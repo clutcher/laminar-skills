@@ -1,0 +1,47 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop orders
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/dispatch/CarrierClient.java b/src/main/java/com/example/shop/dispatch/CarrierClient.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/dispatch/CarrierClient.java
+@@ -0,0 +1,6 @@
++package com.example.shop.dispatch;
++
++public interface CarrierClient {
++
++    String bookPickup(Parcel parcel);
++}
+diff --git a/src/main/java/com/example/shop/dispatch/DispatchDesk.java b/src/main/java/com/example/shop/dispatch/DispatchDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/dispatch/DispatchDesk.java
+@@ -0,0 +1,14 @@
++package com.example.shop.dispatch;
++
++public class DispatchDesk {
++
++    private final CarrierClient carrierClient;
++
++    public DispatchDesk(CarrierClient carrierClient) {
++        this.carrierClient = carrierClient;
++    }
++
++    public String handOverParcel(Parcel parcel) {
++        return carrierClient.bookPickup(parcel);
++    }
++}
+diff --git a/src/main/java/com/example/shop/dispatch/Parcel.java b/src/main/java/com/example/shop/dispatch/Parcel.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/dispatch/Parcel.java
+@@ -0,0 +1,4 @@
++package com.example.shop.dispatch;
++
++public record Parcel(String id, String orderId, int weightGrams) {
++}

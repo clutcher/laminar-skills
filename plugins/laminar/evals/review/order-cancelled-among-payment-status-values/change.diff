@@ -1,0 +1,58 @@
+diff --git a/shop/src/main/java/com/example/shop/payment/Payment.java b/shop/src/main/java/com/example/shop/payment/Payment.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/Payment.java
+@@ -0,0 +1,45 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++
++public class Payment {
++    private final String id;
++    private final String orderId;
++    private final BigDecimal amount;
++    private PaymentStatus status;
++
++    public Payment(String id, String orderId, BigDecimal amount) {
++        this.id = id;
++        this.orderId = orderId;
++        this.amount = amount;
++        this.status = PaymentStatus.WAITING;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public String orderId() {
++        return orderId;
++    }
++
++    public BigDecimal amount() {
++        return amount;
++    }
++
++    public PaymentStatus status() {
++        return status;
++    }
++
++    public void succeed() {
++        status = PaymentStatus.SUCCEEDED;
++    }
++
++    public void fail() {
++        status = PaymentStatus.FAILED;
++    }
++
++    public void cancelWithOrder() {
++        status = PaymentStatus.ORDER_CANCELLED;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentStatus.java b/shop/src/main/java/com/example/shop/payment/PaymentStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/payment/PaymentStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.payment;
++
++public enum PaymentStatus { WAITING, SUCCEEDED, FAILED, ORDER_CANCELLED }
