@@ -61,6 +61,20 @@ Every decision of this repository, decided or still open, so that no review or s
 | D422 | DECIDED / changed | Tickets come from GitHub Issues into the BMad backlog, 1 way |
 | D424 | DECIDED / changed | The temporary folder of a subagent stands outside every git working tree, and a rework note goes into the ticket |
 | D425 | DECIDED / changed | A comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice |
+| D438 | DECIDED / changed | The rules on invented domain types are 1 coherent set built from the cognitive failures, not from code constructs |
+| D439 | DECIDED / changed | A type for each case is offered only where a business rule forbids a state to hold a field, and the 2 forms of Exclude Illegal States are ordered |
+| D440 | DECIDED / changed | A rule about an act is checked where the act happens and never splits the type of the object |
+| D441 | DECIDED / changed | A copied fact beside its source is a finding, and a deliberate sacrifice for performance keeps only a concise comment |
+| D442 | DECIDED / changed | A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing |
+| D443 | DECIDED / changed | A closed set holds only values the business names, and an unknown value is a value of the domain |
+| D444 | DECIDED / changed | A method that creates an object is named for the act of creation, never for a field it leaves empty or a later point of the process |
+| D445 | DECIDED / changed | A type that holds only functions or 1 collection is no domain object, and a carrier of fields stays the type of its caller |
+| D446 | DECIDED / changed | A field that puts a thing into a category belongs to the class of that thing only where the category is one of the thing itself |
+| D447 | DECIDED / changed | A name is fixed only where a book sentence states it, so naming section 8 holds no example of a set of states ending in Status |
+| D448 | DECIDED / changed | The size limit of an agent body is 15000 tokens and of a code-style reference or conventions file 150 lines |
+| D449 | DECIDED / changed | A batched release gates each body by its target cases, and the verify stage is never replaced by that gate |
+| D450 | DECIDED / changed | The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule |
+| D451 | DECIDED / changed | The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand |
 
 ## Dropped ids
 
@@ -699,3 +713,171 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-09
 - **Refs:** plugins/laminar/skills/code-style/references/comments.md, plugins/laminar/skills/code-style/SKILL.md, plugins/laminar/agents/review/simplicity/judge-comment.md, .claude/rules/review-scripts.md
 - **Keywords:** comment, why comment, domain knowledge, deliberate sacrifice, missing name
+
+---
+
+## D438 The rules on invented domain types are 1 coherent set built from the cognitive failures, not from code constructs
+
+- **Status:** DECIDED / changed
+- **Idea:** Fix the invented domain type with exact rules on code constructs and narrow cases, each added as an exception beside the earlier text.
+- **Decision:** The rules on types that pretend to be domain are 1 coherent set that works from the book: the cognitive failures and general reasoning about abstractions, such as the prediction questions and the Unnamed Part failure deciding where a field belongs. Earlier text that the new set makes wrong is rewritten and never patched with an exception. The wording stays on the level of high abstractions as a direction, and a rule goes down to a more concrete rule about classes only where it needs to. A sentence may be rewritten freely, because the wording skills check it and a fresh reviewer with no prior context rules or advises. The explanations of the book's author on concrete cases and on statements the book leaves vague count as the reading of the book, and a rule built from them must not contradict the book; a contradiction is reported to the author and never resolved silently. A rule of the review never makes a book example a finding, by D151.
+- **Why:** Several earlier fixes with narrow special cases did not hold, and a rule on a construct fails on the next construct while a rule on the cognitive failure covers it.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** pretend domain type, rewrite, cognitive failure, Unnamed Part, high abstraction, book example
+
+---
+
+## D439 A type for each case is offered only where a business rule forbids a state to hold a field, and the 2 forms of Exclude Illegal States are ordered
+
+- **Status:** DECIDED / changed
+- **Idea:** Split a type for each stage or case whenever a type system can cover a rule, or whenever an act is forbidden in some state.
+- **Decision:** Exclude Illegal States asks first for a rule that needs validation and then for a type system that can cover it; otherwise a test validates it. A type for each case is never the default: it is offered only where a business rule forbids a state to hold a field, so with no such rule there is no type for each case and no invented domain class. Where a type checker can run and the rule fits in types, a type for each case is the form offered, and 1 type that checks its state inside with a test is noted under To consider; the check inside with a test is the full answer only where no checker runs or the rule cannot be put in a type, and it is never a must. A design is made as if the checker is already set up. In plain JavaScript both forms are acceptable, and JSDoc is not asked for. A field that the object gains at a later step and keeps stays in its type; a field of a state that drops later is read by the alternatives test, which says a state never holds a field where 2 states are alternatives of which neither follows the other, such as completed and failed.
+- **Why:** The Payment example of the book is about correctness: a type check is the fastest and simplest test, and it needs a rule to check. A split without a rule invents classes that the domain does not name.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** Exclude Illegal States, type per case, sealed, alternatives test, type checker, plain JavaScript
+
+---
+
+## D440 A rule about an act is checked where the act happens and never splits the type of the object
+
+- **Status:** DECIDED / changed
+- **Idea:** Offer a type for each case where an act, such as picking only a paid order, is forbidden for some states.
+- **Decision:** A forbidden act never justifies a type for each case. A rule about an act is a policy of 1 process and no fact of the object: it often is not strict, because work may start in advance and payment may run apart from delivery in a business sale, it differs between subdomains, and types split by such rules multiply across subdomains, such as a shippable paid order beside a paid order that cannot ship. The rule is checked where the act happens, inside the object for its own transitions or in the class of work that does the act. A question that reads several status values of an order and the work around them, such as whether the order is finished, goes to a service and not onto the status; this replaces the example of a method on the status in D320.
+- **Why:** The object holds its facts, and each process holds its own rule about them, so a split by a process rule copies the policy into the type of every subdomain. The writer test of the pick list that takes only paid orders passed in both arms with no new type.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** act, policy of a process, paid order, status, service, type per case
+
+---
+
+## D441 A copied fact beside its source is a finding, and a deliberate sacrifice for performance keeps only a concise comment
+
+- **Status:** DECIDED / changed
+- **Idea:** Accept a copied field, such as the time of payment on an order beside its payment transactions, as a design, or demand a long comment on it.
+- **Decision:** A copied fact, such as a payment time on an order beside its payment transactions, is a simplicity finding in the code alone, because the same fact lives in 2 places. It is accepted only as a deliberate performance decision made by the rules of the book, such as a sort by that field that measured slow through the join; the book already allows a trade of simplicity for performance in general words, so the case needs no exception of its own. The refuter and the verifier may check that the copy is really used and really fixes a performance need, and drop the finding where it does; a comment on the copy is not required. Where a comment stays for a deliberate sacrifice, it is concise, such as Performance improvement for sorting, and the rules gain a direction that keeps such comments short. An order that holds a status with a value for waiting for payment and a time of payment, with no other payment data, is fine and gives no finding. A copy read through a store query that sorts or filters by it is graded at the judge stage only, because no item shows the query to the final stage.
+- **Why:** The finding keeps the simplicity cost visible, and a short comment records the sacrifice without a story. In the A/B of the changed bodies the comment body passed with 12 of 12 positives in both arms, and the decision body kept its 7 positives at 12 of 12.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/comments.md, plugins/laminar/agents/review/simplicity/judge-comment.md, plugins/laminar/agents/review/simplicity/judge-decision.md
+- **Keywords:** copied fact, performance, deliberate sacrifice, comment, refuter, verifier, payment time
+
+---
+
+## D442 A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing
+
+- **Status:** DECIDED / changed
+- **Idea:** Keep a boolean as a boolean wherever a contract or a first flag holds it.
+- **Decision:** The sentence booleans allow combinations that the domain forbids holds also for 1 boolean, because the category is better held as an enum from the business idea behind the flag. The plugin texts state no growth reasoning anywhere, not for booleans, not for create methods and not for question methods; they use the general wording on the single level of abstraction and the Unnamed Part failure, which decides when to stop and what does not fit, and the counts of the book for too much of something are only a direction. The book's isActive is a real state where it is a property of the thing itself, like dead or alive; a boolean that marks 1 point of a process the business names, such as an order active while its payment is unfinished, is better as an enum, so 2 conditionals on such booleans are 1 decision in 2 places. A data contract defined by someone else, such as a third-party system, never excuses a design problem: where the review sees an issue it is an issue, and a problem of the contract. A boolean that a contract holds is judged like any other code. The application of this test to isValid of the book, between placed and paid, is not applied by the class judge until the book's author answers.
+- **Why:** The answer of the book's author separates a state of the thing from a point of a process, and a rule of the review never makes a book example a finding, by D151.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** boolean, Enums Over Boolean Flags, isActive, isValid, contract, Unnamed Part, process point
+
+---
+
+## D443 A closed set holds only values the business names, and an unknown value is a value of the domain
+
+- **Status:** DECIDED / changed
+- **Idea:** Add a value to a closed set for no data found, for none, or for how another system answered.
+- **Decision:** A set of its own that says whether data exist is due where the business names that category, such as no data found, and a marker that only says the answer of another system lacked data, or that it sent no value, stays at the edge. An unknown case of a closed set, which says only that the business does not know the value, is a value of the domain and no detail of the edge, because the edge maps a value that no case names, or a value the other side did not send, to that case, as correctness section 8 directs the writer. Values of a set that the change adds show that the set exists. A value for the start state that every new object of its kind has, and that the business names for the whole object, such as an empty shipment, passes. The class judge keeps the clean cases on data found; after the second A/B its clean cases that still raise a finding, gift wrap 10 of 12 and stock data 4 of 12, are no worse than the old body, 11 and 9 of 12, and go to the release suite as known items. The book's CustomerType listing with NONE beside a second set is a book example and is never flagged; the book's author is told, because a reader may see it as the shape that classes section 6 warns of.
+- **Why:** The source of a closed-set value cannot be judged without the code around it, and the edge, not the domain, owns how another system answered.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** closed set, enum, empty case, unknown, no data found, edge, NONE, CustomerType
+
+---
+
+## D444 A method that creates an object is named for the act of creation, never for a field it leaves empty or a later point of the process
+
+- **Status:** DECIDED / changed
+- **Idea:** Name a factory for the empty case, such as place without tracking number or start undispatched.
+- **Decision:** A method that creates an object and whose name names a field it leaves without a value, or a later point of a process that has not come yet, is a Prediction Failure, because a creation reads as the act that makes the object, such as place or create; the book's author reads these names as it should be just place and create. A creation named for the start state that every new object of its kind has, and that the business names for the whole object, passes, as an empty shipment does. A factory for an unknown value may still fail by the other rules on the data it takes. The method judge passes the A/B on both cases: the creation named for a field left empty and the creation named for a later point of the process both 0 of 12 in the old and the new arm, with the clean twin at 0.
+- **Why:** The reader predicts the behavior of a method from its name, and a name for a field that is absent predicts a half-made object.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/agents/review/simplicity/judge-method.md, plugins/laminar/skills/code-style/references/naming.md
+- **Keywords:** creation, factory, Prediction Failure, place, create, empty field, method name
+
+---
+
+## D445 A type that holds only functions or 1 collection is no domain object, and a carrier of fields stays the type of its caller
+
+- **Status:** DECIDED / changed
+- **Idea:** Fix a type per case or a mixed type with a holder of the functions that its callers pass in.
+- **Decision:** A class whose only fields are functions that its callers pass in, or 1 collection of the language, and whose methods are none or only pass on what those fields hold, is a Prediction Failure whatever its name, by D293 (11). It passes where it adds a rule of its own over what it holds, or where it declares the contract of a variation that each implementation fills, such as an interface that several classes implement. Modules section 13 takes the same bound as the class judge. The carrier entry of the class judge keeps its condition that the code under review shows no other use of the type, and the judge files a finding it cannot confirm at low confidence with what would confirm it; the fact that no field, parameter or other method names the type comes from a script of the prepare step, by a backlog ticket, and the check never moves to a judge that sees references, because the finding is on the name of the type. The record of only a charge function and a refund function went from 0 of 12 raised in the old arm to a raise in 8 of 12 of the new arm as an expected finding.
+- **Why:** A holder of functions hides a variation behind a name that predicts a domain thing, so the reader looks for a rule that is not there.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** holder of functions, carrier, interface, collection holder, Prediction Failure, class judge
+
+---
+
+## D446 A field that puts a thing into a category belongs to the class of that thing only where the category is one of the thing itself
+
+- **Status:** DECIDED / changed
+- **Idea:** Move every category field to the class that holds the thing.
+- **Decision:** A category of a part of a thing, or of a thing it holds or relates to, is a detail of that part, as a kind of warehouse on the stock of 1 warehouse belongs to the warehouse, by Single-Level Fields. A part with its own data that may be empty and always comes together, such as a tool return with its day and condition on a rental, is 1 whole that the business treats as 1 thing, so the rental is no type per state; a part named only after a state of the rental, such as a returned rental, still fails. A cancelled order among the values of the payment status of an order, and the order status held with the payment status, show the field in the wrong class and the class judge raises them. The steps of 1 object are no cases of 1 closed set where a later step gains a field and keeps it; the type-per-variant judge clears the cases of 1 closed set only where a business rule forbids each case to hold the fields of the others, and this limit stands in the entry that clears them under Review conventions, with its book quote.
+- **Why:** The Unnamed Part failure decides where a field belongs, and the placement by the part keeps each class on 1 level of abstraction.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/agents/review/design/judge-type-per-variant.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** field placement, category, part, Single-Level Fields, type per variant, rental, warehouse
+
+---
+
+## D447 A name is fixed only where a book sentence states it, so naming section 8 holds no example of a set of states ending in Status
+
+- **Status:** DECIDED / changed
+- **Idea:** State that a set of states ends in Status in the naming reference.
+- **Decision:** A name word is fixed only where a book sentence states it, the book has none for a set of states, and State and Status may name different sets, so a team that prefers 1 of them writes it into its own conventions. The example is dropped from naming section 8. A prefix of a source system on a type, such as a marker of the system that owns the data in a federated GraphQL setup, is a limit of the project technology and sometimes a performance choice that may break a simplicity rule, so it belongs in the project conventions and not in the plugin; with the default rules of the plugin it may be raised as a finding, and that is correct. A purchase order is a business concept of its own and no stage of an order, while a purchased order in the sense of a paid order would be the pretend form.
+- **Why:** A rule on a word without a book sentence behind it is a rule of the repository narrower than the book, and the book's author decides those.
+- **Decided:** 2026-12-10
+- **Refs:** plugins/laminar/skills/code-style/references/naming.md
+- **Keywords:** naming, Status, State, source system prefix, purchase order, project conventions
+
+---
+
+## D448 The size limit of an agent body is 15000 tokens and of a code-style reference or conventions file 150 lines
+
+- **Status:** DECIDED / changed
+- **Idea:** Keep an agent body under 10000 tokens and a reference file under 100 lines.
+- **Decision:** The size limits of the maintainer settings are raised: an agent body to 15000 tokens and a reference or conventions file of the code-style skill to 150 lines; the SKILL.md of code-style stays under 100 lines and a conventions file stays within its character limit. The 150-line limit holds for every short reference and conventions file that the settings list, the design references included.
+- **Why:** Cuts made to stay under the old limits removed reasoning that the judges and writers needed, and the reason of the raise holds for every text an agent reads in full.
+- **Decided:** 2026-12-10
+- **Refs:** .claude/maintainer-settings.json
+- **Keywords:** size limit, tokens, lines, agent body, reference file, maintainer settings
+
+---
+
+## D449 A batched release gates each body by its target cases, and the verify stage is never replaced by that gate
+
+- **Status:** DECIDED / changed
+- **Idea:** Run the controls and the verify stage of test-agent-wording for every changed body before the release.
+- **Decision:** Changed bodies ship as 1 batched release: the gate of each body is its target cases at 12 calls per arm, and the release suite after the landing is the control. In a batched release the gate of targets replaces the controls of test-agent-wording section 4 and never the verify stage of section 5, because the suite of the release runs each case too few times to show a refuter that clears a true finding. Before the landing the stored runs are merged again with the head of the branch, and each body that adds or widens a clearing clause gets a positive control through the refuter at 12 calls per arm, from a stored run that holds a true finding of the same check. The verifier A/B takes its input only from stored review runs re-merged with the new body, never from the returns of an A/B arm, and the claims that only the new decision body raises reach the verifier first in the release suite. The prevention arms get the exact screen answers line, because the judge reads it in production. A case whose expected line no judge can reach gets a second reader or is dropped. Results: the method, comment, decision and verifier bodies passed their targets. The prevention and class bodies lost positives or broke a clean case at first and were applied only after a narrower wording on the same targets; the verifier stored claims kept 182 of 204 outcomes on a re-run of 100 stored runs.
+- **Why:** A gate of targets shows the change helps its cases, and only the verify stage shows that a clearing clause does not clear a true finding.
+- **Decided:** 2026-12-10
+- **Refs:** .claude/skills/test-agent-wording/SKILL.md
+- **Keywords:** batched release, A/B, targets, verify stage, refuter, verifier, stored runs, test-agent-wording
+
+---
+
+## D450 The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule
+
+- **Status:** DECIDED / changed
+- **Idea:** Judge the design skill by single runs read after the fact.
+- **Decision:** The design case run of the pretend-domain-type fix uses a plugin copy of the branch head with the new review bodies, checked by a hash of the review agents, because the design self-check calls every judge, and it restarts on a frozen copy after each change of the design texts. The reading rule of each case is fixed in the review file before the run, an ambiguous reading counts as a fail, and a case passes only at 3 of 3 runs after the restart; a run that showed a shape before the rule was fixed stays a fail in the record. Result, $95.71 measured: the new texts pass all 8 cases, cases 1 to 3 at 3 of 3, and the old texts fail case 1 at 0 of 3, with the 1-sided Fisher p of 0.05. The writer A/B stopped at a usage limit with case 1 passed and case 2 passed in both arms, and case 3 undecided; the new arm of the writer writes a nullable paid time on the order in 3 of 3 runs where the old arm writes it in 0 of 3. The judge A/Bs cost $23.89. A closed set such as a handling value with STANDARD made from 1 boolean of fragile goods is no stop, because an enum is the default and a boolean only a real property; whether fragile is such a property goes to the book's author. The judge reading of names that the change coined cannot be tested in this harness and goes to the backlog.
+- **Why:** The proof must measure the final texts, and a reading rule fixed before the run keeps the grader from reading a run in the favor of the change.
+- **Decided:** 2026-12-10
+- **Refs:** .claude/skills/test-agent-wording/SKILL.md
+- **Keywords:** design case run, frozen copy, reading rule, attribution, writer A/B, cost
+
+---
+
+## D451 The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand
+
+- **Status:** DECIDED / changed
+- **Idea:** Resolve a contradiction with the book, or a book example that the new rules would flag, by a ruling of the session.
+- **Decision:** A rule or an application that contradicts the book, or that the book's author has not answered, stays open and goes to the author in the end report, because it is of interest and is never resolved silently. Open now: the isValid example of the book as a point of a process between placed and paid, which the class judge does not apply; the NONE value of the CustomerType listing beside a second set, which the review does not flag; whether a single property such as fragile is a real property or 1 value of a category of handling; and whether each status gets its own question method on the type. The type-checker setup check and the check of the contract words against the business vocabulary are backlog tickets, and the shape of the domain of a project stays with that project.
+- **Why:** A decision of the author on the book cannot be made by a session, and a record of what waits keeps the next session from guessing it.
+- **Decided:** 2026-12-10
+- **Refs:** docs/records/decisions.md
+- **Keywords:** open question, book's author, isValid, NONE, fragile, backlog
