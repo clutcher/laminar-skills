@@ -1,0 +1,76 @@
+[[epic]]
+id = 7
+slug = "epic-thin-slice"
+title = "Thin slice: Prediction Failure end to end"
+description = "The maintainer runs 1 graded review of 3 fictional documents with 1 judge, the generic refuter and verifier, a thin coverage report and the migration test, so the extraction and the cost are measured before 5 judges multiply them."
+covers = ["CAP-1", "CAP-2", "CAP-3", "CAP-4", "CAP-5"]
+okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-6", "OKR-7", "OKR-12"]
+
+[[epic]]
+id = 3
+slug = "epic-extraction-and-coverage"
+title = "A markdown document enters the model with a coverage report"
+description = "Every part form of a markdown document enters both trees with its stated limits and change marks, the coverage report lists every stated part, and a project leaves out a rule by its id and scope."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-3", "OKR-4", "OKR-7"]
+after = [{ epic = 7, needs = "The item and rule record formats of the thin slice" }]
+
+[[epic]]
+id = 4
+slug = "epic-generic-judges"
+title = "The generic judges review any abstraction"
+description = "The 4 remaining generic judges each ask 1 natural question per call, each with held-out items, and each passes its per-case A/B after the verify stage."
+covers = ["CAP-3", "CAP-4"]
+okrs = ["OKR-1", "OKR-2", "OKR-6", "OKR-8", "OKR-9"]
+after = [{ epic = 7, needs = "The thin slice of the generic review" }, { epic = 3, needs = "The full extraction and coverage" }]
+
+[[epic]]
+id = 5
+slug = "epic-eval-documents"
+title = "Fictional documents grade the review"
+description = "The fictional documents hold a planted failure in each part kind, 1 planted table-name failure, the forms the book calls simple and 1 plan outside software, each with its expected or forbidden line."
+covers = ["CAP-5"]
+okrs = ["OKR-1", "OKR-2", "OKR-5"]
+after = [{ epic = 7, needs = "The 3 fictional documents of the thin slice" }]
+
+[[epic]]
+id = 6
+slug = "epic-skill-and-trigger"
+title = "The review skill, its interface, name and trigger"
+description = "The review skill has a plain interface for any process, a name that passes the host rules, and a description that triggers on the prompts of a writer of a technical document."
+covers = ["CAP-6"]
+okrs = ["OKR-11"]
+after = [{ epic = 7, needs = "The thin slice of the generic review" }, { epic = 3, needs = "The full extraction and coverage" }, { epic = 4, needs = "The generic judges review any abstraction" }]
+
+[[epic]]
+id = 8
+slug = "epic-bmad-hook-spike"
+title = "The BMad hook spike"
+description = "The BMad architect calls the review at its own step through BMad customization only, tried once on 1 fictional brief before the release."
+covers = ["CAP-7"]
+okrs = ["OKR-11"]
+after = [{ epic = 6, needs = "The review skill and its plain interface" }]
+
+[[epic]]
+id = 2
+slug = "epic-design-guide"
+title = "The design guide for any abstraction"
+description = "The writer of a design gets the simplicity rules before the design starts, and the guide joins the first release only if its A/B shows fewer findings."
+covers = ["CAP-8"]
+okrs = ["OKR-10"]
+after = [{ epic = 7, needs = "The rule records of the thin slice" }, { epic = 6, needs = "The review skill and its plain interface, for the count of findings" }]
+
+[[epic]]
+id = 9
+slug = "epic-system-scale-rules"
+title = "The system-scale rules of correctness and performance"
+description = "The rules of the book that reach a system join the generic review, after the first release."
+covers = ["CAP-9"]
+okrs = ["OKR-1"]
+after = [{ epic = 6, needs = "The review skill and its plain interface" }]
+
+[[epic]]
+id = 1
+slug = "epic-abstraction-model"
+title = "The abstraction model of a technical document"
+description = "Retired: its stories moved into the thin slice and the epics of the new map; see its Dropped line."

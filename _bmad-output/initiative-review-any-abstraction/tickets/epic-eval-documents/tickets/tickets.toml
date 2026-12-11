@@ -1,0 +1,23 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Fictional architecture documents with planted failures"
+description = "The fictional documents of the thin slice grow to a planted failure in each part kind, 1 planted table-name failure, and the forms the book calls simple that must pass, such as 2 parents that name their children on different dimensions."
+verify = "Done when each document lists its planted failures and its must-pass forms, each with its section and lines, and each failure and form has its expected or forbidden line."
+after = ["7.6"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR25, FR26", "related — _bmad-output/backlog/story-table-and-column-names-judged-as-names.md", "source — docs/records/decisions.md, D426, D428"]
+notes = ["Open question: whether a table gets its own kind is read on the planted table-name failure of these documents (OQ-16)."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "1 plan outside software"
+description = "1 plan outside software, such as the floor plan of a house, is graded by the same rules, to show that the rules are generic."
+verify = "Done when the plan holds planted failures and must-pass forms, and the review keeps the first and nothing of the second."
+after = [1]
+hitl = false
+references = ["source — docs/records/decisions.md, D426"]
+notes = ["Risk: the illustrations of the book stop at rooms, menus, kitchens and cars, and this plan tests the reach of D426 beyond software; the plan stays an eval document, not a rule."]
+refine = true

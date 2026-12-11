@@ -1,0 +1,25 @@
+next_id = 3
+
+[[entry]]
+id = 1
+type = "story"
+title = "The design guide for any abstraction"
+description = "The guide gives the 2 principles with their procedures and, for each rule record of the review, its failure, its question and a check the writer runs on its own work, and adds no rule the review does not hold."
+verify = "Done when each rule of the guide cites its book sentence, its sentence equals the sentence of its rule record, and a check of the checklist compares the guide with the records."
+after = ["7.5", "6.3"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR24", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-16", "source — docs/records/decisions.md, D426, D429, D432"]
+notes = ["Open for the party review: AD-16 is PROPOSED: the guide is a core built from the records, a topic slice is written only where the A/B shows the core misses a planted failure of that topic, and a slice is chosen by its name (OQ-6).", "Open for the party review: the guide sentence of the first record is a draft that passes the A/B before it ships."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The A/B of the guide on 1 fictional brief"
+description = "The architect writes 1 fictional brief with the guide and 1 without it, and the review counts the kept findings of each. The guide joins the first release only if the count with the guide is lower."
+verify = "Done when the count of kept findings with the guide is lower than without it, or the guide is recorded as shipping after the first release."
+after = [1]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, OKR-10, section Epic map and release slices, E07", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-16", "source — docs/records/decisions.md, D432"]
+notes = ["Open question: whether the guide can be short enough to help the writer (OQ-6); this A/B decides the release.", "The paid runs of the A/B need the go of the person who runs the session (INV-12)."]
+refine = true

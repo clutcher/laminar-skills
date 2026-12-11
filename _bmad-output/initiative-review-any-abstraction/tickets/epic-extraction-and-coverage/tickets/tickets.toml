@@ -1,0 +1,47 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Every part form of a markdown document enters both trees"
+description = "The extractor of the thin slice widens to every part form: headings, list items, table rows, fenced blocks and paragraphs, each into the design tree and the document tree with the limits its source states. A schema written in a document enters as table and column items."
+verify = "Done when the extraction of each eval document holds every stated part form, and only names, owners and bodies that stand in the document."
+after = ["7.7"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR3, FR5, FR6", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-3, AD-5", "related — _bmad-output/backlog/story-forms-the-design-model-does-not-hold.md", "source — docs/records/decisions.md, D426, D433"]
+notes = ["The part of backlog 66 about a schema written in a document is folded in here; the rest of backlog 66 stays in the backlog (analysis section 3).", "Open for the party review: AD-3 is PROPOSED: a table gets the kinds table and column, and whether table items pay is read on the planted table-name failure of the eval documents (OQ-16).", "Open for the party review: AD-5 is PROPOSED: the Haiku extractor is a later A/B, after the drop rate of the quoted-name check is known."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The change marks of a modified part"
+description = "An item that changes an existing part shows which parts are unchanged, or is marked partial where its current contents are not known, and a rule that needs the whole never reaches a partial item. The item id stays stable across an edit that renames nothing."
+verify = "Done when a fictional document that modifies a part gives items with a change mark or the partial mark, a partial item reaches no judge that needs the whole, and 2 runs of 1 document give the same item ids."
+after = [1]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR7, FR21", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-4, AD-6", "source — docs/records/decisions.md, D273"]
+notes = ["Open for the party review: AD-6 is PROPOSED: each item carries a change mark, a modified item whose current contents the source does not list is partial, and the source of the current contents is the source itself in the first release (OQ-15).", "Open for the party review: AD-4 is PROPOSED: the item id stays stable across an edit that renames no item, moves none to another parent and adds no namesake before it (OQ-10)."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The full coverage report"
+description = "The coverage report of the thin slice grows to the full form: every stated part of every part form, each lookup that found nothing, such as a parent or a user with no item, and the count by status. An absence is no defect."
+verify = "Done when the report of each eval document lists 100% of its stated parts as entered or left out with a reason, and no absence is reported as a finding."
+after = [1, "7.8"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR8, NFR7, OKR-4", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-5", "source — docs/records/decisions.md, D426"]
+notes = ["Open for the party review: disagreement 2 of the architecture with the PRD: the thin form of the report moves into E01, and this story keeps the full part forms, the empty lookups and the counts."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A project leaves out a rule by its id and scope"
+description = "The generic review reports a heading of a fixed template like any other name, and a project switches a rule off by its id and scope through an Overrides line of its project conventions. The review prints each such finding apart and never drops it."
+verify = "Done when a project convention removes the findings of 1 rule on the headings of a fixed template, the report lists them apart under the convention line, and the skill itself holds no rule for it."
+after = [1, "7.5"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR9, FR20", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-13", "source — docs/records/decisions.md, D430, D273"]
+notes = ["Open for the party review: AD-13 is PROPOSED: the Overrides line stands in the conventions folder a project already has, with a rule id, kinds and an item id prefix, and the engine reads it with a reader of its own."]
+refine = true

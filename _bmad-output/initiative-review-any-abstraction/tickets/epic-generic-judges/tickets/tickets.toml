@@ -1,0 +1,72 @@
+next_id = 8
+
+[[entry]]
+id = 2
+type = "story"
+title = "The Incomplete Mental Model judge"
+description = "1 call asks the book's question for Incomplete Mental Model: does the reader need a part that stands outside the named whole, such as a rule that stands in several places. A rule item with no owner gives the decision index as an input."
+verify = "Done when the judge keeps the planted Incomplete Mental Model failures and keeps nothing on the forms the book calls simple."
+after = ["7.4", "3.2"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR10, FR12, FR13", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-8, section Explicitly deferred decisions", "source — docs/records/decisions.md, D335, D427, D429, D433"]
+notes = ["Open for the party review: the needs, the unit and the procedure of this judge are deferred in the architecture to the start of this story, and so is how the judge reads the decision index (1 call per rule item with the index of every other rule item, or another unit)."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The Working Memory Overload judge"
+description = "1 call asks 1 natural question: does the reader hold more parts at once than the named whole lets them keep in mind, read from the parts visible in the item."
+verify = "Done when the judge keeps the planted Working Memory Overload failures and keeps nothing on the forms the book calls simple."
+after = ["7.4", "3.2"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR10, FR12", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section Explicitly deferred decisions", "source — docs/records/decisions.md, D335, D427, D429"]
+notes = ["Open question: whether this judge leaves the first release, which the PRD lists as a candidate to cut (OQ-12), for the maintainer.", "Assumption: the inputs of this judge, such as the visible dependencies, can stand in a document."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The Compression Failure judge"
+description = "1 call asks the book's question for Compression Failure, \"Does this code group into recognizable steps, or does every line demand equal attention?\", applied to the parts of an item, with the purpose that a group of parts shares as its input."
+verify = "Done when the judge keeps the planted Compression Failures and keeps nothing on the forms the book calls simple."
+after = ["7.4", "3.2"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR12, FR14", "analysis — _bmad-output/initiative-review-any-abstraction/analysis-review-any-abstraction.md, section 3, story 4.4", "source — docs/records/decisions.md, D335, D427, D429"]
+notes = ["Decision: 2026-12-10 — the question of this story is the question of the book and no longer \"does the name of the whole hide a part that the reader needs to know\" (analysis section 3).", "Open question: whether this judge leaves the first release, which the PRD lists as a candidate to cut (OQ-12), for the maintainer.", "Assumption: the shared purpose of a group of parts can stand in a document."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The Unnamed Part Failure judge among the children of 1 parent"
+description = "1 call judges the children of 1 parent for Unnamed Part Failure on 1 level inside that parent, and no rule compares the naming dimension of 2 parents. Two parents may name their children on different dimensions, and both are simple."
+verify = "Done when the judge keeps the planted Unnamed Part Failures among the children of 1 parent and keeps nothing where 2 parents name their children on different dimensions."
+after = ["7.4", "3.2"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR12, FR15", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-8", "analysis — _bmad-output/initiative-review-any-abstraction/analysis-review-any-abstraction.md, section 3, story 4.6", "source — docs/records/decisions.md, D335, D428, D429"]
+notes = ["Open for the party review: the reframe of this story from the Single Level of Abstraction principle to Unnamed Part Failure among the children of 1 parent is PROPOSED (OQ-17): a check is framed by the cognitive failure and never by a principle (INV-8), and the earlier story 4.5 is merged into this one.", "Open for the party review: AD-8 is PROPOSED: a judge of unit children gets 1 call per parent with the children of that parent."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Held-out items, the per-case A/B and the Haiku test of each judge"
+description = "Each generic judge has held-out items from its start, passes a per-case A/B after the verify stage, and moves to Haiku alone only after it matches Sonnet on held-out items it was not tuned on."
+verify = "Done when each judge of the epic has held-out items, each passes its per-case A/B after the verify stage in at least 2 of 3 runs, and the Haiku test result of each judge is recorded."
+after = [2, 3, 4, 6]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR26, NFR3, NFR4, OKR-8, OKR-9", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-18", "source — docs/records/decisions.md, D335, D265, D143"]
+notes = ["Open for the party review: AD-18 is PROPOSED: every judge starts on Sonnet and moves to Haiku alone, by its own frontmatter, and effort is no lever in an A/B (D335).", "Open question: the bands of OKR-8 and OKR-9 (OQ-13), for the maintainer."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The Unnamed Part Failure judge"
+description = "1 call asks 1 natural question: does the whole hold a part that has no name of its own."
+verify = "Done when the judge keeps the planted Unnamed Part Failures and keeps nothing on the forms the book calls simple."
+after = ["7.2"]
+hitl = false
+references = ["source — docs/records/decisions.md, D335, D427, D429"]
+refine = true
