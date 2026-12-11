@@ -241,3 +241,16 @@ hitl = true
 risk = "medium"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — .workspace/reports/2026-12-10-pretend-domain-types-consistency-triage.md, the conflicts outside the story"]
 notes = ["2026-12-11: filed from story 2.19; status draft. The conflicts of the book are notes for the book project, which the book's author decides."]
+
+[[entry]]
+id = 125
+type = "story"
+title = "Apply the book's author's answers on a copy kept for speed and on a single boolean"
+description = "The book's author answered 4 questions of story 2.19 on 2026-12-11. Answer 1 (a copy kept for speed needs proof of use, a comment is optional) and answer 4 (a single boolean is a finding only where a second value of its category is in sight) change the texts of the plugin, so they need a new round of A/Bs and tests. Answer 2 may add 1 sentence to the real-state test, and answer 3 changes no text. The story may absorb ticket 118."
+verify = "Done when the class and prevention judge A/Bs by the skill test-agent-wording pass, the new cases pass, the design case run passes, the checklist is clean, and the release is a patch or minor by the skill move-the-version."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — _bmad-output/backlog/tickets.toml, ticket 118"]
+notes = ["2026-12-11: filed from the 4 answers of the book's author; status draft."]
+refine = true
