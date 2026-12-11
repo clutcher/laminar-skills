@@ -96,7 +96,7 @@ const STRING_FAMILIES = [
       "  def fares(): Seq[Fare] = run(query)",
       "}",
     ],
-    tags: ["1 CLASS FareTable 1-8", "2 VARIABLE query 2-5", "7 METHOD fares 7-8"],
+    tags: ["1 CLASS FareTable 1-8", "2 VARIABLE query 2-5", "7 METHOD fares 7-7"],
   },
   {
     language: "Swift multi-line string",
