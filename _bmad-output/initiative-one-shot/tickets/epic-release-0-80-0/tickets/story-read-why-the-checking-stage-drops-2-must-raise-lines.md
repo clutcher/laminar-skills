@@ -25,4 +25,6 @@ Verify: Done when the cause is written down, so its wording rides with the wordi
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release 0.80.0, at no model cost.
-- Open question: the 2 must-raise lines and the stored refute and verify files are named only in an unpublished record, so a teammate cannot run this ticket from its text yet; owner: the main track.
+- Outcome, 2026-12-11, read at no model cost from the stored suites: both drops are correct, because the judge aimed each claim at the wrong member, and no fixture is wrong. The 2 bounds of the business-act entry already stand in the refute files; the inline-mail bound holds, and the notification-state sentence was misread, which story 2.19 fixed on main.
+- The must-raise line that the checking stage still drops is the Prediction Failure of the class RentalBikes; it moves to story 2.23 with the decision D452, and it rides as a second arm in the A/B batch of story 2.2.
+- Evidence of the Verify line: the cause is written in D452 (docs/records/decisions.md) and in the Description of story 2.23, so its wording rides with the wording test of ticket 2.2.

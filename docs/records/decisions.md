@@ -103,6 +103,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D474 | OPEN / fix owed | The generic review runs on a new engine beside the code review, which later migrates onto it |
 | D475 | OPEN / fix owed | The 5 disagreements between the PRD and the architecture of the generic review are settled for the architecture |
 | D476 | OPEN / fix owed | The thin slice passes on 2 of 3 graded runs that read a held-out part no tuning reads |
+| D452 | OPEN / fix owed | An operation of a holder on what it holds is no business act for the verifier's business-act test |
 
 ## Dropped ids
 
@@ -1222,3 +1223,13 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** None
 - **Refs:** D467, D470, D465
 - **Keywords:** thin slice gate, 2 of 3 runs, held out, builder, data line form
+## D452 An operation of a holder on what it holds is no business act for the verifier's business-act test
+
+- **Status:** OPEN / fix owed
+- **Idea:** A store write inside add on a collection holder, such as a log or a save of the added entry, is a part of the business act that the name add states, so the verifier rejects a claim that the name hides it.
+- **Decision:** An operation of a holder on what it holds, such as add on a collection holder, is no business act for the business-act test of the verifier. A name that states a read, a check, a calculation or such an operation states no business act, so a write to a store inside it is an effect of another kind and the name must predict it. The notification-state sentence of the entry is a bound that keeps a field or a type that holds the state of a notification outside the permission, and no clearing clause. The ruling stood only in a local log, and the verifier entry in verifier.md still lists a read, a check and a calculation only, so the stored RentalBikes case loses its Prediction Failure line at the refuter and the verifier.
+- **Change:** Owed: 2 sentences of the business-act entry of plugins/laminar/agents/review/verifier.md, the single source that the refute files copy by the merge, gated by a verify-stage A/B on the stored runs merged again, as story 2.23 of the release epic 0.80.0 says. The same list in judge-class.md changes only if the verifier still rejects after that.
+- **Why:** A name such as add on a collection holder predicts the add and its check, and a store write is an act of another kind, so a verifier that treats it as a part of add clears a true must-raise line. The alternative of calling the loss variance of the claim text is rejected, because the stored runs show 12 of 12 refuted on one file and 12 of 12 not refuted on a file that differs only in the belonging answers.
+- **Decided:** 2026-12-11
+- **Refs:** plugins/laminar/agents/review/verifier.md, plugins/laminar/agents/review/simplicity/judge-class.md
+- **Keywords:** business act, holder, collection holder, add, verifier, refuter, store write, notification state, RentalBikes, verify stage

@@ -202,7 +202,7 @@ type = "story"
 title = "Run the release suite of 0.80.0 and read it against 0.79.0"
 description = "The review suite on a frozen copy, compared case by case with the 0.79.0 suite, with every newly failing line attributed. Watch the bike-rental line whose S2 the checking stage lost by variance of the claim text."
 verify = "Done when every newly failing line is attributed and accepted or fixed."
-after = [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21]
+after = [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23]
 hitl = false
 notes = ["Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release gate."]
 refine = true
@@ -262,4 +262,15 @@ verify = "Done when the 3 full runs are graded and their kept findings are count
 after = [9]
 hitl = false
 notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 23
+type = "story"
+title = "Verifier: an operation of a holder on what it holds is no business act"
+description = "The verifier and the refuter that copies its entry clear the Prediction Failure line of the RentalBikes case, because the business-act entry bounds a business act only against a read, a check or a calculation. Add the operation of a holder on what it holds to that list, and restate the notification-state sentence as a bound. Touches `verifier.md`."
+verify = "Done when the verify-stage A/B passes its targets and keeps its must-not and positive controls, and the change stands in its own commit."
+after = [1]
+hitl = false
+notes = ["Source: decisions record D452; a local trace of 2026-12-11 (story 2.1)."]
 refine = true
