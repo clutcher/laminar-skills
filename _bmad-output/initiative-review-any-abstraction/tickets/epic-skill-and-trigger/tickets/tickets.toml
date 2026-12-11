@@ -1,0 +1,34 @@
+[[entry]]
+id = 3
+type = "story"
+title = "The plain interface of the review for any process"
+description = "The review takes 1 source and writes a run folder with a report for a reader and a findings file for a process, and the steps are listed as plain actions with a construct of 1 host only in parentheses. A caller runs the steps and reads the findings file."
+verify = "Done when a process outside BMad calls the review on a fictional document and reads its findings file, and the host-construct check passes on the files of the skill."
+after = ["7.4", "3.2", "4.8"]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, NFR5", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D435"]
+notes = ["Open for the party review: AD-14 is PROPOSED: files in, files out, the same steps for any caller, and the workflows need the Workflow tool of Claude Code, named in the compatibility field.", "Open question: how a writer records a reason against a finding of a document, which D273 does not rule for documents (OQ-11), for the maintainer."]
+refine = true
+
+[[entry]]
+id = 1
+type = "story"
+title = "The skill, its name and its description"
+description = "The review skill has a name and a description, and a trigger eval of prompts such as \"review this architecture document\" shows that it starts on them. The description is drafted during the thin slice."
+verify = "Done when the trigger eval passes on its should-start and should-not-start prompts."
+after = [3]
+hitl = false
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-6", "source — docs/records/decisions.md, D426, D432"]
+notes = ["Open question: the names of the 2 skills; \"plan check\" is a retired word, and each new name needs a vocabulary row (OQ-2), for the maintainer.", "Open question: whether the trigger eval leaves the first release, which the PRD lists as a candidate to cut (OQ-12), for the maintainer."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The host-rule check of a skill name at no model cost"
+description = "A check at no model cost tests a skill name against the host rules: the folder name, lowercase, hyphens and length."
+verify = "Done when the check passes a valid name and reports each broken host rule of an invalid name."
+after = [1]
+hitl = false
+references = ["source — docs/records/decisions.md, D426"]
+refine = true
