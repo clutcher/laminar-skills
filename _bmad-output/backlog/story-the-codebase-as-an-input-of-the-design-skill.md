@@ -20,7 +20,9 @@ Verify: Done when the input is built with a design case.
 ## References
 
 - source — docs/records/decisions.md, D184
+- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/tickets/story-the-abstraction-item-and-its-checks.md
 
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority low; not a decision): idea, with the trigger: a compare-run fault where the designer kept or misplaced code the change already holds, the class of ticket 2.6 of initiative-one-shot.
+- 2026-12-10: linked: the codebase as an input is a third extractor into the Abstraction item of the initiative review any abstraction; build it after the item exists, not in that initiative.

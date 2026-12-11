@@ -20,7 +20,9 @@ Verify: Reopens on a run that keeps a table or column name the maintainer calls 
 ## References
 
 - source — docs/records/decisions.md, D293
+- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md
 
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority low; not a decision): drop, because it widens what the review sees, which raises the bar of the one-shot work instead of serving it.
+- 2026-12-10: linked: the eval documents of the initiative review any abstraction hold 1 planted table-name failure; the ticket stays apart and keeps its own trigger.

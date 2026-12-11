@@ -20,7 +20,9 @@ Verify: Done when a judge raises it on an eval case and stays silent on the shar
 ## References
 
 - source — docs/records/decisions.md, D23
+- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
 
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a gap seen on the eval suite or in reading, not a finding kept after round 1 of a design.
+- 2026-12-10: linked: the row 2 writers of 1 table of a document is this rule, and the generic Incomplete Mental Model judge of the initiative review any abstraction can raise it there.
