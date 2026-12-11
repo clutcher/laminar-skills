@@ -80,6 +80,18 @@ after = []
 refine = true
 
 [[entry]]
+id = 111
+type = "story"
+title = "The system-scale rules of correctness and performance in the generic review"
+description = "The book frames Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services as reaching a system. Whether the generic review of any abstraction judges them is not decided."
+verify = "Reopens on a ruling."
+after = []
+hitl = false
+references = ["source — docs/records/decisions.md, D426"]
+notes = ["2026-12-09: filed from the initiative review any abstraction; status draft."]
+refine = true
+
+[[entry]]
 id = 112
 type = "story"
 title = "Ask a project to set up a type checker where its language can run one"

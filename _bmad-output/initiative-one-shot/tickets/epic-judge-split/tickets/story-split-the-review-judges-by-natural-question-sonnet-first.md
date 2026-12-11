@@ -26,3 +26,4 @@ Verify: Done when a run of the evals on a fresh held-out set meets the maintaine
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it.
+- Decision: 2026-12-09 — the code judges later migrate onto the generic judges of the initiative review any abstraction, where a generic judge matches the code judge on its eval cases (D429).

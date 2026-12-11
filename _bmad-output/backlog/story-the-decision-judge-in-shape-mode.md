@@ -17,6 +17,11 @@ A decision judge in shape runs needs values on rule constants, or a place kind f
 
 Verify: Reopens on a priced self-check per writer group that leaves such findings, then a proof at no model cost.
 
+## References
+
+- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
+
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority low; not a decision): idea, with the trigger: a compare run keeps a decision finding after round 1 that the shape run could have raised.
+- 2026-12-10: linked, kept apart: the generic Incomplete Mental Model judge of the initiative review any abstraction covers documents; this ticket is about code shape runs.
