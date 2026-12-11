@@ -38,7 +38,10 @@ const measureLastLineBefore = (next, floor, source) => next.line - 1 - (source.l
 
 const findOwnEnd = (declaration, source) => {
   if (declaration.scale === Scale.VARIABLE.name) return source.readValueEndAt(declaration.line);
-  return source.blockEndAt(declaration.line) || (declaration.indent === 0 ? source.readValueEndAt(declaration.line) : 0);
+  const blockEnd = source.blockEndAt(declaration.line);
+  if (blockEnd) return blockEnd;
+  if (declaration.indent === 0) return source.readValueEndAt(declaration.line);
+  return declaration.scale === Scale.METHOD.name ? source.readValueEndAt(declaration.line) : 0;
 };
 
 function measureSpanBefore(declaration, next, source) {
