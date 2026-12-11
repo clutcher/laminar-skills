@@ -43,3 +43,6 @@ Verify: A script test holds the exact span, and the merge and the render on stor
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because ready and small, but no cause of a kept finding.
+- Outcome, 2026-12-11: a method with no body now ends at the end of its own declaration, in every language (Java with a trailing comment, Kotlin, Scala, Swift, CRLF).
+- A multi-line expression body as the last member now ends on its real end.
+- Evidence of the Verify line: 7 script tests pin the spans; the merge and the render on 2 stored one-shot runs differ only in the spans of such methods. Methods that get no tag at all stand in backlog story 127.
