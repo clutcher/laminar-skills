@@ -228,6 +228,7 @@ verify = "Done when the root cause is ruled with the maintainer, each accepted c
 after = []
 hitl = true
 risk = "medium"
+notes = ["2026-12-11: done. Released in 0.79.2 by pull request 9, not in the 0.80.0 release of this epic; the gates passed, rulings D438 to D451, follow-ups backlog 112 to 126."]
 refine = true
 
 [[entry]]

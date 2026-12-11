@@ -254,3 +254,16 @@ risk = "medium"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — _bmad-output/backlog/tickets.toml, ticket 118"]
 notes = ["2026-12-11: filed from the 4 answers of the book's author; status draft."]
 refine = true
+
+[[entry]]
+id = 126
+type = "story"
+title = "Writers name a read view as a domain concept and the review sees it only beside its query"
+description = "In the back office case of the writer A/B, writers of the old and of the new code-style texts alike write a read view named like the domain (PaidOrder) and copy it into a response with the same fields (PaidOrderResponse). The class judge flags such a view only where its query stands beside it in 1 unit, and it has no rule for a type named after an order in 1 state. The writer A/B of the skill test-agent-wording reads its arms by a count of passing runs, which mixes the choice of the writer with the variance of the review: 3 re-reviews of the same PaidOrderPosition file drew 0 to 2 findings. The A/B should compare the arms shape by shape. Note: page numbers against a position cursor at 3 million orders, which no case grades."
+verify = "Done when the proposed edits pass their A/Bs by the skill test-agent-wording, and the writer-ab reading rule changes in the maintainer skill so that it compares the arms shape by shape."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — _bmad-output/backlog/tickets.toml, ticket 125"]
+notes = ["2026-12-11: filed from the diagnosis of case 7 of the writer A/B of story 2.19 and its critique; status draft."]
+refine = true
