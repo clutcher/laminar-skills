@@ -61,6 +61,18 @@ Every decision of this repository, decided or still open, so that no review or s
 | D422 | DECIDED / changed | Tickets come from GitHub Issues into the BMad backlog, 1 way |
 | D424 | DECIDED / changed | The temporary folder of a subagent stands outside every git working tree, and a rework note goes into the ticket |
 | D425 | DECIDED / changed | A comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice |
+| D426 | OPEN / fix owed | The simplicity rules of the book judge any abstraction, a technical document and its own structure included |
+| D427 | OPEN / fix owed | A review of a document reports the cognitive failure, never a design fix |
+| D428 | OPEN / fix owed | Each level of nesting is 1 level inside its own parent, and 2 parents may name their children on different dimensions |
+| D429 | OPEN / fix owed | The judges of any abstraction are new generic judges in the split form, and the code judges migrate onto them later |
+| D430 | OPEN / fix owed | The generic review reports a heading of a fixed template, and a project may leave it out by its conventions |
+| D431 | DECIDED / changed | Whether a finding of the generic review carries a direction line |
+| D432 | OPEN / fix owed | The generic review of any abstraction ships as 2 skills, a design guide and a review |
+| D433 | OPEN / fix owed | An Abstraction item keeps a rule with no owner under each place that states it, and holds the limits its source states |
+| D434 | OPEN / fix owed | The generic review judges only by failures of the book, and the system-scale rules are a later epic |
+| D435 | OPEN / fix owed | The skills of the generic review hook into any writing process, and the hook into BMad is known before the release |
+| D436 | OPEN / fix owed | The generic review has its own refuter and verifier, which keep the method of the code ones and read places of any source |
+| D437 | OPEN / fix owed | A judge matches the items it judges by what they hold, never by a 1-to-1 map of kinds |
 | D438 | DECIDED / changed | The rules on invented domain types are 1 coherent set built from the cognitive failures, not from code constructs |
 | D439 | DECIDED / changed | A type for each case is offered only where a business rule forbids a state to hold a field, and the 2 forms of Exclude Illegal States are ordered |
 | D440 | DECIDED / changed | A rule about an act is checked where the act happens and never splits the type of the object |
@@ -715,6 +727,141 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Keywords:** comment, why comment, domain knowledge, deliberate sacrifice, missing name
 
 ---
+
+## D426 The simplicity rules of the book judge any abstraction, a technical document and its own structure included
+
+- **Status:** OPEN / fix owed
+- **Idea:** A new initiative reviews technical documents, such as architecture documents, by the simplicity rules of the book, and gives their writer the same rules before the design starts.
+- **Decision:** Every name is an abstraction with a boundary and internals, and the simplicity rules hold for it at every scale, from a method to a system and beyond software; the book shows them on software only because software is its subject. The initiative gives a writer of a technical document the design rules in advance, and reviews the finished design by the same rules. The structure of the document is an abstraction tree too: its title, chapters, sections and subsections are judged by encapsulation and single level of abstraction, as the chapters and sections of the book follow them.
+- **Why:** A design written with the rules known in advance needs less rework than a design that meets them only at the review; the rules come from how a reader understands any named whole, so the kind of the thing named does not change them.
+- **Decided:** None
+- **Keywords:** technical document, architecture document, any abstraction, document structure, headings, design rules in advance
+
+---
+
+## D427 A review of a document reports the cognitive failure, never a design fix
+
+- **Status:** OPEN / fix owed
+- **Idea:** A review of a technical document could also suggest how to redesign it, such as giving a rule a single owner.
+- **Decision:** The review reports the cognitive failure that a reader meets, such as an Incomplete Mental Model where 1 rule stands in several places. A fix, such as a single owner of that rule, is one way to remove the failure and belongs to the design, not to the review.
+- **Why:** A review is easier and more reliable than a design, as the review and design skills show, and a review that mixes in design proposals loses that reliability.
+- **Decided:** None
+- **Refs:** D426
+- **Keywords:** review not design, cognitive failure, single owner, fix direction
+
+---
+
+## D428 Each level of nesting is 1 level inside its own parent, and 2 parents may name their children on different dimensions
+
+- **Status:** OPEN / fix owed
+- **Idea:** The siblings of a level of nesting, such as the sections of a chapter, could be required to follow 1 naming dimension across the whole document.
+- **Decision:** The children of 1 parent stand on 1 level of abstraction inside that parent. The children of another parent may use another dimension: in the book, the chapters under the name Laminar form a chain of qualities; the sections of 1 quality chapter are history eras, a business dimension, and the sections of the cognitive chapter are cognitive terms, a technical dimension. Both are simple, because each parent encapsulates its own level.
+- **Why:** Single level of abstraction is judged inside the encapsulated parent, so a rule that forces 1 dimension across parents reports simple structures; the book says each folder must follow SLAP, not the order of business and technical naming across folders.
+- **Decided:** None
+- **Refs:** D426
+- **Keywords:** single level of abstraction, nesting, siblings, naming dimension, business naming, technical naming
+
+---
+
+## D429 The judges of any abstraction are new generic judges in the split form, and the code judges migrate onto them later
+
+- **Status:** OPEN / fix owed
+- **Idea:** The review of any abstraction could reuse the code judges, rewrite them, or add judges of its own.
+- **Decision:** The review of any abstraction gets new generic judges, 1 natural question per call, Sonnet first, in the form of the judge split. The code judges stay as they are; the judge split later migrates them onto these generic judges where a generic judge matches the code judge on its eval cases.
+- **Why:** A generic judge written once for any abstraction serves both reviews, and the code judges keep their measured behavior until a generic judge proves it can replace them.
+- **Decided:** None
+- **Refs:** D335, D426
+- **Keywords:** generic judge, judge split, any abstraction, migration of the code judges
+
+---
+
+## D430 The generic review reports a heading of a fixed template, and a project may leave it out by its conventions
+
+- **Status:** OPEN / fix owed
+- **Idea:** The headings of a document come from a fixed template, such as the default template of a BMad agent, which the project does not want to change.
+- **Decision:** The generic skill reports a heading of a fixed template like any other name, because the rule is the same for every heading. A project that keeps the template as it is leaves those findings out by its project conventions, not by a rule of the skill.
+- **Why:** A generic skill states the rule for every document, and only the project knows which template it keeps on purpose.
+- **Decided:** None
+- **Refs:** D426
+- **Keywords:** template heading, BMad template, project conventions, document structure
+
+---
+
+## D431 Whether a finding of the generic review carries a direction line
+
+- **Status:** DECIDED / changed
+- **Idea:** A finding of the code review carries a direction line, which names 1 of several possible directions and is often misread; it may be dropped.
+- **Decision:** A finding of the generic review carries no direction line: it reports the cognitive failure only, by D427. The direction line of the code review stays with its own discussion.
+- **Why:** A direction line names 1 of several possible fixes and is read as the fix.
+- **Decided:** 2026-12-10
+- **Refs:** D427
+- **Keywords:** direction line, finding format, generic review
+
+---
+
+## D432 The generic review of any abstraction ships as 2 skills, a design guide and a review
+
+- **Status:** OPEN / fix owed
+- **Idea:** The work on documents could be 1 skill or 2.
+- **Decision:** 2 skills: a design guide that a writer reads before the work, and a review that judges the finished work. The first release ships the generic judges only, because a document holds no call sites, arguments or literals; the judges bound to a kind of code come later, and both kinds stand in the end.
+- **Decided:** None
+- **Refs:** D426, D429
+- **Keywords:** design guide, generic review, 2 skills, generic judges, kind of abstraction
+
+---
+
+## D433 An Abstraction item keeps a rule with no owner under each place that states it, and holds the limits its source states
+
+- **Status:** OPEN / fix owed
+- **Idea:** A document states rules with no owner, and limits such as a maximum count or a required value, which the first extraction lost.
+- **Decision:** The extractor invents no owner: a rule with no owner stays its own item under each section that states it, so the decision judge sees it in each place. Each Abstraction item carries a field for the limits its source states, because the prevention judge found nothing until the limits reached the model.
+- **Decided:** None
+- **Refs:** D292, D426
+- **Keywords:** extraction, Abstraction item, stated limits, no invented owner, data contract
+
+---
+
+## D434 The generic review judges only by failures of the book, and the system-scale rules are a later epic
+
+- **Status:** OPEN / fix owed
+- **Idea:** A consumer asks for checks of migrations, versioning, stack, deployment, cost and security in architecture documents.
+- **Decision:** The generic review reports a gap only where a failure of the book applies; every other check stays with the rubric of the writing process. The system-scale rules of correctness and performance, backlog story 111, become a later epic of this initiative.
+- **Decided:** None
+- **Refs:** D426
+- **Keywords:** consumer gaps, scope, system-scale rules, rubric, story 111
+
+---
+
+## D435 The skills of the generic review hook into any writing process, and the hook into BMad is known before the release
+
+- **Status:** OPEN / fix owed
+- **Idea:** The architect of BMad should read the design guide before it writes and have its finished document reviewed.
+- **Decision:** The design guide and the review take their input and return their result through a plain interface that any process can call at its own step; the way to hook them into the architect workflow of BMad is designed and tried before the release, and a hook that changes BMad goes through its customization only.
+- **Decided:** None
+- **Refs:** D426
+- **Keywords:** hook, BMad architect, writing process, integration, release
+
+---
+
+## D436 The generic review has its own refuter and verifier, which keep the method of the code ones and read places of any source
+
+- **Status:** OPEN / fix owed
+- **Idea:** The refuter and the verifier of the code review read code files by line, and the verifier carries rules that hold only for code.
+- **Decision:** The generic review gets a new refuter and a new verifier: they keep the method (the claim as a test, the line that decides, the limiting clause, a defect outside its abstraction) and read a place of any source, such as a section and its lines. The rules reach them as text in their file, as today, with the stable id of a rule as an optional label, so they work with and without ids. The code refuter and verifier stay until the judge split moves the code review onto the generic pipeline.
+- **Decided:** None
+- **Refs:** D429, D432
+- **Keywords:** refuter, verifier, generic review, rule id, places of a document
+
+---
+
+## D437 A judge matches the items it judges by what they hold, never by a 1-to-1 map of kinds
+
+- **Status:** OPEN / fix owed
+- **Idea:** Generic judges and judges for 1 kind of code need a way to choose the items they judge.
+- **Decision:** Each judge declares the inputs its rule needs, such as a name and contents, a parent and siblings, or call sites, and the pipeline sends it every item whose kind and fields give those inputs; 1 judge serves many kinds and 1 kind reaches many judges, and an item of the kind other reaches every judge whose inputs it holds.
+- **Decided:** None
+- **Refs:** D429, D432
+- **Keywords:** judge matching, kind of abstraction, inputs of a judge, many to many
 
 ## D438 The rules on invented domain types are 1 coherent set built from the cognitive failures, not from code constructs
 
