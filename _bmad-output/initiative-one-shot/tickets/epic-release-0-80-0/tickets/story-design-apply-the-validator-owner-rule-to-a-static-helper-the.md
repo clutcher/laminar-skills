@@ -1,28 +1,2 @@
----
-id: 6
-type: story
-title: "Design: apply the validator-owner rule to a static helper the change already holds"
-parent: epic-release-0-80-0
-after: ['1.3']
-refined: false
-hitl: false
----
 
-# Design: apply the validator-owner rule to a static helper the change already holds
-
-## Description
-
-A check that several domain objects need is owned by a regular validator class that takes the domain object, and no utility class stands in a domain model folder. The designer kept an existing static helper with guard methods as the owner and never weighed a validator. Change `design-decisions.md` and the designing text with a designer A/B.
-
-## Requirements
-
-Verify: Done when a design of such a change names a validator as the owner and the design cases hold.
-
-## References
-
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
-- source — docs/records/decisions.md, D339
-
-## Notes
-
-- Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the second skill fault of the last compare run.
+- 2026-12-12 outcome: done. Ships with release 0.80.0. By Design gate run G of 2026-12-12 (report `.workspace/reports/2026-12-12-design-gate-g.md` and its diagnosis, both local, not tracked): frozen old and new copies, 3 runs per arm per case, measured cost $94.9 for the whole gate with its smoke and its 2 cut runs: no plan of the new arm is worse than the old arm by the book or the rules of the design skill. Attribution: none on case A, because the old arm never made a static owner there (0 of 3), and the case does not reproduce the original miss. The $0 proof holds: the recheck `owner-in-a-class-of-static-functions` prints on the original plan (`StorableTextUtils#refuseStorageProblem`) and the old arm prints nothing; no false hit on the second original plan or in the gate runs. A proof case that reproduces the old miss is filed in the backlog, in the story for the proof cases of stories 2.5, 2.6 and 2.11.

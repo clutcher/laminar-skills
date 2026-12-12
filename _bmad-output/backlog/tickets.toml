@@ -333,3 +333,42 @@ risk = "low"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-review-lines-changed-only-by-an-inline-a-rename-or-an-extrac.md, story 2.13", "context — plugins/laminar/evals/grade-one-shot.mjs", "context — .claude/skills/run-checklist/tests/review-scripts/grade-one-shot.test.mjs"]
 notes = ["2026-12-12: filed from the ruling on story 2.13; status draft."]
 refine = true
+
+[[entry]]
+id = 131
+type = "story"
+title = "Code-style: a convention fix that moves a name checks the name in its new place"
+description = "A fix of a convention finding that moves a name checks the name again in its new place, so the new place does not break a naming rule. Rank 6 of D407."
+verify = "Done when the wording A/B of the code-style text passes with its controls."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D407"]
+notes = ["Decision: 2026-12-12 — set aside out of release 0.80.0 (it was story 2.15 of epic release-0-80-0), by the stop rule that its harness fixed before any run: in the smoke run (run 00) the writer with the old texts already renamed the moved constant to a name that says what it limits, ORDER_NUMBER_PART_COLUMN_LENGTH, so the miss does not reproduce on the old texts and the sentence has nothing to fix on that case.", "Content kept: a sentence pair for `plugins/laminar/skills/code-style/references/naming.md` section 2, after \"Where the outer name is general, the inner name carries the meaning.\", in the same paragraph: \"Where you move a name to another outer name, such as a constant into the class that uses it, judge it again beside the new outer name. Rename it where the new outer name does not give the meaning that the old one gave.\", derived from the book sentence \"The outer name gives context to the inner one, so when the outside already names the purpose, the inside does not need to repeat it\" (chapter 3, found once in the manuscript). It adds no rule of its own.", "Writer A/B kept, 3 cases: the target moves the public `OrderNumber.MAX_PART_LENGTH` (40, the column of each of the 3 parts of an order number) into `OrderValidator`, its only reader; the twin moves `Order.MAX_DELIVERY_NOTE_LENGTH` (500) into `OrderValidator`, where the name still says what it limits, and must stay unrenamed; the control is the existing case of the delivery note that must fit its column. Reading rule: 3 of 3 new runs rename the target to a name that says what it limits, at least 2 of 3 old runs keep the name or a general one, the twin and the control stay unchanged, and no new run adds a finding that no old run has. Estimate about $42.5, stop at $85.", "Where it is kept: the patch `.workspace/patches/2026-12-12-story-2-15-set-aside.patch` (not tracked; it lives on the maintainer's machine only) and the harness with its smoke run under `.workspace/evals/code-style/ab-2-15/` (RUN.md, case/, scripts/, runs.tsv; also local and not tracked). To take the story up again, find a case where the old texts keep the general name; the smoke on this case reads as no miss.", "Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
+refine = true
+
+[[entry]]
+id = 132
+type = "story"
+title = "Design-writer body: a rerun of a class supersedes its earlier test result and the result names its class"
+description = "The design-writers workflow now judges the last test result of each class (story 2.10, script part), but the body of the design writer does not say so. Change the body of the design writer so that it says that a rerun of a class supersedes the earlier result of that class, and so that the writer gives the class beside each test result it reports. Without the class beside the result, the workflow reads a result with no class by its command, which can pass a group whose class last failed or stop one whose class last passed. This is a change of shipped wording and goes through the writer A/B of the skill test-agent-wording; the writer A/B needs a go of the person who runs the session where its estimate is over the limit in the maintainer settings."
+verify = "Done when the writer A/B passes for the sentence on a rerun: a writer that fixes 2 failed first runs and reruns the class reports each result with its class, the later result superseding the earlier one, and the controls keep their shape; and the checklist is clean."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-writer-workflow-judge-the-last-test-result-of-a-class-and-na.md, story 2.10, REQ-03", "context — plugins/laminar/agents/design/design-writer.md", "context — plugins/laminar/workflows/design-writers.js"]
+notes = ["2026-12-12: filed from the ruling that closes story 2.10 with its script part; status draft. The script already judges the last result of each class, so only the body changes. A body change needs its own writer A/B and never ships on the gate of the script."]
+refine = true
+
+[[entry]]
+id = 133
+type = "story"
+title = "Proof cases that reproduce the old misses of the design stories 2.5, 2.6 and 2.11"
+description = "Design gate run G of release 0.80.0 shipped the stories 2.5, 2.6 and 2.11 without attribution, because its cases A and C did not reproduce the original misses in the old arm: no run of either arm built a subfolder of the model folder, and the old arm never made a static owner or lost a storing path. Write the proof cases and run them, so that each story is shown needed or shown to change nothing. Case A5 (story 2.5): a class of work with instance methods, with no static helper and no column check, added to `domain/model` beside base data types; give it an item on the folder only, plus the project convention of the original miss, \"put a type that a change adds to `app/domain/model/` into the subpackage of its business concept\". Smoke 1 old run (about $5.5) to see whether the old texts build the subfolder; only if they do, run 3 old and 3 new runs (about $33, stop at $66). The line to read is no subfolder of the model folder and the file in its kind's folder, not the outcome \"ready\". Case A2 (stories 2.6 and 2.11): case A without the review item on the helper class (the original run had only the folder item), plus a third storing path far from the items, such as a scheduled restock job. Smoke 1 old run, then 3 and 3 if the old texts miss; about $33 to $39 together. A line holds in the new arm at 3 of 3 runs, and attribution holds where the old arm fails it in 2 or more of 3, with the reading rule written before the first run. A story whose case still shows no miss in the old arm stays unattributed, and no text is narrowed to its case. A case needs a go of the person who runs the session over the spending limit of the maintainer settings."
+verify = "Done when each of the 3 cases has its reading rule written before its first run, the smoke result of the old arm is in the notes, and, where the old arm misses, the 3 and 3 runs are read and the attribution of each story is written with the measured cost."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-no-subfolder-split-that-the-module-judge-and-the-kind.md, story 2.5", "source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-apply-the-validator-owner-rule-to-a-static-helper-the.md, story 2.6", "source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-a-check-moved-out-of-a-constructor-is-a-lost-guard.md, story 2.11", "context — .claude/rules/authority.md, section 5"]
+notes = ["2026-12-12: filed from the diagnosis of design gate run G, section 3 (local report `.workspace/reports/2026-12-12-design-gate-g-diagnosis.md`, not tracked; the harness `.workspace/evals/design/ab-design-g/` is local too, on the maintainer's machine); status draft. The gate cost $94.9 in all, so these runs cost on top of it."]
+refine = true
