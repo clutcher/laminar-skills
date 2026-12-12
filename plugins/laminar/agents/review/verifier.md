@@ -66,6 +66,7 @@ A verify file that opens with `Covered path:` holds 1 covered path and no item. 
 ### Derived patterns
 
 - Derived from the rule that "But a `map` nested inside a `map` inside a `map` is three open constructs, exactly like three nested `if` statements.": the function a step takes is read whole, from the line that opens it to the line that closes it. A call inside it, chained or not, that takes a function of its own adds 1 more open construct, and that inner function is an unnamed part failure unless it is 1 call to a named step, because "A nested block has no name, so the reader carries the conditions themselves".
+- Derived from the rule that "When a name predicts accurately, the reader works with the name and never looks at what sits behind it.": the lines of a method that a line of the item calls, where the verify file shows them, decide what the call returns, changes, reads or writes. They never decide what kind of step the call is, such as a read or a calculation, because the name of the call states that.
 
 ### Review conventions
 
