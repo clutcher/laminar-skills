@@ -3168,6 +3168,19 @@ check("a finished group with a build that did not fail and a test command that f
   && STOP_REASONS_OF_THE_MODEL.includes("tests-failed") && !selfChecked.options[`${WRITER_LABEL_PREFIX}1`].schema.properties.stop.properties.reason.enum.includes("tests-failed"),
   [failedTest, noTestStarted, failedBuildAndTest, failedAfterTheAnswer].map(run => JSON.stringify(run.out.groups.map(group => group.stop || group.outcome))).join(" · "));
 
+const FAILED_LOAN_TEST = { command: "mvn -q test -Dtest=LoanTest", class: "LoanTest", result: "failed", testsRun: 4 };
+const PASSED_LOAN_TEST = { ...FAILED_LOAN_TEST, result: "passed" };
+const PASSED_RETURN_TEST = { command: "mvn -q test -Dtest=ReturnTest", class: "ReturnTest", result: "passed", testsRun: 3 };
+const FAILED_RETURN_TEST = { ...PASSED_RETURN_TEST, result: "failed" };
+const rerunsEndGreen = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3] }, selfCheckAnswer({ writtenOfGroup: { 3: { tests: [FAILED_LOAN_TEST, FAILED_LOAN_TEST, PASSED_LOAN_TEST, PASSED_RETURN_TEST] } } }), [], [], answerTheReviewWorkflows());
+const lastRunFailed = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3] }, selfCheckAnswer({ writtenOfGroup: { 3: { tests: [PASSED_LOAN_TEST, PASSED_RETURN_TEST, FAILED_RETURN_TEST] } } }), [], [], answerTheReviewWorkflows());
+const rerunOfACommandWithNoClass = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3] }, selfCheckAnswer({ writtenOfGroup: { 3: { tests: [{ command: "mvn -q test", result: "failed" }, { command: "mvn -q test", result: "passed" }] } } }), [], [], answerTheReviewWorkflows());
+check("a group whose test class failed in an earlier run and passed in its last run, or whose command with no class did, stays finished, a class whose last run failed stops the group with tests-failed at that class, and the writer schema holds class as optional",
+  groupOfTheRun(rerunsEndGreen, 3).outcome === "finished" && groupOfTheRun(rerunOfACommandWithNoClass, 3).outcome === "finished"
+  && JSON.stringify(groupOfTheRun(lastRunFailed, 3).stop) === JSON.stringify({ reason: "tests-failed", at: "ReturnTest", says: "mvn -q test -Dtest=ReturnTest" })
+  && writerTestItem.properties.class.type === "string" && !writerTestItem.required.includes("class"),
+  [rerunsEndGreen, lastRunFailed, rerunOfACommandWithNoClass].map(run => JSON.stringify(run.out.groups.map(group => group.stop || group.outcome))).join(" · "));
+
 const inWaves = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3], agentTypes: { writer: "design-writer-arm-b", selfCheck: "design-self-check-arm-b" } }, selfCheckAnswer({ wavesOfGroup: { 3: 2 } }), [], [], answerTheReviewWorkflows());
 check("a self-check whose prepare plans 2 waves calls the judge workflow once per wave and merges both possible findings files, and agentTypes replaces the agent types of the writer and of the helper, such as the project agents of an arm",
   inWaves.namedWorkflowCalls.filter(call => call.name === "laminar:laminar-review-judge").map(call => call.args.wave).join(",") === "1,2"

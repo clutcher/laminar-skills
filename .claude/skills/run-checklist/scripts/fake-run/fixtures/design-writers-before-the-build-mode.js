@@ -100,7 +100,7 @@ const WRITER_PROPERTIES = {
     type: 'array',
     items: {
       type: 'object',
-      properties: { command: { type: 'string' }, result: { type: 'string', enum: TEST_RESULTS }, testsRun: { type: 'integer', minimum: 0 } },
+      properties: { command: { type: 'string' }, class: { type: 'string' }, result: { type: 'string', enum: TEST_RESULTS }, testsRun: { type: 'integer', minimum: 0 } },
       required: ['command', 'result'],
     },
   },
@@ -266,8 +266,8 @@ function writerMessageOf(group, answerRound) {
   ].join('\n')
 }
 
-function stopAtTheGroupOf(group, reason, says) {
-  return { reason, at: group.firstClass || `migration group ${group.group}`, says }
+function stopAtTheGroupOf(group, reason, says, failedClass) {
+  return { reason, at: failedClass || group.firstClass || `migration group ${group.group}`, says }
 }
 
 function stopWithoutAReasonOf(group) {
@@ -285,6 +285,12 @@ function hasNotPassedIn(group) {
   return test => test.result !== 'passed' || (writesTests && ranNoTest(test))
 }
 
+function getLastTestOfEachClass(tests) {
+  const lastTestOfClass = new Map()
+  for (const test of tests) lastTestOfClass.set(test.class || test.command, test)
+  return [...lastTestOfClass.values()]
+}
+
 function describeNotPassed(test) {
   return ranNoTest(test) ? `${test.command}: ${SAYS_NO_TEST_RAN}` : test.command
 }
@@ -298,9 +304,10 @@ function stoppedGroupOf(group, finished, stop) {
 function withAFailedBuildOrTestStopped(group, finished) {
   if (finished.outcome !== OUTCOMES.FINISHED) return finished
   if (finished.build && finished.build.result === 'failed') return stoppedGroupOf(group, finished, stopAtTheGroupOf(group, BUILD_FAILED, finished.build.command))
-  const notPassed = finished.tests.filter(hasNotPassedIn(group))
+  const notPassed = getLastTestOfEachClass(finished.tests).filter(hasNotPassedIn(group))
   if (!notPassed.length) return finished
-  return stoppedGroupOf(group, finished, stopAtTheGroupOf(group, TESTS_FAILED, notPassed.map(describeNotPassed).join(', ')))
+  const failedClass = notPassed.map(test => test.class).find(Boolean)
+  return stoppedGroupOf(group, finished, stopAtTheGroupOf(group, TESTS_FAILED, notPassed.map(describeNotPassed).join(', '), failedClass))
 }
 
 function isAWriterAnswer(returned) {
