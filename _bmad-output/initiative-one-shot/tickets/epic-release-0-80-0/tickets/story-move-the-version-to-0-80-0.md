@@ -25,5 +25,5 @@ Verify: Done when the checklist is clean, the branch is pushed on the yes of the
 
 ## Notes
 
-- 2026-12-12: the 3 manifests moved to 0.80.0 in commit eece41a7; the checklist and the publish check are clean; the consumer contract rows are not reached, because --paths only gains an optional path#method form and scope.paths still prints bare path prefixes. The deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) follows the merge of the release pull request.
+- 2026-12-12: the 3 manifests moved to 0.80.0 in commit eece41a7; the checklist and the publish check are clean; the consumer contract rows are not reached, because --paths only gains an optional path#method form and scope.paths still prints bare path prefixes. The deploy, the push and the pull request wait on stories 2.8 and 2.22, by the ruling on proving the release before any push; the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) follows the merge of the release pull request.
 - Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the release.
