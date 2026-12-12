@@ -298,3 +298,38 @@ id = 129
 type = "story"
 title = "Clean up the can-wait findings of the publish review of the thin slice"
 description = "The publish review of the thin slice left these findings that can wait. Each item is one line.\n\n- The architecture still names \"the brief proposed\" and \"an independent critique\", which are private sources.\n- 29 old lines that point into the private scratch folder stand in the backlog tickets.toml and the decisions record, and backlog story 104 describes a TMPDIR rule that no longer holds.\n- Stale notes and number words stand in the 2 dropped E01 stories and in the labels of stories 7.6 and 7.1.\n- The decisions record is near its cap of entries.\n- The bare shape-defect ids D1 to D8 in the architecture and the PRD read like decision ids.\n- D58 is cited for \"prediction first\" where it does not say so.\n- The label \"No invented owner\" in E01-REQ-15 needs a check.\n- The retired words \"plan check\" and \"design guide\" still stand in the skill-and-trigger story, the analysis, the initiative file and the titles of the design-guide epic and story; D473 names the guide abstraction-guide.\n- OQ-19 stands out of order in the PRD."
+
+[[entry]]
+id = 185
+type = "story"
+title = "Measure a validator that keeps the find-a-problem-then-require-none method pair of the helper it replaces"
+description = "A design run created a validator that keeps the 2-method pair of the helper it replaces: 1 method finds a problem in a value, and 1 method requires that there is none, so the second only calls the first and raises where it finds one. In 3 shape runs the judges saw the shape and did not flag it, while the closing review of the run raised it. 1 miss of a judge is no ground for a rule (authority, section 5), so the first step is to measure the miss. Write a design eval case in a shop domain whose design replaces a helper that has such a pair by a validator that takes the domain object, such as an order validator beside a helper that finds the first problem of an order and requires none, with the expected line or the forbidden line fixed in the case before any run. Run the case on the current texts at 3 runs and read the share of runs that keep the pair. A rule of the design or review texts changes only after that count shows the miss is repeatable, and then it names its book sentence or states that it is a project convention. This story adds no rule."
+verify = "Done when the case is written with its reading rule fixed before the first run, the current texts have run on it 3 times, the count of runs that keep the pair is in the notes of this story, and a follow-up story for a text change is filed only if the count shows a repeatable miss."
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-triage-the-open-items-of-the-compare-10-closing-reviews.md, story 2.18", "context — .claude/rules/authority.md, section 5", "context — docs/records/decisions.md, D339"]
+notes = ["2026-12-12: filed from the triage of story 2.18; status draft. The first step measures the miss and changes no text."]
+refine = true
+
+[[entry]]
+id = 186
+type = "spike"
+title = "Who owns a check on part of a domain object where a path holds only its id"
+description = "The recorded ruling on the owner of a check (D339) names a validator that takes the whole domain object, and is silent on a path that holds only the id of the object. A closing review of a design run raised an API that exposes a check of a key by the id alone, and the question is for the book's author. In a shop case, an order has a lines list and each line has a stock keeping unit, and the rule is that a stock keeping unit is known to the catalog. The web path gets only the order id and a unit, so the check must run without the order object. Form A, the validator takes the whole object and the path loads it first:\n\n```java\nclass OrderValidator {\n    void requireKnownUnits(Order order) { ... }\n}\n\nclass OrderLineController {\n    ResponseEntity<Void> checkUnit(OrderId orderId, String unit) {\n        Order order = orderRepository.getOrder(orderId);\n        orderValidator.requireKnownUnits(order);\n        ...\n    }\n}\n```\n\nForm B, the validator takes the part and the path never loads the object:\n\n```java\nclass StockKeepingUnitValidator {\n    void requireKnownUnit(String unit) { ... }\n}\n\nclass OrderLineController {\n    ResponseEntity<Void> checkUnit(OrderId orderId, String unit) {\n        stockKeepingUnitValidator.requireKnownUnit(unit);\n        ...\n    }\n}\n```\n\nThe question: which form owns the check, or does the owner differ by whether the part has a rule of its own, and does D339 then hold only where the path holds the object. The question waits on the author, who answers it; no story stops on it."
+verify = "Done when the book's author has ruled on the case, the ruling stands in the decisions record, and a text of the plugin that the ruling changes has passed its wording A/B or design case run."
+hitl = true
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-triage-the-open-items-of-the-compare-10-closing-reviews.md, story 2.18", "context — docs/records/decisions.md, D339"]
+notes = ["2026-12-12: filed from the triage of story 2.18; status draft. For the book's author; the case is shown in a shop domain."]
+
+[[entry]]
+id = 130
+type = "story"
+title = "Set apart in the one-shot grade the findings on lines that the run only inlined or renamed"
+description = "The closing review of a design run keeps the branch merge base as its kind base (ruling of 2026-12-12 on story 2.13), so a kept finding can stand on a line that the run only inlined, renamed or extracted, which the grade counts against the goal of 0 although the line changed in no meaning. `grade-one-shot.mjs --run-range` already counts apart a kept finding on lines that the run left byte for byte. Extend it to set such findings apart in its output as well: where a kept finding stands only on lines whose diff over the run range is an inline or a rename of a local, the grade lists it under its own heading and leaves it out of the count of kept findings against the goal. It changes only the grader under `plugins/laminar/evals/`; no text, script or rule that ships changes, and the review and its kind base stay as they are."
+verify = "Done when a test of the grader with a fixture holds 1 finding on an inlined line and 1 on a renamed local, which the grade lists apart, and 1 finding on a line changed in meaning, which it counts; and the grade of a stored run without such lines stays equal."
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-review-lines-changed-only-by-an-inline-a-rename-or-an-extrac.md, story 2.13", "context — plugins/laminar/evals/grade-one-shot.mjs", "context — .claude/skills/run-checklist/tests/review-scripts/grade-one-shot.test.mjs"]
+notes = ["2026-12-12: filed from the ruling on story 2.13; status draft."]
+refine = true

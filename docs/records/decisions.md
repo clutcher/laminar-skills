@@ -104,6 +104,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D475 | OPEN / fix owed | The 5 disagreements between the PRD and the architecture of the generic review are settled for the architecture |
 | D476 | OPEN / fix owed | The thin slice passes on 2 of 3 graded runs that read a held-out part no tuning reads |
 | D452 | OPEN / fix owed | An operation of a holder on what it holds is no business act for the verifier's business-act test |
+| D453 | DECIDED / changed | The review recognizes 2 test layouts by script and sends every other test folder to the module judge |
 
 ## Dropped ids
 
@@ -1233,3 +1234,15 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-11
 - **Refs:** plugins/laminar/agents/review/verifier.md, plugins/laminar/agents/review/simplicity/judge-class.md
 - **Keywords:** business act, holder, collection holder, add, verifier, refuter, store write, notification state, RentalBikes, verify stage
+
+---
+
+## D453 The review recognizes 2 test layouts by script and sends every other test folder to the module judge
+
+- **Status:** DECIDED / changed
+- **Idea:** Judge every test folder with the module judge, or clear a test folder by a fixed list of folder names.
+- **Decision:** The review recognizes 2 test layouts by script, a mirror tree and tests beside their file under the stack's affix, and judges every other test folder with the module judge, which reads a test folder as the tests of what its path names; builders, substitutes and data loose beside tests are an unnamed part failure. A test file name starts with what it tests and then the behavior, and the unit is the file; where a file holds 1 type, the file and the type are the same. Accepted Python forms are test_velocity.py, test_velocity_user_velocity_calculator.py and test_user_velocity_calculator.py, where the last names a type declared in the file. A created or renamed test whose name holds its file later gets a script finding to put it first, and one that names no file gets a script finding to start with the file it tests. A test named for an app folder or a test kind only, such as test_api_tasks_health.py, keeps that finding, because that layout is a matter of the project. One test-kind word after the test affix is allowed.
+- **Why:** The book says "Each name still starts with the class", so a test name starts with what it tests; a test folder is a folder whose path names its contents, so the module judge reads it by that name, and a script clears only the 2 layouts whose reading never varies.
+- **Decided:** 2026-10-17
+- **Refs:** plugins/laminar/skills/review/scripts/code/index.mjs, plugins/laminar/agents/review/simplicity/judge-module.md
+- **Keywords:** test layout, test folder, mirror tree, beside their file, module judge, test file name, affix
