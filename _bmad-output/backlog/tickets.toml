@@ -27,7 +27,7 @@ verify = "Done when a run imports each new issue once, a second run imports noth
 after = []
 hitl = false
 references = ["source — docs/records/decisions.md, D357"]
-notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a later wish, not part of the cut-over."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because a later wish, not part of the cut-over)"]
 refine = true
 
 [[entry]]
@@ -371,4 +371,460 @@ hitl = false
 risk = "medium"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-no-subfolder-split-that-the-module-judge-and-the-kind.md, story 2.5", "source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-apply-the-validator-owner-rule-to-a-static-helper-the.md, story 2.6", "source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-design-a-check-moved-out-of-a-constructor-is-a-lost-guard.md, story 2.11", "context — .claude/rules/authority.md, section 5"]
 notes = ["2026-12-12: filed from the diagnosis of design gate run G, section 3 (local report `.workspace/reports/2026-12-12-design-gate-g-diagnosis.md`, not tracked; the harness `.workspace/evals/design/ab-design-g/` is local too, on the maintainer's machine); status draft. The gate cost $94.9 in all, so these runs cost on top of it."]
+refine = true
+
+[[entry]]
+id = 134
+type = "story"
+title = "A migration of 1 group is written in the session, so the writer workflow never runs"
+description = "When a design migration has only 1 group, the session writes the code itself, so the writer workflow and its self-check never run. Make the design skill start the writer workflow for 1 group as well."
+verify = "Done when a fake run of the design skill on a plan with 1 group starts the writer workflow and its self-check, and a test holds it."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-9"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-9; its sources: rep A23; size S)."]
+refine = true
+
+[[entry]]
+id = 135
+type = "story"
+title = "The refuter counts a modified old file as a file already there"
+description = "The refuter counts modified old files as files already there, and its proof matches only a folder and a check. Word the refuter so that a modified old file is not a file already there."
+verify = "Done when the wording test of the refuter passes with its controls on a case with a modified old file, and the proof names more than the folder and the check."
+hitl = false
+risk = "medium"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-10"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-10; its sources: rec 3763, rep A11; size M)."]
+refine = true
+
+[[entry]]
+id = 136
+type = "story"
+title = "Effort A/Bs of the class judge and the prevention judge"
+description = "Effort A/Bs are owed after story 2.19: the class judge at high effort against medium, and the prevention judge at low against medium."
+verify = "Done when the estimate was stated first, each A/B ran, and the cost was measured and recorded."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-16"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-16; its sources: rep A5; size S).", "Stays in the backlog until the one-shot bar holds, by the ruling of 2026-12-12 (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 30); it then moves into epic-stable-eval-suite. Paid work: the estimate is about $10 to $20 for both."]
+refine = true
+
+[[entry]]
+id = 137
+type = "story"
+title = "The 8 shape-mode script defects"
+description = "The PRD says the 8 shape-mode script defects D1 to D8 get a story, and none exists. File each defect with its reproduction and fix them."
+verify = "Done when each of the 8 defects has a script test at $0 that fails before and passes after the fix."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-18"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-18; its sources: rep A10; size M)."]
+refine = true
+
+[[entry]]
+id = 138
+type = "story"
+title = "A fix step blames a signature that the model keeps"
+description = "A fix step blames a signature that the design model keeps, and the output of the judge does not name the blamed part. This story depends on that judge output; it starts only where the output names the part."
+verify = "Done when the judge output names the blamed part and a fix step no longer blames a signature that the model keeps, shown by a fixture at $0."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-19"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-19; its sources: rec 3523, rep A12; size M).", "Conditional on the judge output naming the blamed part."]
+refine = true
+
+[[entry]]
+id = 139
+type = "story"
+title = "The designer gives up on a closable item with a false proof"
+description = "The designer gives up on a closable item with a false 'no change fits' proof. Add a check on the proofs of `question` and `doesNotClose`."
+verify = "Done when a fixture at $0 with a closable item and a false proof is refused by the check, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-20"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-20; its sources: rep P10; size S)."]
+refine = true
+
+[[entry]]
+id = 140
+type = "story"
+title = "A configuration key that holds a folder segment is judged as an id"
+description = "A configuration key that holds a folder segment is judged as an id, which is a wrong finding. Teach the judge or the script to tell a folder segment from an id."
+verify = "Done when an eval case with such a key raises no id finding, and its wording test passes with its controls."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-25"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-25; its sources: rep A4; size S)."]
+refine = true
+
+[[entry]]
+id = 141
+type = "story"
+title = "Naming gaps that the person raised"
+description = "Several verbs for 1 act in 1 interface, a name that shows an internal optimization such as saveIfChanged, and the habit of `require` in coined names (the private cases still hold `requireRole`) are not covered by the naming rules. Also open are the drafts for a get with a key, a name never joined by and, and the answer of an act named Result."
+verify = "Done when each gap has a ruling or a draft sentence of the naming reference with its book ground or its project-convention note, and the wording test passes for each sentence that ships."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-28"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-28; its sources: mw A1, mw A2, mr A3, rep A31; size M).", "Linked to backlog 81 (noun class names) and 128 (a validator that keeps the find-a-problem-then-require-none pair)."]
+refine = true
+
+[[entry]]
+id = 142
+type = "story"
+title = "Wording defects of the review bodies and the confidence of the module judge"
+description = "Some lines of the review bodies have 2 readings (the refuter line 17, and lines of the class, comment, decision, method, verifier and test-method judges), and the module judge sets its confidence by `childCount`, which the refuter and the verifier never see."
+verify = "Done when each line has 1 reading by the test of 2 readings of the prose rules and its wording test passes, and the confidence of the module judge is ruled."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-30"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-30; its sources: rep A26, rep A27; size M).", "N27 stays in backlog 125."]
+refine = true
+
+[[entry]]
+id = 143
+type = "story"
+title = "The writer works against the design"
+description = "Writing against the design was a top-3 cause of the one-shot misses, and no item exists on the plugin side. Find at $0, from the stored runs, where the writer departs from its design and which text of the writer allows it."
+verify = "Done when the departures of the stored runs are listed with their cause, and each plugin fault stands as a ticket in general words."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-33"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-33; its sources: rec 3262; size M)."]
+refine = true
+
+[[entry]]
+id = 144
+type = "story"
+title = "The judge's own change mark at the other scales"
+description = "W.6 (ii): the judge's own change mark at the other scales is not done. Add it."
+verify = "Done when a script test at $0 shows the change mark at each scale that the judges read, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-37"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-37; its sources: rec 2725; size M)."]
+refine = true
+
+[[entry]]
+id = 145
+type = "story"
+title = "A writer guard where the conventions file list is empty but the conventions folder exists"
+description = "A writer guard fires where `decisions.conventions.files` is empty while the conventions folder exists. Read the folder in that case."
+verify = "Done when a fixture at $0 with an empty list and an existing conventions folder gives the writer the conventions, and a test holds it."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-45"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-45; its sources: rep A14; size S)."]
+refine = true
+
+[[entry]]
+id = 146
+type = "story"
+title = "The review worktree path holds the plugin name"
+description = "The path of the review's worktree holds the plugin name, and the judges read paths, so the name can move a judgment. Use a path with no plugin name."
+verify = "Done when the smoke run of story 2.22 shows the judges reading a path with no plugin name, or a fixture at $0 shows it."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-46"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-46; its sources: rep A16; size S).", "Check it in the smoke run of story 2.22 first."]
+refine = true
+
+[[entry]]
+id = 147
+type = "story"
+title = "An operator stop at 6 shape runs leaves no outcome file"
+description = "An operator stop at 6 shape runs leaves no `outcome.json`, so `grade-one-shot.mjs` stops. Make the grade read a run that was stopped."
+verify = "Done when a script test at $0 on a run folder with no outcome file grades it as stopped, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-48"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-48; its sources: rep A13; size S)."]
+refine = true
+
+[[entry]]
+id = 148
+type = "story"
+title = "Design candidates that wait on a measure"
+description = "These candidates wait on a measure or a trigger and have no ticket of their own: the designer rule 1 owner over an existing split owner, the copy-or-share sentence, the method judge losing lines when an entry is added, a design case that persists past shape run 3, the closed-set case kind, a writer case for a choice among implementations, a static-only holder against the Java reference section 9, the reason class 'a requirement decides', the lowest-level rule eval (about $7), the D273 combined plan, group batches, the forecaster, the type compare, alternative D, option (c), R48, the copy of a partner's answer, R62, R61, the 2 merge rules of row 2021, the fold-split measure (about $9), a sealed set written as a plain interface, the class-judge interface rule N19, and the bare renewal limit."
+verify = "Done when each candidate is either moved as 1 line into the backlog ticket it belongs to, filed as its own story, or ruled out with a reason; the forecaster and N19 go to the book's author."
+hitl = true
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-50"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-50; its sources: rep A30, rep P18, rep P19, rep P16 and about 20 rows of .workspace/decisions.md; size S).", "Backlog 21, 49, 56, 57, 62, 66, 70 and story 4.2 name part of this list and carry a pointer to this story."]
+refine = true
+
+[[entry]]
+id = 149
+type = "story"
+title = "Move the memory notes of this repository into the repository"
+description = "The 2 memory notes of this repository, prove a release before the push and the test setup of 0.80.0, move into AGENTS.md and the skill run-eval, so every member uses them, and the memory files are emptied."
+verify = "Done when AGENTS.md and the skill run-eval hold both notes with the corrected name of the baseline run (eval-r790b, not eval-r790), and the memory files are empty."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item R-3 and C-27"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item R-3 and C-27; its sources: mr B3; ruling of 2026-12-07 on moving the memory notes into the repository, kept by the ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 30; size S)."]
+refine = true
+
+[[entry]]
+id = 150
+type = "story"
+title = "The writer's own commit path in step 10 is still present"
+description = "Step 10 of the design skill still holds the writer's own commit path, against D210. Remove it with its row."
+verify = "Done when step 10 holds no commit by a writer, its row is removed, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-1"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-1; its sources: rec 2921, rec 4828; size S)."]
+refine = true
+
+[[entry]]
+id = 151
+type = "story"
+title = "Kind expiry against the plan base"
+description = "R01: kind expiry is not read against the plan base. Read it against the plan base."
+verify = "Done when a fixture at $0 shows the expiry read against the plan base, and a test holds it."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-2"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-2; its sources: rec 2884, rec 3130; size S)."]
+refine = true
+
+[[entry]]
+id = 152
+type = "story"
+title = "The no-caller check counts a doc file as a caller"
+description = "The no-caller check of the design skill counts a documentation file as a caller, so a method with no real caller passes."
+verify = "Done when a fixture at $0 with a method named only in a documentation file is reported as having no caller."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-3"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-3; its sources: rec 3809; size S)."]
+refine = true
+
+[[entry]]
+id = 153
+type = "story"
+title = "The class judge reads a key of an overlay profile file as a whole key tree"
+description = "R34: the class judge reads a key of an overlay profile file as a whole key tree, which gives wrong findings."
+verify = "Done when an eval case with an overlay profile file raises no finding for the whole tree, and its wording test passes with its controls."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-5"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-5; its sources: rec 3169; size S)."]
+refine = true
+
+[[entry]]
+id = 154
+type = "story"
+title = "The screen still reads shapeConstantValues"
+description = "The screen of the review still reads `shapeConstantValues`. Remove the read or rule that it stays."
+verify = "Done when the read is removed or its stay is ruled in the decisions record, and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-9"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-9; its sources: rec 3836; size S)."]
+refine = true
+
+[[entry]]
+id = 155
+type = "story"
+title = "The interface read of the missing-boundary judge"
+description = "The interface read of the missing-boundary judge (consumer P5) is not done. Add it."
+verify = "Done when an eval case with an interface read raises its finding, and the wording test passes with its controls."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-10"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-10; its sources: rec 2641; size S)."]
+refine = true
+
+[[entry]]
+id = 156
+type = "story"
+title = "The known limits of the receiver-only reading"
+description = "The receiver-only reading has known limits in Ruby, Go generics, Java method references, C++ and PHP. Fix or document each limit."
+verify = "Done when each limit is fixed with a script test or stated in the review reference."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-12"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-12; its sources: rec 4227; size M)."]
+refine = true
+
+[[entry]]
+id = 157
+type = "story"
+title = "Whether each status gets its own question method on the type"
+description = "Q7 from story 2.19: whether each status of a domain object gets its own question method on the type. The book's author decides."
+verify = "Done when the book's author has ruled, the ruling stands in the decisions record, and any text the ruling changes has passed its wording test."
+hitl = true
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-17"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-17; its sources: pending ruling file .workspace/rulings-pending/2026-12-09-story-2-19.md, D451; size S)."]
+refine = true
+
+[[entry]]
+id = 158
+type = "story"
+title = "The check-conventions case on test beans by field needs another project override"
+description = "The check-conventions case rental-extension-with-test-beans-by-field needs another project override, and its frozen copy holds a stale field-injection line."
+verify = "Done when the case has its override, its frozen copy holds no stale line, and the case passes."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-20"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-20; its sources: rec 3453, rep A49; size S)."]
+refine = true
+
+[[entry]]
+id = 159
+type = "story"
+title = "The restart sentence of the wording-test skill"
+description = "The restart sentence of the wording-test skill was measured wrong and is unruled. Measure it again and rule it."
+verify = "Done when the sentence is ruled in the decisions record and the skill states the ruling."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-22"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-22; its sources: rec history:1829; size S)."]
+refine = true
+
+[[entry]]
+id = 160
+type = "story"
+title = "The test-search time limit has no vocabulary row"
+description = "The word 'time limit' of the test search has no row in the vocabulary, so a shipped file cannot use it yet."
+verify = "Done when its row stands in `.claude/skills/run-checklist/data/vocabulary.md` and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-23"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-23; its sources: rec 3233; size S)."]
+refine = true
+
+[[entry]]
+id = 161
+type = "story"
+title = "The records review left the shrink of entries for later"
+description = "The records review left the shrink of the entries of the decisions record for later. Shrink the entries."
+verify = "Done when the entries are shrunk with no ruling lost, shown by the `match` check of the record reader and a clean checklist."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-24"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-24; its sources: rec 4830; size M)."]
+refine = true
+
+[[entry]]
+id = 162
+type = "story"
+title = "2 book notes wait in the backlog with no ticket"
+description = "2 notes for the book's author have no ticket: a factory with 1 answer (R38), and the home of a method that reads only the fields of 1 domain object (R36)."
+verify = "Done when the book's author has answered both notes and each answer stands in the decisions record."
+hitl = true
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-31"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-31; its sources: rep A42; size S)."]
+refine = true
+
+[[entry]]
+id = 163
+type = "story"
+title = "Review SKILL.md step text and the cost-plan constants"
+description = "The whole-files paragraph and the decided-review paragraph of the review SKILL.md, and the constants of the cost plan, need a read against the code."
+verify = "Done when each paragraph and constant matches the script that it describes, with the proof written into the ticket notes."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-32"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-32; its sources: rep A43; size S)."]
+refine = true
+
+[[entry]]
+id = 164
+type = "story"
+title = "A test that ties the direction lines of the reference examples to CheckWords.mjs"
+description = "No test ties the direction lines of the `reference.md` examples to `CheckWords.mjs`, so a changed example can pass with a wrong direction."
+verify = "Done when a script test fails where an example direction line and `CheckWords.mjs` disagree."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-33"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-33; its sources: rep A44; size S)."]
+refine = true
+
+[[entry]]
+id = 165
+type = "story"
+title = "audit-methods.md section 6 reads a ruling only in the decisions record"
+description = "Section 6 of `audit-methods.md` still reads a ruling only in the decisions record, which D413 changed."
+verify = "Done when section 6 follows D413 and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-34"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-34; its sources: rep A45; size S)."]
+refine = true
+
+[[entry]]
+id = 166
+type = "story"
+title = "Pin ajv by exact version in .claude/package.json"
+description = "`.claude/package.json` pins `ajv` with a caret range, so an install can move the version."
+verify = "Done when `.claude/package.json` and its lock file pin an exact version and the checklist is clean."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-36"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-36; its sources: rep A47; size S)."]
+refine = true
+
+[[entry]]
+id = 167
+type = "story"
+title = "spring.md section 5: the word 'that' has 2 readings"
+description = "In section 5 of `spring.md`, the sentence that starts with 'That word' has 2 readings."
+verify = "Done when the sentence passes the test of 2 readings of the prose rules."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-37"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-37; its sources: rep A48; size S)."]
+refine = true
+
+[[entry]]
+id = 168
+type = "story"
+title = "The override example of the design quotes the project's form"
+description = "The design example of an override quotes the project's form instead of the code-style clause, and the stateless-work line of `designing.md` (line 24) was never measured."
+verify = "Done when the example quotes the clause and the line has a measure or a ruling."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-38"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-38; its sources: rep A52, rep A53; size S)."]
+refine = true
+
+[[entry]]
+id = 169
+type = "story"
+title = "A review of documentation alone gets no judged items, and the cost of a review is reported"
+description = "A change of documentation alone should get no judged items; the time and the files per review should be reported; the choice of cheap checks by the screen should be measured; and a To consider item may need a smarter refuter, which stays an idea."
+verify = "Done when each of the 4 points has a ruling or a script test and the report line for time and files stands in the review output."
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-45"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-45; its sources: mw A9, mw A6, mw A7; size M).", "Backlog 19 and 39 carry a pointer to this story. By the ruling of 2026-12-12, a To consider item is a question the code cannot answer and the refuter never checks it; a smarter refuter stays an idea under backlog 39."]
+refine = true
+
+[[entry]]
+id = 170
+type = "story"
+title = "Notes for the book project and for the book's author"
+description = "3 items wait as notes with no ticket: the author's yes on the rules narrower than the book (O13 to O15, and the second-call rule of `designing.md` section 10), the glossary additions draft that never reached the book side, and the class judge that does not raise a renamed holder of 1 collection (D317 narrower than D294)."
+verify = "Done when each note is delivered to the book's author or the book project and the answer stands in the decisions record."
+hitl = true
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-21, T3-25 and T3-29"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-21, T3-25 and T3-29; its sources: rec 3758, MIGRATION-PLAN.md:99, rep A40; size S)."]
+refine = true
+
+[[entry]]
+id = 171
+type = "story"
+title = "Rewrite the Java eval cases to the conventions of the reference project (track C)"
+description = "The Java eval cases are not rewritten to the conventions of the reference project (track C, about $209): 49 of 58 cases were reshaped and never landed, and their worktrees are gone. First look for the reshaped work among the stored patches, then redo what is missing."
+verify = "Done when the estimate was stated first, the stored patches were searched, each Java eval case holds the conventions of the reference project or has a ruling why not, and the measured cost is recorded."
+hitl = false
+risk = "medium"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-35"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-35; its sources: mr A2, rec 3446, rep P31, rep A50; size L).", "Look first in `.workspace/patches/` and in the saved patches folder. Stays in the backlog until the one-shot bar holds, by the ruling of 2026-12-12 (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 30); it then moves into epic-stable-eval-suite. Paid work: needs the go of the person who pays."]
 refine = true

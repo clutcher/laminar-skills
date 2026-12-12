@@ -25,5 +25,7 @@ Verify: Done when a run of the evals on a fresh held-out set meets the maintaine
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)
 - Decision: 2026-12-09 — the code judges later migrate onto the generic judges of the initiative review any abstraction, where a generic judge matches the code judge on its eval cases (D429).
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-36: the open points of D335 are: a full redo or step by step, and what the gate reads for a new body with no old body.
+- 2026-12-12: audit correction C-5 (same report): the drop hint went against D400 and D335 ("Basically we must go with splitting."); it is void.

@@ -19,4 +19,5 @@ Verify: Done when the probe is recorded and the maintainer rules on any line for
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because maintainer process text; none blocks the cut-over or the release.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because maintainer process text; none blocks the cut-over or the release)
+- 2026-12-12: audit correction C-24 (same report): partly answered: `omitClaudeMd` drops CLAUDE.md, not the git status.

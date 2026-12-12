@@ -20,3 +20,5 @@ Verify: Reopens on a second case or run for each.
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority low; not a decision): idea, with the trigger: its own, a second case or run for each gap; the missing module judge in the self-check is the gap closest to the last compare run.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-17: shape runs never judge a listed folder whose only change lies inside it, nor input code that the plan commit already holds (rows 6, 31, 8, 24, 28 and 29 of the stored shape runs).
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'.

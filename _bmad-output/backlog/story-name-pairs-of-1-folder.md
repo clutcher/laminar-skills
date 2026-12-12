@@ -23,4 +23,6 @@ Verify: Done when the pre-check lands with an eval case.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because it widens what the review sees, which raises the bar of the one-shot work instead of serving it.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because it widens what the review sees, which raises the bar of the one-shot work instead of serving it)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-29: a class name that does not fit its siblings is a case for this ticket.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-6: R26: the class and module judges never compare 2 member names; add that read.

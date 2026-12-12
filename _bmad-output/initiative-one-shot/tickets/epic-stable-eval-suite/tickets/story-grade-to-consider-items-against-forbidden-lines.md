@@ -43,4 +43,5 @@ Verify: The ruling is recorded and the grader follows it.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-40: a fact-only refute of the Found line of a To consider item waits here; by the ruling of 2026-12-12 a To consider item is a question the code cannot answer, so the refuter never checks it.

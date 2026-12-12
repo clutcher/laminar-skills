@@ -19,4 +19,4 @@ Verify: Reopens on a second hit in writer runs.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a rule and its form, not a cause of a kept finding.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because a rule and its form, not a cause of a kept finding)

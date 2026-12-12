@@ -19,4 +19,5 @@ Verify: Done when the maintainer decides whether the plugin offers the step.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because no ruling is in sight, and no compare run has shown it as a cause.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because no ruling is in sight, and no compare run has shown it as a cause)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-8: R53: a writer fixes inside a member that the design left alone, because `outside-the-group` in `design-writer.md` (line 49) names only a file. Name the member as well.

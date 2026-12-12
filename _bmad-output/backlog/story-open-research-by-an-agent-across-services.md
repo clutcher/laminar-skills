@@ -19,4 +19,4 @@ Verify: Done when its cost bound, its place in the report and when it runs are r
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a new agent or rule for the design skill with no fault behind it.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because a new agent or rule for the design skill with no fault behind it)

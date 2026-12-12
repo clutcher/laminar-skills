@@ -58,3 +58,4 @@ Verify: Done when the book's author has ruled on the case, the ruling stands in 
 ## Notes
 
 - 2026-12-12: filed from the triage of story 2.18; status draft. For the book's author; the case is shown in a shop domain.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-43: the writer A/Bs of the validator owner (T4, T5 and g33) never got a graded review.

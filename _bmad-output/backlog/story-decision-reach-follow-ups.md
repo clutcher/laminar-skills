@@ -19,4 +19,6 @@ Verify: Reopens on a count on stored records that pays for each.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because edge cases and keys drafted ahead of any run that needs them.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because edge cases and keys drafted ahead of any run that needs them)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-11: the removed-method relation leaves out renamed methods, test or stub classes, draft names and fields.

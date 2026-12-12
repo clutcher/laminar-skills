@@ -29,3 +29,4 @@ Verify: Done when a test of the grader with a fixture holds 1 finding on an inli
 ## Notes
 
 - 2026-12-12: filed from the ruling on story 2.13; status draft.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-3: the one-shot grade has no 'tail' mark (R56) and charges by abstraction span, not by cause lines; see also backlog 43. Until this lands, story 2.22 grades item by item by hand.

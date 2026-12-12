@@ -28,3 +28,4 @@ Verify: Done when the book's author has ruled on the case, the ruling stands in 
 ## Notes
 
 - 2026-12-11: filed from story 2.19; status draft. For the book's author; the shape of the case: a box handling set with the values STANDARD and BY_HAND made from 1 boolean.
+- 2026-12-12: audit correction C-4 (same report): the book's author answered on 2026-12-11 (a single boolean such as fragile: both forms are fine, a set is due at the second value; source .workspace/rulings-pending/2026-12-09-story-2-19.md). This spike folds into backlog 125 and closes when the ruling stands in the decisions record and 125 lands.

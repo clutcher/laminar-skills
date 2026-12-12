@@ -23,5 +23,6 @@ Verify: Reopens on a run that meets each.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because edge cases and keys drafted ahead of any run that needs them.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because edge cases and keys drafted ahead of any run that needs them)
 - 2026-12-10: split by the triage of the initiative review any abstraction: the part about a schema written in a document is folded into the story Every part form of a markdown document enters both trees (epic extraction-and-coverage, story 3.1); this ticket keeps the framework wiring files, the data flow outside 3 languages and an outside interface.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'.

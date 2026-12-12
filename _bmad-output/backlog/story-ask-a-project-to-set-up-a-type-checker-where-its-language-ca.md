@@ -28,3 +28,4 @@ Verify: Done when the plugin asks for a type checker in each language that can r
 ## Notes
 
 - 2026-12-10: filed from story 2.19 as ruled by the maintainer; status draft.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-47: JSDoc in plain JavaScript scripts is an input for this ticket (a type checker where a language can run one).

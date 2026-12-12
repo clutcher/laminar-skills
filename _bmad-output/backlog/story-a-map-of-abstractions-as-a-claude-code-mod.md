@@ -19,4 +19,4 @@ Verify: Done when it is designed and ruled.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because outside both goals.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because outside both goals)

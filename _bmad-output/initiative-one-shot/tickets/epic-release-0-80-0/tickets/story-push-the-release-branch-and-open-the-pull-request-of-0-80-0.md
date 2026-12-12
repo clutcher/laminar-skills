@@ -1,0 +1,30 @@
+---
+id: 29
+type: story
+title: "Push the release branch and open the pull request of 0.80.0"
+parent: epic-release-0-80-0
+after: [8, 22, 24]
+refined: false
+hitl: false
+risk: low
+---
+
+# Push the release branch and open the pull request of 0.80.0
+
+## Description
+
+After the release suite (2.8), the audit (2.24) and the fix cycle (2.22) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone.
+
+## Requirements
+
+Verify: Done when the change-log entry of the consumer contract, the history rows and the release note of 0.80.0 stand in the branch, the publish check is clean, the branch is pushed on the yes of the person who runs the session, the pull request is open, and, after its merge by the code owner, the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) is done and the project-local setting that turns off the installed laminar for the test is removed.
+
+## References
+
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- source — .workspace/reports/2026-12-12-audit-merged.md, item T1-7
+
+## Notes
+
+- 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-7; its sources: rec B (story 2.9); size S).
+- Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes).

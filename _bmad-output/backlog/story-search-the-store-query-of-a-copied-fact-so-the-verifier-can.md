@@ -28,3 +28,4 @@ Verify: Done when an item whose field is sorted or filtered by in a store query 
 ## Notes
 
 - 2026-12-11: filed from story 2.19; status draft. It closes the open part of requirement 13 of story 2.19 for the store query.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-30: a stored answer with no second reader is never searched.

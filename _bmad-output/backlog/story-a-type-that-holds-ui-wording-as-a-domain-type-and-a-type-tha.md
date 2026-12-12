@@ -27,3 +27,4 @@ Verify: Done when each shape has a ruling in the decisions record, and a changed
 ## Notes
 
 - 2026-12-10: filed from the review of the investigation of story 2.19; left out of its scope by the maintainer; status draft.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-42: the jobrunr fix cycle (release 0.81) needs a grading that has no agreed-miss overlay and no compare of 2 end states, and a request type that gathers the fields of 2 folders belongs to this ticket.

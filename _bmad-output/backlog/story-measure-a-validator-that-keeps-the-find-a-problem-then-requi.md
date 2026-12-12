@@ -29,3 +29,4 @@ Verify: Done when the case is written with its reading rule fixed before the fir
 ## Notes
 
 - 2026-12-12: filed from the triage of story 2.18; status draft. The first step measures the miss and changes no text.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-43: the writer A/Bs of the validator owner (T4, T5 and g33) never got a graded review.
