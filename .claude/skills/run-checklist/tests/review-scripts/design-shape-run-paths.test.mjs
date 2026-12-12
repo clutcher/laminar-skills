@@ -239,3 +239,35 @@ test("should print whole when the shape run before holds no decided review file"
   // then
   assert.equal(line, "whole");
 });
+
+const createOvenWithAnotherBody = () => {
+  const oven = createOven("bake");
+  return { ...oven, methods: [{ ...oven.methods[0], body: "Batch bake(int loaves) {\n    return new Batch(loaves + 1);\n}" }] };
+};
+
+const listPathsByMember = (modelBefore, modelNow) => listShapeRunPaths({ modelBefore, modelNow, openItemFiles: [], readRepositoryFile: readNoRepositoryFile, scopesToMembers: true });
+
+test("should list the changed method of a file after its name when a round changes only that body and the check scopes to members", () => {
+  // given
+  const modelBefore = createModel();
+  const modelNow = createModel({ classes: [createOvenWithAnotherBody(), createDesk("bake"), SHELF, TIMER] });
+
+  // when
+  const shapeRunPaths = listPathsByMember(modelBefore, modelNow);
+
+  // then
+  assert.deepEqual(shapeRunPaths, [`${OVEN_FILE}#bake`]);
+  assert.deepEqual(listPaths(modelBefore, modelNow), [OVEN_FILE]);
+});
+
+test("should list the whole file when a round renames a method, also where the check scopes to members", () => {
+  // given
+  const modelBefore = createModel({ bakeMethodName: "bake" });
+  const modelNow = createModel({ bakeMethodName: "bakeLoaves" });
+
+  // when
+  const shapeRunPaths = listPathsByMember(modelBefore, modelNow);
+
+  // then
+  assert.deepEqual(shapeRunPaths, [DESK_FILE, OVEN_FILE]);
+});

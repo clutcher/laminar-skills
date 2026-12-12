@@ -58,6 +58,21 @@ const JUDGE_TYPES_BY_WHAT_THE_SHAPE_SHOWS_MAP = Object.freeze({
 
 export const listJudgeTypesAllowedByTheShape = shows => [...new Set(shows.flatMap(shown => JUDGE_TYPES_BY_WHAT_THE_SHAPE_SHOWS_MAP[shown]))];
 
+// A path may carry the methods of its file after a hash mark, as src/Cart.java#addLine#removeLine: the method and variable judges of that file then read only those methods.
+const MEMBER_MARK = "#";
+
+const splitPathAndMembers = given => {
+  const [path, ...members] = String(given).split(MEMBER_MARK);
+  return { path: convertToPathPrefix(path), members: members.filter(Boolean) };
+};
+
+const readMethodNameOf = abstraction => {
+  const methodDisplayName = abstraction.scale === Scale.VARIABLE.name ? abstraction.enclosingTypeName : abstraction.displayName;
+  return String(methodDisplayName || "").split("#").pop();
+};
+
+const isAMemberScale = scale => scale === Scale.METHOD.name || scale === Scale.VARIABLE.name;
+
 export class ReviewFilter {
   static createForAShapeRun({ judges = [], paths = [], scales = [] }, shows) {
     const allowed = listJudgeTypesAllowedByTheShape(shows);
@@ -69,7 +84,9 @@ export class ReviewFilter {
 
   constructor({ judges = [], paths = [], scales = [] } = {}) {
     this.judges = [...new Set(judges.flatMap(resolveJudgeTypesNamed))];
-    this.paths = paths.map(convertToPathPrefix).filter(Boolean);
+    const splitPaths = paths.map(splitPathAndMembers).filter(({ path }) => path);
+    this.paths = [...new Set(splitPaths.map(({ path }) => path))];
+    this.membersByPath = new Map(splitPaths.filter(({ members }) => members.length).map(({ path, members }) => [path, new Set(members)]));
     this.scales = [...new Set(scales.map(resolveScaleNamed))];
   }
 
@@ -85,6 +102,12 @@ export class ReviewFilter {
     return !this.paths.length || this.paths.some(prefix => isUnder(String(given || ""), prefix));
   }
 
+  keepsMember(abstraction) {
+    if (!this.membersByPath.size || !isAMemberScale(abstraction.scale)) return true;
+    const members = this.membersByPath.get(abstraction.path);
+    return !members || members.has(readMethodNameOf(abstraction));
+  }
+
   namesAPathInside(folder) {
     return this.paths.some(prefix => prefix !== folder && isUnder(prefix, String(folder || "")));
   }
@@ -98,7 +121,12 @@ export class ReviewFilter {
   }
 
   copyWithScales(scales) {
-    return new ReviewFilter({ judges: this.judges, paths: this.paths, scales });
+    return new ReviewFilter({ judges: this.judges, paths: this.convertToPathArguments(), scales });
+  }
+
+  // The path arguments the filter was made from, so a copy keeps the members of a path.
+  convertToPathArguments() {
+    return this.paths.map(path => [path, ...(this.membersByPath.get(path) || [])].join(MEMBER_MARK));
   }
 
   convertToFields() {

@@ -5,7 +5,7 @@ import { RoundStop, SARIF_FILE, SHAPE_MODEL_FILE, readJsonOrStop, readRunFolder 
 import { WHOLE_CHANGE, formatShapeRunPathsLine, listFilesOfTheOpenItems, listShapeRunPaths } from "./round/ShapeRunPaths.mjs";
 import { DECIDED_REVIEW_FILE, readCommitsOfTheResultsFolder } from "./plan/PlanFolder.mjs";
 
-const USAGE = "usage: node listShapeRunPaths.mjs --run <results>/shape-runs/<n> --model <results>/design-model.json [--repo <repository>]";
+const USAGE = "usage: node listShapeRunPaths.mjs --run <results>/shape-runs/<n> --model <results>/design-model.json [--repo <repository>] [--members]";
 
 const STOP_EXIT_CODE = 2;
 
@@ -50,7 +50,7 @@ const judgesTheWholeChange = (run, lastRunFolder) => run === FIRST_SHAPE_RUN
   || !isOfThePlanNow(lastRunFolder, path.dirname(path.dirname(lastRunFolder)));
 
 function printShapeRunPaths() {
-  const options = readOptionsOrExit(USAGE, ["run", "model", "repo"], ["run", "model"]);
+  const options = readOptionsOrExit(USAGE, ["run", "model", "repo"], ["run", "model"], [], ["members"]);
   const runFolder = path.resolve(options.run);
   const run = readShapeRunNumberOrExit(runFolder);
   const lastRunFolder = path.join(path.dirname(runFolder), String(run - 1));
@@ -66,6 +66,7 @@ function printShapeRunPaths() {
       modelNow,
       openItemFiles: listFilesOfTheOpenItems(readTheLastRun(lastRunFolder), modelNow, run - 1),
       readRepositoryFile: createRepositoryFileReader(options.repo),
+      scopesToMembers: Boolean(options.members),
     });
     console.log(formatShapeRunPathsLine(shapeRunPaths));
   } catch (error) {

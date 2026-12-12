@@ -14,6 +14,8 @@ const KINDS_THAT_ADD_A_PATH = new Set([KINDS.CREATED, KINDS.MOVED]);
 // The migration group of a class or a child is written in pass 2 and changes no shape, so it never makes a file changed.
 const KEYS_OF_NO_SHAPE = new Set(["group"]);
 
+const MEMBER_MARK = "#";
+
 const omitTheKeysOfNoShape = given => Object.fromEntries(Object.entries(given).filter(([key]) => !KEYS_OF_NO_SHAPE.has(key)));
 
 const readFolderOfTheFile = file => path.posix.dirname(file);
@@ -32,7 +34,7 @@ const readFileStatesOfTheModel = model => {
     if (!stateOfFileMap.has(theClass.file)) stateOfFileMap.set(theClass.file, { kind: KINDS.MODIFIED, oldPath: "", removedClasses: "[]", classes: [] });
     stateOfFileMap.get(theClass.file).classes.push(theClass);
   }
-  return new Map([...stateOfFileMap].map(([file, state]) => [file, { ...state, classes: formatClassesOfTheFile(state.classes) }]));
+  return new Map([...stateOfFileMap].map(([file, state]) => [file, { ...state, classList: state.classes, classes: formatClassesOfTheFile(state.classes) }]));
 };
 
 const readFolderKindsOfTheModel = model => new Map(readList(model.folders).map(folder => [getFolderPath(folder), folder.kind || KINDS.MODIFIED]));
@@ -43,10 +45,28 @@ const readOldPathOfAMove = state => (state.kind === KINDS.MOVED ? state.oldPath 
 class ChangedPaths {
   constructor() {
     this.paths = new Set();
+    this.methodsByFileMap = new Map();
   }
 
   addFile(file) {
     this.paths.add(file);
+  }
+
+  // The methods that the round changed in a file whose classes otherwise stayed; a file that is also added whole stays whole.
+  addMethodsOfTheFile(file, methodNames) {
+    this.methodsByFileMap.set(file, [...new Set([...(this.methodsByFileMap.get(file) || []), ...methodNames])]);
+  }
+
+  listFiles() {
+    return [...new Set([...this.paths, ...this.methodsByFileMap.keys()])];
+  }
+
+  listFilesOfTheMethodsOnly() {
+    return [...this.methodsByFileMap.keys()].filter(file => !this.paths.has(file));
+  }
+
+  listMethodsOfTheFile(file) {
+    return [...(this.methodsByFileMap.get(file) || [])].sort();
   }
 
   addFolderThatGainedOrLostAChild(childPath) {
@@ -78,9 +98,34 @@ const compareTheFolders = (folderKindsBefore, folderKindsNow, changedPaths) => {
   }
 };
 
-const compareTheFileOfBothModels = (file, stateBefore, stateNow, changedPaths) => {
+const formatMethod = method => JSON.stringify(omitTheKeysOfNoShape(method));
+
+const formatTheClassWithoutItsMethods = theClass => JSON.stringify(omitTheKeysOfNoShape({ ...theClass, methods: undefined }));
+
+// The names of the methods that the round added or changed in the classes of 1 file, or null where it changed more than methods: a class, a field or a head, or a method gone, which the judges of the class must read.
+const listChangedMethodNames = (stateBefore, stateNow) => {
+  if (stateBefore.removedClasses !== stateNow.removedClasses || stateBefore.classList.length !== stateNow.classList.length) return null;
+  const changedNames = [];
+  for (const classNow of stateNow.classList) {
+    const classBefore = findTheSameClass(stateBefore.classList, classNow);
+    if (!classBefore || formatTheClassWithoutItsMethods(classBefore) !== formatTheClassWithoutItsMethods(classNow)) return null;
+    const methodsBefore = readList(classBefore.methods);
+    if (methodsBefore.some(methodBefore => !readList(classNow.methods).some(methodNow => methodNow.name === methodBefore.name))) return null;
+    for (const methodNow of readList(classNow.methods)) {
+      const methodBefore = methodsBefore.find(given => given.name === methodNow.name);
+      if (!methodBefore || formatMethod(methodBefore) !== formatMethod(methodNow)) changedNames.push(methodNow.name);
+    }
+  }
+  return changedNames.length ? changedNames : null;
+};
+
+const compareTheFileOfBothModels = (file, stateBefore, stateNow, changedPaths, scopesToMembers) => {
   if (stateBefore.kind === stateNow.kind && stateBefore.oldPath === stateNow.oldPath) {
-    if (stateBefore.removedClasses !== stateNow.removedClasses || stateBefore.classes !== stateNow.classes) changedPaths.addFile(file);
+    if (stateBefore.removedClasses === stateNow.removedClasses && stateBefore.classes === stateNow.classes) return;
+
+    const changedMethodNames = scopesToMembers ? listChangedMethodNames(stateBefore, stateNow) : null;
+    if (changedMethodNames) changedPaths.addMethodsOfTheFile(file, changedMethodNames);
+    else changedPaths.addFile(file);
     return;
   }
   changedPaths.addFolderOfTheOldPath(readOldPathOfAMove(stateBefore));
@@ -92,11 +137,11 @@ const compareTheFileOfBothModels = (file, stateBefore, stateNow, changedPaths) =
   if (stateNow.kind !== KINDS.REMOVED) changedPaths.addFile(file);
 };
 
-const compareTheFiles = (fileStatesBefore, fileStatesNow, changedPaths) => {
+const compareTheFiles = (fileStatesBefore, fileStatesNow, changedPaths, scopesToMembers) => {
   for (const [file, stateNow] of fileStatesNow) {
     const stateBefore = fileStatesBefore.get(file);
     if (stateBefore) {
-      compareTheFileOfBothModels(file, stateBefore, stateNow, changedPaths);
+      compareTheFileOfBothModels(file, stateBefore, stateNow, changedPaths, scopesToMembers);
       continue;
     }
     if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) changedPaths.addAddedPath(file, readOldPathOfAMove(stateNow));
@@ -175,19 +220,27 @@ const isUnderAnotherPath = (given, paths) => paths.some(other => other !== given
 // A path under a folder of the list adds nothing, because a prefix keeps every path under it.
 const dropThePathsUnderAFolder = paths => paths.filter(given => !isUnderAnotherPath(given, paths)).sort();
 
+const listPathsOf = (changedPaths, scopesToMembers) => {
+  const kept = new Set(dropThePathsUnderAFolder(changedPaths.listFiles()));
+  if (!scopesToMembers) return [...kept].sort();
+
+  const entries = [...kept].map(file => (changedPaths.listFilesOfTheMethodsOnly().includes(file) ? [file, ...changedPaths.listMethodsOfTheFile(file)].join(MEMBER_MARK) : file));
+  return entries.sort();
+};
+
 /**
- * The paths that a shape run after the first of its plan judges: the files that the round changed between the model of the last shape run and the model now, each created or moved file or folder with its parent folder, the files that call a member the round renamed, split or removed, the folders that gained or lost a child, and the files of the open items of the last shape run.
- * @param {{ modelBefore: object, modelNow: object, openItemFiles: string[], readRepositoryFile: (file: string) => string | null }} given
+ * The paths that a shape run after the first of its plan judges: the files that the round changed between the model of the last shape run and the model now, each created or moved file or folder with its parent folder, the files that call a member the round renamed, split or removed, the folders that gained or lost a child, and the files of the open items. With scopesToMembers, a file whose classes the round changed only by adding or changing methods comes as `file#method#method`, so the shape check after the ceiling reads those methods and not the whole file.
+ * @param {{ modelBefore: object, modelNow: object, openItemFiles: string[], readRepositoryFile: (file: string) => string | null, scopesToMembers?: boolean }} given
  * @returns {string[]} the paths, sorted, with no path under a folder of the list
  */
-export const listShapeRunPaths = ({ modelBefore, modelNow, openItemFiles, readRepositoryFile }) => {
+export const listShapeRunPaths = ({ modelBefore, modelNow, openItemFiles, readRepositoryFile, scopesToMembers = false }) => {
   const changedPaths = new ChangedPaths();
   const fileStatesNow = readFileStatesOfTheModel(modelNow);
   compareTheFolders(readFolderKindsOfTheModel(modelBefore), readFolderKindsOfTheModel(modelNow), changedPaths);
-  compareTheFiles(readFileStatesOfTheModel(modelBefore), fileStatesNow, changedPaths);
+  compareTheFiles(readFileStatesOfTheModel(modelBefore), fileStatesNow, changedPaths, scopesToMembers);
   addTheCallers({ modelBefore, modelNow, fileStatesNow, readRepositoryFile, changedPaths });
   for (const file of openItemFiles.filter(isAText)) changedPaths.addFile(file);
-  return dropThePathsUnderAFolder([...changedPaths.paths]);
+  return listPathsOf(changedPaths, scopesToMembers);
 };
 
 export const formatShapeRunPathsLine = paths => (paths.length ? paths.join(PATHS_SEPARATOR) : NO_PATHS);
