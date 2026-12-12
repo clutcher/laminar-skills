@@ -98,6 +98,7 @@ export const DEFECT_CODES = Object.freeze({
   OPTION_WITHOUT_CODE: "option-without-code",
   OWNER_WITHOUT_ITS_VALUES: "owner-without-its-values",
   OWNER_IN_A_CLASS_OF_STATIC_FUNCTIONS: "owner-in-a-class-of-static-functions",
+  CHECK_LEFT_THE_CONSTRUCTOR: "check-left-the-constructor",
   REPEATED_TABLE: "repeated-table",
   COPIES_AN_UNCHANGED_METHOD: "copies-an-unchanged-method",
   REPEATED_CONDITIONS: "repeated-conditions",
