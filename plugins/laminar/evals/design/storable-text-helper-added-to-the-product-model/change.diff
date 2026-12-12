@@ -1,0 +1,170 @@
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/Product.java b/src/main/java/com/example/shop/catalog/app/domain/model/Product.java
+--- a/src/main/java/com/example/shop/catalog/app/domain/model/Product.java
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/Product.java
+@@ -9,13 +9,7 @@ public class Product {
+     private final String name;
+ 
+     public Product(ProductCode code, String name) {
+-        if (name == null || name.isBlank()) {
+-            throw new InvalidProductException("A product needs a name");
+-        }
+-        if (name.codePointCount(0, name.length()) > NAME_COLUMN_LENGTH) {
+-            throw new InvalidProductException("A product name is longer than " + NAME_COLUMN_LENGTH + " characters");
+-        }
+-
++        requireStorableName(name);
+         this.code = code;
+         this.name = name;
+     }
+@@ -27,4 +21,12 @@ public class Product {
+     public String getName() {
+         return name;
+     }
++
++    public Product rename(String newName) {
++        return new Product(code, newName);
++    }
++
++    private static void requireStorableName(String name) {
++        StorableTextUtils.requireStorableText("A product name", name, NAME_COLUMN_LENGTH);
++    }
+ }
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java b/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java
+--- a/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java
+@@ -5,11 +5,6 @@ public record ProductCode(String value) {
+     public static final int COLUMN_LENGTH = 32;
+ 
+     public ProductCode {
+-        if (value == null || value.isBlank()) {
+-            throw new InvalidProductException("A product needs a code");
+-        }
+-        if (value.length() > COLUMN_LENGTH) {
+-            throw new InvalidProductException("A product code is longer than " + COLUMN_LENGTH + " characters");
+-        }
++        StorableTextUtils.requireStorableText("A product code", value, COLUMN_LENGTH);
+     }
+ }
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/StorableTextUtils.java b/src/main/java/com/example/shop/catalog/app/domain/model/StorableTextUtils.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/StorableTextUtils.java
+@@ -0,0 +1,21 @@
++package com.example.shop.catalog.app.domain.model;
++
++public final class StorableTextUtils {
++
++    private static final char NUL = '\u0000';
++
++    private StorableTextUtils() {
++    }
++
++    public static void requireStorableText(String subject, String text, int columnLength) {
++        if (text == null || text.isBlank()) {
++            throw new InvalidProductException(subject + " is missing");
++        }
++        if (text.indexOf(NUL) >= 0) {
++            throw new InvalidProductException(subject + " holds a NUL character, which the column cannot store");
++        }
++        if (text.codePointCount(0, text.length()) > columnLength) {
++            throw new InvalidProductException(subject + " is longer than " + columnLength + " characters");
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java b/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java
+--- a/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java
++++ b/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java
+@@ -20,4 +20,9 @@ public class ProductCatalogService {
+     public Product getProduct(ProductCode code) {
+         return productRepository.findProduct(code).orElseThrow(() -> new ProductNotFoundException(code));
+     }
++
++    public Product renameProduct(ProductCode code, String newName) {
++        Product renamedProduct = getProduct(code).rename(newName);
++        return productRepository.save(renamedProduct);
++    }
+ }
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/services/ProductImportService.java b/src/main/java/com/example/shop/catalog/app/domain/services/ProductImportService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/services/ProductImportService.java
+@@ -0,0 +1,18 @@
++package com.example.shop.catalog.app.domain.services;
++
++import com.example.shop.catalog.app.domain.model.Product;
++import com.example.shop.catalog.app.domain.model.ProductCode;
++import com.example.shop.catalog.app.spi.ProductRepository;
++
++public class ProductImportService {
++
++    private final ProductRepository productRepository;
++
++    public ProductImportService(ProductRepository productRepository) {
++        this.productRepository = productRepository;
++    }
++
++    public void importProduct(String code, String name) {
++        productRepository.save(new Product(new ProductCode(code), name));
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/fileimport/ProductFileImporter.java b/src/main/java/com/example/shop/catalog/in/fileimport/ProductFileImporter.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/in/fileimport/ProductFileImporter.java
+@@ -0,0 +1,26 @@
++package com.example.shop.catalog.in.fileimport;
++
++import com.example.shop.catalog.app.domain.services.ProductImportService;
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++import java.util.List;
++
++public class ProductFileImporter {
++
++    private static final String FIELD_SEPARATOR = ";";
++
++    private final ProductImportService productImportService;
++
++    public ProductFileImporter(ProductImportService productImportService) {
++        this.productImportService = productImportService;
++    }
++
++    public void importProductFile(Path productFile) throws IOException {
++        List<String> lines = Files.readAllLines(productFile);
++        for (String line : lines) {
++            String[] fields = line.split(FIELD_SEPARATOR, 2);
++            productImportService.importProduct(fields[0], fields[1]);
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/web/ProductNameBody.java b/src/main/java/com/example/shop/catalog/in/web/ProductNameBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/in/web/ProductNameBody.java
+@@ -0,0 +1,4 @@
++package com.example.shop.catalog.in.web;
++
++public record ProductNameBody(String name) {
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java b/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java
+--- a/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java
++++ b/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java
+@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
+ import org.springframework.web.bind.annotation.GetMapping;
+ import org.springframework.web.bind.annotation.PathVariable;
+ import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.PutMapping;
+ import org.springframework.web.bind.annotation.RequestBody;
+ import org.springframework.web.bind.annotation.ResponseStatus;
+ import org.springframework.web.bind.annotation.RestController;
+@@ -29,4 +30,9 @@ public class ProductRestController {
+     public ProductBody getProduct(@PathVariable String code) {
+         return ProductBody.createFrom(productCatalogService.getProduct(new ProductCode(code)));
+     }
++
++    @PutMapping("/products/{code}/name")
++    public ProductBody renameProduct(@PathVariable String code, @RequestBody ProductNameBody body) {
++        return ProductBody.createFrom(productCatalogService.renameProduct(new ProductCode(code), body.name()));
++    }
+ }

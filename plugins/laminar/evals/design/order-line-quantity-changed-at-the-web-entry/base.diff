@@ -1,0 +1,222 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop orders
++
++Java 21 with Spring Web. The order module lives under `com.example.shop.order`, in the folders `app`, `in` and `out`. This repository slice holds an in-memory store in place of the database.
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/InvalidOrderLineException.java b/src/main/java/com/example/shop/order/app/domain/model/InvalidOrderLineException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/InvalidOrderLineException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.app.domain.model;
++
++public class InvalidOrderLineException extends RuntimeException {
++
++    public InvalidOrderLineException(String message) {
++        super(message);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/Order.java b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+@@ -0,0 +1,27 @@
++package com.example.shop.order.app.domain.model;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class Order {
++
++    private final long id;
++
++    private final List<OrderLine> lines = new ArrayList<>();
++
++    public Order(long id) {
++        this.id = id;
++    }
++
++    public long getId() {
++        return id;
++    }
++
++    public List<OrderLine> getLines() {
++        return List.copyOf(lines);
++    }
++
++    public void addLine(OrderLine line) {
++        lines.add(line);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/OrderLine.java b/src/main/java/com/example/shop/order/app/domain/model/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/OrderLine.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order.app.domain.model;
++
++public record OrderLine(String productCode, int quantity) {
++
++    public OrderLine {
++        if (quantity < 1) {
++            throw new InvalidOrderLineException("An order line needs a quantity of at least 1");
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java b/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.app.domain.model;
++
++public class OrderNotFoundException extends RuntimeException {
++
++    public OrderNotFoundException(long orderId) {
++        super("No order has the id " + orderId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/services/OrderService.java b/src/main/java/com/example/shop/order/app/domain/services/OrderService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/services/OrderService.java
+@@ -0,0 +1,25 @@
++package com.example.shop.order.app.domain.services;
++
++import com.example.shop.order.app.domain.model.Order;
++import com.example.shop.order.app.domain.model.OrderLine;
++import com.example.shop.order.app.domain.model.OrderNotFoundException;
++import com.example.shop.order.app.spi.OrderRepository;
++
++public class OrderService {
++
++    private final OrderRepository orderRepository;
++
++    public OrderService(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public Order addLine(long orderId, String productCode, int quantity) {
++        Order order = getOrder(orderId);
++        order.addLine(new OrderLine(productCode, quantity));
++        return orderRepository.save(order);
++    }
++
++    public Order getOrder(long orderId) {
++        return orderRepository.findOrder(orderId).orElseThrow(() -> new OrderNotFoundException(orderId));
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/spi/OrderRepository.java b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+@@ -0,0 +1,11 @@
++package com.example.shop.order.app.spi;
++
++import com.example.shop.order.app.domain.model.Order;
++import java.util.Optional;
++
++public interface OrderRepository {
++
++    Optional<Order> findOrder(long orderId);
++
++    Order save(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/NewOrderLineBody.java b/src/main/java/com/example/shop/order/in/web/NewOrderLineBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/NewOrderLineBody.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.in.web;
++
++public record NewOrderLineBody(String productCode, int quantity) {
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderBody.java b/src/main/java/com/example/shop/order/in/web/OrderBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderBody.java
+@@ -0,0 +1,15 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.domain.model.Order;
++import java.util.List;
++
++public record OrderBody(long id, List<Line> lines) {
++
++    public record Line(String productCode, int quantity) {
++    }
++
++    public static OrderBody createFrom(Order order) {
++        List<Line> lines = order.getLines().stream().map(line -> new Line(line.productCode(), line.quantity())).toList();
++        return new OrderBody(order.getId(), lines);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderRestController.java b/src/main/java/com/example/shop/order/in/web/OrderRestController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderRestController.java
+@@ -0,0 +1,33 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.domain.model.InvalidOrderLineException;
++import com.example.shop.order.app.domain.services.OrderService;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.ResponseStatus;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class OrderRestController {
++
++    private final OrderService orderService;
++
++    public OrderRestController(OrderService orderService) {
++        this.orderService = orderService;
++    }
++
++    @PostMapping("/orders/{orderId}/lines")
++    @ResponseStatus(HttpStatus.CREATED)
++    public OrderBody addLine(@PathVariable long orderId, @RequestBody NewOrderLineBody body) {
++        return OrderBody.createFrom(orderService.addLine(orderId, body.productCode(), body.quantity()));
++    }
++
++    @ExceptionHandler(InvalidOrderLineException.class)
++    @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
++    public String answerInvalidOrderLine(InvalidOrderLineException exception) {
++        return exception.getMessage();
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java b/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java
+@@ -0,0 +1,23 @@
++package com.example.shop.order.out.memory;
++
++import com.example.shop.order.app.domain.model.Order;
++import com.example.shop.order.app.spi.OrderRepository;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.Optional;
++
++public class OrderRepositoryInMemory implements OrderRepository {
++
++    private final Map<Long, Order> ordersByIdMap = new HashMap<>();
++
++    @Override
++    public Optional<Order> findOrder(long orderId) {
++        return Optional.ofNullable(ordersByIdMap.get(orderId));
++    }
++
++    @Override
++    public Order save(Order order) {
++        ordersByIdMap.put(order.getId(), order);
++        return order;
++    }
++}
