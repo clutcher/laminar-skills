@@ -11,6 +11,12 @@ const NAMING_FILE_STATUSES = new Set([FILE_STATUS.CREATED, FILE_STATUS.RENAMED])
 
 const isTestSupport = filePath => !hasATestFileName(filePath) && !isAFileNamedByTheLanguage(filePath);
 
+const isAFolderPath = childPath => childPath.endsWith("/");
+
+const listTheFilePathsInTheCreatedSubfolders = createdSubfolders => createdSubfolders.flatMap(createdSubfolder => createdSubfolder.holds.filter(childPath => !isAFolderPath(childPath)));
+
+const isListedWhole = createdSubfolders => createdSubfolders.every(createdSubfolder => !createdSubfolder.stopped);
+
 const isPlaced = testPlacement => testPlacement.placement !== TEST_PLACEMENTS.NONE;
 
 export class TestLayout {
@@ -20,9 +26,11 @@ export class TestLayout {
     this.readFileLines = readFileLines;
   }
 
-  readTheFacts(folder, changedFiles) {
-    const changedPaths = changedFiles.map(changedFile => changedFile.path);
-    const filePaths = this.listFilePathsIn(folder);
+  readTheFacts(folder, changedFiles, createdSubfolders = []) {
+    const readsOnlyCreatedSubfolders = changedFiles.length === 0 && createdSubfolders.length > 0;
+    if (readsOnlyCreatedSubfolders && !isListedWhole(createdSubfolders)) return NO_TEST_LAYOUT;
+    const changedPaths = readsOnlyCreatedSubfolders ? listTheFilePathsInTheCreatedSubfolders(createdSubfolders) : changedFiles.map(changedFile => changedFile.path);
+    const filePaths = readsOnlyCreatedSubfolders ? changedPaths : this.listFilePathsIn(folder);
     const testPlacements = filePaths.filter(hasATestFileName).map(testPath => ({ path: testPath, ...this.testPlacements.readPlacement(testPath) }));
     if (testPlacements.length === 0) return NO_TEST_LAYOUT;
     const followsAKnownTestLayout = changedPaths.length > 0

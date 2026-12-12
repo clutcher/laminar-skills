@@ -323,7 +323,7 @@ export class ShapeAbstractions {
         joinsAFolder: this.createdFolders.joinsAFolder(folder),
         createdSubfolders,
         ...(createdSubfolders.length && !ownFiles.length ? { holdsOnlyCreatedSubfolders: true } : {}),
-        ...this.testLayout.readTheFacts(folder, ownFiles),
+        ...this.testLayout.readTheFacts(folder, ownFiles, createdSubfolders),
       },
     });
     module.slice = this.slices.buildModuleSlice(module);

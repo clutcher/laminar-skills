@@ -1,0 +1,55 @@
+diff --git a/shop-orders/src/main/java/com/example/shop/ShopOrdersApplication.java b/shop-orders/src/main/java/com/example/shop/ShopOrdersApplication.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/main/java/com/example/shop/ShopOrdersApplication.java
+@@ -0,0 +1,12 @@
++package com.example.shop;
++
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++@SpringBootApplication
++public class ShopOrdersApplication {
++
++    public static void main(String[] args) {
++        SpringApplication.run(ShopOrdersApplication.class, args);
++    }
++}
+diff --git a/shop-orders/src/main/java/com/example/shop/order/OrderPlacement.java b/shop-orders/src/main/java/com/example/shop/order/OrderPlacement.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/main/java/com/example/shop/order/OrderPlacement.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++public class OrderPlacement {
++
++    public int countItemsToShip(int itemsInCart) {
++        return itemsInCart;
++    }
++}
+diff --git a/shop-orders/src/test/java/com/example/shop/order/OrderPlacementTest.java b/shop-orders/src/test/java/com/example/shop/order/OrderPlacementTest.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/test/java/com/example/shop/order/OrderPlacementTest.java
+@@ -0,0 +1,20 @@
++package com.example.shop.order;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.Test;
++
++class OrderPlacementTest {
++
++    @Test
++    void shouldShipEveryItemWhenTheCartIsPlaced() {
++        // given
++        OrderPlacement orderPlacement = new OrderPlacement();
++
++        // when
++        int itemsToShip = orderPlacement.countItemsToShip(3);
++
++        // then
++        assertThat(itemsToShip).isEqualTo(3);
++    }
++}
