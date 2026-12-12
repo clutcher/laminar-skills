@@ -7,7 +7,7 @@ verify = "Done when a run of the evals on a fresh held-out set meets the maintai
 after = []
 hitl = false
 references = ["source — docs/records/decisions.md, D335, D341"]
-notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)"]
 refine = true
 
 [[entry]]
@@ -19,5 +19,5 @@ verify = "Done when each lands with its wording test or is ruled out."
 after = [1]
 hitl = false
 references = ["source — docs/records/decisions.md, D150, D151, D152, D155"]
-notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)"]
 refine = true

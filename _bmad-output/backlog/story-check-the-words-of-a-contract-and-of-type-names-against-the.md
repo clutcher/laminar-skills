@@ -28,3 +28,5 @@ Verify: Done when a case with a coined word in a contract and in a type name is 
 
 - 2026-12-10: filed from story 2.19 as ruled by the maintainer; status draft.
 - 2026-12-11: extended with the check of names that the change coined (C01 of the case table), which the design case run of story 2.19 could not test; no second ticket.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-18: the judge reading of names that the change coined cannot be tested in the harness; test it here.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-41: the State against Status question (F08) waits here.

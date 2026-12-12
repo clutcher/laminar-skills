@@ -8,7 +8,7 @@ description = "The compare runs, their closing reviews and their diagnosis show 
 id = 2
 slug = "epic-release-0-80-0"
 title = "Release 0.80.0 fixes the design-skill faults of the compare runs"
-description = "The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and after the release the 3 full one-shot runs of the reference case measure the goal of 0 findings in 1 pass (story 2.22)."
+description = "The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and the fix cycle of the db-scheduler case on 0.80.0, proven before any push, is clearly better than compare-10 item by item (story 2.22). The jobrunr fix cycle moved to release 0.81."
 after = [{ epic = 1, needs = "the diagnosis of the compare runs" }]
 
 [[epic]]
@@ -28,3 +28,10 @@ id = 5
 slug = "epic-project-conventions-of-the-reference-case"
 title = "Project conventions of the reference case"
 description = "The reference project holds every convention rule that the one-shot work ruled for it."
+
+[[epic]]
+id = 6
+slug = "epic-release-0-81"
+title = "Release 0.81 runs the jobrunr fix cycle and the next one-shot fixes"
+description = "The jobrunr fix cycle runs on 0.81, after the plugin work that the audit of 2026-12-12 puts next on the one-shot path, and release 0.81.0 is moved."
+after = [{ epic = 2, needs = "release 0.80.0 and its db-scheduler fix cycle" }]

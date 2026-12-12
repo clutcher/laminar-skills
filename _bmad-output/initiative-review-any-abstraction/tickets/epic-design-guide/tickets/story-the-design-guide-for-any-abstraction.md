@@ -29,3 +29,4 @@ Verify: Done when each rule of the guide cites its book sentence, its sentence e
 
 - Open for the party review: AD-16 is PROPOSED: the guide is a core built from the records, a topic slice is written only where the A/B shows the core misses a planted failure of that topic, and a slice is chosen by its name (OQ-6).
 - Open for the party review: the guide sentence of the first record is a draft that passes the A/B before it ships.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-46: the plugin as a source for the architect: database structure as an abstraction and generic rules for decisions; see also backlog 44.

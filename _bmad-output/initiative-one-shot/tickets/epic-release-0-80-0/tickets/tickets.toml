@@ -223,12 +223,12 @@ refine = true
 id = 9
 type = "story"
 title = "Move the version to 0.80.0"
-description = "Move the 3 manifests, and write the change-log entry of the consumer contract, the history rows and the release note. The note also covers the commits already on `main` after the 0.79.0 version move: the called code shown to the refuter and the verifier, the outside-the-change reading of calls that only moved, and the new index-read case."
-verify = "Done when the checklist is clean, the branch is pushed on the yes of the person who runs the session, and the change lands by a pull request."
+description = "Move the 3 manifests. The change-log entry of the consumer contract, the history rows and the release note are written with the pull request, in story 2.29. The note also covers the commits already on `main` after the 0.79.0 version move: the called code shown to the refuter and the verifier, the outside-the-change reading of calls that only moved, and the new index-read case."
+verify = "Done when the 3 manifests name 0.80.0 in the version commit and the checklist and the publish check are clean."
 after = [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 16, 19, 20, 21, 23]
 hitl = false
 references = ["source — docs/records/decisions.md, D407"]
-notes = ["2026-12-12: the 3 manifests moved to 0.80.0 in commit eece41a7; the checklist and the publish check are clean; the consumer contract rows are not reached, because --paths only gains an optional path#method form and scope.paths still prints bare path prefixes. The deploy, the push and the pull request wait on stories 2.8 and 2.22, by the ruling on proving the release before any push; the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) follows the merge of the release pull request.", "Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the release."]
+notes = ["2026-12-12: the 3 manifests moved to 0.80.0 in commit eece41a7; the checklist and the publish check are clean; the consumer contract rows are not reached, because --paths only gains an optional path#method form and scope.paths still prints bare path prefixes. The deploy, the push and the pull request wait on stories 2.8 and 2.22, by the ruling on proving the release before any push; the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) follows the merge of the release pull request.", "Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the release.", "2026-12-12: audit item T1-7 and correction C-1 (.workspace/reports/2026-12-12-audit-merged.md): this story closes at the version commit, because its earlier Verify asked for the push and the pull request, while 2.8 and 2.22 wait on 2.9 and the push waits on both; the push, the pull request, the deploy and the change-log entry are story 2.29.", "2026-12-12: evidence for the closing rule: commit eece41a7 (chore(release): move the plugin to 0.80.0) changes the 3 manifests, `.claude-plugin/marketplace.json`, `plugins/laminar/.claude-plugin/plugin.json` and `plugins/laminar/plugin.json`, to 0.80.0 (git show --stat on the epic branch); the checklist and the publish check are clean by the note of 2026-12-12 above."]
 refine = true
 
 [[entry]]
@@ -254,14 +254,66 @@ notes = ["2026-12-12: ruling: this audit runs after the release suite of story 2
 refine = true
 
 [[entry]]
+id = 25
+type = "story"
+title = "Settled-form check: a constructor of a test fake is no method with a relating name"
+description = "The settled-form script of the review judges the constructor of a test fake, such as an in-memory store of a catalogue, as a method whose name starts with a relating word, because its constructor test requires that the abstraction is not test code (`ScriptSettledForms.mjs`, near line 108). No design can remove that finding, so a fix cycle on code with test fakes keeps a false finding."
+verify = "Done when a script test at $0 holds that a constructor of a test fake raises no finding of the settled-form check, the same constructor in production code is judged as before, and the checklist is clean."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-4"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-4; its sources: rep A8, rechecked on the branch head 43954a8e; size S).", "It runs before story 2.22, because a false finding on a test fake would be a finding that no design can fix. It adds no rule of the plugin: the settled form already reads a constructor as no method in production code, and this story reads test code the same way."]
+refine = true
+
+[[entry]]
+id = 26
+type = "story"
+title = "Design writers: a group whose self-check did not run no longer passes"
+description = "Today `design-writers.js` logs a line when the self-check of a writer group did not run and returns `selfCheck.notRun`, but the group still passes, so a design cycle can end ready with no check of the written code. A group whose self-check did not run must not be reported as ready."
+verify = "Done when a fake run of the writer workflow in which the self-check of 1 group does not run ends that group as not ready, with a reason that names the self-check, a workflow test holds it, and the checklist is clean."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-6"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-6; its sources: rec 3361 of .workspace/decisions.md, partly covered at `design-writers.js` lines 494 to 502; size S).", "Until it lands, story 2.22 counts `notRun` per group in the end lines of its run. It adds no rule of the plugin: it is script behavior of the writer workflow."]
+refine = true
+
+[[entry]]
+id = 27
+type = "story"
+title = "Design skill: resume a half-done plan after a usage limit"
+description = "A usage limit stopped 3 compare runs in the middle of a plan, and a resume written by hand once changed the design inputs. The design skill gets a resume that continues a half-done plan from its stored files with byte-equal inputs and refuses a resume whose inputs differ."
+verify = "Done when a test at $0 on a stored half-done plan resumes it to the same result as a run that was not interrupted, refuses a resume whose inputs differ by 1 byte, and the checklist is clean."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-5"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-5; its sources: rep A6; size L).", "Until it lands, story 2.22 holds an operator rule: where a usage limit is hit, wait for the reset (ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 14), then resume by hand with byte-equal inputs. It adds no rule of the plugin: it is script behavior of the design skill. The size is L; where the build does not fit release 0.80.0, the maintainer decides to move it to release 0.81."]
+refine = true
+
+[[entry]]
+id = 28
+type = "story"
+title = "Fix-cycle harness: go past a group stop to the re-plan and the next review, on the 0.80.0 settings"
+description = "The operator brief of the fix cycle ends the run at the first writer-group stop and at any new plan question, so the re-plan, step 9 and the first review after round 1 never run, and the harness is still set for 0.79.0. Set the harness for 0.80.0 at $0, so that the $4 smoke run of story 2.22 starts on it."
+verify = "Done when a dry run at $0 shows that the version checks of the harness name 0.80.0, that `prepare.sh` accepts the db-scheduler case with its compare-10 output present and its project release moved, that the brief goes on past a group stop and a new plan question to the re-plan, step 9 and the first review under a cost stop, that the author's storage-check answer stands in the brief of the run, and that `--add-dir` for a run folder outside the start folder stands in the skill run-eval."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-2 and T1-3"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-2 and T1-3; its sources: rep A1, rep B1, rep P1, rep A24, rep A51; ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 30; size M).", "Also in scope, from the same rows: the loop pin of the harness stays; the change that was made to `prepare-review.sh` outside the repository is brought back into the harness; the operator can read the persisted tool-result files.", "Story 2.18 (done) says 'no action, the run caught it' for items that only hold if the run reaches the re-plan and step 9; the run now reaches them, so those items are read again in the fix cycle of story 2.22 (audit correction C-3). The column-limit item of 2.18 went to story 2.15, which was set aside; it is held by backlog 131."]
+refine = true
+
+[[entry]]
 id = 22
 type = "story"
-title = "Run the full one-shot runs of the reference case"
-description = "The goal of the one-shot work is the fix cycle: the review finds issues on existing code, the design plans the fix of all of them, the writers apply it, and the next review keeps 0. Run it on 0.80.0 loaded from the epic branch, never published first. First the fix cycle of the db-scheduler case: a smoke run at $4, then the full run at $130 to $180 with stop at $420. Then the fix cycle of the jobrunr case: first run, setup at $0, then $200 to $365 with stop at $400. Each run needs the go of the person who pays. The 2 design-only reruns are dropped."
-verify = "Done when each fix cycle is graded item by item against the first-stage bar, each kept finding marked fixed, wrong, outside the change or attributed to a ticket, and the next review keeps 0 findings or every kept finding is attributed to a ticket."
-after = [9, 8, 24]
+title = "Run the fix cycle of the db-scheduler case on 0.80.0"
+description = "The goal of the one-shot work is the fix cycle: the review finds issues on existing code, the design plans the fix of all of them, the writers apply it, and the next review keeps 0. Run it on 0.80.0 loaded from the epic worktree, never published first, on the db-scheduler case: a smoke run at $4, then the full run at about $130 to $180, with the go given up to about $185 and a stop at $420. The jobrunr fix cycle moved to release 0.81, and the 2 design-only reruns are dropped. Release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 on 0.79.0 (22 open items, 4 escaped misses, 11 caught and left open), item by item; the staged bar of 2026-11-18 (0 to 10 method or variable findings after the first redesign, a second design round, then a stable 0) is the first stage of the end goal of 0 kept findings after 1 redesign."
+verify = "Done when the db-scheduler fix cycle is graded item by item against compare-10 on 0.79.0, each kept finding marked fixed, wrong, outside the change or attributed to a ticket, the cycle is clearly better than compare-10 item by item, and the maintainer has seen the result before the push."
+after = [9, 8, 24, 25, 26, 27, 28]
 hitl = false
-notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.", "2026-12-12: ruling: the goal is the fix cycle, the final code of a real case is the input and never an oracle, and a wrong finding or one outside the change in the first review never counts against the design; the release is proven before any push."]
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.", "2026-12-12: ruling: the goal is the fix cycle, the final code of a real case is the input and never an oracle, and a wrong finding or one outside the change in the first review never counts against the design; the release is proven before any push.", "2026-12-12: bar and go (ruling of the maintainer, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 27 and 34): release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 item by item; the staged bar of 2026-11-18 is the first stage of the end goal; the go covers up to about $185 with the $4 smoke run first and a stop at $420; the jobrunr fix cycle moved to release 0.81 (epic-release-0-81, story 2).", "2026-12-12: operator rules (audit of 2026-12-12, .workspace/reports/2026-12-12-audit-merged.md, items T1-2, T1-5, T1-6): the run goes on past a group stop and a new plan question to the re-plan, step 9 and the first review (story 2.28 sets the harness); where a usage limit is hit, wait for the reset and resume by hand with byte-equal inputs (story 2.27 builds the plugin resume); the end lines count `selfCheck.notRun` per group until story 2.26 lands.", "2026-12-12: audit item T2-3: the one-shot grade matches a finding by its key alone and charges by abstraction span (backlog 43 and 130), so this story grades item by item by hand.", "2026-12-12: audit correction C-1 and C-2: this story no longer waits on a push; the push and the pull request are story 2.29, which waits on 2.8, 2.22 and 2.24."]
 refine = true
 
 [[entry]]
@@ -273,4 +325,17 @@ verify = "Done when the verify-stage A/B passes its targets and keeps its must-n
 after = [1]
 hitl = false
 notes = ["Source: decisions record D452; a local trace of 2026-12-11 (story 2.1)."]
+refine = true
+
+[[entry]]
+id = 29
+type = "story"
+title = "Push the release branch and open the pull request of 0.80.0"
+description = "After the release suite (2.8), the audit (2.24) and the fix cycle (2.22) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone."
+verify = "Done when the change-log entry of the consumer contract, the history rows and the release note of 0.80.0 stand in the branch, the publish check is clean, the branch is pushed on the yes of the person who runs the session, the pull request is open, and, after its merge by the code owner, the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) is done and the project-local setting that turns off the installed laminar for the test is removed."
+after = [8, 22, 24]
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-7"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-7; its sources: rec B (story 2.9); size S).", "Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes)."]
 refine = true

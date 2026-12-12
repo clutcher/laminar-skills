@@ -23,4 +23,4 @@ Verify: Done when both sentences ship with their controls or are ruled out.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)

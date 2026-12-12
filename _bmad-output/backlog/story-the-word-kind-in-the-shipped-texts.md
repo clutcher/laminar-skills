@@ -19,4 +19,6 @@ Verify: Done when each use has the sense of the book or is replaced, with its vo
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because a rule and its form, not a cause of a kept finding.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because a rule and its form, not a cause of a kept finding)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-15: the word 'case' in the contract sense stands in 3 body lines and in `isACaseOfAChoice`; replace it here.
+- 2026-12-12: audit correction C-10 (same report) and the ruling of 2026-12-12 (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 29): the word kind leaves the shipped texts after the one-shot goal holds; this ticket runs after the one-shot work.

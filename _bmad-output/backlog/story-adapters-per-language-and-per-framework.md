@@ -19,4 +19,4 @@ Verify: Done when a design is ruled.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because architecture of the extract step with no measured one-shot cost.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because architecture of the extract step with no measured one-shot cost)

@@ -19,4 +19,4 @@ Verify: Done when the field gets its class and the forbidden line of `shared-ins
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because architecture of the extract step with no measured one-shot cost.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because architecture of the extract step with no measured one-shot cost)

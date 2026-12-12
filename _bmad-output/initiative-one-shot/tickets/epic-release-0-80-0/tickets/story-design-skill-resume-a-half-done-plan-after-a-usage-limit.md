@@ -1,0 +1,30 @@
+---
+id: 27
+type: story
+title: "Design skill: resume a half-done plan after a usage limit"
+parent: epic-release-0-80-0
+after: []
+refined: false
+hitl: false
+risk: low
+---
+
+# Design skill: resume a half-done plan after a usage limit
+
+## Description
+
+A usage limit stopped 3 compare runs in the middle of a plan, and a resume written by hand once changed the design inputs. The design skill gets a resume that continues a half-done plan from its stored files with byte-equal inputs and refuses a resume whose inputs differ.
+
+## Requirements
+
+Verify: Done when a test at $0 on a stored half-done plan resumes it to the same result as a run that was not interrupted, refuses a resume whose inputs differ by 1 byte, and the checklist is clean.
+
+## References
+
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- source — .workspace/reports/2026-12-12-audit-merged.md, item T1-5
+
+## Notes
+
+- 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-5; its sources: rep A6; size L).
+- Until it lands, story 2.22 holds an operator rule: where a usage limit is hit, wait for the reset (ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 14), then resume by hand with byte-equal inputs. It adds no rule of the plugin: it is script behavior of the design skill. The size is L; where the build does not fit release 0.80.0, the maintainer decides to move it to release 0.81.

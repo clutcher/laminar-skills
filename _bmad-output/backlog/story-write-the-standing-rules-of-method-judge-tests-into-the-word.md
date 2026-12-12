@@ -19,4 +19,4 @@ Verify: Done when both rules stand in the `test-agent-wording` skill, or are sho
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because maintainer process text; none blocks the cut-over or the release.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because maintainer process text; none blocks the cut-over or the release)

@@ -19,4 +19,5 @@ Verify: Done when the maintainer rules and the text follows.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because no ruling is in sight, and no compare run has shown it as a cause.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because no ruling is in sight, and no compare run has shown it as a cause)
+- 2026-12-12: audit correction C-20 (same report): the hint 'no ruling in sight' is void, because the author said "I think it is not allowed and must be fixed".

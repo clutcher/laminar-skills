@@ -19,4 +19,4 @@ Verify: Reopens on the first review of 100 or more files.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because cost, stored-run and report form; none changes what is kept after round 1.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because cost, stored-run and report form; none changes what is kept after round 1)

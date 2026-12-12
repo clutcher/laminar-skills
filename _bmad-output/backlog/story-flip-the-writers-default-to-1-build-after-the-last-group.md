@@ -23,4 +23,6 @@ Verify: Done when the flip lands with its tests.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it changes how the writers run or report, or what round 2 carries; the goal is round 1.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it changes how the writers run or report, or what round 2 carries; the goal is round 1)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'.
+- 2026-12-12: audit correction C-7 (same report): the drop hint is void, because D311 rules the default.

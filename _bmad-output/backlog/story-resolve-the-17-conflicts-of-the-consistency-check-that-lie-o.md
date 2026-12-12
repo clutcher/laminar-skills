@@ -27,3 +27,5 @@ Verify: Done when each of the 12 conflicts has its owner's answer or its fix thr
 ## Notes
 
 - 2026-12-11: filed from story 2.19; status draft. The conflicts of the book are notes for the book project, which the book's author decides.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-27: rule pairs block each other: the collection-map naming rule makes a compound noun that the S2 rule rejects, and the closed-set naming rule meets the collection-word rule.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-41: an Unnamed Part on a shared field-name prefix alone is a question for this ticket.

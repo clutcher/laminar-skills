@@ -27,3 +27,4 @@ Verify: Done when each of the 15 rows is fixed in its file by the ruling that de
 ## Notes
 
 - 2026-12-11: filed from story 2.19; status draft. Rows M7, M8, M101 and M103 stand on lines of the branch and are fixed there.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-42: the sentence 'a tracked file never identifies a project by description' stands nowhere; write it.

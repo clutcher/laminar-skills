@@ -26,3 +26,4 @@ Verify: Done when the line stands under `.claude/rules/conventions/` of the refe
 
 - Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.
 - Details in the private notes of the project folder.
+- 2026-12-12: audit correction C-19 (same report): cite the author's line that the answer of a cancel is a *Result, and the decider's line that sends the name to the conventions of the project.

@@ -19,4 +19,4 @@ Verify: Done when the line lands with its test.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because it changes how the writers run or report, or what round 2 carries; the goal is round 1.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because it changes how the writers run or report, or what round 2 carries; the goal is round 1)

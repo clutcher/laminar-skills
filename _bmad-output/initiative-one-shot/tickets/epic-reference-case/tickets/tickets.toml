@@ -77,3 +77,16 @@ description = "A designer run on the reference case left answers open, and an en
 verify = "Done when every open answer and the open item have a ruling."
 notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
 refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Triage the earlier rejections and feedback of the person into checks"
+description = "The rejections and the feedback that the person gave earlier are never triaged into checks: the inventory of about 340 items, the work transcripts and the comments of pull requests. The design then brings back ideas that were rejected. Triage them at $0 into tickets and eval candidates."
+verify = "Done when each item of the inventory, the work transcripts and the pull request comments has a ruling, and each kept item stands as a check, an eval-case candidate or a ticket in general words, with items that hold project data kept under the private notes folder and never named in a ticket."
+after = []
+hitl = true
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-14"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-14; its sources: rep A9, rec 4692, mw A5, mw A15; size L).", "The person reads the triage list before any ticket is filed from it."]
+refine = true

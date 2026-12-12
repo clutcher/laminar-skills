@@ -25,3 +25,4 @@ Verify: Done when the list was shown to the maintainer, each item on it is filed
 ## Notes
 
 - 2026-12-12: ruling: this audit runs after the release suite of story 2.8 and before the fix cycles of story 2.22; no ticket is filed before the maintainer has seen the list.
+- 2026-12-12: the list of this story is the merged audit (.workspace/reports/2026-12-12-audit-merged.md); it was filed on 2026-12-12 as stories 2.25 to 2.29, epic-release-0-81, new stories of epic-stable-eval-suite and epic-reference-case, new and updated tickets of the backlog, with the answers of the maintainer in .workspace/rulings-pending/2026-12-11-release-0-80-0.md. The merge of the pending rulings into the decisions record (rows P-1 to P-17 of the audit) is still open.

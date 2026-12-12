@@ -23,4 +23,5 @@ Verify: Reopens on a branch where the rename chain matters, or a second consumer
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because cost, stored-run and report form; none changes what is kept after round 1.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because cost, stored-run and report form; none changes what is kept after round 1)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-3: the one-shot grade matches a decided or sent finding by its key alone, has no 'tail' mark (R56) and charges by abstraction span, not by cause lines. Until this lands, story 2.22 grades item by item by hand.

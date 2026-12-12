@@ -19,4 +19,4 @@ Verify: Done when the maintainer rules the guard and a writer A/B passes.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because no ruling is in sight, and no compare run has shown it as a cause.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because no ruling is in sight, and no compare run has shown it as a cause)

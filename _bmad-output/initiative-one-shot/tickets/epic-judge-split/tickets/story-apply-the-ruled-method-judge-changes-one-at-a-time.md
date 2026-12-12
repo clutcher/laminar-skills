@@ -25,4 +25,6 @@ Verify: Done when each lands with its wording test or is ruled out.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because judge wording that waits on a ruling, with no one-shot fault behind it.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-5: the method-judge pieces K1, K1b, K10, K11 and N4 are not landed; they come back inside this story, one at a time.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'; this story carries a pointer to it.

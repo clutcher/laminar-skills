@@ -6,7 +6,7 @@ description = "A usage limit does not set the error of a workflow run. The suite
 verify = "Done when a stored run with a limit shows its bad runs."
 after = []
 hitl = false
-notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)"]
 refine = true
 
 [[entry]]
@@ -29,7 +29,7 @@ verify = "Done when the ruling is recorded and the grader follows it."
 after = []
 hitl = false
 references = ["source — docs/records/decisions.md, D350"]
-notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)"]
 refine = true
 
 [[entry]]
@@ -40,7 +40,7 @@ description = "The share of cache reads in the input of a run stays below the ba
 verify = "Done when the cause is found and a ruling is recorded: the bar changes, the measure changes, or the gate reads as a note only."
 after = []
 hitl = false
-notes = ["Triage hint (the Analyst's proposal, priority medium; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)"]
 refine = true
 
 [[entry]]
@@ -52,7 +52,7 @@ verify = "Done when a fresh 3-run suite shows no unstable case."
 after = [1, 2]
 hitl = false
 references = ["source — docs/records/decisions.md, D143"]
-notes = ["Triage hint (the Analyst's proposal, priority low; not a decision): drop, because it improves the review suite and its gates, which the one-shot measure does not read."]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because it improves the review suite and its gates, which the one-shot measure does not read)"]
 refine = true
 
 [[entry]]
@@ -62,4 +62,69 @@ title = "A script that reads the account usage for the clock check of the usage 
 description = "The clock check of the usage budget needs the measured usage of the account. A script in a maintainer skill reads it, so the check compares a measured number."
 verify = "Done when the script runs from its maintainer skill and the clock check reads its output."
 notes = ["Triage hint (not a decision): none; this ticket came after the keep-or-drop pass of the Analyst."]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Measure the run-to-run spread of the review on a real case"
+description = "No ticket measures how much the review varies from run to run on a real case, so 1 next review that keeps 0 can be luck. Run the review on 1 input several times and write down the spread of its kept findings."
+verify = "Done when the estimate was stated before the run, the review ran on the same input as many times as the staged bar needs (0 in 2 runs, or in 4 of 5), the spread of the kept findings per run is written down, and the measured cost is recorded."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-1"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-1; its sources: mr A1, mw A8; size M).", "The repeat count follows the staged bar of 2026-11-18 as the ruling of 2026-12-12 keeps it (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 27)."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Run the design suite and the check-conventions suite whole once"
+description = "The design suite and the check-conventions suite never ran whole; story 2.8 covers only the review suite. Run both whole once for a baseline."
+verify = "Done when the estimate was stated before the run, each suite ran whole, each failing line is attributed, and the baseline is stored beside the review suite baseline."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-4"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-4; its sources: rec 3712, rep P21; size M).", "A full suite needs the go of the person who pays, by the spending rules of this repository."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Read the code-style writer cases that fail the same way in every run against their cases"
+description = "3 code-style writer cases fail the same way in every run, the repair case forbids a finding that its own task asks for, and the lending smoke case never ran. Read each case against its writer run and rule a fault of the case or of the writer text."
+verify = "Done when each of the 3 cases has a ruling read from its stored runs at $0, the repair case no longer forbids the finding its task asks for, and the lending smoke case has run once with its estimate stated first."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-12"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-12; its sources: rec 3216, rec 3162, rep A7; size M).", "Backlog 15 holds the same family; this story reads the cases, and 15 holds the method-judge wording."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Review-suite lines that fail with no ticket: a data-named type and a test with an any-matcher"
+description = "A data-named type fails in all 3 review suites, and a test with an any-matcher fails with no ticket behind it. Rule each as a fault of the case or of the judge."
+verify = "Done when each failing line has a ruling and a ticket or a fix, read from the stored suite runs at $0."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-27"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-27; its sources: rep A38; size S)."]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "Read the 9 forbidden lines where the judge's own false finding reaches the report"
+description = "9 forbidden lines of the review suite fail because the false finding of the judge itself reaches the report. Read each and rule a fault of the judge wording, of the checking stage or of the case."
+verify = "Done when each of the 9 lines has a ruling read from the stored suite runs at $0 and each fault stands as a ticket in general words."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-28"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-28; its sources: rep A39; size M)."]
 refine = true

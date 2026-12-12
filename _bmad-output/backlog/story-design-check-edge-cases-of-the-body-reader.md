@@ -19,4 +19,4 @@ Verify: Reopens on a model where 1 of them hides a true defect.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because edge cases and keys drafted ahead of any run that needs them.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because edge cases and keys drafted ahead of any run that needs them)

@@ -1,0 +1,39 @@
+---
+id: 22
+type: story
+title: "Run the fix cycle of the db-scheduler case on 0.80.0"
+parent: epic-release-0-80-0
+after: [9, 8, 24, 25, 26, 27, 28]
+refined: false
+hitl: false
+---
+
+# Run the fix cycle of the db-scheduler case on 0.80.0
+
+## Description
+
+The goal of the one-shot work is the fix cycle: the review finds issues on existing code, the design plans the fix of all of them, the writers apply it, and the next review keeps 0. Run it on 0.80.0 loaded from the epic worktree, never published first, on the db-scheduler case: a smoke run at $4, then the full run at about $130 to $180, with the go given up to about $185 and a stop at $420. The jobrunr fix cycle moved to release 0.81, and the 2 design-only reruns are dropped. Release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 on 0.79.0 (22 open items, 4 escaped misses, 11 caught and left open), item by item; the staged bar of 2026-11-18 (0 to 10 method or variable findings after the first redesign, a second design round, then a stable 0) is the first stage of the end goal of 0 kept findings after 1 redesign.
+
+## Requirements
+
+Verify: Done when the db-scheduler fix cycle is graded item by item against compare-10 on 0.79.0, each kept finding marked fixed, wrong, outside the change or attributed to a ticket, the cycle is clearly better than compare-10 item by item, and the maintainer has seen the result before the push.
+
+## References
+
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- source — .workspace/reports/2026-12-12-audit-merged.md, items T1-1, T1-2, T1-5, T1-6 and the answers to Q-1 and Q-2
+- source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 25 to 27 and 34
+
+## Notes
+
+
+- Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.
+- 2026-12-12: this story also reads the tokens of the check after the ceiling in its full one-shot runs and sets them against the 3.7M subagent tokens of story 2.21, because the paired run of 2.21 reached no check after the ceiling in either arm.
+- 2026-12-12: ruling: the goal is the fix cycle, the final code of a real case is the input and never an oracle, and a wrong finding or one outside the change in the first review never counts against the design; the release is proven before any push.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-41: read the design of the first run that raises a performance finding.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-46: check in the smoke run that the path of the review worktree holds no plugin name, because the judges read paths.
+- 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-47: headless review sessions print their result and never exit; watch for it in the smoke run, and file a backlog story if it repeats.
+- 2026-12-12: bar and go (ruling of the maintainer, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 27 and 34): release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 item by item; the staged bar of 2026-11-18 is the first stage of the end goal; the go covers up to about $185 with the $4 smoke run first and a stop at $420; the jobrunr fix cycle moved to release 0.81 (epic-release-0-81, story 2).
+- 2026-12-12: operator rules (audit of 2026-12-12, .workspace/reports/2026-12-12-audit-merged.md, items T1-2, T1-5, T1-6): the run goes on past a group stop and a new plan question to the re-plan, step 9 and the first review (story 2.28 sets the harness); where a usage limit is hit, wait for the reset and resume by hand with byte-equal inputs (story 2.27 builds the plugin resume); the end lines count `selfCheck.notRun` per group until story 2.26 lands.
+- 2026-12-12: audit item T2-3: the one-shot grade matches a finding by its key alone and charges by abstraction span (backlog 43 and 130), so this story grades item by item by hand.
+- 2026-12-12: audit correction C-1 and C-2: this story no longer waits on a push; the push and the pull request are story 2.29, which waits on 2.8, 2.22 and 2.24.

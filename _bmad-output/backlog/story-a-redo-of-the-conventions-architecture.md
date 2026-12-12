@@ -23,5 +23,5 @@ Verify: Done when the go comes and the eval sets judge the rewrite.
 
 ## Notes
 
-- Triage hint (the Analyst's proposal, priority low; not a decision): drop, because a rule and its form, not a cause of a kept finding.
+- Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because a rule and its form, not a cause of a kept finding)
 - 2026-12-10: split by the triage of the initiative review any abstraction: the rules-as-data part with ids and tiers is folded into the story The rules of form, the check record and the Prediction Failure judge (epic thin-slice, story 7.5); this ticket keeps the conventions hook, the validation command, rules split to their natural size, limits on the loaded set and the code-style side.
