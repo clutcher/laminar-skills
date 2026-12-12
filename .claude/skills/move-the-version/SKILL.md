@@ -5,7 +5,7 @@ description: Moves the version of the plugin laminar and deploys it, by the vers
 
 # The release of the plugin
 
-Contents: 1. The version rule · 2. The consumer contract · 3. The deploy · 4. The script
+Contents: 1. The version rule · 2. The consumer contract · 3. The deploy · 4. The proof before the push · 5. The script
 
 A version names something that was deployed and tested, so the version moves with the deploy and never with an edit. The version is named only by the 3 manifests, and the git log of the manifests shows each move of it, so no git tag is ever created. The version names the plugin as installed, so it moves for a change to the skill set and not for a change to the eval suite alone.
 
@@ -39,7 +39,22 @@ The installed plugin is the marketplace copy of the pushed `main`, so a release 
 
 The fake runtime and the rules check `manifest-versions` report 2 of the 3 manifests with different versions. Nothing mechanical sees a version that was not moved at all, so this rule is the only guard for that case.
 
-## 4. The script
+## 4. The proof before the push
+
+Prove a release from a local install before the branch is pushed and before its pull request opens, because the repository is public and a push cannot be taken back. The deploy of section 3 installs the marketplace copy of `main`, so it can only test a release that already landed, and a release is never published to `main` to test it.
+
+Install the branch for this project only:
+
+1. Copy the plugin of the worktree into a folder and make that folder a directory marketplace with its own name, such as `laminar-local`. Never add a directory marketplace that is named like the published marketplace, because that re-points the user-level registry for every project. A symlink in place of the copy is refused by the installer.
+2. Install `laminar@laminar-local` with scope `local`, and set `laminar@<published marketplace>` to false in the `.claude/settings.local.json` of this project, so only 1 copy of the plugin loads. Keep a backup of that file before the change.
+3. A headless launch that runs from another folder adds `--plugin-dir <worktree>/plugins/laminar`.
+4. After a change of the plugin, copy it again into the marketplace folder and restart Claude Code, because a session reads the plugin once at its start.
+5. Run the release suite and the one-shot runs on that install, and push only after they pass.
+6. After the release lands, undo it: uninstall `laminar@laminar-local` with scope `local`, remove the directory marketplace, and set the published plugin back to true.
+
+The change of the local settings needs the yes of the person who runs the session, by `.claude/rules/decider.md`, section 3.
+
+## 5. The script
 
 `scripts/release.mjs` reads git and never writes to it: it never commits, never tags and never pushes. Run it from the repository root.
 
