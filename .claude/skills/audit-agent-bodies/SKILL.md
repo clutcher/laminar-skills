@@ -31,6 +31,8 @@ The audits are:
 
 Beside them, check the rules of judgment in `.claude/rules/agent-bodies.md`, `prose.md` and `authority.md` against the bodies, at least these: every limit stands inside the rules entry it limits; every condition that decides whether a finding exists stands in the rules section; a rules entry names its check where the check is not plain; a body uses a defined word only in its sense; no word is tied to 1 language or framework where a neutral word exists; no client word and no project named in any form; nothing goes against a sentence of the book; every sentence has 1 reading.
 
+Read the check messages of the design and review scripts against the same rules of `authority.md`, because a message states a rule to the user as a body does. These are the defect texts of the design checks under `plugins/laminar/skills/design/scripts/check/`, such as `StoredNames.mjs`, the check words and texts under `plugins/laminar/skills/review/scripts/checks/`, such as `CheckWords.mjs`, and every other finding text that a script of the review writes. A message that states a rule the book does not state, or that tells the user what a convention of the project decides, is a defect of the audit, by `authority.md`, sections 7 and 13.
+
 Audit each record of the folders of the skill `test-agent-wording`, `.claude/skills/test-agent-wording/records/` and the older local `.workspace/wording-tests/`, for its quality too: its arms ran the harness of the skill `test-agent-wording`, its controls are every expected and forbidden line of the judge type, and its reading follows from its counts. The commit gate checks only that the record exists and that its hashes match.
 
 ## 3. The baseline
