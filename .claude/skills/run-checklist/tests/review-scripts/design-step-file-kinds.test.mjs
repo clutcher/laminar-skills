@@ -143,6 +143,24 @@ test("should report nothing when a changed signature reaches a production file t
   assert.deepEqual(defects, []);
 });
 
+const BAKERY_DOCUMENT_FILES = ["AGENTS.md", "docs/manual.adoc", "docs/plans/oven-booking.md"];
+
+test("should report nothing when a changed signature is named only in documents the model does not list", () => {
+  // given
+  const documentTexts = Object.fromEntries(BAKERY_DOCUMENT_FILES.map(file => [file, "The bakery desk opens the day with OvenSchedule.bookOven(trayId).\n"]));
+  const currentTree = readCurrentTree(createRepository({ [OVEN_SCHEDULE_FILE]: OVEN_SCHEDULE_TEXT, [BAKERY_DESK_FILE]: BAKERY_DESK_TEXT, ...documentTexts }));
+  const model = createDesignModel(createModelWithTheBakeryDeskAs("modified"));
+
+  // when
+  const steps = listMigrationSteps(model, currentTree);
+  const defects = findStepFileKindDefects(model, steps);
+
+  // then
+  assert.ok(steps.some(step => step.files.includes(BAKERY_DESK_FILE)));
+  assert.deepEqual(steps.flatMap(step => step.files).filter(file => BAKERY_DOCUMENT_FILES.includes(file)), []);
+  assert.deepEqual(defects, []);
+});
+
 const BAKERY_MODEL = `${BAKERY}/model`;
 
 const OVEN_SCHEDULE_MOVED_FILE = `${BAKERY_MODEL}/OvenSchedule.java`;
