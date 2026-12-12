@@ -1,0 +1,224 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop catalog
++
++Java 21. The catalog module lives under `com.example.shop.catalog`, in the folders `app`, `in` and `out`. Storage is a database whose product table stores the code in a column of 32 characters and the name in a column of 120 characters; this repository slice holds an in-memory store in its place.
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/InvalidProductException.java b/src/main/java/com/example/shop/catalog/app/domain/model/InvalidProductException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/InvalidProductException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.catalog.app.domain.model;
++
++public class InvalidProductException extends RuntimeException {
++
++    public InvalidProductException(String message) {
++        super(message);
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/Product.java b/src/main/java/com/example/shop/catalog/app/domain/model/Product.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/Product.java
+@@ -0,0 +1,30 @@
++package com.example.shop.catalog.app.domain.model;
++
++public class Product {
++
++    public static final int NAME_COLUMN_LENGTH = 120;
++
++    private final ProductCode code;
++
++    private final String name;
++
++    public Product(ProductCode code, String name) {
++        if (name == null || name.isBlank()) {
++            throw new InvalidProductException("A product needs a name");
++        }
++        if (name.codePointCount(0, name.length()) > NAME_COLUMN_LENGTH) {
++            throw new InvalidProductException("A product name is longer than " + NAME_COLUMN_LENGTH + " characters");
++        }
++
++        this.code = code;
++        this.name = name;
++    }
++
++    public ProductCode getCode() {
++        return code;
++    }
++
++    public String getName() {
++        return name;
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java b/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java
+@@ -0,0 +1,15 @@
++package com.example.shop.catalog.app.domain.model;
++
++public record ProductCode(String value) {
++
++    public static final int COLUMN_LENGTH = 32;
++
++    public ProductCode {
++        if (value == null || value.isBlank()) {
++            throw new InvalidProductException("A product needs a code");
++        }
++        if (value.length() > COLUMN_LENGTH) {
++            throw new InvalidProductException("A product code is longer than " + COLUMN_LENGTH + " characters");
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/model/ProductNotFoundException.java b/src/main/java/com/example/shop/catalog/app/domain/model/ProductNotFoundException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/model/ProductNotFoundException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.catalog.app.domain.model;
++
++public class ProductNotFoundException extends RuntimeException {
++
++    public ProductNotFoundException(ProductCode code) {
++        super("No product has the code " + code.value());
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java b/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java
+@@ -0,0 +1,23 @@
++package com.example.shop.catalog.app.domain.services;
++
++import com.example.shop.catalog.app.domain.model.Product;
++import com.example.shop.catalog.app.domain.model.ProductCode;
++import com.example.shop.catalog.app.domain.model.ProductNotFoundException;
++import com.example.shop.catalog.app.spi.ProductRepository;
++
++public class ProductCatalogService {
++
++    private final ProductRepository productRepository;
++
++    public ProductCatalogService(ProductRepository productRepository) {
++        this.productRepository = productRepository;
++    }
++
++    public Product addProduct(ProductCode code, String name) {
++        return productRepository.save(new Product(code, name));
++    }
++
++    public Product getProduct(ProductCode code) {
++        return productRepository.findProduct(code).orElseThrow(() -> new ProductNotFoundException(code));
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/app/spi/ProductRepository.java b/src/main/java/com/example/shop/catalog/app/spi/ProductRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/app/spi/ProductRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.catalog.app.spi;
++
++import com.example.shop.catalog.app.domain.model.Product;
++import com.example.shop.catalog.app.domain.model.ProductCode;
++import java.util.Optional;
++
++public interface ProductRepository {
++
++    Optional<Product> findProduct(ProductCode code);
++
++    Product save(Product product);
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/web/NewProductBody.java b/src/main/java/com/example/shop/catalog/in/web/NewProductBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/in/web/NewProductBody.java
+@@ -0,0 +1,4 @@
++package com.example.shop.catalog.in.web;
++
++public record NewProductBody(String code, String name) {
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/web/ProductBody.java b/src/main/java/com/example/shop/catalog/in/web/ProductBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/in/web/ProductBody.java
+@@ -0,0 +1,10 @@
++package com.example.shop.catalog.in.web;
++
++import com.example.shop.catalog.app.domain.model.Product;
++
++public record ProductBody(String code, String name) {
++
++    public static ProductBody createFrom(Product product) {
++        return new ProductBody(product.getCode().value(), product.getName());
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java b/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/in/web/ProductRestController.java
+@@ -0,0 +1,32 @@
++package com.example.shop.catalog.in.web;
++
++import com.example.shop.catalog.app.domain.model.ProductCode;
++import com.example.shop.catalog.app.domain.services.ProductCatalogService;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.ResponseStatus;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class ProductRestController {
++
++    private final ProductCatalogService productCatalogService;
++
++    public ProductRestController(ProductCatalogService productCatalogService) {
++        this.productCatalogService = productCatalogService;
++    }
++
++    @PostMapping("/products")
++    @ResponseStatus(HttpStatus.CREATED)
++    public ProductBody addProduct(@RequestBody NewProductBody body) {
++        return ProductBody.createFrom(productCatalogService.addProduct(new ProductCode(body.code()), body.name()));
++    }
++
++    @GetMapping("/products/{code}")
++    public ProductBody getProduct(@PathVariable String code) {
++        return ProductBody.createFrom(productCatalogService.getProduct(new ProductCode(code)));
++    }
++}
+diff --git a/src/main/java/com/example/shop/catalog/out/memory/ProductRepositoryInMemory.java b/src/main/java/com/example/shop/catalog/out/memory/ProductRepositoryInMemory.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/catalog/out/memory/ProductRepositoryInMemory.java
+@@ -0,0 +1,24 @@
++package com.example.shop.catalog.out.memory;
++
++import com.example.shop.catalog.app.domain.model.Product;
++import com.example.shop.catalog.app.domain.model.ProductCode;
++import com.example.shop.catalog.app.spi.ProductRepository;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.Optional;
++
++public class ProductRepositoryInMemory implements ProductRepository {
++
++    private final Map<ProductCode, Product> productsByCodeMap = new HashMap<>();
++
++    @Override
++    public Optional<Product> findProduct(ProductCode code) {
++        return Optional.ofNullable(productsByCodeMap.get(code));
++    }
++
++    @Override
++    public Product save(Product product) {
++        productsByCodeMap.put(product.getCode(), product);
++        return product;
++    }
++}

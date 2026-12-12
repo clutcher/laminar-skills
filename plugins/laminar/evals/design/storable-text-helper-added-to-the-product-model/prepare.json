@@ -1,0 +1,918 @@
+{
+ "mode": "PATCH",
+ "target": "/tmp/laminar-review/storable-text-fixture",
+ "filter": {
+  "judges": [
+   "judge-simplicity-module",
+   "judge-simplicity-class"
+  ],
+  "paths": [],
+  "scales": []
+ },
+ "counts": {
+  "codeUnderReview": 12,
+  "checks": 24,
+  "byTrack": {
+   "SIMPLICITY": 12,
+   "DESIGN": 0,
+   "PREVENTION": 0,
+   "TEST_METHOD": 0,
+   "TEST_PLAN": 0,
+   "PERFORMANCE": 0,
+   "DECISION": 0,
+   "COMMENT": 0,
+   "IO_PATHS": 0,
+   "ENTRY_BOUNDARY": 0,
+   "BOUNDARY": 0
+  },
+  "byJudgeType": {
+   "judge-simplicity-module": 4,
+   "judge-simplicity-class": 8
+  },
+  "screenBatches": 0,
+  "endCalls": 0,
+  "ioRuleScreenCalls": 0,
+  "ioEndMethods": 0,
+  "waves": 1
+ },
+ "notAnswered": [],
+ "codeUnderReview": [
+  {
+   "id": "U1",
+   "abstractionId": "A1",
+   "displayName": "src/main/java/com/example/shop/catalog/app/domain/model",
+   "name": "src/main/java/com/example/shop/catalog/app/domain/model",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/model",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · mode: patch"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 3 · files: 3 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/app/domain/model/Product.java",
+       "src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java",
+       "src/main/java/com/example/shop/catalog/app/domain/model/StorableTextUtils.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/app/domain/services/"
+      ]
+     }
+    ],
+    "bytes": 402,
+    "sourceRoot": "src/main/java"
+   }
+  },
+  {
+   "id": "U2",
+   "abstractionId": "A5",
+   "displayName": "Product",
+   "name": "Product",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/model/Product.java",
+   "lines": {
+    "from": 1,
+    "to": 32
+   },
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "12:         requireStorableName(name);",
+       "24: ",
+       "25:     public Product rename(String newName) {",
+       "26:         return new Product(code, newName);",
+       "27:     }",
+       "28: ",
+       "29:     private static void requireStorableName(String name) {",
+       "30:         StorableTextUtils.requireStorableText(\"A product name\", name, NAME_COLUMN_LENGTH);",
+       "31:     }"
+      ]
+     }
+    ],
+    "bytes": 321
+   }
+  },
+  {
+   "id": "U3",
+   "abstractionId": "A9",
+   "displayName": "ProductCode",
+   "name": "ProductCode",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/model/ProductCode.java",
+   "lines": {
+    "from": 1,
+    "to": 10
+   },
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "8:         StorableTextUtils.requireStorableText(\"A product code\", value, COLUMN_LENGTH);"
+      ]
+     }
+    ],
+    "bytes": 89
+   }
+  },
+  {
+   "id": "U4",
+   "abstractionId": "A10",
+   "displayName": "StorableTextUtils",
+   "name": "StorableTextUtils",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/model/StorableTextUtils.java",
+   "lines": {
+    "from": 3,
+    "to": 21
+   },
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "3: public final class StorableTextUtils {",
+       "4: ",
+       "5:     private static final char NUL = '\\u0000';",
+       "6: ",
+       "7:     private StorableTextUtils() {",
+       "8:     }",
+       "9: ",
+       "10:     public static void requireStorableText(String subject, String text, int columnLength) {",
+       "11:         if (text == null || text.isBlank()) {",
+       "12:             throw new InvalidProductException(subject + \" is missing\");",
+       "13:         }",
+       "14:         if (text.indexOf(NUL) >= 0) {",
+       "15:             throw new InvalidProductException(subject + \" holds a NUL character, which the column cannot store\");",
+       "16:         }",
+       "17:         if (text.codePointCount(0, text.length()) > columnLength) {",
+       "18:             throw new InvalidProductException(subject + \" is longer than \" + columnLength + \" characters\");",
+       "19:         }",
+       "20:     }",
+       "21: }"
+      ]
+     }
+    ],
+    "bytes": 772
+   }
+  },
+  {
+   "id": "U5",
+   "abstractionId": "A2",
+   "displayName": "src/main/java/com/example/shop/catalog/app/domain/services",
+   "name": "src/main/java/com/example/shop/catalog/app/domain/services",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/services",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · mode: patch"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 2 · files: 2 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java",
+       "src/main/java/com/example/shop/catalog/app/domain/services/ProductImportService.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/app/domain/model/"
+      ]
+     }
+    ],
+    "bytes": 349,
+    "sourceRoot": "src/main/java"
+   }
+  },
+  {
+   "id": "U6",
+   "abstractionId": "A14",
+   "displayName": "ProductCatalogService",
+   "name": "ProductCatalogService",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/services/ProductCatalogService.java",
+   "lines": {
+    "from": 1,
+    "to": 28
+   },
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "23: ",
+       "24:     public Product renameProduct(ProductCode code, String newName) {",
+       "25:         Product renamedProduct = getProduct(code).rename(newName);",
+       "26:         return productRepository.save(renamedProduct);",
+       "27:     }"
+      ]
+     }
+    ],
+    "bytes": 217
+   }
+  },
+  {
+   "id": "U7",
+   "abstractionId": "A17",
+   "displayName": "ProductImportService",
+   "name": "ProductImportService",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/shop/catalog/app/domain/services/ProductImportService.java",
+   "lines": {
+    "from": 7,
+    "to": 18
+   },
+   "isTest": false,
+   "boundaryRank": "DOMAIN_MODEL",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "7: public class ProductImportService {",
+       "8: ",
+       "9:     private final ProductRepository productRepository;",
+       "10: ",
+       "11:     public ProductImportService(ProductRepository productRepository) {",
+       "12:         this.productRepository = productRepository;",
+       "13:     }",
+       "14: ",
+       "15:     public void importProduct(String code, String name) {",
+       "16:         productRepository.save(new Product(new ProductCode(code), name));",
+       "17:     }",
+       "18: }"
+      ]
+     }
+    ],
+    "bytes": 407
+   }
+  },
+  {
+   "id": "U8",
+   "abstractionId": "A3",
+   "displayName": "src/main/java/com/example/shop/catalog/in/fileimport",
+   "name": "src/main/java/com/example/shop/catalog/in/fileimport",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/in/fileimport",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "IN_CODE",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · mode: patch"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 1 · files: 1 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/in/fileimport/ProductFileImporter.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/in/web/"
+      ]
+     }
+    ],
+    "bytes": 246,
+    "sourceRoot": "src/main/java"
+   }
+  },
+  {
+   "id": "U9",
+   "abstractionId": "A20",
+   "displayName": "ProductFileImporter",
+   "name": "ProductFileImporter",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/shop/catalog/in/fileimport/ProductFileImporter.java",
+   "lines": {
+    "from": 9,
+    "to": 26
+   },
+   "isTest": false,
+   "boundaryRank": "IN_CODE",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "9: public class ProductFileImporter {",
+       "10: ",
+       "11:     private static final String FIELD_SEPARATOR = \";\";",
+       "12: ",
+       "13:     private final ProductImportService productImportService;",
+       "14: ",
+       "15:     public ProductFileImporter(ProductImportService productImportService) {",
+       "16:         this.productImportService = productImportService;",
+       "17:     }",
+       "18: ",
+       "19:     public void importProductFile(Path productFile) throws IOException {",
+       "20:         List<String> lines = Files.readAllLines(productFile);",
+       "21:         for (String line : lines) {",
+       "22:             String[] fields = line.split(FIELD_SEPARATOR, 2);",
+       "23:             productImportService.importProduct(fields[0], fields[1]);",
+       "24:         }",
+       "25:     }",
+       "26: }"
+      ]
+     }
+    ],
+    "bytes": 686
+   }
+  },
+  {
+   "id": "U10",
+   "abstractionId": "A4",
+   "displayName": "src/main/java/com/example/shop/catalog/in/web",
+   "name": "src/main/java/com/example/shop/catalog/in/web",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "MODULE",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/in/web",
+   "lines": null,
+   "isTest": false,
+   "boundaryRank": "IN_CODE",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-module",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {},
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_LISTS",
+    "sections": [
+     {
+      "section": "moduleRoot",
+      "lines": [
+       "root: none · mode: patch"
+      ]
+     },
+     {
+      "section": "childCount",
+      "lines": [
+       "children: 2 · files: 2 · folders: 0"
+      ]
+     },
+     {
+      "section": "fileList",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/in/web/ProductNameBody.java",
+       "src/main/java/com/example/shop/catalog/in/web/ProductRestController.java"
+      ]
+     },
+     {
+      "section": "siblings",
+      "lines": [
+       "file list: from the change only",
+       "src/main/java/com/example/shop/catalog/in/fileimport/"
+      ]
+     }
+    ],
+    "bytes": 315,
+    "sourceRoot": "src/main/java"
+   }
+  },
+  {
+   "id": "U11",
+   "abstractionId": "A26",
+   "displayName": "ProductNameBody",
+   "name": "ProductNameBody",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "CREATED",
+   "path": "src/main/java/com/example/shop/catalog/in/web/ProductNameBody.java",
+   "lines": {
+    "from": 3,
+    "to": 4
+   },
+   "isTest": false,
+   "boundaryRank": "IN_CODE",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_FILE_WHOLE",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "3: public record ProductNameBody(String name) {",
+       "4: }"
+      ]
+     }
+    ],
+    "bytes": 52
+   }
+  },
+  {
+   "id": "U12",
+   "abstractionId": "A28",
+   "displayName": "ProductRestController",
+   "name": "ProductRestController",
+   "enclosing": "",
+   "usedIn": "",
+   "scale": "CLASS",
+   "changeKind": "BOUNDARY_CHANGED",
+   "path": "src/main/java/com/example/shop/catalog/in/web/ProductRestController.java",
+   "lines": {
+    "from": 1,
+    "to": 38
+   },
+   "isTest": false,
+   "boundaryRank": "IN_CODE",
+   "track": "SIMPLICITY",
+   "judgeType": "judge-simplicity-class",
+   "checks": [
+    {
+     "id": "S2",
+     "name": "Prediction Failure",
+     "fields": []
+    },
+    {
+     "id": "S5",
+     "name": "Unnamed Part Failure",
+     "fields": []
+    }
+   ],
+   "comments": [],
+   "openConstructs": null,
+   "facts": {
+    "hiddenDependency": false,
+    "interactionAssertion": false
+   },
+   "testFriction": [],
+   "namedDeclarations": null,
+   "outsideDeclaration": null,
+   "sameDecisionAt": [],
+   "homeModule": null,
+   "searchScope": null,
+   "slice": {
+    "need": "THE_MEMBER_AND_ITS_TYPE_HEADS",
+    "sections": [
+     {
+      "section": "ownLines",
+      "lines": [
+       "9: import org.springframework.web.bind.annotation.PutMapping;",
+       "33: ",
+       "34:     @PutMapping(\"/products/{code}/name\")",
+       "35:     public ProductBody renameProduct(@PathVariable String code, @RequestBody ProductNameBody body) {",
+       "36:         return ProductBody.createFrom(productCatalogService.renameProduct(new ProductCode(code), body.name()));",
+       "37:     }"
+      ]
+     }
+    ],
+    "bytes": 342
+   }
+  }
+ ],
+ "screenBatches": [],
+ "gate": {
+  "D3": [
+   "namesMechanism"
+  ],
+  "CP1": [
+   "encodesCaseAsPrimitiveOrFallback"
+  ],
+  "CP3": [
+   "changesStateBeyondTheCall"
+  ],
+  "CP4": [
+   "signalsFailureAsValueOrError"
+  ],
+  "CP7": [
+   "recoversFromFailureInPlace"
+  ],
+  "P2": [
+   "repeatsWork",
+   "callsOutsideProcess"
+  ],
+  "P3": [
+   "callsOutsideProcess"
+  ],
+  "P4": [
+   "createsReusableResource"
+  ]
+ },
+ "checkNames": {
+  "S1": "Incomplete Mental Model",
+  "S2": "Prediction Failure",
+  "S4": "Compression Failure",
+  "S5": "Unnamed Part Failure",
+  "S6": "Open Construct Overload",
+  "D1": "Over-Extraction",
+  "D2": "Scoped Parameters",
+  "D3": "Leaked Details",
+  "D4": "Missing Boundary",
+  "D5": "Type per Variant",
+  "CP1": "Exclude Illegal States",
+  "CP3": "Protect the State",
+  "CP4": "Remove Edge Cases",
+  "CP5": "Remove Hidden Dependencies",
+  "CP6": "Validate at the Boundary",
+  "CP7": "Fail Fast",
+  "CD2": "Test Behavior",
+  "CD4": "Integration Test Needed",
+  "CD5": "Unit Test Needed",
+  "CD6": "Unit Test to Remove",
+  "CD7": "Partial Path Test",
+  "P1": "Looped I/O",
+  "P2": "Repeated Retrieval",
+  "P3": "Excess Retrieval",
+  "P4": "Resource Recreation"
+ },
+ "ioRuleScreenCall": null,
+ "ioCachedRules": null,
+ "ioGroups": [],
+ "ioPaths": [],
+ "ioRuleKey": "",
+ "ioEnds": [],
+ "entryBoundaries": {
+  "boundaries": 0,
+  "applications": 0,
+  "judged": 0,
+  "noCaller": 0,
+  "notJudged": 0
+ },
+ "boundaryPaths": {
+  "paths": 1,
+  "inner": 1,
+  "entry": 0,
+  "judged": 0,
+  "notJudged": 1
+ },
+ "waves": [
+  {
+   "number": 1,
+   "agentCalls": 12,
+   "screenBatches": [],
+   "ioRules": false,
+   "codeUnderReview": [
+    [
+     1,
+     12
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,173 @@
+diff --git a/.claude/rules/conventions/modules.md b/.claude/rules/conventions/modules.md
+new file mode 100644
+--- /dev/null
++++ b/.claude/rules/conventions/modules.md
+@@ -0,0 +1,26 @@
++---
++paths:
++  - "src/main/java/**/*.java"
++---
++# Modules
++
++Contents: 1. The zones of a module · 2. 1 adapter per folder of out
++
++## 1. The zones of a module
++
++Each module holds `app`, `in` and `out`, and a class calls only along these relations:
++
++```zones
++in calls api
++domain implements api
++domain calls spi
++out implements spi
++api calls domain
++spi calls domain
++out calls domain
++out calls in of another module
++```
++
++## 2. 1 adapter per folder of out
++
++Each folder under `out/` is 1 adapter of 1 outside system, such as `out/jdbc/` for the tables of the shop and `out/scheduler/` for the table of the scheduler library. A class of 1 adapter never imports a class of another adapter, because each adapter is replaced alone when its outside system changes.
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop nightly jobs
++
++Java 21 with Spring JDBC. The module of the nightly jobs of the shop lives under `com.example.shop.jobs`, in the folders `app` and `out`. A scheduler library queues each run of a job as a row of its table `scheduled_tasks`, whose column `task_name` holds the name of the job and whose column `picked` is false while the run waits. The shop keeps the result of each finished run in its own table `job_results`.
+diff --git a/src/main/java/com/example/shop/jobs/app/domain/model/JobResult.java b/src/main/java/com/example/shop/jobs/app/domain/model/JobResult.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/app/domain/model/JobResult.java
+@@ -0,0 +1,6 @@
++package com.example.shop.jobs.app.domain.model;
++
++import java.time.Instant;
++
++public record JobResult(long id, String jobName, Instant finishedAt, String outcome) {
++}
+diff --git a/src/main/java/com/example/shop/jobs/app/domain/services/JobQueueService.java b/src/main/java/com/example/shop/jobs/app/domain/services/JobQueueService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/app/domain/services/JobQueueService.java
+@@ -0,0 +1,16 @@
++package com.example.shop.jobs.app.domain.services;
++
++import com.example.shop.jobs.app.spi.QueuedJobRepository;
++
++public class JobQueueService {
++
++    private final QueuedJobRepository queuedJobRepository;
++
++    public JobQueueService(QueuedJobRepository queuedJobRepository) {
++        this.queuedJobRepository = queuedJobRepository;
++    }
++
++    public boolean isQueued(String jobName) {
++        return queuedJobRepository.countQueuedRuns(jobName) > 0;
++    }
++}
+diff --git a/src/main/java/com/example/shop/jobs/app/domain/services/JobResultCleanupService.java b/src/main/java/com/example/shop/jobs/app/domain/services/JobResultCleanupService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/app/domain/services/JobResultCleanupService.java
+@@ -0,0 +1,20 @@
++package com.example.shop.jobs.app.domain.services;
++
++import com.example.shop.jobs.app.spi.JobResultRepository;
++import java.time.Duration;
++import java.time.Instant;
++
++public class JobResultCleanupService {
++
++    private static final Duration RESULT_RETENTION = Duration.ofDays(30);
++
++    private final JobResultRepository jobResultRepository;
++
++    public JobResultCleanupService(JobResultRepository jobResultRepository) {
++        this.jobResultRepository = jobResultRepository;
++    }
++
++    public int deleteExpiredResults(Instant now) {
++        return jobResultRepository.deleteResultsFinishedBefore(now.minus(RESULT_RETENTION));
++    }
++}
+diff --git a/src/main/java/com/example/shop/jobs/app/spi/JobResultRepository.java b/src/main/java/com/example/shop/jobs/app/spi/JobResultRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/app/spi/JobResultRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.jobs.app.spi;
++
++import java.time.Instant;
++
++public interface JobResultRepository {
++
++    int deleteResultsFinishedBefore(Instant cutoff);
++}
+diff --git a/src/main/java/com/example/shop/jobs/app/spi/QueuedJobRepository.java b/src/main/java/com/example/shop/jobs/app/spi/QueuedJobRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/app/spi/QueuedJobRepository.java
+@@ -0,0 +1,6 @@
++package com.example.shop.jobs.app.spi;
++
++public interface QueuedJobRepository {
++
++    int countQueuedRuns(String jobName);
++}
+diff --git a/src/main/java/com/example/shop/jobs/out/jdbc/JobResultRepositoryUsingJdbc.java b/src/main/java/com/example/shop/jobs/out/jdbc/JobResultRepositoryUsingJdbc.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/out/jdbc/JobResultRepositoryUsingJdbc.java
+@@ -0,0 +1,22 @@
++package com.example.shop.jobs.out.jdbc;
++
++import com.example.shop.jobs.app.spi.JobResultRepository;
++import java.sql.Timestamp;
++import java.time.Instant;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class JobResultRepositoryUsingJdbc implements JobResultRepository {
++
++    private static final String DELETE_RESULTS_FINISHED_BEFORE_SQL = "DELETE FROM job_results WHERE finished_at < ?";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public JobResultRepositoryUsingJdbc(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public int deleteResultsFinishedBefore(Instant cutoff) {
++        return jdbcTemplate.update(DELETE_RESULTS_FINISHED_BEFORE_SQL, Timestamp.from(cutoff));
++    }
++}
+diff --git a/src/main/java/com/example/shop/jobs/out/scheduler/QueuedJobRepositoryUsingScheduler.java b/src/main/java/com/example/shop/jobs/out/scheduler/QueuedJobRepositoryUsingScheduler.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/jobs/out/scheduler/QueuedJobRepositoryUsingScheduler.java
+@@ -0,0 +1,21 @@
++package com.example.shop.jobs.out.scheduler;
++
++import com.example.shop.jobs.app.spi.QueuedJobRepository;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class QueuedJobRepositoryUsingScheduler implements QueuedJobRepository {
++
++    private static final String COUNT_QUEUED_RUNS_SQL = "SELECT COUNT(*) FROM scheduled_tasks WHERE task_name = ? AND picked = FALSE";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public QueuedJobRepositoryUsingScheduler(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public int countQueuedRuns(String jobName) {
++        Integer queuedRunCount = jdbcTemplate.queryForObject(COUNT_QUEUED_RUNS_SQL, Integer.class, jobName);
++        return queuedRunCount == null ? 0 : queuedRunCount;
++    }
++}
