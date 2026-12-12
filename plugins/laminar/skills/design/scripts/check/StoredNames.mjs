@@ -51,10 +51,10 @@ const describeTheKeyFormFiles = (keyForms, keyFormFiles) => `which stands as a k
 
 const describeTheField = (model, theClass, field, quotingFiles, keyForms, keyFormFiles) => {
   const places = [quotingFiles.length ? describeTheQuotingFiles(theClass, quotingFiles) : null, keyFormFiles.length ? describeTheKeyFormFiles(keyForms, keyFormFiles) : null].filter(Boolean);
-  return `${model.getClassDisplayName(theClass)}.${field.name} renames ${field.oldName}, ${places.join(", and ")}, so it may be a stored or wire name; keep the stored name by a mapping of the field to ${field.oldName}, or decide a data migration in the model`;
+  return `${model.getClassDisplayName(theClass)}.${field.name} renames ${field.oldName}, ${places.join(", and ")}, so ${field.oldName} is a stored name, and the rename changes what data already stored or sent under ${field.oldName} reads; follow the project's conventions on renames of stored names`;
 };
 
-// A field or record component that the change renames, in a production class, whose old name stands quoted in a test file or a resource file of the current tree that also names its class, or, for a name of 2 or more words, stands in a key form in a test file, a resource file or a document: a stored name, such as a key of JSON or of a configuration, a column, an environment variable or a field of a message. A recheck case, because only the designer knows whether the name is stored.
+// A field or record component that the change renames, in a production class, whose old name stands quoted in a test file or a resource file of the current tree that also names its class, or, for a name of 2 or more words, stands in a key form in a test file, a resource file or a document: a stored name, such as a key of JSON or of a configuration, a column, an environment variable or a field of a message. A recheck case, because whether such a rename needs a step that keeps old data readable is a convention of the project.
 export const findStoredNameDefects = (model, currentTree) => {
   const defects = [];
   for (const theClass of model.classes) {

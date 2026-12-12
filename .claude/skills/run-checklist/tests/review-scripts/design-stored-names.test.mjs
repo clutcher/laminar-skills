@@ -51,7 +51,7 @@ test("should report a recheck case when a test file that names the class quotes 
   assert.equal(defects[0].code, "renamed-field-has-stored-name");
   assert.equal(defects[0].recheck, true);
   assert.equal(defects[0].path, "classes[0].fields[0].oldName");
-  assert.match(defects[0].sentence, /^ParcelLabel\.labelText renames text, which stands quoted in src\/test\/java\/parcels\/ParcelLabelStoredJsonTest\.java, where the file also names ParcelLabel, so it may be a stored or wire name; keep the stored name by a mapping of the field to text, or decide a data migration in the model$/);
+  assert.match(defects[0].sentence, /^ParcelLabel\.labelText renames text, which stands quoted in src\/test\/java\/parcels\/ParcelLabelStoredJsonTest\.java, where the file also names ParcelLabel, so text is a stored name, and the rename changes what data already stored or sent under text reads; follow the project's conventions on renames of stored names$/);
 });
 
 test("should report a resource file that names the class and quotes the old name", () => {
@@ -108,7 +108,7 @@ test("should report a renamed field when a yml file holds its old name as a keba
   assert.equal(defects.length, 1);
   assert.equal(defects[0].code, "renamed-field-has-stored-name");
   assert.equal(defects[0].recheck, true);
-  assert.match(defects[0].sentence, /^DispatchSettings\.printFolder renames labelFolder, which stands as a key, label-folder, label_folder, LABEL_FOLDER, in src\/main\/resources\/application\.yml, so it may be a stored or wire name;/);
+  assert.match(defects[0].sentence, /^DispatchSettings\.printFolder renames labelFolder, which stands as a key, label-folder, label_folder, LABEL_FOLDER, in src\/main\/resources\/application\.yml, so labelFolder is a stored name, and the rename changes what data already stored or sent under labelFolder reads;/);
 });
 
 test("should report a renamed field when a test sets its old name as an environment variable in upper snake case", () => {
@@ -123,7 +123,7 @@ test("should report a renamed field when a test sets its old name as an environm
 
   // then
   assert.equal(defects.length, 1);
-  assert.match(defects[0].sentence, /in src\/test\/java\/shipping\/DispatchIntegrationTest\.java, so it may be a stored or wire name/);
+  assert.match(defects[0].sentence, /in src\/test\/java\/shipping\/DispatchIntegrationTest\.java, so labelFolder is a stored name/);
 });
 
 test("should report nothing when an old name of 1 word stands as a key in a yml file", () => {

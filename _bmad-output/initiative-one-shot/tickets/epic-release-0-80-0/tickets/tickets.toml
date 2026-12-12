@@ -109,12 +109,12 @@ refine = true
 [[entry]]
 id = 12
 type = "story"
-title = "Design: no rename of a stored field or a config key without a compatibility step"
-description = "A design may rename a stored field or a config key only with a compatibility step for the data and the files that already exist. Rank 3 of D407."
-verify = "Done when a design-case run on a case with such a rename names its compatibility step, and the wording A/B passes."
+title = "Design: word the stored-name check as a fact and point to the project's conventions"
+description = "The design check `renamed-field-has-stored-name` states that the old name of a renamed field is stored and that the rename changes what old data reads, and points to the project's conventions on renames of stored names; the plugin adds no rule of its own on such a rename. Rank 3 of D407."
+verify = "Done when the tests of the stored-name check pin the new message and the checklist is clean."
 after = []
 hitl = false
-risk = "medium"
+risk = "low"
 references = ["source — docs/records/decisions.md, D407"]
 notes = ["Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407."]
 refine = true
