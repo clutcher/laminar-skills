@@ -1,0 +1,44 @@
+diff --git a/bakery/src/test/java/com/example/bakery/ovens/InMemoryOvenLog.java b/bakery/src/test/java/com/example/bakery/ovens/InMemoryOvenLog.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/test/java/com/example/bakery/ovens/InMemoryOvenLog.java
+@@ -0,0 +1,19 @@
++package com.example.bakery.ovens;
++
++import java.util.ArrayList;
++import java.util.List;
++
++class InMemoryOvenLog {
++
++    private final List<String> entries = new ArrayList<>();
++
++    InMemoryOvenLog() {
++        entries.add("opened");
++    }
++
++    List<String> entriesFor(String oven) {
++        return entries;
++    }
++}
+diff --git a/bakery/src/main/java/com/example/bakery/ovens/InMemoryOvenLog.java b/bakery/src/main/java/com/example/bakery/ovens/InMemoryOvenLog.java
+new file mode 100644
+--- /dev/null
++++ b/bakery/src/main/java/com/example/bakery/ovens/InMemoryOvenLog.java
+@@ -0,0 +1,14 @@
++package com.example.bakery.ovens;
++
++import java.util.ArrayList;
++import java.util.List;
++
++class InMemoryOvenLog {
++
++    private final List<String> entries = new ArrayList<>();
++
++    InMemoryOvenLog() {
++        entries.add("opened");
++    }
++
++    List<String> entriesFor(String oven) {
++        return entries;
++    }
++}
