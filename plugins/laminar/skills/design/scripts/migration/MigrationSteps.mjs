@@ -1,6 +1,6 @@
 import path from "node:path";
 import { KINDS, getFileOfTheChild, getFolderPath, isAText, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readList, readOldTypeName, readTypeNames } from "../model/DesignModel.mjs";
-import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
+import { isADocumentFile, isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { IntegrationTestPlacement } from "./IntegrationTestPlacement.mjs";
 import { listReplacements } from "./Replacements.mjs";
 
@@ -405,12 +405,13 @@ class MigrationPlan {
       });
   }
 
-  // A public method whose signature or return type changes with no rename breaks its callers and implementers, so the step of the change updates them in its own group.
+  // A public method whose signature or return type changes with no rename breaks its callers and implementers, so the step of the change updates them in its own group. A document that names the class and the method holds no call that breaks, so it is no caller.
   listCallersOfChangedSignatures(theClass, groupOfTheChange) {
     const currentFile = this.readCurrentFileOf(theClass.file);
     return readList(theClass.methods)
       .filter(method => !isAText(method.oldName) && this.changesTheMethodSignature(currentFile, method))
-      .flatMap(method => this.listReaderFiles(theClass, method.name, groupOfTheChange));
+      .flatMap(method => this.listReaderFiles(theClass, method.name, groupOfTheChange))
+      .filter(file => !isADocumentFile(file));
   }
 
   // A field that keeps its name and changes its type, with no rename: the current file holds its name, but no line of it holds the type of the model beside the name.
