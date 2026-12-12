@@ -262,7 +262,7 @@ export class PrepareStep {
 
   findJudgedAbstractions() {
     return this.walk.collectSelectedAbstractions()
-      .filter(abstraction => this.filter.keepsPath(abstraction.path) && this.filter.keepsScale(abstraction.scale))
+      .filter(abstraction => this.filter.keepsPath(abstraction.path) && this.filter.keepsScale(abstraction.scale) && this.filter.keepsMember(abstraction))
       .map(abstraction => ({ abstraction, tracks: this.findKeptTracks(abstraction) }))
       .filter(({ tracks }) => tracks.length);
   }
