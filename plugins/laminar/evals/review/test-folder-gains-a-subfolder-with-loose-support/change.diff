@@ -1,0 +1,89 @@
+diff --git a/shop-orders/src/main/java/com/example/shop/order/refund/RefundRequest.java b/shop-orders/src/main/java/com/example/shop/order/refund/RefundRequest.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/main/java/com/example/shop/order/refund/RefundRequest.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.refund;
++
++public record RefundRequest(String orderId, int itemsReturned, int daysSinceDelivery) {
++}
+diff --git a/shop-orders/src/main/java/com/example/shop/order/refund/RefundPolicy.java b/shop-orders/src/main/java/com/example/shop/order/refund/RefundPolicy.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/main/java/com/example/shop/order/refund/RefundPolicy.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order.refund;
++
++public class RefundPolicy {
++
++    private static final int REFUND_WINDOW_IN_DAYS = 30;
++
++    public boolean isRefundable(RefundRequest refundRequest) {
++        return refundRequest.itemsReturned() > 0 && refundRequest.daysSinceDelivery() <= REFUND_WINDOW_IN_DAYS;
++    }
++}
+diff --git a/shop-orders/src/test/java/com/example/shop/order/refund/RefundPolicyTest.java b/shop-orders/src/test/java/com/example/shop/order/refund/RefundPolicyTest.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/test/java/com/example/shop/order/refund/RefundPolicyTest.java
+@@ -0,0 +1,34 @@
++package com.example.shop.order.refund;
++
++import static org.assertj.core.api.Assertions.assertThat;
++
++import org.junit.jupiter.api.Test;
++
++class RefundPolicyTest {
++
++    @Test
++    void shouldRefundWhenTheItemsComeBackWithinThirtyDays() {
++        // given
++        RefundPolicy refundPolicy = new RefundPolicy();
++        RefundRequest refundRequest = new RefundRequest("order-1", 2, 12);
++
++        // when
++        boolean refundable = refundPolicy.isRefundable(refundRequest);
++
++        // then
++        assertThat(refundable).isTrue();
++    }
++
++    @Test
++    void shouldRefuseWhenTheItemsComeBackAfterThirtyDays() {
++        // given
++        RefundPolicy refundPolicy = new RefundPolicy();
++        RefundRequest refundRequest = new RefundRequest("order-2", 1, 45);
++
++        // when
++        boolean refundable = refundPolicy.isRefundable(refundRequest);
++
++        // then
++        assertThat(refundable).isFalse();
++    }
++}
+diff --git a/shop-orders/src/test/java/com/example/shop/order/refund/RefundRequestBuilder.java b/shop-orders/src/test/java/com/example/shop/order/refund/RefundRequestBuilder.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders/src/test/java/com/example/shop/order/refund/RefundRequestBuilder.java
+@@ -0,0 +1,21 @@
++package com.example.shop.order.refund;
++
++public class RefundRequestBuilder {
++
++    private String orderId = "order-1";
++    private int itemsReturned = 1;
++    private int daysSinceDelivery = 5;
++
++    public static RefundRequestBuilder aRefundRequest() {
++        return new RefundRequestBuilder();
++    }
++
++    public RefundRequestBuilder withDaysSinceDelivery(int daysSinceDelivery) {
++        this.daysSinceDelivery = daysSinceDelivery;
++        return this;
++    }
++
++    public RefundRequest build() {
++        return new RefundRequest(orderId, itemsReturned, daysSinceDelivery);
++    }
++}

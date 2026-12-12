@@ -449,7 +449,7 @@ export class ExtractStep {
     const onlyCreatedSubfoldersFact = holdsOnlyCreatedSubfolders(module, createdSubfolders) ? { holdsOnlyCreatedSubfolders: true } : {};
     const onlyAnOpeningFact = holdsOnlyAnOpening(module, createdSubfolders, this.openedByTheChange) ? { holdsOnlyAnOpening: true } : {};
     const moduleShapeFacts = this.shapeFacts.readTheFactsOfTheFolder(module.folder, folder => this.moduleFolders.has(folder));
-    const testLayoutFacts = this.testLayout.readTheFacts(module.folder, module.readings.map(changedFileReading => changedFileReading.file));
+    const testLayoutFacts = this.testLayout.readTheFacts(module.folder, module.readings.map(changedFileReading => changedFileReading.file), createdSubfolders);
     return { ...read, references, joinsAFolder: this.createdFolders.joinsAFolder(module.folder), createdSubfolders, ...onlyCreatedSubfoldersFact, ...onlyAnOpeningFact, ...moduleShapeFacts, ...testLayoutFacts };
   }
 

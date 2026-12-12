@@ -224,6 +224,61 @@ test("should not send a test folder to the module judge when its builder sits in
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
+const TARIFF_BASE = {
+  ...BOOKING_BASE,
+  [`${BOOKING_TESTS}/BerthBookingTest.java`]: javaTest("org.harbour.berthing.booking", "BerthBookingTest", 8),
+};
+
+const TARIFF_MAIN = `${BOOKING_MAIN}/tariff`;
+
+const TARIFF_TESTS = `${BOOKING_TESTS}/tariff`;
+
+test("should not send a test folder to the module judge when it only gains a created subfolder that mirrors the folder of the class it tests", () => {
+  // given
+  const repository = repositoryWith(TARIFF_BASE, {
+    [`${TARIFF_MAIN}/HarbourDues.java`]: javaClass("org.harbour.berthing.booking.tariff", "HarbourDues"),
+    [`${TARIFF_TESTS}/HarbourDuesTest.java`]: javaTest("org.harbour.berthing.booking.tariff", "HarbourDuesTest", 8),
+  });
+
+  // when
+  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+
+  // then
+  assert.deepEqual(judgeCalls, []);
+  fs.rmSync(repository, { recursive: true, force: true });
+});
+
+test("should send a test folder to the module judge when its created subfolder holds a builder loose beside its tests", () => {
+  // given
+  const repository = repositoryWith(TARIFF_BASE, {
+    [`${TARIFF_MAIN}/HarbourDues.java`]: javaClass("org.harbour.berthing.booking.tariff", "HarbourDues"),
+    [`${TARIFF_TESTS}/HarbourDuesTest.java`]: javaTest("org.harbour.berthing.booking.tariff", "HarbourDuesTest", 8),
+    [`${TARIFF_TESTS}/HarbourDuesBuilder.java`]: javaClass("org.harbour.berthing.booking.tariff", "HarbourDuesBuilder"),
+  });
+
+  // when
+  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+
+  // then
+  assert.equal(judgeCalls.length, 1);
+  fs.rmSync(repository, { recursive: true, force: true });
+});
+
+test("should send a test folder to the module judge when its created subfolder names no class of the mirrored folder", () => {
+  // given
+  const repository = repositoryWith(TARIFF_BASE, {
+    [`${TARIFF_MAIN}/HarbourDues.java`]: javaClass("org.harbour.berthing.booking.tariff", "HarbourDues"),
+    [`${TARIFF_TESTS}/PilotBoardingTest.java`]: javaTest("org.harbour.berthing.booking.tariff", "PilotBoardingTest", 8),
+  });
+
+  // when
+  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+
+  // then
+  assert.equal(judgeCalls.length, 1);
+  fs.rmSync(repository, { recursive: true, force: true });
+});
+
 test("should not send a test folder to the module judge when the change does not touch it", () => {
   // given
   const repository = repositoryWith(BERTHING_BASE, { [`${MAIN}/BerthBooking.java`]: javaClass("org.harbour.berthing", "BerthBooking") });
