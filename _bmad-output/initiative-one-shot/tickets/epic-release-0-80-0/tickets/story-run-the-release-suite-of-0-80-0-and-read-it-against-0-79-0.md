@@ -3,7 +3,7 @@ id: 8
 type: story
 title: "Run the release suite of 0.80.0 and read it against 0.79.0"
 parent: epic-release-0-80-0
-after: [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 16, 19, 20, 21, 23]
+after: [9]
 refined: false
 hitl: false
 ---
@@ -24,4 +24,5 @@ Verify: Done when every newly failing line is attributed and accepted or fixed.
 
 ## Notes
 
+- 2026-12-12: ruling: the suite runs on the deployed 0.80.0 after the release pull request reaches main, as the test run of the deploy, read case by case against eval-r790 with suite-compare.mjs; a newly failing line attributed to a change of the release is fixed in 0.80.1. The order follows story 9.
 - Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, release gate.
