@@ -2,13 +2,16 @@
 paths:
   - "plugins/**/*.md"
   - "README.md"
+  - "plugins/laminar/skills/*/scripts/**"
+  - "plugins/laminar/workflows/**"
+  - "plugins/laminar/hooks/**"
 ---
 
 # Rules on what decides a rule
 
 Contents: 1. The book is the authority · 2. Never against a sentence of the book · 3. Book names and names of the review · 4. Every check by its cognitive failure · 5. No tuning to 1 case · 6. No client word · 7. No taste the book does not state · 8. A ruling on 1 case stays with that case · 9. A repository convention never clears a finding · 10. No single design style · 11. The stance files are designs to pass · 12. Name words and folders · 13. A narrow rule is a project convention
 
-These rules hold for every rule of the agent bodies, the `code-style` skill, the `check-conventions` skill and the eval suite. They decide where a rule may come from, so they hold before any rule of form.
+These rules hold for every rule of the agent bodies, the `code-style` skill, the `check-conventions` skill and the eval suite, and for the text of the checks and messages of the scripts of the plugin. They decide where a rule may come from, so they hold before any rule of form.
 
 ## 1. The book is the authority
 
@@ -38,7 +41,7 @@ The rules check `client-words` reports such a word, class `client-word`, and nam
 
 ## 7. No taste the book does not state
 
-Add a rule the book does not state only after an explicit ruling of the book's author, recorded in the decisions record in the words of the book's author. Without that ruling the rule is the taste of its writer, and the book's author rules only on what the book leaves open. A rule that clears a finding with neither a book sentence nor a ruling is removed. A rule the book's author declined comes back only by a new ruling. A shipped file never names a decision number, a date or a maintainer file, so the source of a ruling stands only in the decisions record.
+Add a rule the book does not state only after an explicit ruling of the book's author, recorded in the decisions record in the words of the book's author. Without that ruling the rule is the taste of its writer, and the book's author rules only on what the book leaves open. Before such a rule goes to the book's author, ask whether its topic is one of the 3 qualities of the book at all, which are simple, correct and fast enough as the book defines them. A concern that the book does not treat, such as keeping stored data readable after a rename of a stored name, is a convention of the project by section 13, and no question goes to the book's author. A rule that clears a finding with neither a book sentence nor a ruling is removed. A rule the book's author declined comes back only by a new ruling. A shipped file never names a decision number, a date or a maintainer file, so the source of a ruling stands only in the decisions record.
 
 ## 8. A ruling on 1 case stays with that case
 
