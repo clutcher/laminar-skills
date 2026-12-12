@@ -14,7 +14,7 @@ import { listFindingEntries } from "./plan/FindingList.mjs";
 import { findDecidedListNotTheInputDefects } from "./plan/InputDecidedList.mjs";
 import { buildDecidedReview, readCommitOfThePlan } from "./plan/DecidedReview.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
-import { BASE_COMMIT_FILE, DECIDED_REVIEW_FILE, DISPOSITIONS_FILE, FINDINGS_FILE, MODEL_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, copyFileIfPresent, findLastPlan, SHAPE_RUN_NOT_JUDGED, createShapeRunReader, describeTheShapeRunNotJudged, formatPlanLine, getPlanFolder, holdsAModelOfAPlanBefore, isAReplanOfThePlanBefore, listFindingsThatStopThePlan, listQuestionsThatStopThePlan, listShapeQuestionsThatStopThePlan, listShapeRunsNotJudged, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
+import { BASE_COMMIT_FILE, DECIDED_REVIEW_FILE, DISPOSITIONS_FILE, FINDINGS_FILE, MODEL_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, copyFileIfPresent, findLastPlan, SHAPE_RUN_CUT, SHAPE_RUN_NOT_JUDGED, createShapeRunReader, describeTheShapeRunCut, describeTheShapeRunNotJudged, formatPlanLine, getPlanFolder, holdsAModelOfAPlanBefore, isAReplanOfThePlanBefore, listFindingsThatStopThePlan, listQuestionsThatStopThePlan, listShapeQuestionsThatStopThePlan, listShapeRunsCut, listShapeRunsNotJudged, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
 import { listRoundDispositions } from "./plan/RoundDispositions.mjs";
 import { RoundStop, createFinderOfTheRunHoldingTheKey, findTheRoundOfTheRun, readJsonOrStop, readRunFolder, readShapeRunFolders } from "./round/RunFolder.mjs";
 import { listDefectLinesOfTheRun, removeFinishStop, writeFinishStop } from "./plan/FinishStop.mjs";
@@ -213,12 +213,16 @@ const findTheOutcomeOfThePlan = (model, resultsFolder, shapeQuestions, options) 
 
 const SHAPE_RUNS_STOP = "shape runs";
 
-// A ready plan goes to the writers, so the finish refuses it while a shape run of the results folder was prepared and never judged, after its 3 steps and before it writes the outcome; a plan that ends with a question or a stop goes to no writer and passes.
-const stopOnTheShapeRunsNotJudged = (resultsFolder, plan) => {
-  const shapeRuns = listShapeRunsNotJudged(resultsFolder);
-  if (!shapeRuns.length) return;
-  const lines = shapeRuns.map(run => `${DEFECT_PREFIX}${SHAPE_RUN_NOT_JUDGED}\tshape run ${run}\t${describeTheShapeRunNotJudged(resultsFolder, run)}`);
-  const says = `${shapeRuns.length} shape run(s) not judged`;
+// A ready plan goes to the writers, so the finish refuses it, after its 3 steps and before it writes the outcome, while a shape run of the results folder was prepared and never judged or was cut, with failed checks in its merge return; a plan that ends with a question or a stop goes to no writer and passes.
+const stopOnTheShapeRunsNotJudgedOrCut = (resultsFolder, plan) => {
+  const notJudged = listShapeRunsNotJudged(resultsFolder);
+  const cut = listShapeRunsCut(resultsFolder);
+  if (!notJudged.length && !cut.length) return;
+  const lines = [
+    ...notJudged.map(run => `${DEFECT_PREFIX}${SHAPE_RUN_NOT_JUDGED}\tshape run ${run}\t${describeTheShapeRunNotJudged(resultsFolder, run)}`),
+    ...cut.map(run => `${DEFECT_PREFIX}${SHAPE_RUN_CUT}\tshape run ${run}\t${describeTheShapeRunCut(resultsFolder, run)}`),
+  ];
+  const says = [notJudged.length ? `${notJudged.length} shape run(s) not judged` : null, cut.length ? `${cut.length} shape run(s) cut` : null].filter(Boolean).join(", ");
   writeFinishStop(getPlanFolder(resultsFolder, plan), { plan, at: SHAPE_RUNS_STOP, says, exit: DEFECT_EXIT_CODE, lines });
   for (const line of lines) console.log(line);
   console.log(`stopped\t${SHAPE_RUNS_STOP}\t${says}`);
@@ -273,7 +277,7 @@ function finishModel() {
     if (step.name === "migration") migrationLines = run.lines;
   }
   const outcome = findTheOutcomeOfThePlan(model, resultsFolder, paths.shapeQuestions, options);
-  if (outcome.word === PLAN_OUTCOMES.READY) stopOnTheShapeRunsNotJudged(resultsFolder, plan);
+  if (outcome.word === PLAN_OUTCOMES.READY) stopOnTheShapeRunsNotJudgedOrCut(resultsFolder, plan);
   const roundInput = runInput ? { ...runInput, entries, noStepKeys: readNoStepKeys(migrationLines) } : null;
   for (const line of runInput ? runInput.notRefreshedLines : []) console.log(line);
   for (const decidedKey of shapeDecisions ? shapeDecisions.decidedKeysNotRaised : []) console.log(formatDecidedKeyNotRaisedLine(decidedKey));

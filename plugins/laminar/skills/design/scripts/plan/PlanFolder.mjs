@@ -123,6 +123,33 @@ export const listShapeRunsNotJudged = resultsFolder => {
 
 export const describeTheShapeRunNotJudged = (resultsFolder, run) => `${getShapeRunFolder(resultsFolder, run)} holds ${PREPARE_FILE} and no ${REVIEW_FILE}, so no judge workflow, merge and render ran on it, and a plan whose tree no shape judge read is not ready`;
 
+export const SHAPE_RUN_CUT = "shape-run-cut";
+
+const MERGE_RETURN_FILE = "merge-return.json";
+
+const countFailedChecksOfTheShapeRun = shapeRunFolder => {
+  const mergeReturnFile = path.join(shapeRunFolder, MERGE_RETURN_FILE);
+  if (!fs.existsSync(mergeReturnFile)) return 0;
+  try {
+    const failed = JSON.parse(fs.readFileSync(mergeReturnFile, "utf8"))?.counts?.failed;
+    return Number.isInteger(failed) && failed > 0 ? failed : 0;
+  } catch (error) {
+    if (error instanceof SyntaxError) return 0;
+    throw error;
+  }
+};
+
+const readShapeRunNumbers = resultsFolder => {
+  const shapeRunsFolder = path.join(resultsFolder, SHAPE_RUNS_FOLDER);
+  if (!fs.existsSync(shapeRunsFolder)) return [];
+  return fs.readdirSync(shapeRunsFolder).filter(name => SHAPE_RUN_FOLDER_NAME.test(name)).map(Number).sort((first, second) => first - second);
+};
+
+export const listShapeRunsCut = resultsFolder => readShapeRunNumbers(resultsFolder)
+  .filter(run => !isPreparedAndNotJudged(getShapeRunFolder(resultsFolder, run)) && countFailedChecksOfTheShapeRun(getShapeRunFolder(resultsFolder, run)) > 0);
+
+export const describeTheShapeRunCut = (resultsFolder, run) => `${path.join(getShapeRunFolder(resultsFolder, run), MERGE_RETURN_FILE)} holds counts.failed ${countFailedChecksOfTheShapeRun(getShapeRunFolder(resultsFolder, run))}, so checks of the shape run were not run and its ${REVIEW_FILE} is partial; run the judge workflow, merge and render of shape run ${run} again before the plan ends ready`;
+
 // The first finding of 1 item of a shape run, on the check of the object where it names one, read from the run folder of that shape run; null where the folder cannot be read or holds no such item.
 const findFindingOfTheShapeItem = (resultsFolder, findingObject) => {
   try {
