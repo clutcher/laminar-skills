@@ -106,13 +106,17 @@ function pairMembers(membersBefore, membersNow, readShape) {
   const before = new Set(membersBefore);
   const now = new Set(membersNow);
 
-  for (const member of membersNow) {
-    const candidates = membersBefore.filter((candidate) => before.has(candidate) && isTheSameMember(candidate, member));
-    const match = candidates.find((candidate) => readShape(candidate) === readShape(member)) ?? candidates[0];
-    if (!match) continue;
-    pairs.push({ before: match, now: member });
-    before.delete(match);
-    now.delete(member);
+  // A member that keeps its name is paired first, so a method that now carries the old name of its caller never takes the place of that caller.
+  for (const isTheSame of [isTheSameName, isTheSameMember]) {
+    for (const member of membersNow) {
+      if (!now.has(member)) continue;
+      const candidates = membersBefore.filter((candidate) => before.has(candidate) && isTheSame(candidate, member));
+      const match = candidates.find((candidate) => readShape(candidate) === readShape(member)) ?? candidates[0];
+      if (!match) continue;
+      pairs.push({ before: match, now: member });
+      before.delete(match);
+      now.delete(member);
+    }
   }
 
   for (const member of [...now]) {
@@ -137,6 +141,17 @@ function readFirstIdentity(member, pairs, kind) {
   return kind === "method" && overloads.length > 1 ? `${name}(${readMethodShape(member)})` : name;
 }
 
+// A member added in this round that takes the name another member of the class carries as its identity is a member of its own, such as a part extracted from that member, and never that member renamed.
+function readIdentityOfAnAddedMember(member, pairs, kind) {
+  const firstIdentity = readFirstIdentity(member, pairs, kind);
+  const isTakenByAnotherMember = pairs.some(({ before, now }) => before && now !== member && memberIdentities.get(before) === firstIdentity);
+  return isTakenByAnotherMember ? `${firstIdentity} (added)` : firstIdentity;
+}
+
+function isTheSameName(before, now) {
+  return before.name === now.name;
+}
+
 function isTheSameMember(before, now) {
   const identityBefore = before.oldName ?? before.name;
   return before.name === now.name || identityBefore === (now.oldName ?? now.name) || identityBefore === now.name;
@@ -148,7 +163,7 @@ const memberIdentities = new WeakMap();
 function addMemberSteps(nameSteps, visibilitySteps, { classIdentity, className, round }, pairs, kind) {
   for (const { before, now } of pairs) {
     if (!now) continue;
-    const memberIdentity = (before && memberIdentities.get(before)) ?? readFirstIdentity(now, pairs, kind);
+    const memberIdentity = (before && memberIdentities.get(before)) ?? readIdentityOfAnAddedMember(now, pairs, kind);
     memberIdentities.set(now, memberIdentity);
     const identity = `${classIdentity}#${memberIdentity}`;
     if (!before && now.oldName) nameSteps.push({ identity, round: BASE_ROUND, name: now.oldName, kind });

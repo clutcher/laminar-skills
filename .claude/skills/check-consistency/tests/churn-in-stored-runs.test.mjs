@@ -94,6 +94,29 @@ test("should list a member made private and then public again", () => {
   assert.deepEqual(rows.map((row) => [row.kind, row.member, row.first.action, row.second.action]), [["visibility back and forth", "OrderService#cancelOrder", "public to private", "private to public"]]);
 });
 
+test("should list no churn when a method is renamed and a new method takes its old name as the part extracted from it", () => {
+  const designFolder = createDesignFolder();
+  const orderWith = (methods) => createShapeModel([{ name: "OrderService", file: ORDER_FILE, fields: [], methods }]);
+  writeShapeRun(designFolder, 1, { model: orderWith([createMethod("runOrder", { oldName: "cancelOrder", visibility: "protected" })]) });
+  writeShapeRun(designFolder, 2, { model: orderWith([createMethod("runOrder", { visibility: "protected" }), createMethod("cancelOrder", { visibility: "private" })]) });
+  writeShapeRun(designFolder, 3, { model: orderWith([createMethod("cancelOrder", { visibility: "private" }), createMethod("runOrder", { visibility: "protected" })]) });
+
+  const rows = findChurnRows({ designs: [designFolder], reviews: [] });
+
+  assert.deepEqual(rows, []);
+});
+
+test("should list a rename back when a method takes its old name again and no other method carries it", () => {
+  const designFolder = createDesignFolder();
+  const orderWith = (method) => createShapeModel([{ name: "OrderService", file: ORDER_FILE, fields: [], methods: [method] }]);
+  writeShapeRun(designFolder, 1, { model: orderWith(createMethod("runOrder", { oldName: "cancelOrder" })) });
+  writeShapeRun(designFolder, 2, { model: orderWith(createMethod("cancelOrder")) });
+
+  const rows = findRowsOfKind(findChurnRows({ designs: [designFolder], reviews: [] }), "rename back");
+
+  assert.deepEqual(rows.map((row) => [row.member, row.second.action]), [["OrderService#cancelOrder", "rename runOrder to cancelOrder"]]);
+});
+
 test("should list no visibility churn when 2 constructors of 1 class keep their own visibility", () => {
   const designFolder = createDesignFolder();
   const constructors = [

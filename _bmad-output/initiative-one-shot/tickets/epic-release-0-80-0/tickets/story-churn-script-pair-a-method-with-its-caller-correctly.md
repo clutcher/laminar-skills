@@ -43,3 +43,5 @@ Verify: A rerun on the stored runs shows no row from the pairing of a method wit
 
 - Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.
 - 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.
+- Outcome, 2026-12-12: the pairing of the members of 2 shape models takes a member of the same name first, and a method added with the name another member carries as its identity gets an identity of its own, so a caller and the part extracted from it are 2 members.
+- Evidence of the Verify line: 2 script tests in `churn-in-stored-runs.test.mjs`; the rerun on the stored compare-10 gives 0 rows where it gave 13, and compare-7, 8 and 9 keep their 20, 14 and 8 rows unchanged. Row 1, which the plan expected to stay, goes too: it is the same pairing, because the old name returns on a new method and not on the renamed one.
