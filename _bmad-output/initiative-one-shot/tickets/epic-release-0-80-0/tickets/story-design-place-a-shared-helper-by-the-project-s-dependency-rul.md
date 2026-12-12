@@ -18,7 +18,7 @@ A shared helper is placed in the folder that the dependency rules of the project
 ## Requirements
 
 - **REQ-01 — Caller rules:** WHEN a design places a shared helper, the design shall place it where the dependency rules of the project allow every caller to reach it.
-- **REQ-02 — Named rules:** The design shall name the dependency rule of each caller that decided the place.
+- **REQ-02 — Named rules:** WHERE the shared helper holds an owner, the design shall name, in the placement of that owner, the dependency rule of each caller that decided the place.
 
 ## Invariants & Boundaries
 
@@ -43,3 +43,4 @@ Verify: A design-case run places a shared helper by the dependency rules of all 
 
 - Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.
 - 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.
+- Decision: 2026-12-12 — REQ-02 holds for an owner, through its placement, because placement is the only key of the model that carries the reason for a place, and a support that owns no decision has none.
