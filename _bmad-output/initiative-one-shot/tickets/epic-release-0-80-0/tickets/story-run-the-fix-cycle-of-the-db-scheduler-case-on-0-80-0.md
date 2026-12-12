@@ -3,7 +3,7 @@ id: 22
 type: story
 title: "Run the fix cycle of the db-scheduler case on 0.80.0"
 parent: epic-release-0-80-0
-after: [9, 8, 24, 25, 26, 27, 28]
+after: [9, 8, 24, 25, 26, 28]
 refined: false
 hitl: false
 ---
@@ -37,3 +37,5 @@ Verify: Done when the db-scheduler fix cycle is graded item by item against comp
 - 2026-12-12: operator rules (audit of 2026-12-12, .workspace/reports/2026-12-12-audit-merged.md, items T1-2, T1-5, T1-6): the run goes on past a group stop and a new plan question to the re-plan, step 9 and the first review (story 2.28 sets the harness); where a usage limit is hit, wait for the reset and resume by hand with byte-equal inputs (story 2.27 builds the plugin resume); the end lines count `selfCheck.notRun` per group until story 2.26 lands.
 - 2026-12-12: audit item T2-3: the one-shot grade matches a finding by its key alone and charges by abstraction span (backlog 43 and 130), so this story grades item by item by hand.
 - 2026-12-12: audit correction C-1 and C-2: this story no longer waits on a push; the push and the pull request are story 2.29, which waits on 2.8, 2.22 and 2.24.
+- 2026-12-12: in progress: the full run started on the plugin frozen at the epic head edabf9a9 (compare-11), within the go of about $185 and the stop at $420.
+- 2026-12-12: story 2.27 moved to release 0.81 as story 6.5 (the ruling lines of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 37), so this story no longer waits on it; it uses the operator workaround: wait for the reset after a usage limit, then resume by a fixed leg template, with the run-state script (commit 81497467) that prints the next step and counts a step as finished only where its output is complete or its commit stands, and a cut writer group called again with its uncommitted files as input. The pass rule of story 2.28 holds.

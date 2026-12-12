@@ -28,3 +28,4 @@ Verify: Done when a fake run of the writer workflow in which the self-check of 1
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-6; its sources: rec 3361 of .workspace/decisions.md, partly covered at `design-writers.js` lines 494 to 502; size S).
 - Until it lands, story 2.22 counts `notRun` per group in the end lines of its run. It adds no rule of the plugin: it is script behavior of the writer workflow.
+- 2026-12-12: done: commit edabf9a9 (fix(design): stop a group whose self-check did not run) on the epic branch release-0-80-0; story 2.22 no longer needs to count notRun per group by hand.
