@@ -928,7 +928,14 @@ const runChildWorkflow = async scriptPath => {
   return new Function(`return (async () => { ${child.body} })()`)();
 };
 
-async function evaluate(parts, args, answer, silentLabels, throwingLabels, answerNamedWorkflow) {
+const withTheSelfCheckTurnedOffWhereNoReviewScriptsStand = (parts, args) => {
+  const isAWriterWorkflow = parts.meta.includes("laminar-design-writers");
+  if (!isAWriterWorkflow || (args.planned && args.planned.reviewScripts) || args.selfCheck !== undefined) return args;
+  return { ...args, selfCheck: false };
+};
+
+async function evaluate(parts, given, answer, silentLabels, throwingLabels, answerNamedWorkflow) {
+  const args = withTheSelfCheckTurnedOffWhereNoReviewScriptsStand(parts, given);
   const calls = [];
   const events = [];
   const prompts = {};
@@ -3087,11 +3094,11 @@ const aboveTheThreshold = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKE
 const helperSilent = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3] }, selfCheckAnswer(), ["self-check prepare group 3"], [], answerTheReviewWorkflows());
 const writerStopped = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [1] }, selfCheckAnswer({ stoppedWriters: [1] }), [], [], answerTheReviewWorkflows());
 const answerSilent = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [2] }, selfCheckAnswer({ keptOfGroup: { 2: KEPT_OF_GROUP_2 } }), ["writer answers group 2"], [], answerTheReviewWorkflows());
-check("a self-check that is turned off, whose review workflow stopped, whose cost line passes the threshold or whose helper gave no answer gives notRun with its reason and the group still finishes; a stopped group gets no self-check, and an answer round with no answer leaves the kept findings unanswered",
+check("a self-check that is turned off gives notRun with its reason and the group still finishes, while one whose review workflow stopped, whose cost line passes the threshold or whose helper gave no answer gives notRun with its reason and stops the group with self-check-not-run, that reason as says, so no group ends finished with no check; a stopped group gets no self-check, and an answer round with no answer leaves the kept findings unanswered",
   turnedOff.calls.every(label => label.startsWith(WRITER_LABEL_PREFIX)) && turnedOff.out.groups.every(group => group.outcome === "finished" && group.selfCheck.notRun === "the self-check is turned off for this run")
-  && groupOfTheRun(judgeStopped, 1).outcome === "finished" && selfCheckOf(judgeStopped, 1).notRun.includes("a test stop") && !judgeStopped.calls.includes("self-check merge group 1")
-  && selfCheckOf(aboveTheThreshold, 3).notRun.startsWith("the cost line is above the threshold") && aboveTheThreshold.namedWorkflowCalls.length === 0
-  && groupOfTheRun(helperSilent, 3).outcome === "finished" && selfCheckOf(helperSilent, 3).notRun.includes("the prepare commands did not run")
+  && groupOfTheRun(judgeStopped, 1).outcome === "stopped" && groupOfTheRun(judgeStopped, 1).stop.reason === "self-check-not-run" && groupOfTheRun(judgeStopped, 1).stop.says === selfCheckOf(judgeStopped, 1).notRun && selfCheckOf(judgeStopped, 1).notRun.includes("a test stop") && !judgeStopped.calls.includes("self-check merge group 1")
+  && groupOfTheRun(aboveTheThreshold, 3).stop.reason === "self-check-not-run" && selfCheckOf(aboveTheThreshold, 3).notRun.startsWith("the cost line is above the threshold") && aboveTheThreshold.namedWorkflowCalls.length === 0
+  && groupOfTheRun(helperSilent, 3).outcome === "stopped" && groupOfTheRun(helperSilent, 3).stop.reason === "self-check-not-run" && selfCheckOf(helperSilent, 3).notRun.includes("the prepare commands did not run")
   && groupOfTheRun(writerStopped, 1).outcome === "stopped" && groupOfTheRun(writerStopped, 1).selfCheck === undefined && !writerStopped.calls.includes("self-check prepare group 1")
   && groupOfTheRun(answerSilent, 2).outcome === "finished" && selfCheckOf(answerSilent, 2).answered === false && selfCheckOf(answerSilent, 2).unanswered.join(",") === "1,2",
   [selfCheckOf(judgeStopped, 1).notRun, selfCheckOf(aboveTheThreshold, 3).notRun.slice(0, 40), selfCheckOf(helperSilent, 3).notRun].join(" · "));
@@ -3131,11 +3138,11 @@ const readiness = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRAT
   3: { tests: [] },
 } }), [], [], answerTheReviewWorkflows());
 const failedTest = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, groups: [3] }, selfCheckAnswer({ writtenOfGroup: { 3: { tests: [{ command: "mvn -q test", result: "failed" }] } } }), [], [], answerTheReviewWorkflows());
-check("a finished group runs the self-check where its build passed or did not run, as in a project with no build step, and it ran at least 1 test and every test passed; a finished group with no test carries selfCheck.notRun with its reason and no self-check call, a group whose build failed comes back stopped with build-failed at the group and the build command as says, and no finished group comes back without selfCheck",
+check("a finished group runs the self-check where its build passed or did not run, as in a project with no build step, and it ran at least 1 test and every test passed; a group with no test is stopped with self-check-not-run, carries selfCheck.notRun with its reason and starts no self-check call, a group whose build failed comes back stopped with build-failed at the group and the build command as says, and no finished group comes back without selfCheck",
   callsOfTheGroup(selfChecked, "self-check prepare", 1).length === 1 && selfCheckOf(selfChecked, 1).notRun === undefined && groupOfTheRun(selfChecked, 1).build.result === "passed"
   && callsOfTheGroup(readiness, "self-check prepare", 1).length === 1 && selfCheckOf(readiness, 1).notRun === undefined && selfCheckOf(readiness, 1).answered === true
   && groupOfTheRun(readiness, 2).outcome === "stopped" && JSON.stringify(groupOfTheRun(readiness, 2).stop) === JSON.stringify({ reason: "build-failed", at: "migration group 2", says: "mvn -q compile" }) && selfCheckOf(readiness, 2) === undefined && callsOfTheGroup(readiness, "self-check prepare", 2).length === 0
-  && selfCheckOf(readiness, 3).notRun === "the writer ran no test" && callsOfTheGroup(readiness, "self-check prepare", 3).length === 0
+  && selfCheckOf(readiness, 3).notRun === "the writer ran no test" && JSON.stringify(groupOfTheRun(readiness, 3).stop) === JSON.stringify({ reason: "self-check-not-run", at: "migration group 3", says: "the writer ran no test" }) && STOP_REASONS_OF_THE_MODEL.includes("self-check-not-run") && !selfChecked.options[`${WRITER_LABEL_PREFIX}1`].schema.properties.stop.properties.reason.enum.includes("self-check-not-run") && callsOfTheGroup(readiness, "self-check prepare", 3).length === 0
   && failedTest.calls.every(label => label.startsWith(WRITER_LABEL_PREFIX))
   && [...selfChecked.out.groups, ...readiness.out.groups, ...failedTest.out.groups].every(group => group.outcome !== "finished" || group.selfCheck !== undefined),
   [1, 2, 3].map(number => `group ${number}: ${JSON.stringify(groupOfTheRun(readiness, number).stop || selfCheckOf(readiness, number).notRun)}`).join(" · "));

@@ -44,6 +44,7 @@ The stop reasons that the writer workflow gives:
 - `stopped-without-a-reason`, which the writer workflow gives a writer that stopped with no stop or gave no answer.
 - `build-failed`, which the writer workflow gives a group whose writer finished with a failed build, with the failing command as `says`.
 - `tests-failed`, which the writer workflow gives a group whose writer finished with a build that did not fail and a test command that failed, or that ran no test where the migration gives the group test steps, with each such command as `says`.
+- `self-check-not-run`, which the writer workflow gives a group whose self-check did not run, such as a cost line above the threshold, a review step that stopped or a writer that ran no test, with the reason as `says` and in `selfCheck.notRun`; a self-check that the call turns off with `selfCheck: false` gives no stop.
 
 A stop sends the abstraction it names back to the designer. The designer changes the model and runs the checks again, and the cut migration plans the group of the stop whole. A second stop on the same abstraction becomes a question in the mode with a user. In autonomous mode, it ends the plan with the outcome `stop` (`SKILL.md`, section 4, step 1).
 
