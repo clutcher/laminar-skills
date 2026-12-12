@@ -19,7 +19,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D135 | DECIDED / no change | The verifier stays on Opus |
 | D151 | DECIDED / changed | A rule that flags a book example, and the builder step of the book |
 | D152 | DECIDED / changed | When a parameter is too broad |
-| D154 | OPEN / fix owed | The summary of a finding is 1 short sentence |
+| D154 | DECIDED / changed | The summary of a finding is 1 short sentence |
 | D164 | DECIDED / changed | A finding rests on the cognitive failure, and a type a module exposes is no copy of its domain type |
 | D165 | DECIDED / changed | Edge classes may aggregate, and a field that is no part of its record is a belonging question |
 | D184 | OPEN / fix owed | The inputs of the design skill |
@@ -77,7 +77,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D439 | DECIDED / changed | A type for each case is offered only where a business rule forbids a state to hold a field, and the 2 forms of Exclude Illegal States are ordered |
 | D440 | DECIDED / changed | A rule about an act is checked where the act happens and never splits the type of the object |
 | D441 | DECIDED / changed | A copied fact beside its source is a finding, and a deliberate sacrifice for performance keeps only a concise comment |
-| D442 | DECIDED / changed | A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing |
+| D442 | OPEN / fix owed | A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing |
 | D443 | DECIDED / changed | A closed set holds only values the business names, and an unknown value is a value of the domain |
 | D444 | DECIDED / changed | A method that creates an object is named for the act of creation, never for a field it leaves empty or a later point of the process |
 | D445 | DECIDED / changed | A type that holds only functions or 1 collection is no domain object, and a carrier of fields stays the type of its caller |
@@ -103,8 +103,15 @@ Every decision of this repository, decided or still open, so that no review or s
 | D474 | OPEN / fix owed | The generic review runs on a new engine beside the code review, which later migrates onto it |
 | D475 | OPEN / fix owed | The 5 disagreements between the PRD and the architecture of the generic review are settled for the architecture |
 | D476 | OPEN / fix owed | The thin slice passes on 2 of 3 graded runs that read a held-out part no tuning reads |
-| D452 | OPEN / fix owed | An operation of a holder on what it holds is no business act for the verifier's business-act test |
+| D452 | DECIDED / changed | An operation of a holder on what it holds is no business act for the verifier's business-act test |
 | D453 | DECIDED / changed | The review recognizes 2 test layouts by script and sends every other test folder to the module judge |
+| D454 | DECIDED / changed | The rules of the plugin rest on the book, so existing code, a count and a topic the book does not treat decide nothing |
+| D455 | DECIDED / changed | Release 0.80.0 is built on 1 epic branch, proven from a local install before any push, and lands as 1 pull request |
+| D456 | DECIDED / changed | The one-shot goal is a fix cycle with a staged bar, and the final code of a real case is no oracle |
+| D457 | DECIDED / changed | A To-consider item is a question the code cannot answer, so the refuter never checks it |
+| D458 | DECIDED / changed | Stories of release 0.80.0 close with no change of the plugin where the rule stands or the miss does not reproduce |
+| D459 | DECIDED / changed | The design stories of release 0.80.0 ship by 1 gate run of frozen copies, and a recheck ships only where it fires on its reference case |
+| D460 | DECIDED / changed | No ticket is dropped by a triage hint, and the memory notes of the repository live in the repository |
 
 ## Dropped ids
 
@@ -262,9 +269,9 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 ---
 ## D154 The summary of a finding is 1 short sentence
 
-- **Status:** OPEN / fix owed
+- **Status:** DECIDED / changed
 - **Idea:** 6 simplicity bodies ask for a summary under 25 words, the other bodies for 1 short sentence.
-- **Decision:** Every body asks for a summary of 1 short sentence. Owed: the 6 simplicity bodies (method, class, variable, module, comment, decision) still say "1 sentence under 25 words".
+- **Decision:** Every body asks for a summary of 1 short sentence, the 6 simplicity bodies (method, class, variable, module, comment, decision) included.
 - **Why:** The number does not bind the judges, and 1 form in every body keeps equal things equal.
 - **Decided:** 2026-10-13
 - **Refs:** plugins/laminar/agents/review/simplicity/judge-method.md
@@ -921,7 +928,7 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** DECIDED / changed
 - **Idea:** Accept a copied field, such as the time of payment on an order beside its payment transactions, as a design, or demand a long comment on it.
-- **Decision:** A copied fact, such as a payment time on an order beside its payment transactions, is a simplicity finding in the code alone, because the same fact lives in 2 places. It is accepted only as a deliberate performance decision made by the rules of the book, such as a sort by that field that measured slow through the join; the book already allows a trade of simplicity for performance in general words, so the case needs no exception of its own. The refuter and the verifier may check that the copy is really used and really fixes a performance need, and drop the finding where it does; a comment on the copy is not required. Where a comment stays for a deliberate sacrifice, it is concise, such as Performance improvement for sorting, and the rules gain a direction that keeps such comments short. An order that holds a status with a value for waiting for payment and a time of payment, with no other payment data, is fine and gives no finding. A copy read through a store query that sorts or filters by it is graded at the judge stage only, because no item shows the query to the final stage.
+- **Decision:** A copied fact, such as a payment time on an order beside its payment transactions, is a simplicity finding in the code alone, because the same fact lives in 2 places. It is accepted only as a deliberate performance decision made by the rules of the book, such as a sort by that field that measured slow through the join; the book already allows a trade of simplicity for performance in general words, so the case needs no exception of its own. The refuter and the verifier check that the copy is really used for the speed it claims, such as an endpoint that sorts by it and a query that sorts or filters by it, and drop the finding where it is; where the review finds no such use the copy is a finding, also where a comment says it was made for performance, because a comment on the copy is optional, never enforced and never the proof. Where a comment stays for a deliberate sacrifice, it is concise, such as Performance improvement for sorting, and the rules gain a direction that keeps such comments short. An order that holds a status with a value for waiting for payment and a time of payment, with no other payment data, is fine and gives no finding. A copy read through a store query that sorts or filters by it is graded at the judge stage only, because no item shows the query to the final stage.
 - **Why:** The finding keeps the simplicity cost visible, and a short comment records the sacrifice without a story. In the A/B of the changed bodies the comment body passed with 12 of 12 positives in both arms, and the decision body kept its 7 positives at 12 of 12.
 - **Decided:** 2026-12-10
 - **Refs:** plugins/laminar/skills/code-style/references/comments.md, plugins/laminar/agents/review/simplicity/judge-comment.md, plugins/laminar/agents/review/simplicity/judge-decision.md
@@ -931,13 +938,14 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 ## D442 A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing
 
-- **Status:** DECIDED / changed
-- **Idea:** Keep a boolean as a boolean wherever a contract or a first flag holds it.
-- **Decision:** The sentence booleans allow combinations that the domain forbids holds also for 1 boolean, because the category is better held as an enum from the business idea behind the flag. The plugin texts state no growth reasoning anywhere, not for booleans, not for create methods and not for question methods; they use the general wording on the single level of abstraction and the Unnamed Part failure, which decides when to stop and what does not fit, and the counts of the book for too much of something are only a direction. The book's isActive is a real state where it is a property of the thing itself, like dead or alive; a boolean that marks 1 point of a process the business names, such as an order active while its payment is unfinished, is better as an enum, so 2 conditionals on such booleans are 1 decision in 2 places. A data contract defined by someone else, such as a third-party system, never excuses a design problem: where the review sees an issue it is an issue, and a problem of the contract. A boolean that a contract holds is judged like any other code. The application of this test to isValid of the book, between placed and paid, is not applied by the class judge until the book's author answers.
-- **Why:** The answer of the book's author separates a state of the thing from a point of a process, and a rule of the review never makes a book example a finding, by D151.
-- **Decided:** 2026-12-10
+- **Status:** OPEN / fix owed
+- **Idea:** Keep a boolean as a boolean wherever a contract or a first flag holds it, or flag every single boolean as a category that needs a closed set.
+- **Decision:** A boolean that holds a property of the thing itself stays a boolean, and a boolean that marks 1 point of a process the business names, such as an order active while its payment is unfinished, is better as a closed set, so 2 conditionals on such booleans are 1 decision in 2 places. The book names isActive and isValid as the 2 most common field names that often hold a real property, like dead or alive; the test is general and never bound to a name, and a later edit may add that a boolean is usually no real state, so a judge does not overthink it. A single boolean such as fragile is fine, and so is a closed set, and the choice follows how much flexibility is wanted; a closed set is due once a second value of the same category appears, such as fragile beside frozen, so 2 booleans of 1 category are an Unnamed Part failure of that category, and a set named for 1 way of handling, such as box handling, holds no second value and is no fix. A single boolean beside a closed set of the same category on another class, such as a delivery van approved for hazardous goods beside the goods kinds general, frozen and hazardous on an order line, is a finding, and the class holds the kinds it may take, because a thing rarely takes all or nothing of a category and a new kind must not count as taken by the old objects; a set of the same category in sight on another class counts as the second value. The plugin texts state no growth reasoning anywhere, not for booleans, not for create methods and not for question methods; they use the general wording on the single level of abstraction and the Unnamed Part failure, which decides when to stop and what does not fit, and a count that the book gives for too much of something is only a direction. A data contract defined by someone else, such as a third-party system, never excuses a design problem: where the review sees an issue it is an issue, and a problem of the contract, so a boolean that a contract holds is judged like any other code.
+- **Change:** Owed: the text of classes.md and of the class judge that asks for a finding on 1 boolean with no second value in sight, and the added sentence on the real states, through backlog ticket 125, with a new round of A/Bs; release 0.80.0 ships as it stands.
+- **Why:** The answers of the book's author separate a state of the thing from a point of a process, and a rule of the review never makes a book example a finding, by D151. A first flag is often followed by a second, but that growth is no reason of the plugin texts, so a single boolean alone gives no finding.
+- **Decided:** 2026-12-11
 - **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
-- **Keywords:** boolean, Enums Over Boolean Flags, isActive, isValid, contract, Unnamed Part, process point
+- **Keywords:** boolean, Enums Over Boolean Flags, isActive, isValid, contract, Unnamed Part, process point, fragile, single boolean
 
 ---
 
@@ -945,7 +953,7 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** DECIDED / changed
 - **Idea:** Add a value to a closed set for no data found, for none, or for how another system answered.
-- **Decision:** A set of its own that says whether data exist is due where the business names that category, such as no data found, and a marker that only says the answer of another system lacked data, or that it sent no value, stays at the edge. An unknown case of a closed set, which says only that the business does not know the value, is a value of the domain and no detail of the edge, because the edge maps a value that no case names, or a value the other side did not send, to that case, as correctness section 8 directs the writer. Values of a set that the change adds show that the set exists. A value for the start state that every new object of its kind has, and that the business names for the whole object, such as an empty shipment, passes. The class judge keeps the clean cases on data found; after the second A/B its clean cases that still raise a finding, gift wrap 10 of 12 and stock data 4 of 12, are no worse than the old body, 11 and 9 of 12, and go to the release suite as known items. The book's CustomerType listing with NONE beside a second set is a book example and is never flagged; the book's author is told, because a reader may see it as the shape that classes section 6 warns of.
+- **Decision:** A set of its own that says whether data exist is due where the business names that category, such as no data found, and a marker that only says the answer of another system lacked data, or that it sent no value, stays at the edge. An unknown case of a closed set, which says only that the business does not know the value, is a value of the domain and no detail of the edge, because the edge maps a value that no case names, or a value the other side did not send, to that case, as correctness section 8 directs the writer. Values of a set that the change adds show that the set exists. A value for the start state that every new object of its kind has, and that the business names for the whole object, such as an empty shipment, passes. The class judge keeps the clean cases on data found; after the second A/B its clean cases that still raise a finding, gift wrap 10 of 12 and stock data 4 of 12, are no worse than the old body, 11 and 9 of 12, and go to the release suite as known items. The book's CustomerType listing with NONE beside UserRole stands and is never flagged, because it is a book example and because a manager with a premium customer type is a valid combination, such as an employee with back office access who buys on the storefront at a premium discount; 2 sets of 2 independent dimensions are not checked against the rules of the business of today, because a design also keeps room for later rules.
 - **Why:** The source of a closed-set value cannot be judged without the code around it, and the edge, not the domain, owns how another system answered.
 - **Decided:** 2026-12-10
 - **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
@@ -1029,7 +1037,7 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** DECIDED / changed
 - **Idea:** Judge the design skill by single runs read after the fact.
-- **Decision:** The design case run of the pretend-domain-type fix uses a plugin copy of the branch head with the new review bodies, checked by a hash of the review agents, because the design self-check calls every judge, and it restarts on a frozen copy after each change of the design texts. The reading rule of each case is fixed in the review file before the run, an ambiguous reading counts as a fail, and a case passes only at 3 of 3 runs after the restart; a run that showed a shape before the rule was fixed stays a fail in the record. Result, $95.71 measured: the new texts pass all 8 cases, cases 1 to 3 at 3 of 3, and the old texts fail case 1 at 0 of 3, with the 1-sided Fisher p of 0.05. The writer A/B stopped at a usage limit with case 1 passed and case 2 passed in both arms, and case 3 undecided; the new arm of the writer writes a nullable paid time on the order in 3 of 3 runs where the old arm writes it in 0 of 3. The judge A/Bs cost $23.89. A closed set such as a handling value with STANDARD made from 1 boolean of fragile goods is no stop, because an enum is the default and a boolean only a real property; whether fragile is such a property goes to the book's author. The judge reading of names that the change coined cannot be tested in this harness and goes to the backlog.
+- **Decision:** The design case run of the pretend-domain-type fix uses a plugin copy of the branch head with the new review bodies, checked by a hash of the review agents, because the design self-check calls every judge, and it restarts on a frozen copy after each change of the design texts. The reading rule of each case is fixed in the review file before the run, an ambiguous reading counts as a fail, and a case passes only at 3 of 3 runs after the restart; a run that showed a shape before the rule was fixed stays a fail in the record. Result, $95.71 measured: the new texts pass all 8 cases, cases 1 to 3 at 3 of 3, and the old texts fail case 1 at 0 of 3, with the 1-sided Fisher p of 0.05. The writer A/B stopped at a usage limit with case 1 passed and case 2 passed in both arms, and case 3 undecided; the new arm of the writer writes a nullable paid time on the order in 3 of 3 runs where the old arm writes it in 0 of 3. The judge A/Bs cost $23.89. A closed set such as a handling value with STANDARD made from 1 boolean of fragile goods is no stop, because both a boolean and a closed set are fine for 1 such property, by D442. The catch-all line of a code-style case stays, because code written with the code-style skill must draw no review finding, and a later writer A/B compares its arms shape by shape, because a count of passing runs mixes the choice of the writer with the variance of the review. The judge reading of names that the change coined cannot be tested in this harness and goes to the backlog.
 - **Why:** The proof must measure the final texts, and a reading rule fixed before the run keeps the grader from reading a run in the favor of the change.
 - **Decided:** 2026-12-10
 - **Refs:** .claude/skills/test-agent-wording/SKILL.md
@@ -1040,8 +1048,8 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 ## D451 The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand
 
 - **Status:** DECIDED / changed
-- **Idea:** Resolve a contradiction with the book, or a book example that the new rules would flag, by a ruling of the session.
-- **Decision:** A rule or an application that contradicts the book, or that the book's author has not answered, stays open and goes to the author in the end report, because it is of interest and is never resolved silently. Open now: the isValid example of the book as a point of a process between placed and paid, which the class judge does not apply; the NONE value of the CustomerType listing beside a second set, which the review does not flag; whether a single property such as fragile is a real property or 1 value of a category of handling; and whether each status gets its own question method on the type. The type-checker setup check and the check of the contract words against the business vocabulary are backlog tickets, and the shape of the domain of a project stays with that project.
+- **Idea:** Resolve a contradiction with the book, or a book example that the new rules would flag, by a ruling of the session, or take an explanation of the book's author as a rule that may go against the book.
+- **Decision:** A rule or an application that contradicts the book, or that the book's author has not answered, stays open and goes to the author in the end report, because it is of interest and is never resolved silently. The explanations of the book's author on concrete cases, and on statements the book leaves vague, count as the reading of the book, because the book is written in a generic way for any language; the rules built from them must not contradict the book. Open now: whether each status gets its own question method on the type. The type-checker setup check and the check of the contract words against the business vocabulary are backlog tickets, and the shape of the domain of a project stays with that project.
 - **Why:** A decision of the author on the book cannot be made by a session, and a record of what waits keeps the next session from guessing it.
 - **Decided:** 2026-12-10
 - **Refs:** docs/records/decisions.md
@@ -1226,10 +1234,10 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Keywords:** thin slice gate, 2 of 3 runs, held out, builder, data line form
 ## D452 An operation of a holder on what it holds is no business act for the verifier's business-act test
 
-- **Status:** OPEN / fix owed
+- **Status:** DECIDED / changed
 - **Idea:** A store write inside add on a collection holder, such as a log or a save of the added entry, is a part of the business act that the name add states, so the verifier rejects a claim that the name hides it.
-- **Decision:** An operation of a holder on what it holds, such as add on a collection holder, is no business act for the business-act test of the verifier. A name that states a read, a check, a calculation or such an operation states no business act, so a write to a store inside it is an effect of another kind and the name must predict it. The notification-state sentence of the entry is a bound that keeps a field or a type that holds the state of a notification outside the permission, and no clearing clause. The ruling stood only in a local log, and the verifier entry in verifier.md still lists a read, a check and a calculation only, so the stored RentalBikes case loses its Prediction Failure line at the refuter and the verifier.
-- **Change:** Owed: 2 sentences of the business-act entry of plugins/laminar/agents/review/verifier.md, the single source that the refute files copy by the merge, gated by a verify-stage A/B on the stored runs merged again, as story 2.23 of the release epic 0.80.0 says. The same list in judge-class.md changes only if the verifier still rejects after that.
+- **Decision:** An operation of a holder on what it holds, such as add on a collection holder, is no business act for the business-act test of the verifier. A name that states a read, a check, a calculation or such an operation states no business act, so a write to a store inside it is an effect of another kind and the name must predict it. The notification-state sentence of the entry is a bound that keeps a field or a type that holds the state of a notification outside the permission, and no clearing clause. Without this, the stored RentalBikes case loses its Prediction Failure line at the refuter and the verifier. The verifier wording says an operation on the data its own class keeps, because the vocabulary retires the word holder, and the entry means the same. A must-not control built from an A/B judge return is dropped, because test-agent-wording forbids such a return as input; the A/B runs 3 arms, old, the entry alone and both stories, with the entry committed first.
+- **Change:** The business-act entry of plugins/laminar/agents/review/verifier.md holds the 2 sentences, gated by the verify-stage A/B of story 2.23 on the stored runs merged again. The same list in judge-class.md changes only if the verifier still rejects after that.
 - **Why:** A name such as add on a collection holder predicts the add and its check, and a store write is an act of another kind, so a verifier that treats it as a part of add clears a true must-raise line. The alternative of calling the loss variance of the claim text is rejected, because the stored runs show 12 of 12 refuted on one file and 12 of 12 not refuted on a file that differs only in the belonging answers.
 - **Decided:** 2026-12-11
 - **Refs:** plugins/laminar/agents/review/verifier.md, plugins/laminar/agents/review/simplicity/judge-class.md
@@ -1246,3 +1254,87 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-10-17
 - **Refs:** plugins/laminar/skills/review/scripts/code/index.mjs, plugins/laminar/agents/review/simplicity/judge-module.md
 - **Keywords:** test layout, test folder, mirror tree, beside their file, module judge, test file name, affix
+
+---
+
+## D454 The rules of the plugin rest on the book, so existing code, a count and a topic the book does not treat decide nothing
+
+- **Status:** DECIDED / changed
+- **Idea:** Let the size of a folder or a list, the form that a code base already uses, or a concern the book does not treat decide a rule of the plugin.
+- **Decision:** Existing code in a project is never a reason to keep or to reject a form: "Existing code can't be used as an excuse or reason to reject." A count never decides a design question at any scale, such as the files of a folder, the classes of a module, the methods of a class, the lines of a method, the parameters of a signature or the items of a list; an Unnamed Part failure or a mixed level of abstraction decides, and where the maintainer names a count it is a signal that such a failure almost surely stands there, never a threshold. The book keeps its own count where it names one, so the parameters of a signature stay under the book's limit of 4 or fewer, whose failure is Working Memory Overload. Before a rule that the book does not state goes to the book's author, ask whether its topic is one of the 3 qualities of the book at all; a concern that the book does not treat, such as keeping stored data readable after a rename, is a project convention, and no question goes to the author. So the plugin adds no compatibility step for a rename of a stored name: it words its stored-name check as the fact that the name is stored and that a rename changes what old data reads, and points to the conventions of the project. The rules on authority hold also for the text of the checks and the messages of the scripts of the plugin: a story that adds or changes a rule of the plugin names its book sentence or states that the rule is a project convention, through a customization of BMad, and the audit of the agent bodies also reads the check messages of the design and review scripts. The word kind leaves the shipped texts after the one-shot goal holds.
+- **Why:** The book is the sole authority for the rules of the plugin, so a rule built from a count, from the habit of a code base or from a topic that the book does not treat is a rule narrower than the book. A large count only points at an Unnamed Part failure, and the failure is what decides.
+- **Decided:** 2026-12-12
+- **Refs:** plugins/laminar/skills/code-style/references/modules.md, .claude/rules/authority.md
+- **Keywords:** existing code, count, threshold, Unnamed Part, project convention, stored name, book authority, check message, kind
+
+---
+
+## D455 Release 0.80.0 is built on 1 epic branch, proven from a local install before any push, and lands as 1 pull request
+
+- **Status:** DECIDED / changed
+- **Idea:** Push the release branch and run its release suite on the deployed copy of main.
+- **Decision:** The stories of release 0.80.0 are built on 1 branch of the epic, release-0-80-0, with 1 commit or more per story, and land together as 1 pull request that holds the release in full with its version move. The release is proven before any push, by a session that loads the plugin from the epic worktree with the installed laminar turned off for this project in the local settings, as move-the-version section 4 says; the release suite and then the one-shot runs on db-scheduler run there, and the branch is pushed only after they pass. The earlier line that ran the release suite after the merge on the deployed copy is withdrawn. The consumer contract rows are not reached, because the option paths only gains an optional path and method form, and the scope paths still prints bare path prefixes. The order is the release suite on the project-local install, a $0 audit of every source of the one-shot work against the tickets that is shown to the maintainer before any ticket is filed, the db-scheduler fix cycle after a $4 smoke run, and then the push and the pull request; the jobrunr fix cycle moves to release 0.81. A run of the fix cycle continues past a group stop to the re-plan and the next review, and the effort A/Bs and the redo of the Java eval cases stay in the backlog until the one-shot bar of D456 holds. The work runs in autonomous mode with the BMad agents, with an estimate before each paid run and the measured cost after it, at most 2 paid jobs at once, and a stop at the maintainer's go: about $185 for the db-scheduler fix cycle, a stop at $420, and the result shown before the push. Where a usage limit is hit, the work waits for the reset and then continues.
+- **Why:** The repository is public and a push cannot be taken back, so a release must show that it works before it is published; the installed plugin is the copy of main, so a suite on it can only test a release that already landed. 1 branch and 1 pull request keep the release whole, so no story lands without the others that its proof needs.
+- **Decided:** 2026-12-12
+- **Refs:** .claude/skills/move-the-version/SKILL.md, .claude/skills/run-eval/SKILL.md
+- **Keywords:** release 0.80.0, epic branch, plugin-dir, local install, release suite, push, usage limit, autonomous mode, db-scheduler, jobrunr
+
+---
+
+## D456 The one-shot goal is a fix cycle with a staged bar, and the final code of a real case is no oracle
+
+- **Status:** DECIDED / changed
+- **Idea:** Grade the one-shot work as 0 findings in 1 pass on a real case, with the final code of the case as the expected answer.
+- **Decision:** The goal is a fix cycle: "review can find issues on some code, then design prepares design how to fix all of them, so after design fixing next review finds nothing". The end goal stays 0 kept findings after 1 redesign. The staged bar of 2026-11-18 is the first stage: 0 to 10 method or variable issues after the first redesign, fixed by a second design round, and then a stable 0, which is 0 in 2 review runs or in 4 of 5. Release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 on 0.79.0, which had 22 open items, 4 escaped misses and 11 caught and left open, item by item: "For 0.80 we can have lower bar, but it must be really better then current one". The final code of a real example is only an input that is just good enough, never an oracle of 0 findings, and a wrong finding, or one outside the change, in the first review never counts against the design.
+- **Why:** A fix cycle is what a team gets from the plugin, and a bar of 0 in 1 pass on code that holds faults of its own would grade the example and not the plugin. A staged bar shows the progress to the end goal without hiding how far the release still is.
+- **Decided:** 2026-12-12
+- **Refs:** .claude/skills/run-eval/SKILL.md
+- **Keywords:** one-shot, fix cycle, staged bar, stable 0, compare-10, oracle, first stage
+
+---
+
+## D457 A To-consider item is a question the code cannot answer, so the refuter never checks it
+
+- **Status:** DECIDED / changed
+- **Idea:** Let the refuter search the code to refute a To-consider item.
+- **Decision:** A To-consider item is a question that the code cannot answer, so the refuter never checks it, and the verifier drops one only with a fact from the code: "Consider are the questions the code cannot answer. The refuter should not help here." This is the behavior of the review today, where the refuter selection leaves out every consideration, and a later change, such as a refuter with a smarter search, keeps it.
+- **Why:** A refuter that searches for an answer to a question of design turns a question into a verdict that the code cannot support.
+- **Decided:** 2026-12-12
+- **Refs:** plugins/laminar/skills/review/scripts/
+- **Keywords:** To consider, refuter, verifier, consideration, question
+
+---
+
+## D458 Stories of release 0.80.0 close with no change of the plugin where the rule stands or the miss does not reproduce
+
+- **Status:** DECIDED / changed
+- **Idea:** Change the plugin for each story of the release, or keep a story open without proof.
+- **Decision:** Story 2.1 closes as done: its 2 dropped must-raise lines were correct drops, because the judge aimed each claim at the wrong member, and no fixture is wrong; the line that the checking stage still drops, RentalBikes S2, runs as the story of D452. Story 2.13 closes with no change: the closing review of a design run keeps the branch merge base as its kind base, because a reviewer of the pull request sees the whole branch and the design skill promises that the later review finds nothing; a base from the start of the design run would hide findings that the pull request raises, and a script for lines changed only by an inline or a rename moves no target at the merge base, so a grade that sets such lines apart belongs to the one-shot grader. Story 2.3 closes with no new wording: the name of a call decides whether it is a value read, never its lines, as the A/B of D452 shows, where 8 of 9 verifier rulings on the target name the call a value read by its name. Story 2.10 closes with its script part, which judges the last result of each class; the writer body saying that a rerun of a class supersedes its earlier result moves to a backlog story outside the release, because it needs its own A/B. Story 2.15 is set aside into the backlog by the stop rule that its harness fixed before any run: in the smoke run the writer with the old texts already renamed the moved constant to a name that says what it limits, so the miss does not reproduce; its sentence, its 2 cases and its harness are kept.
+- **Why:** A closing with its evidence keeps the release small, and a stop rule fixed before the run keeps a story from shipping a change that no miss asks for.
+- **Decided:** 2026-12-12
+- **Refs:** plugins/laminar/skills/design/
+- **Keywords:** story 2.1, story 2.3, story 2.10, story 2.13, story 2.15, merge base, value read, stop rule
+
+---
+
+## D459 The design stories of release 0.80.0 ship by 1 gate run of frozen copies, and a recheck ships only where it fires on its reference case
+
+- **Status:** DECIDED / changed
+- **Idea:** Ship each design story only after its own proof case reproduces the old miss, or narrow each story to 1 case.
+- **Decision:** The design stories 2.6, 2.11, 2.5 and 2.14 are built in that order on the epic branch and share 1 design gate run of frozen old and new copies, after a smoke run. By the gate run and its diagnosis, no plan of the new arm is worse than the old one by the book or the rules of the design skill: the 2 questions that read 2.5 as failed are run variance, an S5 claim on the column check that appears in all 6 runs of both arms, and the line ready with 0 questions never reached the sentence of 2.5. Story 2.6 ships, because its recheck prints on the original plan and the old arm prints nothing. Stories 2.5 and 2.14 ship as unproven but consistent with the rules, never narrowed to 1 case. Story 2.11 ships its prose, and its recheck ships after a trace at $0 shows that it fires on its own reference case: every path that builds the object reaches the listed caller of the owner, so silence is correct, and with that caller removed the recheck fires. REQ-02 of 2.11 reads that no path stores a value its column cannot store, because a column fit is no invariant of the object by D339 and D345, so the check may leave the constructor where every path that stores the object calls its owner; REQ-02 of 2.14 holds for an owner through its placement. The proof cases for 2.5, 2.6 and 2.11, which reproduce the old misses, become 1 backlog story. Story 2.21 ships with no paired token run, because the narrowed check after the ceiling has the same default output on 86 stored pairs and its script tests pass; its tokens are read in the full one-shot runs against the 3.7M of the ticket.
+- **Why:** 1 shared run measures the final texts of all the design stories together, and a recheck that fires on its own reference case shows that it works, while a case built to reproduce an old miss waits for its own story.
+- **Decided:** 2026-12-12
+- **Refs:** plugins/laminar/skills/design/
+- **Keywords:** design gate run, frozen copy, recheck, story 2.5, story 2.6, story 2.11, story 2.14, story 2.21, column fit
+
+---
+
+## D460 No ticket is dropped by a triage hint, and the memory notes of the repository live in the repository
+
+- **Status:** DECIDED / changed
+- **Idea:** Drop a backlog ticket on a hint of a triage, and keep the notes of a track in the private memory of a session.
+- **Decision:** No ticket is dropped by a triage hint, and nothing of the idea list is lost: "I haven't agreed to drop any ticket." A hint to drop is void until the maintainer rules on the ticket, and a ticket that was answered is closed into the ticket that carries its answer. The memory notes of the repository live in the repository for every member: "We can empty memory files and move it into repo, so they are used by everyone." A lasting rule of a note goes into the maintainer skill that it belongs to, in the form of that skill, and the state of a release, such as a branch head or the next runs, is no rule and stays out of the repository.
+- **Why:** A ticket dropped by a hint loses an idea that nobody ruled on, and a note in the memory of 1 person is invisible to the others, so a rule must stand where every session reads it.
+- **Decided:** 2026-12-12
+- **Refs:** .claude/skills/move-the-version/SKILL.md, AGENTS.md
+- **Keywords:** backlog, drop, triage hint, memory notes, repository, maintainer skill
