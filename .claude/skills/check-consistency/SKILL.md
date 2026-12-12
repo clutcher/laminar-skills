@@ -78,7 +78,8 @@ Each conflict gets 1 route:
 - A plugin text that goes against the book is a defect of the plugin. Its fix goes the usual path: an Opus subagent (`shippedProse`), the skill `test-agent-wording` where an agent body changes, and the checklist of the skill `run-checklist`.
 - A rule of a project narrower than the book stays a project convention, by `.claude/rules/authority.md`, section 13: it never moves into the plugin as a new rule.
 - Where a recorded ruling of the decisions record settles the pair, cite the ruling by its id, such as D320 for a check of 1 status value beside a closed switch. Find it with `match` of the reader of the skill `run-checklist`.
-- Where the book is silent or says 2 things, write a note for the book project under `.workspace/briefs/book-notes/<date>-<slug>.md`, which the book's author decides. Never edit the book.
+- Where the topic is none of the 3 qualities of the book, the pair is a matter of project conventions, by `.claude/rules/authority.md`, section 7, and no note goes to the book project.
+- Where the book is silent or says 2 things on 1 of its 3 qualities, write a note for the book project under `.workspace/briefs/book-notes/<date>-<slug>.md`, which the book's author decides. Never edit the book.
 - Where none of these settles it, the conflict needs a person: a decider brings it to the maintainer, by `.claude/rules/decider.md`, section 2, and a question on the book or on a rule narrower than the book goes to the book's author.
 
 ## 6. Part 3, the record
