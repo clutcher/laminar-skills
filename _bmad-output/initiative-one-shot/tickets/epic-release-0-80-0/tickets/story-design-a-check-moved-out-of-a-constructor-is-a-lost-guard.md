@@ -18,7 +18,7 @@ The design applied the answer of a validator that takes the domain object, but t
 ## Requirements
 
 - **REQ-01 — Guard owner:** WHEN a design moves a check out of a constructor, the design shall name the owner that keeps the guard.
-- **REQ-02 — Stored values:** WHEN the object maps to a stored column, the design shall show that the object cannot hold a value its column cannot store.
+- **REQ-02 — Stored values:** WHEN the object maps to a stored column, the design shall show that no path stores a value its column cannot store.
 
 ## Invariants & Boundaries
 
@@ -43,3 +43,4 @@ Verify: A design-case run on a case of that shape names the owner of the lost gu
 
 - Decision: 2026-12-07 — D409: this ticket waits on the close of the team-setup initiative, and its order is the ranked order of D407.
 - 2026-12-09 note: the block of this ticket on the close of the team-setup initiative (D409) ends, because ticket 3.3 of that initiative removed the old maintainer tooling and closed it; the status stays as it was.
+- Decision: 2026-12-12 — REQ-02 reads "no path stores a value its column cannot store", because D339 and D345 rule that a column fit is no invariant of the object, so the check may leave the constructor where every path that stores the object calls its owner.

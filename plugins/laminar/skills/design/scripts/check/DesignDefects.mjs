@@ -5,6 +5,7 @@ import { findCodeStyleNameDefects } from "./CodeStyleNames.mjs";
 import { findCollectionNameDefects } from "./CollectionNames.mjs";
 import { findCompletenessDefects } from "./CompletenessCheck.mjs";
 import { findClassLeftWithoutCallerDefects } from "./ClassesLeftWithoutCaller.mjs";
+import { findCheckLeftTheConstructorDefects } from "./ChecksLeftTheConstructor.mjs";
 import { findCurrentTreeDefects } from "./CurrentTreeCheck.mjs";
 import { findDomainObjectCopyDefects } from "./DomainObjectCopies.mjs";
 import { findConventionOverrideDefects } from "./ConventionOverrides.mjs";
@@ -172,6 +173,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findCurrentTreeDefects(model, currentTree) : []),
     ...(currentTree ? findRemovedBodilessMethodDefects(model, currentTree) : []),
     ...(currentTree ? findClassLeftWithoutCallerDefects(model, currentTree) : []),
+    ...(currentTree ? findCheckLeftTheConstructorDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
     ...(currentTree ? findKeptTestOfReplacedFailureDefects(model, currentTree) : []),
     ...findCreatedClassWithoutTestDefects(model),
