@@ -105,7 +105,9 @@ const NOTHING_BETWEEN_THE_HEAD_AND_THE_COLON_PATTERN = /^\s*(?:->\s*None\s*)?$/;
 
 const STORED_PARAMETER_PATTERN = /^(?:this\.|self\.)?_?([\w$]+)\s*=\s*([\w$]+)\s*;?$/;
 
-const isAConstructor = abstraction => abstraction.scale === Scale.METHOD.name && !abstraction.isTest && (CONSTRUCTOR_NAMES.has(abstraction.name) || (Boolean(abstraction.enclosingTypeName) && abstraction.name === abstraction.enclosingTypeName));
+const isNamedAsAConstructor = abstraction => abstraction.scale === Scale.METHOD.name && (CONSTRUCTOR_NAMES.has(abstraction.name) || (Boolean(abstraction.enclosingTypeName) && abstraction.name === abstraction.enclosingTypeName));
+
+const isAConstructor = abstraction => !abstraction.isTest && isNamedAsAConstructor(abstraction);
 
 const readTheParameterName = parameterText => {
   const withoutDefault = parameterText.split("=")[0];
@@ -225,7 +227,7 @@ const isAReadOfItsOwnField = abstraction => {
 };
 
 const isNamedByTheLanguageOrAFramework = (abstraction, head) => NAMES_A_LANGUAGE_FIXES.has(abstraction.name)
-  || isAConstructor(abstraction)
+  || isNamedAsAConstructor(abstraction)
   || isMarkedAsAnOverride(abstraction, head)
   || isDeclaredInATraitImplementation(abstraction, head);
 

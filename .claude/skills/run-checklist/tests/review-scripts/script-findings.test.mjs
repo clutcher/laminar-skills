@@ -213,6 +213,18 @@ test("should leave to the method judge the names a language or a framework fixes
   assert.deepEqual(leftToTheJudge.filter(displayName => settled.includes(displayName)), []);
 });
 
+test("should leave to the method judge the constructor of a test fake and of a production class, and still raise a method of both whose name ends with a preposition", () => {
+  // when
+  const prepared = preparedFrom("script-settled-method-names-test-fake");
+  const settled = settledMethodNamesOf(prepared);
+
+  // then
+  assert.deepEqual(settled, [
+    "InMemoryOvenLog#entriesFor S2 14",
+    "InMemoryOvenLog#entriesFor S2 14",
+  ]);
+});
+
 test("should raise a prediction failure on a method name that ends with a preposition of the wider end list, in every language", () => {
   // when
   const prepared = preparedFrom("script-settled-method-names-wider-end-words");
