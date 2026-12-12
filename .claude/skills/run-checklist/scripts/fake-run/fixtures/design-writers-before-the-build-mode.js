@@ -52,6 +52,10 @@ const BUILD_FAILED = 'build-failed'
 // The stop of a group whose writer finished with a build that did not fail and a test command that did not pass.
 const TESTS_FAILED = 'tests-failed'
 
+const SELF_CHECK_NOT_RUN = 'self-check-not-run'
+
+const SELF_CHECK_TURNED_OFF = 'the self-check is turned off for this run'
+
 const SAYS_NO_TEST_RAN = 'no test ran'
 
 const BUILD_RESULTS = ['passed', 'failed', 'not run']
@@ -342,7 +346,7 @@ async function writtenGroup(group) {
   }
   const written = withAFailedBuildOrTestStopped(group, writtenOf(group, returned))
   if (written.outcome !== OUTCOMES.FINISHED) return written
-  const notReadyReason = findWhyNotReadyForTheSelfCheck(written)
+  const notReadyReason = theArguments.runsTheSelfCheck ? findWhyNotReadyForTheSelfCheck(written) : ''
   if (notReadyReason) return withTheSelfCheckNotRun(group, written, notReadyReason)
   return withAFailedBuildOrTestStopped(group, await selfCheckedGroup(group, written))
 }
@@ -369,13 +373,14 @@ function findWhyNotReadyForTheSelfCheck(written) {
 
 function withTheSelfCheckNotRun(group, written, reason) {
   log(`the self-check of group ${group.group} did not run: ${reason}`)
-  return { ...written, selfCheck: { run: theArguments.selfCheckRunOf(group), notRun: reason } }
+  const notRun = { ...written, selfCheck: { run: theArguments.selfCheckRunOf(group), notRun: reason } }
+  if (reason === SELF_CHECK_TURNED_OFF) return notRun
+  return stoppedGroupOf(group, notRun, stopAtTheGroupOf(group, SELF_CHECK_NOT_RUN, reason))
 }
 
-// A self-check that does not reach its report never fails the group, because the group's code already passed its build, where it has one, and its tests.
 async function selfCheckedGroup(group, written) {
   const notRunBecause = reason => withTheSelfCheckNotRun(group, written, reason)
-  if (!theArguments.runsTheSelfCheck) return notRunBecause('the self-check is turned off for this run')
+  if (!theArguments.runsTheSelfCheck) return notRunBecause(SELF_CHECK_TURNED_OFF)
   if (!theArguments.planned.reviewScripts || !theArguments.planned.designScripts || !theArguments.planned.plan) return notRunBecause(`${MIGRATION_WORKFLOW_FILE} names no review scripts, so run the finish command again`)
   try {
     const reviewed = await reviewedSelfCheckOf(group, written)

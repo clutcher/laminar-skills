@@ -18,7 +18,7 @@ export const OVERRIDE_KINDS = Object.freeze({ OVERRIDE: "override", CONTRADICTIO
 
 export const FINDING_REASONS = Object.freeze(["outside the change", "shown by the code", "question to the author", "project convention", "exempt by the book", "fix apart"]);
 
-export const STOP_REASONS = Object.freeze(["input-nothing-provides", "signature-the-stack-cannot-carry", "test-that-cannot-reach-its-branch", "behavior-the-design-did-not-decide", "migration-order-cannot-build", "fix-changes-the-model", "model-breaks-code-style", "stopped-without-a-reason", "build-failed", "tests-failed"]);
+export const STOP_REASONS = Object.freeze(["input-nothing-provides", "signature-the-stack-cannot-carry", "test-that-cannot-reach-its-branch", "behavior-the-design-did-not-decide", "migration-order-cannot-build", "fix-changes-the-model", "model-breaks-code-style", "stopped-without-a-reason", "build-failed", "tests-failed", "self-check-not-run"]);
 
 const SHOWN_VALUE_LENGTH = 40;
 
