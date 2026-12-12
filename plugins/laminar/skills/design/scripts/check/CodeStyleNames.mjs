@@ -173,13 +173,15 @@ const listBaseClassDefects = (model, theClass) => listWrittenBaseClasses(model, 
 
 const isAConstructor = (theClass, method) => CONSTRUCTOR_NAMES.has(method.name) || method.name === readSimpleName(theClass);
 
-// A Java class, no enum, record or interface, with at least 1 method besides its constructor, every such method static, and every field a constant, which the model names in upper snake case as the prepare command reads it.
-const isAJavaClassOfStaticFunctions = theClass => {
-  if (theClass.kindWord !== CLASS_KIND_WORD || readMemberLanguage(String(theClass.file || "")) !== MEMBER_LANGUAGES.JAVA) return false;
+// A class, no enum, record or interface, with at least 1 method besides its constructor, every such method static, and every field a constant, which the model names in upper snake case as the prepare command reads it.
+export const isAClassOfStaticFunctions = theClass => {
+  if (theClass.kindWord !== CLASS_KIND_WORD) return false;
 
   const methods = readList(theClass.methods).filter(method => !isAConstructor(theClass, method));
   return methods.length > 0 && methods.every(method => method.static === true) && readList(theClass.fields).every(field => isUpperSnakeName(String(field.name || "")));
 };
+
+const isAJavaClassOfStaticFunctions = theClass => readMemberLanguage(String(theClass.file || "")) === MEMBER_LANGUAGES.JAVA && isAClassOfStaticFunctions(theClass);
 
 // The change writes the name of a class of a created or moved file, or of a class with an oldName; another name stands in the base where the current file declares the class, and is unknown with no current tree.
 const findTheClassNameState = (model, theClass, currentTree) => {
