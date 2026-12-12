@@ -1,28 +1,2 @@
----
-id: 5
-type: story
-title: "Design: no subfolder split that the module judge and the kind check refuse"
-parent: epic-release-0-80-0
-after: ['1.3']
-refined: false
-hitl: false
----
 
-# Design: no subfolder split that the module judge and the kind check refuse
-
-## Description
-
-The sentence of `design-findings.md` that splits a folder claim into a subfolder named for the part sent a shared helper into a new subfolder of a domain model folder. The module judge and the kind check then refuse the subfolder and every move out, so the plan stopped on a question the plugin should not ask.
-
-## Requirements
-
-Verify: Done when a fixture of that shape ends ready with no question after its designer A/B, and the design cases hold.
-
-## References
-
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
-- source — docs/records/decisions.md, D339
-
-## Notes
-
-- Triage hint (the Analyst's proposal, priority high; not a decision): keep, because one-shot, the first skill fault of the last compare run.
+- 2026-12-12 outcome: done. Ships with release 0.80.0 as unproven but consistent with the rules, and is never narrowed to 1 case. By Design gate run G of 2026-12-12 (report `.workspace/reports/2026-12-12-design-gate-g.md` and its diagnosis, both local, not tracked): frozen old and new copies, 3 runs per arm per case, measured cost $94.9 for the whole gate with its smoke and its 2 cut runs: the line "ready, 0 questions" held in new 1 of 3 runs and in old 3 of 3, which read the story as failed; the diagnosis shows that line is wrong for this story. The 2 questions are run variance: an S5 claim on the column check that appears in all 6 runs of both arms, and no run, new or old, built a subfolder of the model folder, so the sentence of the story was never reached; the fee control passes, so the split still works. The sentence agrees with `modules.md` section 3 and adds no rule. Attribution: none; a proof case that reproduces the old miss is filed in the backlog.

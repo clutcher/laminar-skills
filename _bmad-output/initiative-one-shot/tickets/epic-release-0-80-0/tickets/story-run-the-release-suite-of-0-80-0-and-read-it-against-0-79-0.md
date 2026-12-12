@@ -3,7 +3,7 @@ id: 8
 type: story
 title: "Run the release suite of 0.80.0 and read it against 0.79.0"
 parent: epic-release-0-80-0
-after: [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 23]
+after: [5, 6, 2, 3, 4, 7, 1, 10, 11, 12, 13, 14, 16, 19, 20, 21, 23]
 refined: false
 hitl: false
 ---
