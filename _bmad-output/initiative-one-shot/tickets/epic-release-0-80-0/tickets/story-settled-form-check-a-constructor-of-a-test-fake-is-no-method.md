@@ -28,3 +28,4 @@ Verify: Done when a script test at $0 holds that a constructor of a test fake ra
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-4; its sources: rep A8, rechecked on the branch head 43954a8e; size S).
 - It runs before story 2.22, because a false finding on a test fake would be a finding that no design can fix. It adds no rule of the plugin: the settled form already reads a constructor as no method in production code, and this story reads test code the same way.
+- 2026-12-12: done: commit 3513b3e4 (fix(review): leave a test fake's constructor to the method judge) on the epic branch release-0-80-0.
