@@ -14,6 +14,7 @@ const MIGRATION_SCRIPT = path.join(scripts, "planMigration.mjs");
 const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
 const { listMigrationSteps } = await import(path.join(scripts, "migration/MigrationSteps.mjs"));
 const { listMigrationGroups } = await import(path.join(scripts, "migration/MigrationGroups.mjs"));
+const { readCurrentTree } = await import(path.join(scripts, "migration/CurrentTree.mjs"));
 
 const REPAIR_GROUP = 1;
 const INVOICE_GROUP = 2;
@@ -137,4 +138,90 @@ test("should write the migration workflow file beside the migration when the mig
   assert.ok(returned.groups.every(group => group.steps.length > 0));
   assert.ok(returned.groups.every(group => group.files.length > 0 && group.testFiles.every(testFile => group.files.includes(testFile))));
   assert.ok(returned.groups.some(group => group.testFiles.length > 0));
+});
+
+const SHOP = "src/main/java/shop";
+
+const LEGACY_FOLDER = `${SHOP}/legacy/`;
+
+const OLD_RULE_FILE = `${SHOP}/legacy/OldDiscountRule.java`;
+
+const PRICING_FILE = `${SHOP}/CartPricing.java`;
+
+const CHECKOUT_FILE = `${SHOP}/Checkout.java`;
+
+const RECEIPT_FILE = `${SHOP}/ReceiptPrinter.java`;
+
+const SHIPPING_FILE = `${SHOP}/ShippingLabel.java`;
+
+const PRICING_GROUP = 1;
+
+const RECEIPT_GROUP = 2;
+
+const CHECKOUT_GROUP = 3;
+
+const SHIPPING_GROUP = 4;
+
+const TEXT_OF_FILE_MAP = new Map([
+  [OLD_RULE_FILE, "class OldDiscountRule {\n}\n"],
+  [PRICING_FILE, "class CartPricing {\n  Money priceCart() {\n    return new OldDiscountRule().discountOf();\n  }\n}\n"],
+  [RECEIPT_FILE, "class ReceiptPrinter {\n  String printReceipt() {\n    return \"receipt\";\n  }\n}\n"],
+  [CHECKOUT_FILE, "class Checkout {\n  Money checkOut() {\n    return new OldDiscountRule().discountOf();\n  }\n}\n"],
+  [SHIPPING_FILE, "class ShippingLabel {\n  String printLabel() {\n    return \"label\";\n  }\n}\n"],
+]);
+
+const readShopTree = (textOfFileMap = TEXT_OF_FILE_MAP) => {
+  const repositoryRoot = createTemporaryFolder("design-migration-groups-");
+  for (const [file, text] of textOfFileMap) {
+    fs.mkdirSync(path.dirname(path.join(repositoryRoot, file)), { recursive: true });
+    fs.writeFileSync(path.join(repositoryRoot, file), text);
+  }
+  return readCurrentTree(repositoryRoot);
+};
+
+const createShopClass = (name, file, group) => ({ file, kindWord: "class", name, zone: "domain", does: "coordinates", group,
+  methods: [{ visibility: "public", name: "doWork", parameters: [], returns: "String", body: "return \"work\";" }] });
+
+const createShopModel = legacyFolderKind => createDesignModel({
+  version: 1,
+  folders: [
+    { path: SHOP, kind: "modified", children: [
+      { name: "CartPricing.java", kind: "modified" }, { name: "ReceiptPrinter.java", kind: "modified" },
+      { name: "Checkout.java", kind: "modified" }, { name: "ShippingLabel.java", kind: "modified" },
+    ] },
+    { path: `${SHOP}/legacy`, kind: legacyFolderKind, children: [{ name: "OldDiscountRule.java", kind: legacyFolderKind }] },
+  ],
+  classes: [
+    createShopClass("CartPricing", PRICING_FILE, PRICING_GROUP),
+    createShopClass("ReceiptPrinter", RECEIPT_FILE, RECEIPT_GROUP),
+    createShopClass("Checkout", CHECKOUT_FILE, CHECKOUT_GROUP),
+    createShopClass("ShippingLabel", SHIPPING_FILE, SHIPPING_GROUP),
+  ],
+  decisions: { entries: [] },
+});
+
+test("should let the group that removes a folder wait for the groups that still read a file of it when the removal stands in the last group", () => {
+  // given
+  const model = createShopModel("removed");
+
+  // when
+  const groups = listMigrationGroups(model, listMigrationSteps(model, readShopTree()));
+
+  // then
+  const removalGroup = groups.find(group => group.files.includes(LEGACY_FOLDER));
+  assert.equal(removalGroup.group, SHIPPING_GROUP);
+  assert.deepEqual(removalGroup.dependsOn, [PRICING_GROUP, CHECKOUT_GROUP]);
+});
+
+test("should let the group of a folder no group uses depend on nothing when the folder is removed", () => {
+  // given
+  const model = createShopModel("removed");
+  const unusedTextOfFileMap = new Map([...TEXT_OF_FILE_MAP].map(([file, text]) => [file, text.replaceAll("new OldDiscountRule().discountOf()", "null")]));
+
+  // when
+  const groups = listMigrationGroups(model, listMigrationSteps(model, readShopTree(unusedTextOfFileMap)));
+
+  // then
+  const removalGroup = groups.find(group => group.files.includes(LEGACY_FOLDER));
+  assert.deepEqual(removalGroup.dependsOn, []);
 });
