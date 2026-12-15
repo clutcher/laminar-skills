@@ -533,9 +533,20 @@ class MigrationPlan {
       if (child.kind === KINDS.REMOVED && !this.createdFileOfRemovedFileMap.has(file)) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheRemoval(file), `removes the file ${file}`, [file]));
     }
     for (const folderPath of this.model.listRemovedFolderPaths()) {
-      steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.lastGroup, `removes the folder ${folderPath}`, [folderPath]));
+      steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.lastGroup, `removes the folder ${folderPath}`, [folderPath, ...this.listFilesThatReadTheFolder(folderPath)]));
     }
     return steps;
+  }
+
+  // The files that a group of the model changes and that read a file the removed folder holds, so the group of the removal waits for each group that still uses the folder; none with no tree.
+  listFilesThatReadTheFolder(folderPath) {
+    if (!this.currentTree) return [];
+
+    const removedFilesOfTheFolder = [...this.removedFiles].filter(file => file.startsWith(folderPath) && isAReadExtension(file));
+    const callerFiles = removedFilesOfTheFolder.flatMap(removedFile => this.currentTree.listFilesThatReferToTheClass([readNameOfTheFile(removedFile)], readNameOfTheFile(removedFile), removedFile))
+      .map(file => this.newFileOfOldPathMap.get(file) || file);
+    const changedFiles = new Set(this.model.classes.filter(theClass => this.model.isChangedClass(theClass)).map(theClass => theClass.file));
+    return [...new Set(callerFiles)].filter(file => !file.startsWith(folderPath) && !this.removedFiles.has(file) && changedFiles.has(file));
   }
 
   getGroupOfTheName(displayName) {
