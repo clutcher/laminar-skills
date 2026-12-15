@@ -3,7 +3,7 @@ id: 29
 type: story
 title: "Push the release branch and open the pull request of 0.80.0"
 parent: epic-release-0-80-0
-after: [8, 22, 24]
+after: [8, 22, 24, 30]
 refined: false
 hitl: false
 risk: low
