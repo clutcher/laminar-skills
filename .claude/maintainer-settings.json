@@ -119,7 +119,8 @@
     ],
     "maintainerFilesLeftOut": [
       "**/node_modules/**",
-      ".workspace/tmp/**"
+      ".workspace/tmp/**",
+      ".workspace/**/*.jsonl"
     ],
     "agentBodies": [
       "plugins/laminar/agents/**/*.md"
