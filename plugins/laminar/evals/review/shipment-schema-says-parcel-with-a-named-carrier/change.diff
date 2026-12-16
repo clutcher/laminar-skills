@@ -1,0 +1,65 @@
+diff --git a/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentQueryController.java b/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentQueryController.java
+new file mode 100644
+--- /dev/null
++++ b/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentQueryController.java
+@@ -0,0 +1,26 @@
++package com.example.shop.shipping;
++
++import com.example.shop.order.Order;
++import org.springframework.graphql.data.method.annotation.SchemaMapping;
++import org.springframework.stereotype.Controller;
++import java.util.List;
++
++@Controller
++public class ShipmentQueryController {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public ShipmentQueryController(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    @SchemaMapping(typeName = "Order", field = "shipments")
++    public List<Shipment> findShipments(Order order) {
++        return shipmentRepository.findShipmentsOfOrder(order.id());
++    }
++
++    @SchemaMapping(typeName = "Shipment", field = "heaviestParcel")
++    public Parcel findHeaviestParcel(Shipment shipment) {
++        return shipment.findHeaviestParcel();
++    }
++}
+diff --git a/shop-orders-api/src/main/resources/graphql/shop.graphqls b/shop-orders-api/src/main/resources/graphql/shop.graphqls
+--- a/shop-orders-api/src/main/resources/graphql/shop.graphqls
++++ b/shop-orders-api/src/main/resources/graphql/shop.graphqls
+@@ -5,9 +5,30 @@
+ type Order {
+     id: ID!
+     placedOn: String!
++    shipments: [Shipment!]!
+ }
+ 
+ type Parcel {
+     id: ID!
+     weightGrams: Int!
+ }
++
++type Shipment {
++    id: ID!
++    status: ShipmentStatus!
++    parcels: [Parcel!]!
++    heaviestParcel: Parcel
++    carrier: Carrier!
++}
++
++type Carrier {
++    name: String!
++    claimPhone: String!
++    pickupCutOff: String!
++}
++
++enum ShipmentStatus {
++    WAITING
++    HANDED_OVER
++    DELIVERED
++}

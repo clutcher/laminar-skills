@@ -1,0 +1,30 @@
+diff --git a/shop-orders-api/src/main/resources/graphql/shop.graphqls b/shop-orders-api/src/main/resources/graphql/shop.graphqls
+--- a/shop-orders-api/src/main/resources/graphql/shop.graphqls
++++ b/shop-orders-api/src/main/resources/graphql/shop.graphqls
+@@ -5,9 +5,26 @@
+ type Order {
+     id: ID!
+     placedOn: String!
++    shipments: [Shipment!]!
+ }
+ 
+ type Parcel {
+     id: ID!
+     weightGrams: Int!
+ }
++
++type Shipment {
++    id: ID!
++    status: ShipmentStatus!
++    parcels: [Parcel!]!
++    heaviestPackage: Parcel
++    carrierName: String!
++    claimPhone: String!
++    pickupCutOff: String!
++}
++
++enum ShipmentStatus {
++    WAITING
++    HANDED_OVER
++    DELIVERED
++}

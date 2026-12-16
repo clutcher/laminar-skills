@@ -1,0 +1,69 @@
+diff --git a/src/main/java/com/example/shop/order/CancellationLog.java b/src/main/java/com/example/shop/order/CancellationLog.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/CancellationLog.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++public interface CancellationLog {
++
++    void addCancellation(String orderId);
++}
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,28 @@
++package com.example.shop.order;
++
++public class Order {
++
++    private final String id;
++    private OrderStatus status;
++
++    public Order(String id, OrderStatus status) {
++        this.id = id;
++        this.status = status;
++    }
++
++    public void cancel() {
++        if (status == OrderStatus.SHIPPED) {
++            throw new IllegalStateException("Order " + id + " is shipped and cannot be cancelled");
++        }
++
++        status = OrderStatus.CANCELLED;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public OrderStatus status() {
++        return status;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++public interface OrderRepository {
++
++    Order getOrder(String orderId);
++
++    void save(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/OrderStatus.java b/src/main/java/com/example/shop/order/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderStatus.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++public enum OrderStatus {
++    PLACED,
++    SHIPPED,
++    CANCELLED
++}

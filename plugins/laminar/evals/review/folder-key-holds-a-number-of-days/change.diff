@@ -1,0 +1,8 @@
+diff --git a/shop/src/main/resources/application.yml b/shop/src/main/resources/application.yml
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/resources/application.yml
+@@ -0,0 +1,3 @@
++shop:
++  order-exports:
++    archive-folder: P30D

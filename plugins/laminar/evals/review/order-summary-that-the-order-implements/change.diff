@@ -1,0 +1,72 @@
+diff --git a/src/main/java/com/example/shop/accounting/CustomerSpendingCalculator.java b/src/main/java/com/example/shop/accounting/CustomerSpendingCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/accounting/CustomerSpendingCalculator.java
+@@ -0,0 +1,22 @@
++package com.example.shop.accounting;
++
++import com.example.shop.order.OrderRepository;
++import com.example.shop.order.OrderSummary;
++import java.math.BigDecimal;
++
++public class CustomerSpendingCalculator {
++
++    private final OrderRepository orderRepository;
++
++    public CustomerSpendingCalculator(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public BigDecimal calculateSpending(String customerId) {
++        BigDecimal spending = BigDecimal.ZERO;
++        for (OrderSummary summary : orderRepository.findOrderSummaries(customerId)) {
++            spending = spending.add(summary.total());
++        }
++        return spending;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+--- a/src/main/java/com/example/shop/order/Order.java
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -3,7 +3,7 @@
+ import java.math.BigDecimal;
+ import java.util.List;
+ 
+-public record Order(String id, String customerId, BigDecimal total, List<PaymentTransaction> paymentTransactions) {
++public record Order(String id, String customerId, BigDecimal total, List<PaymentTransaction> paymentTransactions) implements OrderSummary {
+ 
+     public boolean isPaid() {
+         for (PaymentTransaction transaction : paymentTransactions) {
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+--- a/src/main/java/com/example/shop/order/OrderRepository.java
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -1,8 +1,12 @@
+ package com.example.shop.order;
++
++import java.util.List;
+ 
+ public interface OrderRepository {
+ 
+     Order getOrder(String orderId);
+ 
++    List<OrderSummary> findOrderSummaries(String customerId);
++
+     void save(Order order);
+ }
+diff --git a/src/main/java/com/example/shop/order/OrderSummary.java b/src/main/java/com/example/shop/order/OrderSummary.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderSummary.java
+@@ -0,0 +1,12 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++
++public interface OrderSummary {
++
++    String id();
++
++    String customerId();
++
++    BigDecimal total();
++}

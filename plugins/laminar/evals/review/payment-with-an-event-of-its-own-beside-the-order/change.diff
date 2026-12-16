@@ -1,0 +1,84 @@
+diff --git a/src/main/java/com/example/shop/accounting/RevenueCalculator.java b/src/main/java/com/example/shop/accounting/RevenueCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/accounting/RevenueCalculator.java
+@@ -0,0 +1,23 @@
++package com.example.shop.accounting;
++
++import com.example.shop.payment.Payment;
++import com.example.shop.payment.PaymentRepository;
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public class RevenueCalculator {
++
++    private final PaymentRepository paymentRepository;
++
++    public RevenueCalculator(PaymentRepository paymentRepository) {
++        this.paymentRepository = paymentRepository;
++    }
++
++    public BigDecimal calculateRevenue(Instant from, Instant until) {
++        BigDecimal revenue = BigDecimal.ZERO;
++        for (Payment payment : paymentRepository.findPayments(from, until)) {
++            revenue = revenue.add(payment.amount());
++        }
++        return revenue;
++    }
++}
+diff --git a/src/main/java/com/example/shop/payment/OpenAmountCalculator.java b/src/main/java/com/example/shop/payment/OpenAmountCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/OpenAmountCalculator.java
+@@ -0,0 +1,21 @@
++package com.example.shop.payment;
++
++import com.example.shop.order.Order;
++import java.math.BigDecimal;
++
++public class OpenAmountCalculator {
++
++    private final PaymentRepository paymentRepository;
++
++    public OpenAmountCalculator(PaymentRepository paymentRepository) {
++        this.paymentRepository = paymentRepository;
++    }
++
++    public BigDecimal calculateOpenAmount(Order order) {
++        BigDecimal openAmount = order.total();
++        for (Payment payment : paymentRepository.findPaymentsOfOrder(order.id())) {
++            openAmount = openAmount.subtract(payment.amount());
++        }
++        return openAmount;
++    }
++}
+diff --git a/src/main/java/com/example/shop/payment/Payment.java b/src/main/java/com/example/shop/payment/Payment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/Payment.java
+@@ -0,0 +1,7 @@
++package com.example.shop.payment;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Payment(String id, String orderId, BigDecimal amount, Instant receivedAt) {
++}
+diff --git a/src/main/java/com/example/shop/payment/PaymentRepository.java b/src/main/java/com/example/shop/payment/PaymentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/payment/PaymentRepository.java
+@@ -0,0 +1,13 @@
++package com.example.shop.payment;
++
++import java.time.Instant;
++import java.util.List;
++
++public interface PaymentRepository {
++
++    List<Payment> findPaymentsOfOrder(String orderId);
++
++    List<Payment> findPayments(Instant from, Instant until);
++
++    void save(Payment payment);
++}

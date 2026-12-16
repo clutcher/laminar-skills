@@ -1,0 +1,25 @@
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Order(String id, String customerId, BigDecimal total, Instant placedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/OrderRepository.java b/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++public interface OrderRepository {
++
++    Order getOrder(String orderId);
++
++    void save(Order order);
++}

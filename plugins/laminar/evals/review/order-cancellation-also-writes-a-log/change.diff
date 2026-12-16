@@ -1,0 +1,24 @@
+diff --git a/src/main/java/com/example/shop/order/OrderCancellationService.java b/src/main/java/com/example/shop/order/OrderCancellationService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/OrderCancellationService.java
+@@ -0,0 +1,19 @@
++package com.example.shop.order;
++
++public class OrderCancellationService {
++
++    private final OrderRepository orderRepository;
++    private final CancellationLog cancellationLog;
++
++    public OrderCancellationService(OrderRepository orderRepository, CancellationLog cancellationLog) {
++        this.orderRepository = orderRepository;
++        this.cancellationLog = cancellationLog;
++    }
++
++    public void cancelOrder(String orderId) {
++        Order order = orderRepository.getOrder(orderId);
++        order.cancel();
++        orderRepository.save(order);
++        cancellationLog.addCancellation(orderId);
++    }
++}

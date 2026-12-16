@@ -1,0 +1,62 @@
+diff --git a/src/main/java/com/example/shop/shipping/HandoverList.java b/src/main/java/com/example/shop/shipping/HandoverList.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/HandoverList.java
+@@ -0,0 +1,19 @@
++package com.example.shop.shipping;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public class HandoverList {
++
++    private final OutgoingShipmentRepository outgoingShipmentRepository;
++
++    public HandoverList(OutgoingShipmentRepository outgoingShipmentRepository) {
++        this.outgoingShipmentRepository = outgoingShipmentRepository;
++    }
++
++    public List<String> listOrderIds(LocalDate handedOverOn) {
++        return outgoingShipmentRepository.findOutgoingShipments(handedOverOn).stream()
++                .map(OutgoingShipment::orderId)
++                .toList();
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/OutgoingShipment.java b/src/main/java/com/example/shop/shipping/OutgoingShipment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/OutgoingShipment.java
+@@ -0,0 +1,14 @@
++package com.example.shop.shipping;
++
++import java.time.Instant;
++import java.time.LocalDate;
++
++public record OutgoingShipment(
++        String id,
++        String orderId,
++        LocalDate handedOverOn,
++        String scanKey,
++        String pageToken,
++        int retryCount,
++        Instant nextRetryAt) {
++}
+diff --git a/src/main/java/com/example/shop/shipping/OutgoingShipmentRepository.java b/src/main/java/com/example/shop/shipping/OutgoingShipmentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/OutgoingShipmentRepository.java
+@@ -0,0 +1,14 @@
++package com.example.shop.shipping;
++
++import java.time.Instant;
++import java.time.LocalDate;
++import java.util.List;
++
++public interface OutgoingShipmentRepository {
++
++    List<OutgoingShipment> findOutgoingShipments(LocalDate handedOverOn);
++
++    List<OutgoingShipment> findOutgoingShipmentsToRetry(Instant now);
++
++    void save(OutgoingShipment outgoingShipment);
++}
