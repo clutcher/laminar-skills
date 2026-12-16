@@ -315,7 +315,7 @@ after = []
 hitl = false
 risk = "medium"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — docs/records/decisions.md, D438", "related — _bmad-output/backlog/tickets.toml, ticket 125", "related — _bmad-output/backlog/tickets.toml, ticket 122", "related — _bmad-output/backlog/tickets.toml, ticket 113", "related — story 2.34", "related — _bmad-output/backlog/tickets.toml, ticket 177"]
-notes = ["2026-12-11: filed as backlog ticket 126 from the diagnosis of case 7 of the writer A/B of story 2.19; status draft.", "2026-12-16: reworked around the general miss and moved into this epic, the next release; the reading of the writer A/B is story 2.31."]
+notes = ["2026-12-11: filed as backlog ticket 126 from the diagnosis of case 7 of the writer A/B of story 2.19; status draft.", "2026-12-16: reworked around the general miss and moved into this epic, the next release; the reading of the writer A/B is story 2.31.", "2026-12-16: the work starts at once with the other changes; story 2.31 (a prerequisite of story 2.48) must be ready only when the A/B of this story is read, so the reading rule for the writer A/B stands by then."]
 refine = true
 
 [[entry]]
@@ -352,7 +352,7 @@ description = "The goal of the one-shot work is the fix cycle: the review finds 
 verify = "Done when the db-scheduler fix cycle is graded item by item against compare-10 on 0.79.0, each kept finding marked fixed, wrong, outside the change or attributed to a ticket, the cycle is clearly better than compare-10 item by item, and the maintainer has seen the result before the push."
 after = [9, 8, 24, 25, 26, 28]
 hitl = false
-notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.", "2026-12-12: ruling: the goal is the fix cycle, the final code of a real case is the input and never an oracle, and a wrong finding or one outside the change in the first review never counts against the design; the release is proven before any push.", "2026-12-12: bar and go (ruling of the maintainer, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 27 and 34): release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 item by item; the staged bar of 2026-11-18 is the first stage of the end goal; the go covers up to about $185 with the $4 smoke run first and a stop at $420; the jobrunr fix cycle moved to release 0.81 (epic-release-0-81, story 2).", "2026-12-12: operator rules (audit of 2026-12-12, .workspace/reports/2026-12-12-audit-merged.md, items T1-2, T1-5, T1-6): the run goes on past a group stop and a new plan question to the re-plan, step 9 and the first review (story 2.28 sets the harness); where a usage limit is hit, wait for the reset and resume by hand with byte-equal inputs (story 2.27 builds the plugin resume); the end lines count `selfCheck.notRun` per group until story 2.26 lands.", "2026-12-12: audit item T2-3: the one-shot grade matches a finding by its key alone and charges by abstraction span (backlog 43 and 130), so this story grades item by item by hand.", "2026-12-12: audit correction C-1 and C-2: this story no longer waits on a push; the push and the pull request are story 2.29, which waits on 2.8, 2.22 and 2.24.", "2026-12-12: in progress: the full run started on the plugin frozen at the epic head edabf9a9 (compare-11), within the go of about $185 and the stop at $420.", "2026-12-12: story 2.27 moved to release 0.81 as story 6.5 (the ruling lines of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 37), so this story no longer waits on it; it uses the operator workaround: wait for the reset after a usage limit, then resume by a fixed leg template, with the run-state script (commit 81497467) that prints the next step and counts a step as finished only where its output is complete or its commit stands, and a cut writer group called again with its uncommitted files as input. The pass rule of story 2.28 holds.", "2026-12-15: leg 3 of compare-11 was ended by the watchdog of the harness at shape run 13, with no loop: the plans converged in 5, 4 and 3 shape runs with different items each run, and the watchdog counts 12 shape runs over all plans, too low for a run with re-plans. Cause of run 13: after plan 3 was ready the designer edited the model by hand to move a folder removal, because the planner puts a removed folder in the last group with no wait for a group that still uses it (story 2.30). Ruling: the run resumes by option B (spent so far $131.55 carried; the watchdog counts shape runs per plan; the model restored from plans/3; groups 4 and 6 of plan 3 written in order), whole cycle about $195 under the $420 stop; the plugin stays frozen at edabf9a9 for the run, and story 2.30 is fixed after the run so the run measures 1 frozen plugin."]
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local.", "2026-12-12: ruling: the goal is the fix cycle, the final code of a real case is the input and never an oracle, and a wrong finding or one outside the change in the first review never counts against the design; the release is proven before any push.", "2026-12-12: bar and go (ruling of the maintainer, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 27 and 34): release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 item by item; the staged bar of 2026-11-18 is the first stage of the end goal; the go covers up to about $185 with the $4 smoke run first and a stop at $420; the jobrunr fix cycle moved to release 0.81 (epic-release-0-81, story 2).", "2026-12-12: operator rules (audit of 2026-12-12, .workspace/reports/2026-12-12-audit-merged.md, items T1-2, T1-5, T1-6): the run goes on past a group stop and a new plan question to the re-plan, step 9 and the first review (story 2.28 sets the harness); where a usage limit is hit, wait for the reset and resume by hand with byte-equal inputs (story 2.27 builds the plugin resume); the end lines count `selfCheck.notRun` per group until story 2.26 lands.", "2026-12-12: audit item T2-3: the one-shot grade matches a finding by its key alone and charges by abstraction span (backlog 43 and 130), so this story grades item by item by hand.", "2026-12-12: audit correction C-1 and C-2: this story no longer waits on a push; the push and the pull request are story 2.29, which waits on 2.8, 2.22 and 2.24.", "2026-12-12: in progress: the full run started on the plugin frozen at the epic head edabf9a9 (compare-11), within the go of about $185 and the stop at $420.", "2026-12-12: story 2.27 moved to release 0.81 as story 6.5 (the ruling lines of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 37), so this story no longer waits on it; it uses the operator workaround: wait for the reset after a usage limit, then resume by a fixed leg template, with the run-state script (commit 81497467) that prints the next step and counts a step as finished only where its output is complete or its commit stands, and a cut writer group called again with its uncommitted files as input. The pass rule of story 2.28 holds.", "2026-12-15: leg 3 of compare-11 was ended by the watchdog of the harness at shape run 13, with no loop: the plans converged in 5, 4 and 3 shape runs with different items each run, and the watchdog counts 12 shape runs over all plans, too low for a run with re-plans. Cause of run 13: after plan 3 was ready the designer edited the model by hand to move a folder removal, because the planner puts a removed folder in the last group with no wait for a group that still uses it (story 2.30). Ruling: the run resumes by option B (spent so far $131.55 carried; the watchdog counts shape runs per plan; the model restored from plans/3; groups 4 and 6 of plan 3 written in order), whole cycle about $195 under the $420 stop; the plugin stays frozen at edabf9a9 for the run, and story 2.30 is fixed after the run so the run measures 1 frozen plugin.", "2026-12-16: this story is the record of the failed run. Its Verify line is not met, so it is not done; the new run is story 2.50, which waits on the stable full suite, and story 2.29 and the jobrunr stories of epic 6 wait on story 2.50 and no longer on this one. The maintainer closes or drops this story."]
 refine = true
 
 [[entry]]
@@ -383,11 +383,201 @@ refine = true
 id = 29
 type = "story"
 title = "Push the release branch and open the pull request of 0.80.0"
-description = "After the release suite (2.8), the audit (2.24) and the fix cycle (2.22) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone."
+description = "After the release suite (2.8), the audit (2.24) and the fix cycle (2.50, the second run on the fixed 0.80.0) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone."
 verify = "Done when the change-log entry of the consumer contract, the history rows and the release note of 0.80.0 stand in the branch, the publish check is clean, the branch is pushed on the yes of the person who runs the session, the pull request is open, and, after its merge by the code owner, the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) is done and the project-local setting that turns off the installed laminar for the test is removed."
-after = [8, 22, 24, 30, 31, 32, 34]
+after = [8, 24, 30, 50]
 hitl = false
 risk = "low"
 references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-7"]
-notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-7; its sources: rec B (story 2.9); size S).", "Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes)."]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-7; its sources: rec B (story 2.9); size S).", "Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes).", "2026-12-16: waits on the new db-scheduler run (story 2.50) instead of story 2.22, whose run failed its bar; the change stories, stories 2.31, 2.32 and 2.34 are covered by the chain 2.50 after 2.49 after 2.48."]
+refine = true
+
+[[entry]]
+id = 35
+type = "story"
+title = "A rename or a removal in the design model carries a step for each document that names the old name"
+description = "In the reference case, the plan renamed keys and removed classes, and carried no step for the documents of the repository that still name the old names, so 2 valid items stayed open and escaped every check. Cause: ticket 20 of release 0.80.0 left prose documents out of the readers of a changed signature on purpose, so nothing brings them back."
+verify = "Done when a script test that fails before the change and passes after it, and the same-output gate on the stored design runs hold a rename and a removal in the model that carry a step for each document that names the old name, and a plan with neither is unchanged; the count of items of this kind in the next graded run is stated."
+hitl = false
+risk = "low"
+references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
+notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items R3 and R4). Measure on the next graded run before a rule changes.", "Was backlog 172, filed from the grade of the fix cycle compare-11. 2026-12-16: the go of the maintainer ruled this a change of the epic, so the earlier note to measure first no longer holds. The planner makes the step, so the check is a script test."]
+
+[[entry]]
+id = 36
+type = "story"
+title = "A name that the designer gives checks the words that sibling names use in a narrower sense"
+description = "In the reference case, the designer gave 2 constants a name with the word queued, while the class uses queued in a narrower sense than queued-or-picked, so the names say more than the rows hold. 2 valid items escaped every check. Cause: the plan gives the name and no check compares its words with the sibling names of the same class."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording show that a designer name is compared with the words that sibling names of the same class use in a narrower sense, and the clean twin keeps a name whose sense matches."
+hitl = false
+risk = "low"
+references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
+notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L10 and L11). Measure on the next graded run before a rule changes.", "Was backlog 173. 2026-12-16: the go of the maintainer ruled this a change of the epic, so the earlier note to measure first no longer holds. A name is the designer's wording, so the check is an eval case and the A/B."]
+
+[[entry]]
+id = 37
+type = "story"
+title = "A fix of an excess retrieval that moves a computation into a store query states its single owner"
+description = "In the reference case, the fix of an excess retrieval moved a length count into the store query, so the count stood in 2 places with 2 methods. 1 valid item stayed open; a self-check of the plan had raised it and the item was left to consider. Cause: the plan of the fix does not state who owns the computation after the move."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording show that the design of a fix that moves a computation into a store query names 1 owner of it or keeps the old owner, and the clean twin keeps a fix that moves no computation."
+hitl = false
+risk = "low"
+references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
+notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L4). 1 item only: measure it first.", "Was backlog 174. 2026-12-16: the go of the maintainer ruled this a change of the epic; the earlier note said 1 item only, so the first step shows with a case in a shop domain that the miss is general before the wording changes."]
+
+[[entry]]
+id = 38
+type = "story"
+title = "A method of 3 steps that formats 1 step inline beside a sibling that names it"
+description = "In the reference case, a new method of 3 steps described a length inline although a sibling method names the same step. 1 valid item escaped every check. Cause: the plan or the writer made the method new and no check raised it. 1 item is no ground for a rule, so this ticket measures it first."
+verify = "Done when the count of such methods in the graded run of story 2.50 and in the 2 graded runs before it (compare-10 and compare-11) is stated, and a ruling of the maintainer says whether a rule follows; the story changes no file of the plugin."
+hitl = false
+risk = "low"
+references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
+notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L15). Measure first; it waits for a trigger of more items.", "Was backlog 175. 2026-12-16: the go of the maintainer ruled this a measure only, with no rule; it waits on the graded run of story 2.50 and blocks nothing, and a rule is a new ticket after the ruling."]
+after = [50]
+[[entry]]
+id = 39
+type = "story"
+title = "A project rule on each written line also holds for a line changed only by a rename of a called helper"
+description = "In the reference case, a project rule on test lines held for lines that the run rewrote only to rename a called helper, and the convention check of the group and the sweep of step 9 missed them. 2 valid items escaped every check. Cause: the writer applies the rule to the lines it writes new, and the group convention check reads only new lines."
+verify = "Done when a script test that fails before the change and passes after it, and the same-output gate on the stored design runs hold that the convention check of a group reads each line that the group changed, also a rename-only line, and a clean twin with a rename in a shop domain keeps its count."
+hitl = false
+risk = "low"
+references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
+notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items CC9 and R5). Measure on the next graded run before a rule changes.", "Was backlog 176. 2026-12-16: the go of the maintainer ruled this a change of the epic, so the earlier note to measure first no longer holds. The check reads lines by script."]
+
+[[entry]]
+id = 40
+type = "story"
+title = "An in-round pass on items that change the model"
+after = []
+hitl = false
+refine = true
+description = "1 model-change pass per round: the design collects the model changes of a round into 1 pass, so an item that a check records as needing a model change reaches the designer in the same round. The earlier count showed few gains and much false work, and the fix cycle of the reference case shows 1 item that was caught by a group check, recorded as needing a model change, and then taken by no pass (item CC5). The story is linked with story 2.46, the cap on re-plans, because both change the same step."
+verify = "Done when a script test at $0 holds a round with 2 items that change the model and shows 1 pass that takes both to the designer, a round with none is unchanged, and the same-output gate holds on the stored design runs; where the pass needs a wording change, an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording."
+references = ["related — story 2.46, the cap on re-plans, which changes the same step", "source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), item CC5; story 2.22"]
+notes = ["Was backlog 72. 2026-12-16: the go of the maintainer for the plan of the remaining work puts this story into the epic; its first trigger, the failed fix cycle of story 2.22, has come. Its second trigger, a count where the share grows, is replaced by the grade: the fix cycle shows the item that no pass took."]
+[[entry]]
+id = 41
+type = "story"
+title = "Designer and writer sentences that wait for a harder case"
+after = []
+hitl = false
+refine = true
+description = "The fix of a design finding keeps every output and failure of the old code; a sibling-rename sentence; the sentence of the writer body for a file line of a later group; and the 2 sentences of the kind sequence. Touches `designing.md`, `kind-sequence.md` and `design-writer.md`. The fix cycle of the reference case adds 3 items: a fix that dropped a named failure, a sibling rename done in 1 place only, and the own fix of step 9, whose diff no check reads (items CC2, CC10 and R1). The own fixes of step 9 get a check of their diff."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording hold the sentence that keeps every output and failure of the old code, the sibling-rename sentence and the writer sentence, a script test holds the check of the diff of an own fix of step 9 (a fix that drops a named failure or leaves a sibling unrenamed is raised), and the same-output gate holds on the stored design runs."
+notes = ["Was backlog 74. 2026-12-16: the go of the maintainer for the plan of the remaining work puts this story into the epic; its first trigger, the failed fix cycle of story 2.22, has come. The old trigger was a case where the old text loses a throw, or a writer stop; the grade shows both (CC2 lost a named failure, and R1 is an own fix of step 9 with no check of its diff)."]
+[[entry]]
+id = 42
+type = "story"
+title = "A writer answer for a finding a fact shows false"
+after = []
+hitl = false
+refine = true
+description = "`rule-says-otherwise` needs a named rule, so a self-check finding that a writer thinks is wrong falls to changes-the-model. The idea is that a writer may reject a finding only with the evidence that the check of the finding names: the evidence is the fact that the check names, and a general rule such as a naming rule is no evidence against a review that judges otherwise. In the reference case, a self-check answered rule-says-otherwise on a general naming rule after a rename, and the review judged otherwise (item L6). Touches `design-writer.md` and the evidence script."
+verify = "Done when a script test holds that the evidence script refuses a rejection with evidence the check of the finding does not name, and accepts one with the named fact; and an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording hold the writer wording."
+notes = ["Was backlog 76. 2026-12-16: the go of the maintainer for the plan of the remaining work puts this story into the epic; its first trigger, the failed fix cycle of story 2.22, has come. The old block was the maintainer's ruling on the guard; the go of 2026-12-16 with the idea that a writer rejects a finding only with the evidence that the check names is that ruling."]
+[[entry]]
+id = 43
+type = "story"
+title = "Design: at most 4 parameters, a field typed with the interface, no changing field in a computing class"
+description = "The fix cycle of the reference case left 3 valid items that escaped every check, and all 3 come from the plan itself: a method signature with 5 parameters, a field typed with a class where an interface exists, and a computing class that holds a changing field. The designer decides these on the design model, before code exists, so the design decides 3 rules: a signature has at most 4 parameters (the book's aim of 4 parameters or fewer, whose failure is Working Memory Overload), a field is typed with the interface where 1 exists, and a computing class holds no changing field. Split from backlog 63, which keeps its other rules. The model for the design is the design model, so the rules are checked there and never left to the writer."
+verify = "Done when a script test at $0 holds 1 model for each of the 3 rules and the design shows the finding, the same-output gate holds on the stored design runs so a plan with none of the 3 is unchanged, and the plan of the reference case at the start of the run shows the 3 findings; where the design also needs a wording change, an eval case that fails before the fix and passes after, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository); story 2.22, items CC1, CC3 and CC6", "source — backlog 63, which keeps the other rules", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: split from backlog 63 by the go of the maintainer; backlog 63 waited on a trigger, and the failed run of story 2.22 is that trigger. The grade attributes CC1, CC3 and CC6 to it, and all escaped every check.", "Each rule rests on the book: parameters on Working Memory Overload (the aim of 4 parameters or fewer), the field type on prediction failure, a changing field in a computing class on unnamed part failure; the story names the book sentence of each rule or states that it is a project convention, by .claude/rules/authority.md."]
+refine = true
+
+[[entry]]
+id = 44
+type = "story"
+title = "Design: 1 owner over an existing split owner"
+description = "In the reference case, the designer took an input finding about a match written in 2 SQL statements of 1 repository and left the match in 2 statements. 2 valid items escaped every check. The designer rule is that where an input finding names 1 business decision that already has 2 owners, the plan makes 1 owner of it. Split from backlog 148, which keeps its other candidates."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording pass for the case of 1 decision with 2 owners in a shop domain, and the design does not change a plan that holds 1 owner."
+after = []
+hitl = false
+risk = "low"
+references = ["source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository); story 2.22, items L2 and L3", "source — backlog 148, which keeps the other candidates", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: split from backlog 148 by the go of the maintainer; the grade attributes L2 and L3 to the rule of 1 owner over an existing split owner."]
+refine = true
+
+[[entry]]
+id = 45
+type = "story"
+title = "Design: the entry method calls the validator"
+description = "Story 2.6 applied the validator-owner rule, and the design still left the check inside the method that stores the object, so the entry method does not call the validator. 2 valid items of the graded fix cycle show it (L20 and CC7), and the same item stood in compare-10 as a validation in the update and not at the entry. The code-style rule says that the entry method calls the validator, and the story 2.6 text applied the rule without that sentence. Add the sentence to the designer rule so the plan names the entry method as the caller of the validator."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording pass for a case where a validator is called inside the update and not at the entry of a shop domain, and the clean twin keeps a plan that already calls the validator at the entry."
+after = ["2.6"]
+hitl = false
+risk = "low"
+references = ["source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository); story 2.22, items L20 and CC7", "related — story 2.6, whose rule was applied without the sentence of the entry call", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: filed by the go of the maintainer; it follows story 2.6, whose 0.80.0 text shipped the validator-owner rule with no entry-call sentence."]
+refine = true
+
+[[entry]]
+id = 46
+type = "story"
+title = "Design: a cap on re-plans, and the model changes of a round collected into 1 pass"
+description = "In the graded fix cycle, the design ran 6 plans with 20 recorded stops, and the cost of the cycle was 2.5 times that of compare-10. The design collects the model changes of a round into 1 pass, and after a set number of plans it stops and asks a person, so a run cannot go on re-planning with no limit. The number of the cap is open and the story decides it from the stored runs. The story is linked with story 2.40, the in-round pass, because both change the same step. The cause of the re-plans is not shown, and the story never claims that the self-check caused them."
+verify = "Done when a script test at $0 holds a run that reaches the cap and the finish command stops and asks with the plan count, a run below the cap is unchanged, and the same-output gate holds on the stored design runs; where the stop text is a wording change, an eval case that fails before the fix and passes after, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording."
+after = []
+hitl = false
+risk = "medium"
+references = ["related — story 2.40, the in-round pass on items that change the model (backlog 72), which changes the same step", "source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository); story 2.22, the table of counts (6 plans, 20 recorded stops)", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: filed by the go of the maintainer, joined with backlog 72. Open: the number of the cap, decided in this story from the stored runs; no claim about what caused the re-plans.", "Do both parts in the same step of the design loop so 1 change touches it once."]
+refine = true
+
+[[entry]]
+id = 47
+type = "story"
+title = "Review: the 6 wrong findings of the graded fix cycle"
+description = "The graded fix cycle shows 6 findings that are wrong (items L5, L9, L12, L13, CC4 and R2). A wrong finding never counts against the design, but it costs a fix cycle work and a reading. Read first why each was raised, from the stored runs at $0, and then fix only the cause that is general: a judge or verify wording that a rule of the book or of the limits of the code-style skill contradicts, or a rule that applies to more cases than the finding shows. Item L5 and item L13 repeat wrong findings of compare-10. Item R2 is wrong only because of a fact of the project (the code was never pushed), so it gets no fix in the plugin and is recorded as a project fact. A case that holds only for the reference case gets no change."
+verify = "Done when each of the 6 items has a line with its cause and its verdict, general or project fact, and each general cause has an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording for a shop domain, with the clean twin that keeps the finding where it is right."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — the grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository); story 2.22, the list of wrong findings", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: filed by the go of the maintainer. The first step reads the 6 items from the stored runs and writes the cause of each before any text changes; a fix that rests on 1 item alone is no fix."]
+refine = true
+
+[[entry]]
+id = 48
+type = "story"
+title = "Run the new eval cases of the change stories until they are stable"
+description = "Step 2 of the plan of 2026-12-16. Each change story of the epic writes its new eval cases in parallel with its change. This story runs the new cases together until each is stable, and shows first for each case that it fails on the version before the fix (the failing run is the proof that the case tests the change). A case that is not stable is fixed in the change or in the case, and the run goes again. The cost of each run is stated before and measured after, by the spending rules."
+verify = "Done when every new eval case of the change stories has 1 failing run on the version before its fix, and passes in the same count of runs on the fixed version in each of the last 2 runs, each case with its clean twin in a shop domain, the estimate before and the measured cost after each run stand in the notes, and no case that failed on the version before is missing."
+after = [31, 32, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+hitl = false
+risk = "medium"
+references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16", "related — story 2.31, which fixes how the writer A/B is read"]
+notes = ["2026-12-16: step 2 of the plan that the maintainer approved; it waits on every change story of the epic that adds a wording or a script change, on stories 2.32 and 2.34, and, through story 2.32, on story 2.31 (the reading rule must stand before the A/B of 2.32 is read). Story 2.38, the measure, is no change story and blocks nothing here."]
+refine = true
+
+[[entry]]
+id = 49
+type = "story"
+title = "Run the full eval suite on the fixed 0.80.0 until it is stable"
+description = "Step 3 of the plan of 2026-12-16. After the new eval cases are stable, run the full eval suite of the review and the design (about $37 for each run) and fix until the suite is stable; a newly failing line is attributed to a change of the epic and fixed, never left as variance without a read of its calls. The maintainer sees the suite result before the db-scheduler run."
+verify = "Done when 2 full suite runs in a row show the same failing lines or none, every newly failing line is attributed to a change or read as variance with its calls, the estimate before and the cost after each run stand in the notes, and the maintainer has seen the result."
+after = [48]
+hitl = false
+risk = "medium"
+references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: step 3 of the plan that the maintainer approved; a full suite run needs the maintainer's go by the spending rules, and the go of 2026-12-16 names about $37 for each run."]
+refine = true
+
+[[entry]]
+id = 50
+type = "story"
+title = "Run the fix cycle of the db-scheduler case again on the fixed 0.80.0"
+description = "Step 4 of the plan of 2026-12-16: the same fix cycle as story 2.22, on the fixed 0.80.0 loaded from the epic worktree, never published first, with the same bar fixed before the first run (at most 7 valid open items, at most 2 escaped, at most 5 caught and left open, every valid open item attributed to a ticket) and the same reading rule. The first run failed that bar, so this run is the proof of the changes of this epic. It starts only after the full suite is stable and the maintainer has seen the result; the budget and the stop are set by a new go of the maintainer before the run, because the spending rules give the go to the person who runs the session."
+verify = "Done when the db-scheduler fix cycle is graded item by item against compare-10 and compare-11, each kept finding marked fixed, wrong, outside the change or attributed to a ticket, the bar is met or the misses are attributed to tickets, and the maintainer has seen the result before the push."
+after = [49]
+hitl = true
+risk = "high"
+references = ["related — story 2.22, the record of the first run on 0.80.0", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
+notes = ["2026-12-16: filed by the go of the maintainer; waits on story 2.49 and on the maintainer seeing the suite result, so the story is marked as needing a person. Story 2.22 stays as the record of the failed run, and story 2.29 waits on this story instead of 2.22."]
 refine = true

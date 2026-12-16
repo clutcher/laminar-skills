@@ -1,4 +1,4 @@
-next_id = 177
+next_id = 178
 
 [[entry]]
 id = 104
@@ -819,61 +819,6 @@ notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (
 refine = true
 
 [[entry]]
-id = 172
-type = "story"
-title = "A rename or a removal in the design model carries a step for each document that names the old name"
-description = "In the reference case, the plan renamed keys and removed classes, and carried no step for the documents of the repository that still name the old names, so 2 valid items stayed open and escaped every check. Cause: ticket 20 of release 0.80.0 left prose documents out of the readers of a changed signature on purpose, so nothing brings them back."
-verify = "Done when a rename or a removal in the model carries a step for each document that names the old name, a case with a rename shows the step in the plan, and the count of items of this kind in the next graded run is stated."
-hitl = true
-risk = "low"
-references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
-notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items R3 and R4). Measure on the next graded run before a rule changes."]
-
-[[entry]]
-id = 173
-type = "story"
-title = "A name that the designer gives checks the words that sibling names use in a narrower sense"
-description = "In the reference case, the designer gave 2 constants a name with the word queued, while the class uses queued in a narrower sense than queued-or-picked, so the names say more than the rows hold. 2 valid items escaped every check. Cause: the plan gives the name and no check compares its words with the sibling names of the same class."
-verify = "Done when a designer name is compared with the words that sibling names of the same class use, and a case with a narrower sense shows the changed name in the plan."
-hitl = true
-risk = "low"
-references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
-notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L10 and L11). Measure on the next graded run before a rule changes."]
-
-[[entry]]
-id = 174
-type = "story"
-title = "A fix of an excess retrieval that moves a computation into a store query states its single owner"
-description = "In the reference case, the fix of an excess retrieval moved a length count into the store query, so the count stood in 2 places with 2 methods. 1 valid item stayed open; a self-check of the plan had raised it and the item was left to consider. Cause: the plan of the fix does not state who owns the computation after the move."
-verify = "Done when the design of such a fix names 1 owner of the moved computation or keeps the old owner, and a case with a moved count shows it."
-hitl = true
-risk = "low"
-references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
-notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L4). 1 item only: measure it first."]
-
-[[entry]]
-id = 175
-type = "story"
-title = "A method of 3 steps that formats 1 step inline beside a sibling that names it"
-description = "In the reference case, a new method of 3 steps described a length inline although a sibling method names the same step. 1 valid item escaped every check. Cause: the plan or the writer made the method new and no check raised it. 1 item is no ground for a rule, so this ticket measures it first."
-verify = "Done when the count of such methods in 3 graded runs is stated, and a ruling says whether a rule follows."
-hitl = true
-risk = "low"
-references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
-notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items L15). Measure first; it waits for a trigger of more items."]
-
-[[entry]]
-id = 176
-type = "story"
-title = "A project rule on each written line also holds for a line changed only by a rename of a called helper"
-description = "In the reference case, a project rule on test lines held for lines that the run rewrote only to rename a called helper, and the convention check of the group and the sweep of step 9 missed them. 2 valid items escaped every check. Cause: the writer applies the rule to the lines it writes new, and the group convention check reads only new lines."
-verify = "Done when the convention check of a group reads each line that the group changed, also a rename-only line, and a case with a renamed helper shows the item."
-hitl = true
-risk = "low"
-references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
-notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items CC9 and R5). Measure on the next graded run before a rule changes."]
-
-[[entry]]
 id = 177
 type = "story"
 title = "Review everything the plugin ships so that general rules stand apart from low-level code rules"
@@ -885,4 +830,5 @@ risk = "medium"
 references = ["source — .claude/rules/authority.md, sections 4, 5, 7, 12 and 13", "source — docs/records/decisions.md, D438"]
 notes = ["2026-12-16: filed by the maintainer's ruling in the backlog, not in a release epic."]
 refine = true
+
 

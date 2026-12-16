@@ -3,7 +3,7 @@ id: 29
 type: story
 title: "Push the release branch and open the pull request of 0.80.0"
 parent: epic-release-0-80-0
-after: [8, 22, 24, 30, 31, 32, 34]
+after: [8, 24, 30, 50]
 refined: false
 hitl: false
 risk: low
@@ -13,7 +13,7 @@ risk: low
 
 ## Description
 
-After the release suite (2.8), the audit (2.24) and the fix cycle (2.22) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone.
+After the release suite (2.8), the audit (2.24) and the fix cycle (2.50, the second run on the fixed 0.80.0) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone.
 
 ## Requirements
 
@@ -29,3 +29,4 @@ Verify: Done when the change-log entry of the consumer contract, the history row
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-7; its sources: rec B (story 2.9); size S).
 - Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes).
 - 2026-12-16: blocked on the decision of the maintainer after story 2.22 failed its bar (a further fix cycle or the release of the passing parts); 0.80.0 is not pushed and its pull request is not opened.
+- 2026-12-16: waits on the new db-scheduler run (story 2.50) instead of story 2.22, whose run failed its bar; the change stories, stories 2.31, 2.32 and 2.34 are covered by the chain 2.50 after 2.49 after 2.48.

@@ -3,7 +3,7 @@ id: 1
 type: story
 title: "A class that an earlier plan created is read again in a later plan"
 parent: epic-release-0-81
-after: ["2.22"]
+after: ["2.50"]
 refined: false
 hitl: false
 risk: low
