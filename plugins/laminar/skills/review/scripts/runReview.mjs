@@ -11,7 +11,7 @@ import { MergeStep } from "./review/merge/MergeStep.mjs";
 import { ReturnsOfAnotherPrepareStop } from "./review/merge/returns/ReturnsOfAnotherPrepare.mjs";
 import { formatSweepWords } from "./review/merge/draft/Sweep.mjs";
 import { RenderStep } from "./review/render/RenderStep.mjs";
-import { formatLeftOutByThePaths, formatTestBodiesLeftOut } from "./review/render/sections/ScopeLine.mjs";
+import { formatConstantsNotRead, formatConstantsWithNoValue, formatLeftOutByThePaths, formatTestBodiesLeftOut } from "./review/render/sections/ScopeLine.mjs";
 import { convertToRepositoryPath, isSamePath, resolveAbsolutePath } from "./files/paths.mjs";
 import { readJsonFile, writeJsonFile } from "./files/jsonFile.mjs";
 import { writeWorkflowReturnFile } from "./files/workflowReturnFile.mjs";
@@ -159,6 +159,8 @@ function printThePrepareSummary(runFolder, written) {
   console.log(`prepare: ${written.costPlan}, written to cost-plan.json`);
   if (written.leftOutByThePaths) console.log(`prepare: ${formatLeftOutByThePaths(written.leftOutByThePaths)}`);
   if (written.testBodiesLeftOut) console.log(`prepare: ${formatTestBodiesLeftOut(written.testBodiesLeftOut)}`);
+  if (written.constantsWithNoValue) console.log(`prepare: ${formatConstantsWithNoValue(written.constantsWithNoValue)}`);
+  if (written.constantsNotRead) console.log(`prepare: ${formatConstantsNotRead(written.constantsNotRead)}`);
   for (const note of written.notAnswered) {
     console.log(`prepare: ${note.reason}`);
     for (const type of note.classes) console.log(`prepare: - ${type.name}, ${type.path}`);
@@ -185,6 +187,8 @@ const prepareReturnOf = (runFolder, written) => ({
   waves: written.waves,
   ...(written.leftOutByThePaths ? { leftOutByThePaths: written.leftOutByThePaths } : {}),
   ...(written.testBodiesLeftOut ? { testBodiesLeftOut: written.testBodiesLeftOut } : {}),
+  ...(written.constantsWithNoValue ? { constantsWithNoValue: written.constantsWithNoValue } : {}),
+  ...(written.constantsNotRead ? { constantsNotRead: written.constantsNotRead } : {}),
 });
 
 function readShapeModelOrStop(shapeModelPath) {

@@ -71,6 +71,12 @@ function readFolder(given, where) {
 
 const readTypedName = (given, where) => ({ name: readName(given.name, `${where}.name`), type: readOptionalText(given.type, `${where}.type`) });
 
+const readField = (given, where) => {
+  const value = readOptionalText(given.value, `${where}.value`);
+  const oldName = readOptionalText(given.oldName, `${where}.oldName`);
+  return { ...readTypedName(given, where), ...(value ? { value } : {}), ...(oldName ? { oldName } : {}) };
+};
+
 const readOptionalTrueOrFalse = (given, where) => {
   if (given === undefined || given === null) return false;
   if (typeof given !== "boolean") stopAt(where, "must be true or false");
@@ -97,7 +103,7 @@ function readClass(given, where) {
     name: readName(given.name, `${where}.name`),
     extends: readTextList(given.extends, `${where}.extends`),
     implements: readTextList(given.implements, `${where}.implements`),
-    fields: readOptionalList(given.fields, `${where}.fields`).map((field, at) => readTypedName(field, `${where}.fields[${at}]`)),
+    fields: readOptionalList(given.fields, `${where}.fields`).map((field, at) => readField(field, `${where}.fields[${at}]`)),
     methods: readOptionalList(given.methods, `${where}.methods`).map((method, at) => readMethod(method, `${where}.methods[${at}]`)),
   };
 }

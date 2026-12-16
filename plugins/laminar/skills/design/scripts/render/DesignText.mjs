@@ -58,12 +58,19 @@ const VISIBILITY_MARKS = new Map([["public", "+"], ["protected", "#"], ["package
 
 const writeVisibilityMark = visibility => VISIBILITY_MARKS.get(visibility) ?? visibility;
 
+const VALUE_LINE_INDENT = "    ";
+
+const writeTheValue = (field, indent) => {
+  if (!isAText(field.value)) return "";
+  return ` = ${field.value.trim().split(/\r?\n/).join(`\n${indent}${VALUE_LINE_INDENT}`)}`;
+};
+
 // A field takes a visibility only where the design decides it, so a field with none prints no mark and keeps the visibility of the current tree.
 const writeFieldLine = (field, indent) => {
   const visibility = isAText(field.visibility) ? `${writeVisibilityMark(field.visibility)} ` : "";
   const type = field.type ? `: ${field.type}` : "";
   const renamed = isAText(field.oldName) ? ` (renamed from ${field.oldName})` : "";
-  return `${indent}${visibility}${field.name}${type}${renamed}`;
+  return `${indent}${visibility}${field.name}${type}${renamed}${writeTheValue(field, indent)}`;
 };
 
 // A method with no visibility is public, as the shape model reads it.
