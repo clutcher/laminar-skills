@@ -1,0 +1,128 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop returns
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice. It stores the returns in the table `returns` and the refunds in the table `refunds`.
+diff --git a/src/main/java/com/example/shop/refund/Refund.java b/src/main/java/com/example/shop/refund/Refund.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/refund/Refund.java
+@@ -0,0 +1,8 @@
++package com.example.shop.refund;
++
++import org.springframework.lang.Nullable;
++import java.math.BigDecimal;
++import java.time.LocalDate;
++
++public record Refund(String id, String orderId, @Nullable String returnId, BigDecimal amount, LocalDate paidBackOn) {
++}
+diff --git a/src/main/java/com/example/shop/refund/RefundListService.java b/src/main/java/com/example/shop/refund/RefundListService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/refund/RefundListService.java
+@@ -0,0 +1,22 @@
++package com.example.shop.refund;
++
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++
++public class RefundListService {
++
++    private final RefundRepository refundRepository;
++
++    public RefundListService(RefundRepository refundRepository) {
++        this.refundRepository = refundRepository;
++    }
++
++    public List<String> writeRefundsOfDay(LocalDate day) {
++        List<String> refundLines = new ArrayList<>();
++        for (Refund refund : refundRepository.findRefundsPaidBackOn(day)) {
++            refundLines.add(refund.orderId() + ": " + refund.amount());
++        }
++        return refundLines;
++    }
++}
+diff --git a/src/main/java/com/example/shop/refund/RefundRepository.java b/src/main/java/com/example/shop/refund/RefundRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/refund/RefundRepository.java
+@@ -0,0 +1,11 @@
++package com.example.shop.refund;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public interface RefundRepository {
++
++    List<Refund> findRefundsPaidBackOn(LocalDate day);
++
++    void save(Refund refund);
++}
+diff --git a/src/main/java/com/example/shop/returns/ProductReturn.java b/src/main/java/com/example/shop/returns/ProductReturn.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ProductReturn.java
+@@ -0,0 +1,6 @@
++package com.example.shop.returns;
++
++import java.time.LocalDate;
++
++public record ProductReturn(String id, String orderId, String productId, LocalDate receivedOn) {
++}
+diff --git a/src/main/java/com/example/shop/returns/ProductReturnRepository.java b/src/main/java/com/example/shop/returns/ProductReturnRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ProductReturnRepository.java
+@@ -0,0 +1,14 @@
++package com.example.shop.returns;
++
++import java.time.LocalDate;
++import java.util.Collection;
++import java.util.List;
++
++public interface ProductReturnRepository {
++
++    List<ProductReturn> findReturnsReceivedOn(LocalDate day);
++
++    List<ProductReturn> findReturns(Collection<String> returnIds);
++
++    void save(ProductReturn productReturn);
++}
+diff --git a/src/main/java/com/example/shop/returns/ReturnsDeskService.java b/src/main/java/com/example/shop/returns/ReturnsDeskService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/returns/ReturnsDeskService.java
+@@ -0,0 +1,29 @@
++package com.example.shop.returns;
++
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++import java.util.UUID;
++
++public class ReturnsDeskService {
++
++    private final ProductReturnRepository productReturnRepository;
++
++    public ReturnsDeskService(ProductReturnRepository productReturnRepository) {
++        this.productReturnRepository = productReturnRepository;
++    }
++
++    public ProductReturn receiveReturn(String orderId, String productId, LocalDate receivedOn) {
++        ProductReturn productReturn = new ProductReturn(UUID.randomUUID().toString(), orderId, productId, receivedOn);
++        productReturnRepository.save(productReturn);
++        return productReturn;
++    }
++
++    public List<String> writeReturnsOfDay(LocalDate day) {
++        List<String> returnLines = new ArrayList<>();
++        for (ProductReturn productReturn : productReturnRepository.findReturnsReceivedOn(day)) {
++            returnLines.add(productReturn.orderId() + ": " + productReturn.productId());
++        }
++        return returnLines;
++    }
++}

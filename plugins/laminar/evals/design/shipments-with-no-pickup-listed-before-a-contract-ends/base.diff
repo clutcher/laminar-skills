@@ -1,0 +1,205 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop shipping
++
++Java 21 with Spring JDBC. The module that hands the shipments of the shop to its carriers lives under `com.example.shop.shipping`, in the folders `app` and `out`. The tables stand in `src/main/resources/schema.sql`.
+diff --git a/src/main/java/com/example/shop/shipping/app/CarrierContractDesk.java b/src/main/java/com/example/shop/shipping/app/CarrierContractDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/app/CarrierContractDesk.java
+@@ -0,0 +1,17 @@
++package com.example.shop.shipping.app;
++
++import com.example.shop.shipping.app.spi.CarrierRepository;
++import java.time.LocalDate;
++
++public class CarrierContractDesk {
++
++    private final CarrierRepository carrierRepository;
++
++    public CarrierContractDesk(CarrierRepository carrierRepository) {
++        this.carrierRepository = carrierRepository;
++    }
++
++    public void endContract(String carrierId, LocalDate contractEndsOn) {
++        carrierRepository.recordContractEnd(carrierId, contractEndsOn);
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/app/CarrierPickupDesk.java b/src/main/java/com/example/shop/shipping/app/CarrierPickupDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/app/CarrierPickupDesk.java
+@@ -0,0 +1,32 @@
++package com.example.shop.shipping.app;
++
++import com.example.shop.shipping.app.model.Shipment;
++import com.example.shop.shipping.app.spi.PickupQueueRepository;
++import java.time.Instant;
++
++public class CarrierPickupDesk {
++
++    private static final int SHIPMENTS_PER_VAN = 80;
++
++    private final PickupQueueRepository pickupQueueRepository;
++
++    public CarrierPickupDesk(PickupQueueRepository pickupQueueRepository) {
++        this.pickupQueueRepository = pickupQueueRepository;
++    }
++
++    public void bookPickup(Shipment shipment) {
++        pickupQueueRepository.addShipment(shipment);
++    }
++
++    public int calculateVansForTheNextPickup(String carrierId) {
++        return Math.ceilDiv(pickupQueueRepository.countQueuedShipments(carrierId), SHIPMENTS_PER_VAN);
++    }
++
++    public void handOverToTheDriver(String shipmentId, Instant pickedUpAt) {
++        pickupQueueRepository.recordPickup(shipmentId, pickedUpAt);
++    }
++
++    public void confirmDelivery(String shipmentId) {
++        pickupQueueRepository.removeShipment(shipmentId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/app/model/Shipment.java b/src/main/java/com/example/shop/shipping/app/model/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/app/model/Shipment.java
+@@ -0,0 +1,6 @@
++package com.example.shop.shipping.app.model;
++
++import java.time.Instant;
++
++public record Shipment(String id, String orderId, String carrierId, Instant bookedAt) {
++}
+diff --git a/src/main/java/com/example/shop/shipping/app/spi/CarrierRepository.java b/src/main/java/com/example/shop/shipping/app/spi/CarrierRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/app/spi/CarrierRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping.app.spi;
++
++import java.time.LocalDate;
++
++public interface CarrierRepository {
++
++    void recordContractEnd(String carrierId, LocalDate contractEndsOn);
++}
+diff --git a/src/main/java/com/example/shop/shipping/app/spi/PickupQueueRepository.java b/src/main/java/com/example/shop/shipping/app/spi/PickupQueueRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/app/spi/PickupQueueRepository.java
+@@ -0,0 +1,15 @@
++package com.example.shop.shipping.app.spi;
++
++import com.example.shop.shipping.app.model.Shipment;
++import java.time.Instant;
++
++public interface PickupQueueRepository {
++
++    void addShipment(Shipment shipment);
++
++    int countQueuedShipments(String carrierId);
++
++    void recordPickup(String shipmentId, Instant pickedUpAt);
++
++    void removeShipment(String shipmentId);
++}
+diff --git a/src/main/java/com/example/shop/shipping/out/jdbc/CarrierRepositoryUsingJdbc.java b/src/main/java/com/example/shop/shipping/out/jdbc/CarrierRepositoryUsingJdbc.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/out/jdbc/CarrierRepositoryUsingJdbc.java
+@@ -0,0 +1,22 @@
++package com.example.shop.shipping.out.jdbc;
++
++import com.example.shop.shipping.app.spi.CarrierRepository;
++import java.sql.Date;
++import java.time.LocalDate;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class CarrierRepositoryUsingJdbc implements CarrierRepository {
++
++    private static final String RECORD_CONTRACT_END_SQL = "UPDATE carriers SET contract_ends_on = ? WHERE carrier_id = ?";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public CarrierRepositoryUsingJdbc(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public void recordContractEnd(String carrierId, LocalDate contractEndsOn) {
++        jdbcTemplate.update(RECORD_CONTRACT_END_SQL, Date.valueOf(contractEndsOn), carrierId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/out/jdbc/PickupQueueRepositoryUsingJdbc.java b/src/main/java/com/example/shop/shipping/out/jdbc/PickupQueueRepositoryUsingJdbc.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/out/jdbc/PickupQueueRepositoryUsingJdbc.java
+@@ -0,0 +1,45 @@
++package com.example.shop.shipping.out.jdbc;
++
++import com.example.shop.shipping.app.model.Shipment;
++import com.example.shop.shipping.app.spi.PickupQueueRepository;
++import java.sql.Timestamp;
++import java.time.Instant;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class PickupQueueRepositoryUsingJdbc implements PickupQueueRepository {
++
++    private static final String ADD_SHIPMENT_SQL = "INSERT INTO pickup_queue (shipment_id, order_id, carrier_id, booked_at) VALUES (?, ?, ?, ?)";
++
++    private static final String COUNT_QUEUED_SHIPMENTS_SQL = "SELECT COUNT(*) FROM pickup_queue WHERE carrier_id = ? AND picked_up_at IS NULL";
++
++    private static final String RECORD_PICKUP_SQL = "UPDATE pickup_queue SET picked_up_at = ? WHERE shipment_id = ?";
++
++    private static final String REMOVE_SHIPMENT_SQL = "DELETE FROM pickup_queue WHERE shipment_id = ?";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public PickupQueueRepositoryUsingJdbc(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public void addShipment(Shipment shipment) {
++        jdbcTemplate.update(ADD_SHIPMENT_SQL, shipment.id(), shipment.orderId(), shipment.carrierId(), Timestamp.from(shipment.bookedAt()));
++    }
++
++    @Override
++    public int countQueuedShipments(String carrierId) {
++        Integer queuedShipmentCount = jdbcTemplate.queryForObject(COUNT_QUEUED_SHIPMENTS_SQL, Integer.class, carrierId);
++        return queuedShipmentCount == null ? 0 : queuedShipmentCount;
++    }
++
++    @Override
++    public void recordPickup(String shipmentId, Instant pickedUpAt) {
++        jdbcTemplate.update(RECORD_PICKUP_SQL, Timestamp.from(pickedUpAt), shipmentId);
++    }
++
++    @Override
++    public void removeShipment(String shipmentId) {
++        jdbcTemplate.update(REMOVE_SHIPMENT_SQL, shipmentId);
++    }
++}
+diff --git a/src/main/resources/schema.sql b/src/main/resources/schema.sql
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/schema.sql
+@@ -0,0 +1,12 @@
++CREATE TABLE carriers (
++    carrier_id VARCHAR(40) PRIMARY KEY,
++    contract_ends_on DATE
++);
++
++CREATE TABLE pickup_queue (
++    shipment_id VARCHAR(40) PRIMARY KEY,
++    order_id VARCHAR(40) NOT NULL,
++    carrier_id VARCHAR(40) NOT NULL REFERENCES carriers (carrier_id),
++    booked_at TIMESTAMP NOT NULL,
++    picked_up_at TIMESTAMP
++);

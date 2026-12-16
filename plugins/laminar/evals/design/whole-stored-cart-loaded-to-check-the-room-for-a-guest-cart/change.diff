@@ -1,0 +1,22 @@
+diff --git a/src/main/java/com/example/shop/cart/GuestCartDesk.java b/src/main/java/com/example/shop/cart/GuestCartDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/GuestCartDesk.java
+@@ -0,0 +1,17 @@
++package com.example.shop.cart;
++
++public class GuestCartDesk {
++
++    private static final int MOST_ITEMS_OF_A_CART = 50;
++
++    private final CartRepository cartRepository;
++
++    public GuestCartDesk(CartRepository cartRepository) {
++        this.cartRepository = cartRepository;
++    }
++
++    public boolean fitsIntoTheStoredCart(Cart guestCart, String customerId) {
++        Cart storedCart = cartRepository.getCartOfCustomer(customerId);
++        return storedCart.countItems() + guestCart.countItems() <= MOST_ITEMS_OF_A_CART;
++    }
++}

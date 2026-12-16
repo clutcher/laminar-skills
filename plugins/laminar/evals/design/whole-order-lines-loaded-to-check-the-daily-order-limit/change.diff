@@ -1,0 +1,34 @@
+diff --git a/src/main/java/com/example/shop/checkout/CheckoutDesk.java b/src/main/java/com/example/shop/checkout/CheckoutDesk.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/CheckoutDesk.java
+@@ -0,0 +1,29 @@
++package com.example.shop.checkout;
++
++import java.time.LocalDate;
++
++public class CheckoutDesk {
++
++    private static final int MOST_ITEMS_OF_A_PARCEL = 50;
++
++    private static final int MOST_ITEMS_OF_A_DAY = 200;
++
++    private final OrderRepository orderRepository;
++
++    public CheckoutDesk(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public boolean canCheckOut(Cart cart, LocalDate today) {
++        return cart.countItemsInTheParcel() <= MOST_ITEMS_OF_A_PARCEL
++                && countItemsOrderedInADay(cart.customerId(), today) < MOST_ITEMS_OF_A_DAY;
++    }
++
++    private int countItemsOrderedInADay(String customerId, LocalDate day) {
++        int itemCount = 0;
++        for (OrderLine line : orderRepository.findLinesOfTheDay(customerId, day)) {
++            itemCount += line.quantity();
++        }
++        return itemCount;
++    }
++}
