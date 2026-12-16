@@ -88,6 +88,21 @@ Every decision of this repository, decided or still open, so that no review or s
 | D450 | DECIDED / changed | The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule |
 | D451 | DECIDED / changed | The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand |
 | D461 | DECIDED / changed | The checks of ignored files leave out the .jsonl logs under .workspace/ |
+| D462 | OPEN / fix owed | A check of the generic review has its own stable id, built from a marker of its cognitive failure and a number |
+| D463 | OPEN / fix owed | A Prediction Failure check needs a name and at least 1 statement of what the abstraction holds or does |
+| D464 | OPEN / fix owed | Laminar rules, code conventions and project rules stand apart, and the laminar review holds no rule of 1 kind of code |
+| D465 | OPEN / fix owed | A project narrows a laminar rule or turns off a code convention, and never turns off or extends a laminar rule |
+| D466 | OPEN / fix owed | The rules of form and their checks cover the judge bodies of the generic review, with generic wording |
+| D467 | OPEN / fix owed | The eval documents follow the templates of the architect of BMad and cover each of them |
+| D468 | OPEN / fix owed | Simplicity checks run on any abstraction, and correctness and performance checks on abstractions of software at any scale |
+| D469 | OPEN / fix owed | A rule stated in several sections is a finding on the document, and on the design only where the document names 2 owners |
+| D470 | OPEN / fix owed | The record of a check is a block of data lines in the judge body beside its check, and the run plan alone sets the model of a call |
+| D471 | OPEN / fix owed | The thin slice runs no screen, verifies on Opus, carries no fix field and reports coverage by script |
+| D472 | OPEN / fix owed | The new engine keeps the Workflow tool as a thin layer that only starts the calls |
+| D473 | OPEN / fix owed | The 2 skills are named abstraction-review and abstraction-guide |
+| D474 | OPEN / fix owed | The generic review runs on a new engine beside the code review, which later migrates onto it |
+| D475 | OPEN / fix owed | The 5 disagreements between the PRD and the architecture of the generic review are settled for the architecture |
+| D476 | OPEN / fix owed | The thin slice passes on 2 of 3 graded runs that read a held-out part no tuning reads |
 
 ## Dropped ids
 
@@ -1041,3 +1056,169 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-16
 - **Refs:** .claude/rules/projects.md, .claude/maintainer-settings.json
 - **Keywords:** jsonl, log, transcript, memory, ignored files, client-words, banned-strings, .workspace
+
+---
+
+## D462 A check of the generic review has its own stable id, built from a marker of its cognitive failure and a number
+
+- **Status:** OPEN / fix owed
+- **Idea:** A rule record needs an id; 1 failure has several checks, and ids are permanent.
+- **Decision:** Each check has its own id, never 1 id for a whole failure: a short marker of its cognitive failure and a number, such as P1 and P2 for Prediction Failure and U1 for Unnamed Part Failure. Whether the id also carries a marker of the scale or kind it judges is open.
+- **Decided:** None
+- **Refs:** D436, D437
+- **Keywords:** rule id, check id, marker, stable id, rule record
+
+---
+
+## D463 A Prediction Failure check needs a name and at least 1 statement of what the abstraction holds or does
+
+- **Status:** OPEN / fix owed
+- **Idea:** A bare name, such as a service a document names and never describes, gives the Prediction Failure check nothing to compare.
+- **Decision:** An item reaches a Prediction Failure check only where it has a name and at least 1 statement of what it holds or does, such as its contents, its description, its purpose or its paths; the check compares the prediction from the name only with what is stated, and an absence is no finding.
+- **Decided:** None
+- **Refs:** D433, D437
+- **Keywords:** Prediction Failure, needed inputs, bare name, description, skill name
+
+---
+
+## D464 Laminar rules, code conventions and project rules stand apart, and the laminar review holds no rule of 1 kind of code
+
+- **Status:** OPEN / fix owed
+- **Idea:** Today's code judges mix rules of abstractions with rules of code forms, such as a boolean argument or a literal in a condition.
+- **Decision:** Rules stand in 3 layers: the laminar rules, which judge abstractions at any scale; the code conventions, which judge forms of code; and the rules of a project. The generic review holds only laminar rules; each rule of today's code judges is sorted into a layer against the book, and a miss of the generic judge on a rule of the code-convention layer is no miss of the generic review.
+- **Decided:** None
+- **Refs:** D429, D432
+- **Keywords:** separation of rules, laminar rules, code conventions, project rules, migration test
+
+---
+
+## D465 A project narrows a laminar rule or turns off a code convention, and never turns off or extends a laminar rule
+
+- **Status:** OPEN / fix owed
+- **Idea:** A project needs to leave out findings it does not want, such as on the headings of a fixed template.
+- **Decision:** A project may narrow the scope of a laminar rule, such as leaving out the headings of a fixed template, and may turn off a code convention; it never turns off a laminar rule and never adds to one, so no project setting can bypass the laminar rules.
+- **Decided:** None
+- **Refs:** D430
+- **Keywords:** project override, narrow a rule, code convention, laminar rule, bypass
+
+---
+
+## D466 The rules of form and their checks cover the judge bodies of the generic review, with generic wording
+
+- **Status:** OPEN / fix owed
+- **Idea:** The rules of form of agent bodies and their checks cover only the judge bodies of the code review, and their required headings and shared blocks speak of code.
+- **Decision:** The rules of form and their checks also cover the folder of the generic judges, with a generic form of the required headings and shared blocks, such as the source under review, so every quote and rules entry of a generic body is checked as a code body is.
+- **Decided:** None
+- **Refs:** D436, D462
+- **Keywords:** agent bodies, rules of form, body-form, ruled sentences, generic judges
+
+---
+
+## D467 The eval documents follow the templates of the architect of BMad and cover each of them
+
+- **Status:** OPEN / fix owed
+- **Idea:** The eval documents of the generic review could be free-form fictional documents.
+- **Decision:** The eval documents are written in the templates of the architect of BMad, at least 1 per template, so a run also shows that every part form of those templates enters the model; they hold planted failures and a held-out part that no tuning reads. Real architecture documents of a project enter only its private measurement set.
+- **Decided:** None
+- **Refs:** D433, D434
+- **Keywords:** eval documents, BMad templates, planted failures, held out, measurement set
+
+---
+
+## D468 Simplicity checks run on any abstraction, and correctness and performance checks on abstractions of software at any scale
+
+- **Status:** OPEN / fix owed
+- **Idea:** A draft claimed that the book limits prevention, tests, hidden dependencies and waste to code.
+- **Decision:** No book sentence limits these rules to code: the book applies correctness and performance to software at every scale, from a method to a distributed system, and carries only the principles and prediction beyond software. So the simplicity checks run on any abstraction, and the correctness and performance checks run on abstractions of software at any scale, such as the services of an architecture document, in the later epic of system-scale rules.
+- **Why:** The book states correctness and performance at every scale of software and is silent beyond software.
+- **Decided:** None
+- **Refs:** D426, D434
+- **Keywords:** scope, correctness, performance, every scale, beyond software
+
+---
+
+## D469 A rule stated in several sections is a finding on the document, and on the design only where the document names 2 owners
+
+- **Status:** OPEN / fix owed
+- **Idea:** A document may state 1 business rule in several sections, and the text alone cannot show whether the code holds 1 or several copies.
+- **Decision:** A rule the document states with no owner is an item of the document tree under each section that states it. The Incomplete Mental Model finding then says that the document states 1 decision in several sections, which holds whatever the code does; a finding on the described design stands only where the document itself gives the same decision to 2 or more named parts.
+- **Decided:** None
+- **Refs:** D433, D426
+- **Keywords:** rule with no owner, Incomplete Mental Model, document tree, owner, several sections
+
+---
+
+## D470 The record of a check is a block of data lines in the judge body beside its check, and the run plan alone sets the model of a call
+
+- **Status:** OPEN / fix owed
+- **Idea:** The data of a check, such as its id and the inputs it needs, could stand in the frontmatter of the judge file, which the commit gate does not hash beyond 4 fields.
+- **Decision:** Each check keeps its record, its id, its needed inputs and its question, as a block of data lines in the judge body beside the text of the check, so 1 edit changes both and the commit gate sees it; no table in a script repeats it. The run plan alone sets the model of each call, and no defaults map of a workflow overrides it. The new engine copies the 3 rows of token prices it needs, and a test keeps them equal to the table of the code review.
+- **Decided:** None
+- **Refs:** D462, D466
+- **Keywords:** rule record, judge body, commit gate, model of a call, token prices
+
+---
+
+## D471 The thin slice runs no screen, verifies on Opus, carries no fix field and reports coverage by script
+
+- **Status:** OPEN / fix owed
+- **Idea:** The thin slice needs defaults for the screen, the model of the verifier, the form of a finding and the coverage report.
+- **Decision:** The thin slice runs no screen, because none of its checks is gated by one; the later Compression Failure check needs a cheap gate of its own. The generic verifier runs on Opus, and the slice measures its share of the cost. A finding has no field for a fix, and the verifier lowers or rejects a claim that proposes one. A thin coverage report stands in the slice, and a script derives which parts entered from the places of the kept items, so no agent claims a part entered.
+- **Decided:** None
+- **Refs:** D431, D436, D433
+- **Keywords:** screen, verifier model, Opus, fix field, coverage report, thin slice
+
+---
+
+## D472 The new engine keeps the Workflow tool as a thin layer that only starts the calls
+
+- **Status:** OPEN / fix owed
+- **Idea:** The Workflow tool runs only in Claude Code; an engine without it could run in other hosts.
+- **Decision:** The new engine uses the Workflow tool only to start the calls in parallel, check their output against a schema and resume a stopped run; scripts do the plan, the merge, the render and the cost. Whether to drop the Workflow tool for another runner stays a backlog question.
+- **Decided:** None
+- **Refs:** D435
+- **Keywords:** Workflow tool, runner, host, thin layer, parallel calls
+
+---
+
+## D473 The 2 skills are named abstraction-review and abstraction-guide
+
+- **Status:** OPEN / fix owed
+- **Idea:** The working names were abstraction-review and design-guide; a guide named design reads as a guide to the design skill, and abstraction-design reads as a skill that designs.
+- **Decision:** The review is abstraction-review and the guide is abstraction-guide: the shared word pairs them and says they work on any abstraction, and guide says it gives rules a writer applies.
+- **Decided:** None
+- **Refs:** D432
+- **Keywords:** skill names, abstraction-review, abstraction-guide, naming
+
+---
+
+## D474 The generic review runs on a new engine beside the code review, which later migrates onto it
+
+- **Status:** OPEN / fix owed
+- **Idea:** The generic review could reuse the merge and render of the code review, or run on its own engine.
+- **Decision:** The generic review runs on a new engine, written once as the target the code review migrates onto at the judge split; no file of the code review is copied or changed, because its merge and render read code facts, such as changed lines and code fingerprints, at every step that decides.
+- **Decided:** None
+- **Refs:** D429, D470, D472
+- **Keywords:** new engine, reuse, merge, render, migration
+
+---
+
+## D475 The 5 disagreements between the PRD and the architecture of the generic review are settled for the architecture
+
+- **Status:** OPEN / fix owed
+- **Idea:** The PRD and the architecture of the generic review differed on stored siblings, the cost band, the drift of 2 refuter and verifier pairs, the cost measure on eval documents and the framing of 2 writers of 1 table.
+- **Decision:** An item stores no siblings, which come from its parent, and checks still declare siblings as an input. The good band of the cost of a run stays at most 4 dollars, read as a target, and a first release on Sonnet lands at the passable band. The sentences that both refuter and verifier pairs share stand word for word in both and the checklist reports a difference. The eval documents are measured by the cost per planted failure kept. 2 writers of 1 table is judged as an Incomplete Mental Model, because a reader of 1 writer cannot see the other, never as a check of a single owner.
+- **Decided:** None
+- **Refs:** D436, D464, D469
+- **Keywords:** siblings, cost band, refuter, verifier, drift, single owner, Incomplete Mental Model
+
+---
+
+## D476 The thin slice passes on 2 of 3 graded runs that read a held-out part no tuning reads
+
+- **Status:** OPEN / fix owed
+- **Idea:** The thin slice could pass on 1 graded run that keeps every planted failure.
+- **Decision:** The thin slice passes where 2 of 3 graded runs keep the planted failures with no forbidden finding, because judge calls vary between runs; each eval document holds a held-out part that the graded runs read and no tuning reads. The exact form of a data line of a check record and of a narrowing line is a detail the builder of its story fixes within D470 and D465 and writes into the story.
+- **Decided:** None
+- **Refs:** D467, D470, D465
+- **Keywords:** thin slice gate, 2 of 3 runs, held out, builder, data line form
