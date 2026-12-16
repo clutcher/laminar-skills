@@ -1,4 +1,4 @@
-import { DOES, isATestFileOfTheModel, readList, readTypeNames } from "../model/DesignModel.mjs";
+import { DOES, isAText, isATestFileOfTheModel, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 import { isATypesOnlyFile } from "../../../review/scripts/code/index.mjs";
 
@@ -56,9 +56,10 @@ const listReferredClasses = (model, theClass) => [
 ].filter(Boolean);
 
 // A type that a module boundary declares, in an exposed folder or read by a class of another module, stands for the hidden domain object at that boundary, so it is no copy.
-const listTypesOfAModuleBoundary = model => {
+export const listTypesOfAModuleBoundary = model => {
   const boundaryTypes = new Set(model.classes.filter(theClass => readFolderNames(theClass).includes(EXPOSED_FOLDER_NAME)));
   for (const user of model.classes) {
+    if (isATestFileOfTheModel(model, user.file || "")) continue;
     const userModule = readModuleOfTheClass(user);
     for (const referredClass of listReferredClasses(model, user)) {
       if (readModuleOfTheClass(referredClass) !== userModule) boundaryTypes.add(referredClass);
@@ -67,7 +68,7 @@ const listTypesOfAModuleBoundary = model => {
   return boundaryTypes;
 };
 
-const isADomainObject = (model, theClass) => standsInTheDomain(theClass)
+export const isADomainObject = (model, theClass) => standsInTheDomain(theClass)
   && !isATestFileOfTheModel(model, theClass.file || "")
   && !model.isRemovedClass(theClass)
   && !INTERFACE_KIND_WORD.test(String(theClass.kindWord || ""))
@@ -75,7 +76,9 @@ const isADomainObject = (model, theClass) => standsInTheDomain(theClass)
   && !isAFailureType(theClass)
   && (theClass.does === undefined || theClass.does === DOES.COMPUTES);
 
-const listInstanceFieldNames = theClass => readList(theClass.fields).map(field => String(field.name || "")).filter(name => name !== "" && !CONSTANT_NAME.test(name));
+export const listInstanceFields = theClass => readList(theClass.fields).filter(field => isAText(field.name) && !CONSTANT_NAME.test(field.name));
+
+const listInstanceFieldNames = theClass => listInstanceFields(theClass).map(field => field.name);
 
 const readSupertypeNames = theClass => [...readList(theClass.extends), ...readList(theClass.implements)].map(String);
 
@@ -84,7 +87,7 @@ const isNestedIn = (theClass, other) => String(theClass.name || "").startsWith(`
 const readOuterName = theClass => String(theClass.name || "").split(".").slice(0, -1).join(".");
 
 // 2 cases of 1 closed set, 2 types nested in 1 type, a type nested in the other and a type that extends or implements the other share their fields by their design, not by a copy.
-const areRelatedByTheirDesign = (theClass, other) => {
+export const areRelatedByTheirDesign = (theClass, other) => {
   const otherSupertypeNames = readSupertypeNames(other);
   if (readSupertypeNames(theClass).some(name => otherSupertypeNames.includes(name))) return true;
   if (readSupertypeNames(theClass).includes(other.name) || otherSupertypeNames.includes(theClass.name)) return true;
@@ -94,7 +97,7 @@ const areRelatedByTheirDesign = (theClass, other) => {
   return outerName !== "" && outerName === readOuterName(other);
 };
 
-const isATypeOfASchema = theClass => isATypesOnlyFile(String(theClass.file || ""));
+export const isATypeOfASchema = theClass => isATypesOnlyFile(String(theClass.file || ""));
 
 // A type of a schema carries the data of a domain object across the edge of the application, so beside that object it is no copy, while 2 types of the same side may still stand for 1 thing.
 const standOnTheSameSideOfTheSchema = (theClass, other) => isATypeOfASchema(theClass) === isATypeOfASchema(other);
@@ -108,17 +111,19 @@ const repeatsTheFieldsOf = (ownNames, otherNames) => {
   return repeatedCount / ownNames.length >= REPEATED_SHARE && repeatedCount / otherNames.length >= REPEATED_SHARE;
 };
 
+export const mayBeACopy = (theClass, other) => readModuleOfTheClass(theClass) === readModuleOfTheClass(other)
+  && !areRelatedByTheirDesign(theClass, other)
+  && standOnTheSameSideOfTheSchema(theClass, other)
+  && repeatsTheFieldsOf(listInstanceFieldNames(theClass), listInstanceFieldNames(other));
+
 const mayCopyADomainObject = (model, theClass, boundaryTypes) => model.isChangedClass(theClass) && isADomainObject(model, theClass) && !boundaryTypes.has(theClass);
 
 const findCopiedDomainObject = (model, theClass, boundaryTypes) => {
-  const ownNames = listInstanceFieldNames(theClass);
-  const theModule = readModuleOfTheClass(theClass);
   for (const other of model.classes) {
     if (other === theClass || !isADomainObject(model, other) || boundaryTypes.has(other)) continue;
-    if (readModuleOfTheClass(other) !== theModule || areRelatedByTheirDesign(theClass, other) || !standOnTheSameSideOfTheSchema(theClass, other)) continue;
     // A pair of 2 changed types is reported once, on the type that the model lists later.
     if (mayCopyADomainObject(model, other, boundaryTypes) && model.classes.indexOf(other) > model.classes.indexOf(theClass)) continue;
-    if (repeatsTheFieldsOf(ownNames, listInstanceFieldNames(other))) return other;
+    if (mayBeACopy(theClass, other)) return other;
   }
   return null;
 };

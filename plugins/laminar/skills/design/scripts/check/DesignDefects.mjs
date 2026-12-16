@@ -34,6 +34,7 @@ import { findMethodListResult } from "./MethodListCheck.mjs";
 import { findMethodOrderDefects } from "./MethodOrder.mjs";
 import { findMethodWiderThanItsCallersDefects } from "./MethodVisibilities.mjs";
 import { findNameFindingOnKeptNameDefects } from "./NameFindingsOnKeptNames.mjs";
+import { findNewFactInTwoTypesDefects } from "./NewFactsInTwoTypes.mjs";
 import { findNullableMarkDroppedDefects } from "./NullableMarks.mjs";
 import { findOpenQuestionDefects } from "./OpenQuestions.mjs";
 import { listMigrationSteps } from "../migration/MigrationSteps.mjs";
@@ -66,7 +67,7 @@ import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
   ? `current tree: read from ${currentTree.describe()}`
-  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the kept tests of a removed failure, the order of the methods of a modified Java class, the nullable marks of the methods of a modified Java class, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
+  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the kept tests of a removed failure, the order of the methods of a modified Java class, the nullable marks of the methods of a modified Java class, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the new facts in 2 types, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
 
 const describeResponseTypes = libraryTypeNames => (libraryTypeNames.length
   ? `response types: library type, not checked: ${libraryTypeNames.join(", ")}`
@@ -160,6 +161,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findRequestAndResultTypeDefects(model, zoneOrder, currentTree),
     ...findLoosePieceDefects(model, currentTree),
     ...findDomainObjectCopyDefects(model),
+    ...(currentTree ? findNewFactInTwoTypesDefects(model, currentTree) : []),
     ...findEventListenerDefects(model),
     ...findChangingCollectionDefects(model, currentTree),
     ...findFieldTypedByTheClassDefects(model),
