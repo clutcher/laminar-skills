@@ -9,6 +9,12 @@ const CODE_ROLE_WORDS = ["service", "repository", "controller", "resolver", "cli
 
 export const TYPE_WORDS = Object.freeze(new Set([...TRANSPORT_WORDS, ...STORAGE_WORDS, ...CODE_ROLE_WORDS]));
 
+const USING_WORD = "using";
+
+const readWordsBeforeTheTechnology = words => (words.includes(USING_WORD) ? words.slice(0, words.indexOf(USING_WORD)) : words);
+
+export const namesTheWorkOfAClass = name => CODE_ROLE_WORDS.includes(readWordsBeforeTheTechnology(splitNameWords(name)).at(-1));
+
 export const VARIANT_WORD_MARK = "*";
 
 const MIN_NAME_WORDS = 2;

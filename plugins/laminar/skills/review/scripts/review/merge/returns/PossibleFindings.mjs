@@ -1,6 +1,7 @@
 import { isOwnCodeAt, isTestPath, readOwnSpans, doesSpanHoldLine, CHANGE_KINDS, Scale, PUBLIC_CHANGE_KINDS, PublicChangeKinds } from "../../../code/index.mjs";
 import { METHOD_MARK, buildPlaceKey, AbstractionsAtPlaces, stripLeadingDotSlash } from "../abstractions/AbstractionsAtPlaces.mjs";
 import { PreparedRun } from "../PreparedRun.mjs";
+import { listPlacesShownInSections, readSliceSections, SAME_WORD_TYPES } from "../../prepare/formats/SliceFormat.mjs";
 import { JudgeReturn } from "./JudgeReturn.mjs";
 
 export const buildPossibleFindingId = (codeUnderReviewId, check) => `${codeUnderReviewId}|${check}`;
@@ -139,10 +140,14 @@ const isAboutTheEntryMethod = possibleFinding => possibleFinding.check === THE_C
 
 const NO_ABSTRACTION = Object.freeze({ path: "", lines: null, displayName: "", name: "", enclosing: "", usedIn: "", scale: "", track: "", judgeType: "", isTest: false });
 
-const findFirstQuotedLine = (finding, file) => {
+const collectLinesOfTheSameWordTypes = codeUnderReview => new Set(listPlacesShownInSections(codeUnderReview.path, readSliceSections(codeUnderReview).filter(section => section.section === SAME_WORD_TYPES))
+  .filter(place => stripLeadingDotSlash(place.file) === stripLeadingDotSlash(codeUnderReview.path))
+  .map(place => place.line));
+
+const findFirstQuotedLine = (finding, file, contextLines) => {
   for (const named of finding.evidence || []) {
     if (named.file && stripLeadingDotSlash(named.file) !== stripLeadingDotSlash(file)) continue;
-    for (const line of [].concat(named.lines || named.line || [])) if (line) return Number(line);
+    for (const line of [].concat(named.lines || named.line || [])) if (line && !contextLines.has(Number(line))) return Number(line);
   }
   return 0;
 };
@@ -151,7 +156,7 @@ const readDeclaredLine = abstraction => (abstraction.lines || {}).from || 0;
 
 const buildPlace = (finding, abstraction) => ({
   file: abstraction.path || "",
-  line: findFirstQuotedLine(finding, abstraction.path) || readDeclaredLine(abstraction),
+  line: findFirstQuotedLine(finding, abstraction.path, collectLinesOfTheSameWordTypes(abstraction)) || readDeclaredLine(abstraction),
 });
 
 const findFirstLine = place => [].concat(place.lines || place.line || [])

@@ -25,9 +25,17 @@ const ROLE_STEMS = new Set(["input", "output", "request", "respons", "entity", "
 
 const readBusinessStems = name => collectStems(name).filter(stem => !ROLE_STEMS.has(stem));
 
-export const standForTheSameThing = (leftName, rightName) => {
+export const findSharedBusinessStems = (leftName, rightName) => {
   const rightBusinessStems = new Set(readBusinessStems(rightName));
-  return readBusinessStems(leftName).some(stem => rightBusinessStems.has(stem));
+  return readBusinessStems(leftName).filter(stem => rightBusinessStems.has(stem));
+};
+
+export const standForTheSameThing = (leftName, rightName) => findSharedBusinessStems(leftName, rightName).length > 0;
+
+// The shorter of the 2 names adds no word of the business of its own, as Order beside PaidOrder, so a word that many types carry, such as Account, joins no 2 types whose other words differ.
+export const holdsEveryBusinessStem = (leftName, rightName) => {
+  const sharedCount = findSharedBusinessStems(leftName, rightName).length;
+  return sharedCount > 0 && sharedCount === Math.min(readBusinessStems(leftName).length, readBusinessStems(rightName).length);
 };
 
 export const areNearTwins = (left, right) => {
