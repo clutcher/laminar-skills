@@ -1,27 +1,31 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { readDesignModelOrExit, readOptionsOrExit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
+import { readDesignModelOrExit, readOptionsOrExit, readWholeNumberOrExit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
 import { readCurrentTree } from "./migration/CurrentTree.mjs";
 import { carryTheModel } from "./plan/CarriedModel.mjs";
 import { listUnfinishedGroups, readPlannedGroups } from "./plan/FixedFindings.mjs";
+import { readTheInputDecidedList } from "./plan/InputDecidedList.mjs";
 import { readList } from "./model/DesignModel.mjs";
-import { BASE_COMMIT_FILE, MODEL_FILE, OUTCOME_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, findLastPlan, formatPlanLine, getPlanFolder, isAReplanOfThePlanBefore, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
-import { StopListStop, checkStopListForm, recordTheStops } from "./plan/StopList.mjs";
-import { writeTheInputDecidedList } from "./plan/InputDecidedList.mjs";
+import { MODEL_FILE, PLAN_OUTCOMES, SelfCheckStop, formatPlanLine, getPlanFolder, isAReplanOfThePlanBefore, readSelfCheckOfThePlan, writeOutcome } from "./plan/PlanFolder.mjs";
+import { choosePlan, isReadyOnAnotherBase, keepTheModelAsPlan1, writeTheStartOfThePlan } from "./plan/PlanState.mjs";
+import { MOST_CONSECUTIVE_PLANS, REPLAN_CAP_REASON, StopListStop, carryTheAnswersIntoTheStops, checkStopListForm, countConsecutivePlans, findFirstPlanOfTheChain, formatThePossibleDuplicate, formatTheStop, holdsAStoppedGroup, isAnAnswerOfACommittedGroup, leaveOutTheRecordedStops, listAnswersOfTheStoppedGroups, listItemsOfTheSelfCheck, listSecondStops, listWaitingItems, readPlanOfTheStop, recordTheStops } from "./plan/StopList.mjs";
 
-const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--decided <decided list>] [--autonomous]";
+const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--decided <decided list>] [--plan-cap <plans in a row>] [--last] [--autonomous]";
 
-const STOP_EXIT_CODE = 2;
+const FAILED_EXIT_CODE = 2;
 
 const ENDED_EXIT_CODE = 1;
 
-// The reason of the outcome of a plan that ends before it starts, because a run folder came with no base commit.
+const WAITING_EXIT_CODE = 3;
+
 const BASE_MISSING = "base-missing";
 
-const exitWith = message => {
+const OLDER_FOLDER_LINE = `older results folder: the folder held ${MODEL_FILE} and no plans/ folder, so its model is plan 1 and this start is plan 2; a new design starts in an empty results folder, and the model is written after the start command`;
+
+const failWith = message => {
   console.error(message);
-  process.exit(STOP_EXIT_CODE);
+  process.exit(FAILED_EXIT_CODE);
 };
 
 const resolveCommit = (repositoryRoot, name) => {
@@ -29,135 +33,216 @@ const resolveCommit = (repositoryRoot, name) => {
   return result.status === 0 ? result.stdout.trim() : null;
 };
 
-const readModelTextOrExit = modelPath => {
-  try {
-    return JSON.parse(fs.readFileSync(modelPath, "utf8"));
-  } catch (error) {
-    return exitWith(`model: cannot read ${modelPath}: ${error.message}`);
-  }
-};
+const readHeadCommitOrExit = repositoryRoot => resolveCommit(repositoryRoot, "HEAD") ?? failWith(`repo: git cannot read the head of ${repositoryRoot}`);
 
 const readStopListOrExit = stopPath => {
+  if (!stopPath) return [];
   try {
     return checkStopListForm(JSON.parse(fs.readFileSync(path.resolve(stopPath), "utf8")));
   } catch (error) {
-    if (error instanceof StopListStop) return exitWith(error.message);
-    return exitWith(`stop: cannot read ${stopPath}: ${error.message}`);
+    return failWith(error instanceof StopListStop ? error.message : `stop: cannot read ${stopPath}: ${error.message}`);
   }
 };
 
-// A results folder of 0.72.0 holds a model and no plans/ folder: its model is plan 1, which this call copies before it starts plan 2.
-const keepTheFirstPlan = (resultsFolder, modelPath) => {
-  if (!fs.existsSync(modelPath) || findLastPlan(resultsFolder) > 0) return;
-  const firstPlanFolder = getPlanFolder(resultsFolder, 1);
-  fs.mkdirSync(firstPlanFolder, { recursive: true });
-  fs.copyFileSync(modelPath, path.join(firstPlanFolder, MODEL_FILE));
-  const baseCommitPath = path.join(resultsFolder, BASE_COMMIT_FILE);
-  if (fs.existsSync(baseCommitPath)) fs.copyFileSync(baseCommitPath, path.join(firstPlanFolder, BASE_COMMIT_FILE));
-  writeJson(path.join(firstPlanFolder, OUTCOME_FILE), { plan: 1, outcome: PLAN_OUTCOMES.READY, questions: [], stop: null });
-  console.log(`older results folder: the folder held ${MODEL_FILE} and no plans/ folder, so its model is plan 1 and this start is plan 2; a new design starts in an empty results folder, and the model is written after the start command`);
+const readInputDecidedListOrExit = decidedPath => {
+  try {
+    return readTheInputDecidedList(decidedPath);
+  } catch (error) {
+    return failWith(`decided: cannot read ${decidedPath}: ${error.message}`);
+  }
 };
 
-// A plan folder with no outcome is the plan in progress, so a second start of the same plan keeps its number and carries nothing again.
-const choosePlan = resultsFolder => {
-  const lastPlan = findLastPlan(resultsFolder);
-  const isInProgress = lastPlan > 0 && !fs.existsSync(path.join(getPlanFolder(resultsFolder, lastPlan), OUTCOME_FILE));
-  return isInProgress ? { plan: lastPlan, isNew: false } : { plan: lastPlan + 1, isNew: true };
+const readInputOrExit = () => {
+  const options = readOptionsOrExit(USAGE, ["results", "repo", "base", "run", "stop", "decided", "plan-cap"], ["results", "repo"], [], ["autonomous", "last"]);
+  const planCap = readWholeNumberOrExit(USAGE, options["plan-cap"], "plan-cap") ?? MOST_CONSECUTIVE_PLANS;
+  const resultsFolder = path.resolve(options.results);
+  const repositoryRoot = path.resolve(options.repo);
+  const headCommit = readHeadCommitOrExit(repositoryRoot);
+  const modelPath = path.join(resultsFolder, MODEL_FILE);
+  const hasModel = fs.existsSync(modelPath);
+  if (options.stop && !hasModel) failWith(`stop: ${modelPath} holds no model, so no writer of an earlier plan can have stopped`);
+  return {
+    options,
+    planCap,
+    resultsFolder,
+    repositoryRoot,
+    headCommit,
+    model: hasModel ? readDesignModelOrExit(modelPath) : null,
+    givenModel: hasModel ? JSON.parse(fs.readFileSync(modelPath, "utf8")) : null,
+    givenStopList: readStopListOrExit(options.stop),
+    inputDecidedList: readInputDecidedListOrExit(options.decided),
+    asksForAnswers: Boolean(options.stop) || options.last,
+  };
 };
 
-const readEarlierFileOrNull = filePath => (fs.existsSync(filePath) ? fs.readFileSync(filePath, "utf8") : null);
+const listStoppedGroupsOfThePlan = (recordedStops, plan, stopList) => new Set([
+  ...recordedStops.filter(stop => readPlanOfTheStop(stop) === plan && !isAnAnswerOfACommittedGroup(stop)).map(stop => stop.group),
+  ...stopList.filter(stopped => !isAnAnswerOfACommittedGroup(stopped)).map(stopped => stopped.group),
+]);
 
-// A plan with no run folder and no stop list, on another base than the ready plan before, starts a new change in a reused results folder.
-const startsANewChange = (resultsFolder, plan, options, baseCommit) => {
-  if (options.run || options.stop) return false;
-
-  const earlierFolder = getPlanFolder(resultsFolder, plan - 1);
-  const outcomeText = readEarlierFileOrNull(path.join(earlierFolder, OUTCOME_FILE));
-  const earlierBaseText = readEarlierFileOrNull(path.join(earlierFolder, BASE_COMMIT_FILE));
-  if (outcomeText === null || earlierBaseText === null) return false;
-  return JSON.parse(outcomeText).outcome === PLAN_OUTCOMES.READY && earlierBaseText.trim() !== baseCommit;
+const listWaitingItemsOfThePlanChain = (resultsFolder, plan, recordedStops, givenStopList) => {
+  const lists = [];
+  for (let planOfTheItems = findFirstPlanOfTheChain(recordedStops, plan); planOfTheItems < plan; planOfTheItems++) {
+    const stoppedGroups = listStoppedGroupsOfThePlan(recordedStops, planOfTheItems, planOfTheItems === plan - 1 ? givenStopList : []);
+    const items = listItemsOfTheSelfCheck(readSelfCheckOfThePlan(resultsFolder, planOfTheItems), stoppedGroups, planOfTheItems);
+    lists.push(listWaitingItems(items, recordedStops.filter(stop => readPlanOfTheStop(stop) >= planOfTheItems), givenStopList));
+  }
+  return { waitingItems: leaveOutTheRecordedStops(lists.flatMap(list => list.waitingItems), []), possibleDuplicates: lists.flatMap(list => list.possibleDuplicates) };
 };
 
-// A stop list holds the stops of the writers of the plan before, so a start with one is never a re-plan.
-const replansThePlanBefore = (resultsFolder, plan, options, given) => !options.stop && isAReplanOfThePlanBefore(resultsFolder, plan, readList((given.decisions || {}).stops));
+const collectTheStops = ({ resultsFolder, model, givenModel, givenStopList, asksForAnswers }, { plan }) => {
+  const recordedStops = readList(givenModel?.decisions?.stops);
+  const stopsOfThePlanBefore = recordedStops.filter(stop => readPlanOfTheStop(stop) === plan - 1);
+  const { waitingItems, possibleDuplicates } = model ? listWaitingItemsOfThePlanChain(resultsFolder, plan, recordedStops, givenStopList) : { waitingItems: [], possibleDuplicates: [] };
+  const answersOfTheStoppedGroups = givenStopList.length ? listAnswersOfTheStoppedGroups(readSelfCheckOfThePlan(resultsFolder, plan - 1), givenStopList, plan - 1) : [];
+  const carried = carryTheAnswersIntoTheStops(givenStopList, answersOfTheStoppedGroups);
+  const stopList = asksForAnswers ? [...carried.stopList, ...waitingItems] : [];
+  return {
+    recordedStops,
+    waitingItems,
+    possibleDuplicates,
+    addedAnswers: carried.added,
+    stopList,
+    newStops: leaveOutTheRecordedStops(stopList, stopsOfThePlanBefore),
+    isAnsweringAlready: stopsOfThePlanBefore.length > 0,
+  };
+};
 
-const endThePlan = (resultsFolder, plan, stop) => {
+const printTheStops = (label, stops) => {
+  console.log(`${label}: ${stops.length}`);
+  for (const stopped of stops) console.log(formatTheStop(stopped));
+};
+
+const printThePossibleDuplicates = possibleDuplicates => {
+  for (const possible of possibleDuplicates) console.log(formatThePossibleDuplicate(possible));
+};
+
+const exitWithTheWaitingItems = (says, { stopList, possibleDuplicates }) => {
+  console.log(`held: ${says}`);
+  printThePossibleDuplicates(possibleDuplicates);
+  printTheStops("held items of committed groups", stopList);
+  process.exit(WAITING_EXIT_CODE);
+};
+
+const holdTheItemsOrGoOn = ({ options, asksForAnswers }, stops) => {
+  if (!asksForAnswers || stops.isAnsweringAlready || holdsAStoppedGroup(stops.stopList)) return;
+  if (options.last && !stops.stopList.length) exitWithTheWaitingItems("no item is held, so no last plan is needed and no plan starts", stops);
+  if (!options.last && stops.stopList.length) exitWithTheWaitingItems("no group stopped, so these items start no plan alone; they join the next plan that a stopped group needs, or the last plan of the plan chain with --last, and every start lists them until then", stops);
+};
+
+const endAtTheStartOrExit = ({ options, resultsFolder }, { plan, isInProgress, takesTheModelAsPlan1 }, stop, message) => {
+  if (isInProgress) failWith(`${message}; plan ${plan} stays in progress as it was`);
+  if (!options.autonomous) failWith(message);
+  if (takesTheModelAsPlan1) keepTheModelAsPlan1(resultsFolder);
   writeOutcome(resultsFolder, plan, { word: PLAN_OUTCOMES.STOP, stop });
   console.log(formatPlanLine(plan, PLAN_OUTCOMES.STOP, resultsFolder));
   process.exit(ENDED_EXIT_CODE);
 };
 
-const resolveTheBaseOrEnd = (options, repositoryRoot, headCommit, resultsFolder, plan) => {
+const refuseAtTheCapIfReached = (input, chosen, stops) => {
+  const { plan } = chosen;
+  const { planCap } = input;
+  const consecutivePlanCount = countConsecutivePlans(stops.recordedStops, plan);
+  if (stops.isAnsweringAlready || !stops.newStops.length || consecutivePlanCount <= planCap) return;
+
+  const says = `plan ${plan} would be plan ${consecutivePlanCount} in a row that answers stops, and ${planCap} are allowed; pass --plan-cap <number> above ${planCap} to start it`;
+  if (!holdsAStoppedGroup(stops.stopList)) exitWithTheWaitingItems(`plan cap reached, ${says}; the items stay open`, stops);
+  printTheStops("open stops", stops.stopList);
+  printThePossibleDuplicates(stops.possibleDuplicates);
+  endAtTheStartOrExit(input, chosen, { reason: REPLAN_CAP_REASON, at: `plan ${plan}`, says }, `${REPLAN_CAP_REASON}: ${says}`);
+};
+
+const resolveTheBaseOrEnd = (input, chosen) => {
+  const { options, repositoryRoot, headCommit } = input;
   if (!options.base && !options.run) return headCommit;
 
   const baseCommit = options.base ? resolveCommit(repositoryRoot, options.base) : null;
   if (baseCommit) return baseCommit;
   const says = options.base ? `git cannot resolve the base ${options.base} in ${repositoryRoot}` : "a run folder needs the base commit, and the input gives no base";
-  if (options.autonomous) endThePlan(resultsFolder, plan, { reason: BASE_MISSING, at: "base", says });
-  return exitWith(`base: ${says}`);
+  return endAtTheStartOrExit(input, chosen, { reason: BASE_MISSING, at: "base", says }, `base: ${says}`);
 };
 
-const writeTheInputDecidedListOrExit = (planFolder, decidedPath) => {
-  try {
-    writeTheInputDecidedList(planFolder, decidedPath);
-  } catch (error) {
-    exitWith(`decided: cannot read ${decidedPath}: ${error.message}`);
-  }
+const printTheSecondStops = secondStops => {
+  for (const stop of secondStops) console.log(["second stop", stop.at, `plans ${stop.earlierPlan} and ${stop.plan}`, stop.says].join("\t"));
 };
 
-const writeTheCommits = (resultsFolder, planFolder, baseCommit, headCommit) => {
-  for (const folder of [resultsFolder, planFolder]) {
-    fs.writeFileSync(path.join(folder, BASE_COMMIT_FILE), `${baseCommit}\n`);
-    fs.writeFileSync(path.join(folder, PLAN_COMMIT_FILE), `${headCommit}\n`);
-  }
+const endAtANewSecondStop = (input, chosen, newSecondStops) => {
+  if (!input.options.autonomous || !newSecondStops.length) return;
+  const [{ reason, at, says }] = newSecondStops;
+  printTheSecondStops(newSecondStops);
+  endAtTheStartOrExit(input, chosen, { reason, at, says }, `second stop: ${at}`);
 };
 
-function startPlan() {
-  const options = readOptionsOrExit(USAGE, ["results", "repo", "base", "run", "stop", "decided"], ["results", "repo"], [], ["autonomous"]);
-  const resultsFolder = path.resolve(options.results);
-  const repositoryRoot = path.resolve(options.repo);
-  const modelPath = path.join(resultsFolder, MODEL_FILE);
-  fs.mkdirSync(resultsFolder, { recursive: true });
+const carryIntoThePlan = (input, chosen, stops, baseCommit) => {
+  const { options, resultsFolder, repositoryRoot, headCommit, model, givenModel } = input;
+  const { plan, isInProgress } = chosen;
+  const answersStops = Boolean(options.stop) || stops.stopList.length > 0;
+  const isAReplan = !answersStops && isAReplanOfThePlanBefore(resultsFolder, plan, stops.recordedStops, headCommit);
+  if (isInProgress || isAReplan) return { carriedModel: givenModel, counts: null, isAReplan, answersStops };
 
-  const headCommit = resolveCommit(repositoryRoot, "HEAD");
-  if (!headCommit) exitWith(`repo: git cannot read the head of ${repositoryRoot}`);
-  const hasModel = fs.existsSync(modelPath);
-  const model = hasModel ? readDesignModelOrExit(modelPath) : null;
-  // The stop list is checked before the plan folder is written, so a wrong stop leaves no plan folder of a plan that never starts.
-  if (options.stop && !hasModel) exitWith(`stop: ${modelPath} holds no model, so no writer of an earlier plan can have stopped`);
-  const stopList = options.stop ? readStopListOrExit(options.stop) : [];
-  keepTheFirstPlan(resultsFolder, modelPath);
-  const { plan, isNew } = choosePlan(resultsFolder);
-  const baseCommit = resolveTheBaseOrEnd(options, repositoryRoot, headCommit, resultsFolder, plan);
-  const planFolder = getPlanFolder(resultsFolder, plan);
-  fs.mkdirSync(planFolder, { recursive: true });
-  writeTheCommits(resultsFolder, planFolder, baseCommit, headCommit);
-  writeTheInputDecidedListOrExit(planFolder, options.decided);
+  const unfinishedGroups = listUnfinishedGroups(model, stops.stopList, readPlannedGroups(getPlanFolder(resultsFolder, plan - 1)));
+  const isANewChange = !options.run && !answersStops && isReadyOnAnotherBase(resultsFolder, chosen, baseCommit);
+  const { model: carriedModel, counts } = runOrExitOnTreeStop(() => carryTheModel(givenModel, readCurrentTree(repositoryRoot, headCommit), unfinishedGroups, isANewChange));
+  return { carriedModel, counts, isAReplan, answersStops };
+};
+
+const addTheStops = (model, stops, stoppedPlan) => {
+  const recorded = recordTheStops(stops.recordedStops, stops.newStops, stoppedPlan);
+  return recorded.length ? { ...model, decisions: { ...model.decisions, stops: recorded } } : model;
+};
+
+const printTheStart = (input, { plan, takesTheModelAsPlan1 }, baseCommit) => {
   console.log(`plan: ${plan}`);
   console.log(`base commit: ${baseCommit}`);
-  console.log(`plan commit: ${headCommit}`);
+  console.log(`plan commit: ${input.headCommit}`);
+  if (takesTheModelAsPlan1) console.log(OLDER_FOLDER_LINE);
+};
 
-  if (!hasModel) {
-    console.log(`RESULT ${JSON.stringify({ plan, later: false, replan: false })}`);
-    return;
-  }
+const printTheCarriedWork = (input, { plan }, stops, { counts, isAReplan }) => {
+  printThePossibleDuplicates(stops.possibleDuplicates);
+  for (const item of stops.addedAnswers) console.log(`self-check answer of the stopped group ${item.group} added to its stop: ${item.stop.at}`);
+  if (input.asksForAnswers && stops.waitingItems.length) console.log(`collected: ${stops.waitingItems.length} answers of committed groups from self-check.json of the plans of the plan chain join the stop list`);
+  if (!input.asksForAnswers && stops.waitingItems.length) printTheStops("held items of committed groups", stops.waitingItems);
+  if (isAReplan) console.log(`re-plan: plan ${plan - 1} wrote no group on the plan commit ${input.headCommit}, so this plan carries nothing and plans the whole model`);
+  if (counts) console.log(`carried: ${Object.entries(counts).map(([key, count]) => `${key} ${count}`).join(" · ")}`);
+};
 
-  let given = readModelTextOrExit(modelPath);
-  let counts = null;
-  const isAReplan = replansThePlanBefore(resultsFolder, plan, options, given);
-  if (isAReplan) console.log(`re-plan: plan ${plan - 1} wrote no group on the plan commit ${headCommit}, so this plan carries nothing and plans the whole model`);
-  if (isNew && !isAReplan) {
-    const unfinishedGroups = listUnfinishedGroups(model, stopList.map(stopped => ({ group: stopped.group, committed: stopped.committed })), readPlannedGroups(getPlanFolder(resultsFolder, plan - 1)));
-    const isANewChange = startsANewChange(resultsFolder, plan, options, baseCommit);
-    ({ model: given, counts } = runOrExitOnTreeStop(() => carryTheModel(given, readCurrentTree(repositoryRoot, headCommit), unfinishedGroups, isANewChange)));
-    console.log(`carried: ${Object.entries(counts).map(([key, count]) => `${key} ${count}`).join(" · ")}`);
-  }
-  const { stops, secondStops } = options.stop ? recordTheStops(given.decisions || {}, stopList, plan - 1) : { stops: (given.decisions || {}).stops, secondStops: [] };
-  if (stops) given = { ...given, decisions: { ...given.decisions, stops } };
-  writeJson(modelPath, given);
-  for (const stop of secondStops) console.log(["second stop", stop.at, `plans ${stop.earlierPlan} and ${stop.plan}`, stop.says].join("\t"));
-  console.log(`RESULT ${JSON.stringify({ plan, later: !isAReplan, replan: isAReplan, carried: counts, stops: options.stop ? stops.length : null, secondStops: secondStops.length })}`);
-  if (secondStops.length && options.autonomous) endThePlan(resultsFolder, plan, { reason: secondStops[0].reason, at: secondStops[0].at, says: secondStops[0].says });
+const startTheFirstPlan = (input, chosen) => {
+  const { resultsFolder, headCommit, inputDecidedList } = input;
+  const baseCommit = resolveTheBaseOrEnd(input, chosen);
+  writeTheStartOfThePlan(resultsFolder, chosen, { baseCommit, headCommit, inputDecidedList, model: null });
+  printTheStart(input, chosen, baseCommit);
+  console.log(`RESULT ${JSON.stringify({ plan: chosen.plan, later: false, replan: false })}`);
+};
+
+const startALaterPlan = (input, chosen, stops) => {
+  const { resultsFolder, headCommit, inputDecidedList } = input;
+  const stoppedPlan = chosen.plan - 1;
+  const baseCommit = resolveTheBaseOrEnd(input, chosen);
+  endAtANewSecondStop(input, chosen, listSecondStops(stops.recordedStops, stops.newStops, stoppedPlan));
+  const carried = carryIntoThePlan(input, chosen, stops, baseCommit);
+  const startedModel = addTheStops(carried.carriedModel, stops, stoppedPlan);
+  const secondStops = listSecondStops(stops.recordedStops, stops.stopList, stoppedPlan);
+
+  writeTheStartOfThePlan(resultsFolder, chosen, { baseCommit, headCommit, inputDecidedList, model: startedModel });
+  printTheStart(input, chosen, baseCommit);
+  printTheCarriedWork(input, chosen, stops, carried);
+  printTheSecondStops(secondStops);
+  console.log(`RESULT ${JSON.stringify({ plan: chosen.plan, later: !carried.isAReplan, replan: carried.isAReplan, carried: carried.counts, stops: carried.answersStops ? startedModel.decisions?.stops?.length ?? 0 : null, secondStops: secondStops.length })}`);
+};
+
+const startPlan = () => {
+  const input = readInputOrExit();
+  const chosen = choosePlan(input.resultsFolder);
+  const stops = collectTheStops(input, chosen);
+  holdTheItemsOrGoOn(input, stops);
+  refuseAtTheCapIfReached(input, chosen, stops);
+  if (input.model) startALaterPlan(input, chosen, stops);
+  else startTheFirstPlan(input, chosen);
+};
+
+try {
+  startPlan();
+} catch (error) {
+  failWith(error instanceof SelfCheckStop ? error.message : `start: ${error.message}`);
 }
-
-startPlan();

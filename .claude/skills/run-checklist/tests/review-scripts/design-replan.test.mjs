@@ -158,11 +158,12 @@ test("should cut the plan to the stopped group when a writer of the plan before 
   assert.deepEqual(readJson(path.join(getPlanFolder(resultsFolder, 2), MODEL_FILE)).decisions.stops.map(stop => stop.plan), [1]);
 });
 
-test("should plan the whole model when the plan before ended at base-missing and left no model", () => {
+test("should give the plan number again and plan the whole model when the plan ended at base-missing", () => {
   // given
   const repositoryRoot = createWorkshopRepository();
   const resultsFolder = createTemporaryFolder("design-replan-results-");
   const endedAtTheBase = runStartPlan(resultsFolder, repositoryRoot, ["--run", path.join(resultsFolder, "run"), "--autonomous"]);
+  const outcome = readJson(path.join(getPlanFolder(resultsFolder, 1), "outcome.json"));
 
   // when
   const started = runStartPlan(resultsFolder, repositoryRoot);
@@ -171,8 +172,8 @@ test("should plan the whole model when the plan before ended at base-missing and
 
   // then
   assert.equal(endedAtTheBase.status, 1, endedAtTheBase.stdout + endedAtTheBase.stderr);
-  assert.equal(readJson(path.join(getPlanFolder(resultsFolder, 1), "outcome.json")).stop.reason, "base-missing");
-  assert.deepEqual(readResultOf(started), { plan: 2, later: false, replan: false });
+  assert.equal(outcome.stop.reason, "base-missing");
+  assert.deepEqual(readResultOf(started), { plan: 1, later: false, replan: false });
   assert.equal(finished.status, 0, finished.stdout + finished.stderr);
   assert.equal(readMigrationStepsOf(finished), WHOLE_MODEL_STEPS);
   assert.doesNotMatch(readMigration(resultsFolder), CUT_HEAD_LINE);

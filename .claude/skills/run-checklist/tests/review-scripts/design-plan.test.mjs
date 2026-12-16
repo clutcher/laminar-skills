@@ -493,13 +493,13 @@ test("should keep the group of an answer of a committed group finished, so the f
   assert.match(design, /^\| 2 \| fix-changes-the-model, answer of committed group 2 \| `OrderPaymentService#pay` \| /m);
 });
 
-test("should carry the fixed findings where the plan before has only an answer of a committed group and no stopped group", () => {
+test("should carry the fixed findings where the last plan of the round takes an answer of a committed group and no group stopped", () => {
   // given
   const { shop, resultsFolder } = finishTheSecondPlan();
   const stopPath = writeStopList([ANSWER_OF_COMMITTED_GROUP_2]);
 
   // when
-  const started = runStartPlan(resultsFolder, shop, ["--base", shop.baseCommit, "--stop", stopPath, "--decided", DECIDED_PATH]);
+  const started = runStartPlan(resultsFolder, shop, ["--base", shop.baseCommit, "--stop", stopPath, "--decided", DECIDED_PATH, "--last"]);
   const finished = runFinishModel(resultsFolder, shop, [...runTheReview(), "--decided", DECIDED_PATH, "--classes", ""]);
 
   // then

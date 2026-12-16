@@ -42,13 +42,138 @@ export const checkStopListForm = given => {
 // A stop of 0.73.0 names the plan of its writer; an older stop names its round.
 export const readPlanOfTheStop = stop => stop.plan ?? stop.round;
 
-// Each stop of the list joins decisions.stops with the plan whose migration its writer wrote; a stop on an abstraction that a stop of an earlier plan already named is a second stop, which the writer never meets a third time.
-export const recordTheStops = (decisions, stopList, stoppedPlan) => {
-  const earlierStops = readList(decisions.stops);
-  const recorded = stopList.map(stopped => ({ reason: stopped.stop.reason, at: stopped.stop.at, says: stopped.stop.says, plan: stoppedPlan, group: stopped.group, ...(isAnAnswerOfACommittedGroup(stopped) ? { committed: true } : {}) }));
-  const secondStops = recorded
-    .map(stop => ({ stop, earlier: earlierStops.find(other => other.at === stop.at && readPlanOfTheStop(other) < stoppedPlan) }))
-    .filter(pair => pair.earlier)
-    .map(pair => ({ ...pair.stop, earlierPlan: readPlanOfTheStop(pair.earlier) }));
-  return { stops: [...earlierStops, ...recorded], secondStops };
+const createRecordedStop = (stopped, stoppedPlan) => ({ reason: stopped.stop.reason, at: stopped.stop.at, says: stopped.stop.says, plan: stoppedPlan, group: stopped.group, ...(isAnAnswerOfACommittedGroup(stopped) ? { committed: true } : {}) });
+
+const findEarlierStopOfAWriter = (stop, recordedStops) => recordedStops.find(other => !isAnAnswerOfACommittedGroup(other) && other.at === stop.at && readPlanOfTheStop(other) < stop.plan);
+
+// A stop of a writer on an abstraction that a writer of an earlier plan already stopped on is a second stop; the answer of a committed group is never one, because no writer stopped on it.
+export const listSecondStops = (recordedStops, stopList, stoppedPlan) => stopList
+  .filter(stopped => !isAnAnswerOfACommittedGroup(stopped))
+  .map(stopped => createRecordedStop(stopped, stoppedPlan))
+  .map(stop => ({ stop, earlier: findEarlierStopOfAWriter(stop, recordedStops) }))
+  .filter(pair => pair.earlier)
+  .map(pair => ({ ...pair.stop, earlierPlan: readPlanOfTheStop(pair.earlier) }));
+
+export const recordTheStops = (recordedStops, stopList, stoppedPlan) => [...recordedStops, ...stopList.map(stopped => createRecordedStop(stopped, stoppedPlan))];
+
+export const MOST_CONSECUTIVE_PLANS = 3;
+
+export const REPLAN_CAP_REASON = "replan-cap";
+
+const FIX_CHANGES_THE_MODEL_STOP = "fix-changes-the-model";
+
+export const findFirstPlanOfTheChain = (earlierStops, plan) => {
+  const plansOfTheStops = new Set(earlierStops.map(readPlanOfTheStop));
+  let firstPlan = plan - 1;
+  while (firstPlan >= 2 && plansOfTheStops.has(firstPlan - 1)) firstPlan--;
+  return Math.max(firstPlan, 1);
 };
+
+export const countConsecutivePlans = (earlierStops, plan) => plan - findFirstPlanOfTheChain(earlierStops, plan) + 1;
+
+const normalizeTheSays = says => String(says ?? "").trim().replace(/\s+/g, " ");
+
+const formatTheFindingKey = ({ group, at, says, isCommitted }) => JSON.stringify([group, at, normalizeTheSays(says), isCommitted]);
+
+const getKeyOfTheStopped = stopped => formatTheFindingKey({ group: stopped.group, at: stopped.stop.at, says: stopped.stop.says, isCommitted: isAnAnswerOfACommittedGroup(stopped) });
+
+const getKeyOfTheRecordedStop = stop => formatTheFindingKey({ group: stop.group, at: stop.at, says: stop.says, isCommitted: isAnAnswerOfACommittedGroup(stop) });
+
+export const leaveOutTheRecordedStops = (stopList, recordedStops) => {
+  const seenKeys = new Set(recordedStops.map(getKeyOfTheRecordedStop));
+  return stopList.filter(stopped => {
+    const key = getKeyOfTheStopped(stopped);
+    if (seenKeys.has(key)) return false;
+    seenKeys.add(key);
+    return true;
+  });
+};
+
+export const listAnswersOfTheStoppedGroups = (groups, stopList, fromPlan) => {
+  const stoppedGroups = new Set(stopList.filter(stopped => !isAnAnswerOfACommittedGroup(stopped)).map(stopped => stopped.group));
+  return leaveOutTheRecordedStops(listItemsOfTheSelfCheck(groups, new Set(), fromPlan), []).filter(item => stoppedGroups.has(item.group));
+};
+
+const REGEX_SIGN_PATTERN = /[.*+?^${}()|[\]\\]/g;
+
+const holdsTheWholePhrase = (text, phrase) => new RegExp(`(?<![\\w$#.])${phrase.replace(REGEX_SIGN_PATTERN, "\\$&")}(?=\\s*(?:[.;,]|$))`).test(text);
+
+const saysTheAnswer = (stop, answer) => {
+  const says = normalizeTheSays(stop.says);
+  const answerSays = normalizeTheSays(answer.stop.says);
+  return (stop.at === answer.stop.at && says === answerSays) || holdsTheWholePhrase(says, `${answer.stop.at}: ${answerSays}`);
+};
+
+export const carryTheAnswersIntoTheStops = (stopList, answers) => {
+  const carriedList = stopList.map(stopped => ({ ...stopped, stop: { ...stopped.stop } }));
+  const added = [];
+  for (const answer of answers) {
+    const stopped = carriedList.find(other => !isAnAnswerOfACommittedGroup(other) && other.group === answer.group);
+    if (saysTheAnswer(stopped.stop, answer)) continue;
+    stopped.stop.says = `${stopped.stop.says}; its self-check also raised ${answer.stop.at}: ${answer.stop.says}`;
+    added.push(answer);
+  }
+  return { stopList: carriedList, added };
+};
+
+const getDisplayNameOfTheAnswer = (answer, kept) => kept.find(item => item.number === answer.number)?.displayName ?? answer.check;
+
+const createItemOfTheAnswer = (group, answer, fromPlan) => ({
+  fromPlan,
+  group: group.group,
+  committed: true,
+  stop: { reason: FIX_CHANGES_THE_MODEL_STOP, at: getDisplayNameOfTheAnswer(answer, readList(group.kept)), says: answer.says },
+  leftFiles: [],
+});
+
+export const listItemsOfTheSelfCheck = (groups, stoppedGroups, fromPlan) => groups
+  .filter(group => !stoppedGroups.has(group.group))
+  .flatMap(group => readList(group.needsModelChange).map(answer => createItemOfTheAnswer(group, answer, fromPlan)));
+
+const isAnObject = given => given !== null && typeof given === "object" && !Array.isArray(given);
+
+const isAListWhereGiven = given => given === undefined || Array.isArray(given);
+
+const findAnswerFormProblem = (answer, kept, where) => {
+  if (!isAnObject(answer)) return `${where} is no object`;
+  if (!isAText(answer.says)) return `${where} holds no text under says`;
+  return isAText(getDisplayNameOfTheAnswer(answer, kept)) ? null : `${where} names no kept finding with a displayName and no check`;
+};
+
+const listGroupFormProblems = (group, at) => {
+  const where = `[${at}]`;
+  if (!isAnObject(group)) return [`${where} is no object`];
+  if (!Number.isInteger(group.group)) return [`${where} holds no whole number under group`];
+  const namesOfNoList = ["kept", "needsModelChange"].filter(name => !isAListWhereGiven(group[name]));
+  if (namesOfNoList.length) return namesOfNoList.map(name => `${where}.${name} is no list`);
+  const kept = readList(group.kept).filter(isAnObject);
+  return readList(group.needsModelChange).map((answer, answerAt) => findAnswerFormProblem(answer, kept, `${where}.needsModelChange[${answerAt}]`)).filter(Boolean);
+};
+
+export const findSelfCheckFormProblems = groups => (Array.isArray(groups) ? groups.flatMap(listGroupFormProblems) : ["the file holds no JSON list"]);
+
+const getClassOfTheName = name => name.split("#")[0];
+
+const listTakenAnswers = (recordedStops, givenStopList) => [
+  ...readList(recordedStops).filter(isAnAnswerOfACommittedGroup),
+  ...givenStopList.filter(isAnAnswerOfACommittedGroup).map(item => ({ group: item.group, at: item.stop.at, says: item.stop.says })),
+];
+
+const isTheSameFinding = (item, taken) => taken.group === item.group && taken.at === item.stop.at && normalizeTheSays(taken.says) === normalizeTheSays(item.stop.says);
+
+const isMaybeTheSameFinding = (item, taken) => taken.group === item.group && taken.at !== item.stop.at && getClassOfTheName(taken.at) === getClassOfTheName(item.stop.at);
+
+export const listWaitingItems = (items, recordedStops, givenStopList) => {
+  const takenAnswers = listTakenAnswers(recordedStops, givenStopList);
+  const notTaken = items.filter(item => !takenAnswers.some(taken => isTheSameFinding(item, taken)));
+  const possibleDuplicates = notTaken.flatMap(item => takenAnswers
+    .filter(taken => taken.group === item.group && (isMaybeTheSameFinding(item, taken) || taken.at === item.stop.at))
+    .map(taken => ({ item, taken })));
+  return { waitingItems: notTaken, possibleDuplicates };
+};
+
+export const formatThePossibleDuplicate = ({ item, taken }) => `possibly the same finding\tgroup\t${item.group}\tcollected: ${item.stop.at}\tlisted: ${taken.at}\tboth stay, because 1 place holds no identity of the finding; drop 1 where they are the same`;
+
+export const holdsAStoppedGroup = stopList => stopList.some(stopped => !isAnAnswerOfACommittedGroup(stopped));
+
+export const formatTheStop = stopped => ["group", stopped.group, isAnAnswerOfACommittedGroup(stopped) ? "committed" : "stopped", stopped.stop.reason, stopped.stop.at, stopped.stop.says, ...(stopped.fromPlan ? [`from plan ${stopped.fromPlan}`] : [])].join("\t");
