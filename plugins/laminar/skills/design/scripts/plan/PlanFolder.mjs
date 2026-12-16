@@ -4,7 +4,7 @@ import { AUTONOMOUS_ANSWERS } from "../model/DesignModelForm.mjs";
 import { isAText, isWaitingAfterTheCeiling, readList } from "../model/DesignModel.mjs";
 import { readChecksOfTheFinding } from "./DecidedList.mjs";
 import { readCommitOfThePlan } from "./DecidedReview.mjs";
-import { readPlanOfTheStop } from "./StopList.mjs";
+import { findSelfCheckFormProblems, readPlanOfTheStop } from "./StopList.mjs";
 import { PREPARE_FILE, REVIEW_FILE, RoundStop, readRunFolder } from "../round/RunFolder.mjs";
 
 export const BASE_COMMIT_FILE = "base-commit.txt";
@@ -53,7 +53,7 @@ export const holdsAModelOfAPlanBefore = (resultsFolder, plan) => {
 const WRITER_TRACES = [SELF_CHECK_FILE, "self-check", "build"];
 
 // A re-plan plans the tree of the plan before again, because no group of the plan before was written: the 2 plans have 1 plan commit, the folder before holds no trace of the writers, and no writer of the plan before stopped. A plan before with no plan commit, as in a results folder of 0.72.0, may have had writers, so it gives no re-plan.
-export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops) => {
+export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops, planCommit = readCommitOfThePlan(getPlanFolder(resultsFolder, plan), PLAN_COMMIT_FILE)) => {
   if (plan < 2) return false;
   const folderBefore = getPlanFolder(resultsFolder, plan - 1);
   const planCommitBefore = readCommitOfThePlan(folderBefore, PLAN_COMMIT_FILE);
@@ -61,7 +61,7 @@ export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops) => {
 
   const holdsAWriterTrace = WRITER_TRACES.some(name => fs.existsSync(path.join(folderBefore, name)));
   const holdsAStopOfThePlanBefore = stops.some(stop => readPlanOfTheStop(stop) === plan - 1);
-  return planCommitBefore === readCommitOfThePlan(getPlanFolder(resultsFolder, plan), PLAN_COMMIT_FILE) && !holdsAWriterTrace && !holdsAStopOfThePlanBefore;
+  return planCommitBefore === planCommit && !holdsAWriterTrace && !holdsAStopOfThePlanBefore;
 };
 
 // The base commit and the plan commit that the start command of the plan now wrote into the results folder; "" for a file it did not write.
@@ -210,4 +210,24 @@ export const readSelfChecksOfThePlans = resultsFolder => {
     if (fs.existsSync(selfCheckPath)) selfChecksOfThePlans.push({ plan, groups: JSON.parse(fs.readFileSync(selfCheckPath, "utf8")) });
   }
   return selfChecksOfThePlans;
+};
+
+export class SelfCheckStop extends Error {}
+
+const parseSelfCheckOrStop = selfCheckPath => {
+  try {
+    return JSON.parse(fs.readFileSync(selfCheckPath, "utf8"));
+  } catch (error) {
+    throw new SelfCheckStop(`self-check: ${selfCheckPath} cannot be read: ${error.message}`);
+  }
+};
+
+export const readSelfCheckOfThePlan = (resultsFolder, plan) => {
+  const selfCheckPath = path.join(getPlanFolder(resultsFolder, plan), SELF_CHECK_FILE);
+  if (!fs.existsSync(selfCheckPath)) return [];
+
+  const groups = parseSelfCheckOrStop(selfCheckPath);
+  const problems = findSelfCheckFormProblems(groups);
+  if (problems.length) throw new SelfCheckStop(`self-check: ${selfCheckPath} is malformed:\n${problems.map(problem => `  ${problem}`).join("\n")}`);
+  return groups;
 };
