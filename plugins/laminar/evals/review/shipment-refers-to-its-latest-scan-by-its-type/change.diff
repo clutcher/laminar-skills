@@ -1,0 +1,86 @@
+diff --git a/src/main/java/com/example/shop/shipping/CarrierScanReceiver.java b/src/main/java/com/example/shop/shipping/CarrierScanReceiver.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/CarrierScanReceiver.java
+@@ -0,0 +1,19 @@
++package com.example.shop.shipping;
++
++import java.time.Instant;
++import java.util.UUID;
++
++public class CarrierScanReceiver {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public CarrierScanReceiver(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    public void receiveScan(String shipmentId, String city, Instant scannedAt) {
++        Shipment shipment = shipmentRepository.getShipment(shipmentId);
++        ShipmentScan scan = new ShipmentScan(UUID.randomUUID().toString(), shipmentId, city, scannedAt);
++        shipmentRepository.save(shipment.withLatestScan(scan));
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/Shipment.java b/src/main/java/com/example/shop/shipping/Shipment.java
+--- a/src/main/java/com/example/shop/shipping/Shipment.java
++++ b/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -1,8 +1,14 @@
+ package com.example.shop.shipping;
+ 
+-public record Shipment(String id, String orderId, String address, ShipmentStatus status) {
++import org.springframework.lang.Nullable;
++
++public record Shipment(String id, String orderId, String address, ShipmentStatus status, @Nullable ShipmentScan latestScan) {
+ 
+     public Shipment withStatus(ShipmentStatus newStatus) {
+-        return new Shipment(id, orderId, address, newStatus);
++        return new Shipment(id, orderId, address, newStatus, latestScan);
++    }
++
++    public Shipment withLatestScan(ShipmentScan newScan) {
++        return new Shipment(id, orderId, address, status, newScan);
+     }
+ }
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentPage.java b/src/main/java/com/example/shop/shipping/ShipmentPage.java
+--- a/src/main/java/com/example/shop/shipping/ShipmentPage.java
++++ b/src/main/java/com/example/shop/shipping/ShipmentPage.java
+@@ -15,6 +15,15 @@
+                 Order: %s
+                 Address: %s
+                 Status: %s
+-                """.formatted(shipment.orderId(), shipment.address(), shipment.status());
++                Latest scan: %s
++                """.formatted(shipment.orderId(), shipment.address(), shipment.status(), renderLatestScan(shipment));
++    }
++
++    private String renderLatestScan(Shipment shipment) {
++        if (shipment.latestScan() == null) {
++            return "none";
++        }
++
++        return shipment.latestScan().city() + ", " + shipment.latestScan().scannedAt();
+     }
+ }
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentPlanner.java b/src/main/java/com/example/shop/shipping/ShipmentPlanner.java
+--- a/src/main/java/com/example/shop/shipping/ShipmentPlanner.java
++++ b/src/main/java/com/example/shop/shipping/ShipmentPlanner.java
+@@ -12,6 +12,6 @@
+ 
+     public void planShipment(String orderId, String address) {
+         String shipmentId = UUID.randomUUID().toString();
+-        shipmentRepository.save(new Shipment(shipmentId, orderId, address, ShipmentStatus.WAITING));
++        shipmentRepository.save(new Shipment(shipmentId, orderId, address, ShipmentStatus.WAITING, null));
+     }
+ }
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentScan.java b/src/main/java/com/example/shop/shipping/ShipmentScan.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentScan.java
+@@ -0,0 +1,6 @@
++package com.example.shop.shipping;
++
++import java.time.Instant;
++
++public record ShipmentScan(String id, String shipmentId, String city, Instant scannedAt) {
++}

@@ -1,0 +1,81 @@
+diff --git a/src/main/java/com/example/shop/shipping/Shipment.java b/src/main/java/com/example/shop/shipping/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++public record Shipment(String id, String orderId, String address, ShipmentStatus status) {
++
++    public Shipment withStatus(ShipmentStatus newStatus) {
++        return new Shipment(id, orderId, address, newStatus);
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentPage.java b/src/main/java/com/example/shop/shipping/ShipmentPage.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentPage.java
+@@ -0,0 +1,20 @@
++package com.example.shop.shipping;
++
++public class ShipmentPage {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public ShipmentPage(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    public String renderShipment(String shipmentId) {
++        Shipment shipment = shipmentRepository.getShipment(shipmentId);
++
++        return """
++                Order: %s
++                Address: %s
++                Status: %s
++                """.formatted(shipment.orderId(), shipment.address(), shipment.status());
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentPlanner.java b/src/main/java/com/example/shop/shipping/ShipmentPlanner.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentPlanner.java
+@@ -0,0 +1,17 @@
++package com.example.shop.shipping;
++
++import java.util.UUID;
++
++public class ShipmentPlanner {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public ShipmentPlanner(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    public void planShipment(String orderId, String address) {
++        String shipmentId = UUID.randomUUID().toString();
++        shipmentRepository.save(new Shipment(shipmentId, orderId, address, ShipmentStatus.WAITING));
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentRepository.java b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++public interface ShipmentRepository {
++
++    Shipment getShipment(String shipmentId);
++
++    void save(Shipment shipment);
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentStatus.java b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.shipping;
++
++public enum ShipmentStatus { WAITING, HANDED_OVER, DELIVERED }
