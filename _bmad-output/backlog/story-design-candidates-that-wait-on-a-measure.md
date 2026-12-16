@@ -28,3 +28,4 @@ Verify: Done when each candidate is either moved as 1 line into the backlog tick
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-50; its sources: rep A30, rep P18, rep P19, rep P16 and about 20 rows of .workspace/decisions.md; size S).
 - Backlog 21, 49, 56, 57, 62, 66, 70 and story 4.2 name part of this list and carry a pointer to this story.
+- 2026-12-16: the grade of the fix cycle compare-11 on release 0.80.0 (story 2.22) attributes 2 items of the reference-case run to this ticket (L2, L3; the designer took an input finding and left a match in 2 statements, so the rule of 1 owner over an existing split owner is missing).
