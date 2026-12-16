@@ -1,11 +1,11 @@
 import { formatPlaceKey, Scale } from "../../../code/index.mjs";
-import { FIELD_READING_SECTIONS, findPlaceOfSliceLine } from "../formats/SliceFormat.mjs";
+import { FIELD_READING_SECTIONS, findPlaceOfSliceLine, SAME_WORD_TYPES } from "../formats/SliceFormat.mjs";
 import { CALLING_METHODS_SECTION, FIELD_TYPE_HEADS, SLICE_NEEDS } from "../abstractions/slices/CodeSlice.mjs";
 import { CHECKS_BY_ID_MAP, TRACKS } from "../../../checks/CheckCatalog.mjs";
 import { TEST_METHOD_CHECKS } from "./TrackSelection.mjs";
 import { JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "../../../checks/JudgeType.mjs";
 import { EXISTING_TYPE_HEADS, SHAPE_TYPE_HEADS } from "../abstractions/shape/TypeHeads.mjs";
-import { SHAPE_CONSTANT_VALUES } from "../abstractions/shape/ShapeConstantValues.mjs";
+import { SHAPE_CONSTANT_VALUES, SHAPE_CONSTANTS_NOT_READ, SHAPE_CONSTANTS_WITH_NO_VALUE, SHAPE_OWN_CONSTANT_VALUES } from "../abstractions/shape/ShapeConstantValues.mjs";
 import { SHAPE_CALLED_BODIES } from "../abstractions/shape/ShapeCalledBodies.mjs";
 
 const EVERY_SECTION = () => true;
@@ -46,6 +46,8 @@ const SHAPE_RUN_TYPE_HEADS_READERS = [
   readOnlyWhere(readBy(PERFORMANCE_JUDGE, ...PERFORMANCE_CHECKS), isReadOnAClass),
 ];
 
+const SHAPE_RUN_NAME_READERS = [readBy(METHOD_JUDGE, CHECKS_BY_ID_MAP.S2), readBy(VARIABLE_JUDGE, CHECKS_BY_ID_MAP.S2)];
+
 export const READERS_BY_SECTION_MAP = Object.freeze({
   openConstructs: [readBy(METHOD_JUDGE, CHECKS_BY_ID_MAP.S6)],
   callArgumentFunctions: [readBy(METHOD_JUDGE, CHECKS_BY_ID_MAP.S5)],
@@ -58,6 +60,7 @@ export const READERS_BY_SECTION_MAP = Object.freeze({
   interactionAssertion: [readBy(TEST_METHOD_JUDGE, CHECKS_BY_ID_MAP.CD2)],
   calledBodies: [readBy(TEST_METHOD_JUDGE, ...TEST_METHOD_CHECKS), readBy(PREVENTION_JUDGE, CHECKS_BY_ID_MAP.CP3, ...CALLER_SHAPED_CHECKS)],
   [FIELD_TYPE_HEADS]: [readBy(CLASS_JUDGE, CHECKS_BY_ID_MAP.S2, CHECKS_BY_ID_MAP.S5), readBy(PERFORMANCE_JUDGE, ...PERFORMANCE_CHECKS), readBy(PREVENTION_JUDGE, ...PREVENTION_CHECKS)],
+  [SAME_WORD_TYPES]: [readBy(CLASS_JUDGE, CHECKS_BY_ID_MAP.S2, CHECKS_BY_ID_MAP.S5)],
   nestedUsedBare: [readBy(CLASS_JUDGE, CHECKS_BY_ID_MAP.S2)],
   testFriction: [readBy(CLASS_JUDGE, CHECKS_BY_ID_MAP.S5), readBy(METHOD_JUDGE, CHECKS_BY_ID_MAP.S5)],
   createdSubfolders: [readBy(MODULE_JUDGE, CHECKS_BY_ID_MAP.S2, CHECKS_BY_ID_MAP.S5)],
@@ -66,6 +69,9 @@ export const READERS_BY_SECTION_MAP = Object.freeze({
   [EXISTING_TYPE_HEADS]: SHAPE_RUN_TYPE_HEADS_READERS,
   [SHAPE_TYPE_HEADS]: SHAPE_RUN_TYPE_HEADS_READERS,
   [SHAPE_CONSTANT_VALUES]: [readBy(DECISION_JUDGE, CHECKS_BY_ID_MAP.S1)],
+  [SHAPE_OWN_CONSTANT_VALUES]: SHAPE_RUN_NAME_READERS,
+  [SHAPE_CONSTANTS_WITH_NO_VALUE]: SHAPE_RUN_NAME_READERS,
+  [SHAPE_CONSTANTS_NOT_READ]: SHAPE_RUN_NAME_READERS,
   [SHAPE_CALLED_BODIES]: [readBy(DECISION_JUDGE, CHECKS_BY_ID_MAP.S1), readBy(PREVENTION_JUDGE, CHECKS_BY_ID_MAP.CP3, ...CALLER_SHAPED_CHECKS)],
 });
 

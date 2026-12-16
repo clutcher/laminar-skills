@@ -3,7 +3,7 @@ import { readFolderPath } from "../../../../files/paths.mjs";
 import { numberLines } from "../../formats/SliceFormat.mjs";
 import { addTheSections, ShapeSlices } from "./ShapeSlices.mjs";
 import { ExistingTypeHeads } from "./ExistingTypeHeads.mjs";
-import { SHAPE_CONSTANT_VALUES, ShapeConstantValues } from "./ShapeConstantValues.mjs";
+import { isAConstantOfTheClass, SHAPE_CONSTANT_VALUES, SHAPE_CONSTANTS_NOT_READ, SHAPE_CONSTANTS_WITH_NO_VALUE, SHAPE_OWN_CONSTANT_VALUES, ShapeConstantValues } from "./ShapeConstantValues.mjs";
 import { listTheCalledBodyLines, SHAPE_CALLED_BODIES } from "./ShapeCalledBodies.mjs";
 import { ShapeTypeHeads } from "./ShapeTypeHeads.mjs";
 import { namesTheOwnType, TypeHeads } from "./TypeHeads.mjs";
@@ -193,6 +193,8 @@ export class ShapeAbstractions {
 
   buildReviewAbstractions() {
     this.methodsWithNoBody = [];
+    this.constantsWithNoValue = [];
+    this.constantsNotRead = [];
     const abstractions = this.buildTheTree();
     for (const methodWithNoBody of this.methodsWithNoBody) this.numberTheTree(methodWithNoBody);
     const everyAbstraction = abstractions.flatMap(function listWithChildren(abstraction) { return [abstraction, ...abstraction.children.flatMap(listWithChildren)]; });
@@ -215,6 +217,8 @@ export class ShapeAbstractions {
       boundaryPaths: [],
       publicChangeKinds: this.buildPublicChangeKinds(everyAbstraction),
       methodsWithNoBody: this.methodsWithNoBody,
+      constantsWithNoValue: this.constantsWithNoValue,
+      constantsNotRead: this.constantsNotRead,
     };
   }
 
@@ -401,7 +405,14 @@ export class ShapeAbstractions {
   }
 
   buildTheFields(shapeClass, placement, renderedLines) {
-    const fields = holdsNamedValuesOfItsOwn(shapeClass) ? listFieldsNamedBeyondTheirType(placement).map(placedField => describeTheField(shapeClass, placedField)) : [];
+    const namedFields = holdsNamedValuesOfItsOwn(shapeClass) ? listFieldsNamedBeyondTheirType(placement) : [];
+    const constantFields = namedFields.filter(({ field }) => isAConstantOfTheClass(placement.shapeClass, field));
+    const fieldsWithNoValue = constantFields.filter(({ field }) => this.constantValues.hasNoValue(field.name, placement));
+    const fieldsNotRead = constantFields.filter(({ field }) => this.constantValues.isNotRead(field.name, placement));
+    const describeTheConstant = placedField => ({ path: shapeClass.path, name: describeTheField(shapeClass, placedField).displayName });
+    this.constantsWithNoValue.push(...fieldsWithNoValue.map(describeTheConstant));
+    this.constantsNotRead.push(...fieldsNotRead.map(describeTheConstant));
+    const fields = namedFields.filter(placedField => ![...fieldsWithNoValue, ...fieldsNotRead].includes(placedField)).map(placedField => describeTheField(shapeClass, placedField));
     if (!fields.length) return [];
     const name = fields.map(field => field.name).join(", ");
     const fieldGroup = createAbstraction({
@@ -418,7 +429,9 @@ export class ShapeAbstractions {
     });
     const headLine = placement.lines.from;
     const ownLines = [headLine, ...fields.map(field => field.lines.from)].flatMap(line => numberLines([renderedLines[line - 1]], line));
-    fieldGroup.slice = this.slices.buildSliceOfTheLines(fieldGroup, ownLines, this.listTypeHeadSectionsOfTheFields(shapeClass, placement.shapeClass, fields, renderedLines));
+    const constantNames = placement.shapeClass.fields.filter(field => isAConstantOfTheClass(placement.shapeClass, field)).map(field => field.name);
+    const constantValueSection = { section: SHAPE_OWN_CONSTANT_VALUES, lines: this.constantValues.listLinesOfTheFields(fields.map(field => field.name).filter(fieldName => constantNames.includes(fieldName)), placement) };
+    fieldGroup.slice = this.slices.buildSliceOfTheLines(fieldGroup, ownLines, [...this.listTypeHeadSectionsOfTheFields(shapeClass, placement.shapeClass, fields, renderedLines), constantValueSection]);
     return [fieldGroup];
   }
 
@@ -461,13 +474,23 @@ export class ShapeAbstractions {
     const shapeMethod = this.createTheMethod(shapeClass, methodPlacement);
     const typeHeadSections = this.listTypeHeadSections(shapeMethod, renderedLines);
     shapeMethod.slice = this.slices.buildOwnLinesSlice(shapeMethod, renderedLines, typeHeadSections);
-    shapeMethod.children = this.buildTheLocals(shapeMethod, renderedLines, typeHeadSections);
     if (shapeMethod.isTest) return shapeMethod;
+    const calledBodyLines = listTheCalledBodyLines(placement, methodPlacement, renderedLines);
+    const ownConstantSections = this.buildTheOwnConstantSections(placement, [...renderedLines.slice(methodPlacement.lines.from - 1, methodPlacement.lines.to), ...calledBodyLines]);
+    shapeMethod.children = this.buildTheLocals(shapeMethod, renderedLines, [...typeHeadSections, ...ownConstantSections]);
     this.placeTheSameDecisions(shapeMethod, this.decisionSearch.findSameDecisionPlaces(placement, methodPlacement));
     const constantValueSections = shapeMethod.sameDecisionAt.length ? [this.buildTheConstantValueSection(shapeMethod, placement, methodPlacement, renderedLines)] : [];
-    const calledBodySection = { section: SHAPE_CALLED_BODIES, lines: listTheCalledBodyLines(placement, methodPlacement, renderedLines) };
-    shapeMethod.slice = addTheSections(shapeMethod.slice, [...constantValueSections, calledBodySection]);
+    shapeMethod.slice = addTheSections(shapeMethod.slice, [...constantValueSections, { section: SHAPE_CALLED_BODIES, lines: calledBodyLines }, ...ownConstantSections]);
     return shapeMethod;
+  }
+
+  buildTheOwnConstantSections(placement, texts) {
+    const namingLines = texts.map(text => ({ placement, text }));
+    return [
+      { section: SHAPE_OWN_CONSTANT_VALUES, lines: this.constantValues.listLines(namingLines) },
+      { section: SHAPE_CONSTANTS_WITH_NO_VALUE, lines: this.constantValues.listLinesWithNoValue(namingLines) },
+      { section: SHAPE_CONSTANTS_NOT_READ, lines: this.constantValues.listLinesNotRead(namingLines) },
+    ];
   }
 
   buildTheConstantValueSection(shapeMethod, placement, methodPlacement, renderedLines) {

@@ -18,6 +18,8 @@ const buildTheScopeOfTheWholeFilesOnly = wholeFiles => ({
   leftOut: null,
   leftOutByThePaths: null,
   testBodiesLeftOut: null,
+  constantsWithNoValue: null,
+  constantsNotRead: null,
   judgeCallsPlanned: null,
   judgeCallsInThisRun: null,
   shapeRun: null,
@@ -36,6 +38,8 @@ export function buildScope(prepared, plan, fullPlan, leftOutCountByScaleMap = nu
     leftOut: leftOutCountByScaleMap,
     leftOutByThePaths: prepared.leftOutByThePaths || null,
     testBodiesLeftOut: prepared.testBodiesLeftOut || null,
+    constantsWithNoValue: prepared.constantsWithNoValue || null,
+    constantsNotRead: prepared.constantsNotRead || null,
     judgeCallsPlanned: findJudgeCalls(fullPlan),
     judgeCallsInThisRun: findJudgeCalls(plan),
     shapeRun: markAShapeRun(prepared),
@@ -77,6 +81,14 @@ export const formatTestBodiesLeftOut = ({ count, methods }) => `a shape run has 
 
 const formatTestBodiesPhrase = ({ testBodiesLeftOut }) => (testBodiesLeftOut ? `test bodies left out: ${formatCount(testBodiesLeftOut.count)} (${testBodiesLeftOut.methods.join(", ")})` : "");
 
+export const formatConstantsWithNoValue = ({ count, names }) => `the shape model and the repository hold no value of ${formatCounted(count, "constant", "constants")}, so the name is not judged: ${names.join(", ")}`;
+
+const formatConstantsWithNoValuePhrase = ({ constantsWithNoValue }) => (constantsWithNoValue ? `constants with no value left out: ${formatCount(constantsWithNoValue.count)} (${constantsWithNoValue.names.join(", ")})` : "");
+
+export const formatConstantsNotRead = ({ count, names }) => `the repository names ${formatCounted(count, "constant", "constants")} whose value could not be read, so the name is not judged: ${names.join(", ")}`;
+
+const formatConstantsNotReadPhrase = ({ constantsNotRead }) => (constantsNotRead ? `constants whose value was not read left out: ${formatCount(constantsNotRead.count)} (${constantsNotRead.names.join(", ")})` : "");
+
 export const findAcrossApplicationsCounts = prepared => {
   const counts = prepared.entryBoundaries;
   return counts && counts.boundaries > 0 ? counts : null;
@@ -103,5 +115,5 @@ const formatFilesJudgedWholePhrase = ({ wholeFiles }) => (wholeFiles
 
 export function formatScopeLine(scope) {
   if (!scope) return "";
-  return ["**Scope**", formatFilterPhrase(scope), formatScalesPhrase(scope), formatJudgesPhrase(scope), formatPathsPhrase(scope), formatTestBodiesPhrase(scope), formatFilesJudgedWholePhrase(scope), formatJudgeCallsPhrase(scope)].filter(Boolean).join(" · ");
+  return ["**Scope**", formatFilterPhrase(scope), formatScalesPhrase(scope), formatJudgesPhrase(scope), formatPathsPhrase(scope), formatTestBodiesPhrase(scope), formatConstantsWithNoValuePhrase(scope), formatConstantsNotReadPhrase(scope), formatFilesJudgedWholePhrase(scope), formatJudgeCallsPhrase(scope)].filter(Boolean).join(" · ");
 }

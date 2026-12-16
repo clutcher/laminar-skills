@@ -88,4 +88,6 @@ export const restoreListedFileFromTheSourceRoot = (sectionName, listedPath, sour
 
 export const readPathFromTheSourceRoot = (folder, sourceRoot) => (sourceRoot && folder.startsWith(`${sourceRoot}/`) ? folder.slice(sourceRoot.length + 1) : folder);
 
+export const SAME_WORD_TYPES = "sameWordTypes";
+
 export const FIELD_READING_SECTIONS = Object.freeze({ SAME_NAME: "sameName" });

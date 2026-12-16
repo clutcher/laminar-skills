@@ -306,6 +306,17 @@ export class PrepareStep {
     return methods.length ? { testBodiesLeftOut: { count: methods.length, methods } } : {};
   }
 
+  buildTheConstantsLeftOut() {
+    const keepsTheVariableJudge = this.filter.keepsScale(Scale.VARIABLE.name) && this.filter.keepsJudgeType(readJudgeType({ track: TRACKS.SIMPLICITY, scale: Scale.VARIABLE.name }));
+    if (!keepsTheVariableJudge) return {};
+    return { ...this.countTheConstants("constantsWithNoValue"), ...this.countTheConstants("constantsNotRead") };
+  }
+
+  countTheConstants(listName) {
+    const names = (this.extracted[listName] || []).filter(constant => this.filter.keepsPath(constant.path)).map(constant => constant.name);
+    return names.length ? { [listName]: { count: names.length, names } } : {};
+  }
+
   keepsSystemTrack(track) {
     return this.filter.keepsJudgeType(readJudgeType({ track, scale: Scale.APPLICATION.name }));
   }
@@ -472,6 +483,7 @@ export class PrepareStep {
       waves: this.waves,
       ...this.buildTheModulesLeftOutByThePaths(),
       ...this.buildTheTestBodiesLeftOut(),
+      ...this.buildTheConstantsLeftOut(),
       ...(this.extracted.wholeFiles ? { wholeFiles: this.extracted.wholeFiles } : {}),
     };
   }
