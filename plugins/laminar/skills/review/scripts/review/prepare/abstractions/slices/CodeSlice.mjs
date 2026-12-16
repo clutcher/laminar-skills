@@ -1,4 +1,4 @@
-import { CHANGE_KINDS, liesInAnotherApplication, findDriver, FILE_STATUS, holdsANonBlankLine, holdsKeyTreesAt, findInnermostHolding, isATypesOnlyFile, liesInTheTypeOutsideItsMethods, readVisibilityOfDeclaration, Scale, doesSpanHoldLine, TEST_PLACEMENTS, VISIBILITIES } from "../../../../code/index.mjs";
+import { CHANGE_KINDS, liesInAnotherApplication, findDriver, holdsKeyTreesAt, findInnermostHolding, isATypesOnlyFile, liesInTheTypeOutsideItsMethods, readVisibilityOfDeclaration, Scale, doesSpanHoldLine, TEST_PLACEMENTS, VISIBILITIES } from "../../../../code/index.mjs";
 import { isAReadIdentifierOccurrence } from "../walks/decisions/SameDecisionWalk.mjs";
 import { MAX_CONTEXT_LINES, ReferenceContext } from "../references/ReferenceContext.mjs";
 import { ReferenceOrder } from "../references/ReferenceOrder.mjs";
@@ -6,8 +6,10 @@ import { SourceRoots } from "./SourceRoots.mjs";
 import { FolderChildren } from "./FolderChildren.mjs";
 import { ImportersInTheFolder } from "./ImportersInTheFolder.mjs";
 import { FieldTypeHeads } from "./FieldTypeHeads.mjs";
+import { SameWordTypes } from "./SameWordTypes.mjs";
+import { hasChangesInSpan } from "./ChangedSpans.mjs";
 import { readKeyTreeSections } from "./KeyTreeSlice.mjs";
-import { FIELD_READING_SECTIONS, FILE_LIST_SECTIONS, formatStoppedLine, isAStoppedLine, findLineNumber, numberLines, formatPlacedSliceLine, findPlaceOfSliceLine, readListedPath } from "../../formats/SliceFormat.mjs";
+import { FIELD_READING_SECTIONS, FILE_LIST_SECTIONS, formatStoppedLine, isAStoppedLine, findLineNumber, numberLines, formatPlacedSliceLine, findPlaceOfSliceLine, readListedPath, SAME_WORD_TYPES } from "../../formats/SliceFormat.mjs";
 
 
 const buildCallerWindowLines = (abstraction, caller, lines) => [
@@ -91,7 +93,7 @@ const SECTIONS_BY_NEED_MAP = Object.freeze({
   [SLICE_NEEDS.THE_MEMBER_AND_ITS_TYPE_HEADS]: ["ownLines", "typeHeads", ...THE_FIELD_READINGS, "callingMethods", "calledBodies", FIELD_TYPE_HEADS],
   [SLICE_NEEDS.THE_MEMBER_AND_ITS_CALLERS_IN_FILE]: ["ownLines", "typeHeads", "callersInFile", "callingMethods", "calledBodies"],
   [SLICE_NEEDS.THE_MEMBER_AND_EVERY_REFERENCE]: ["ownLines", "typeHeads", "references", "callingMethods", "calledBodies"],
-  [SLICE_NEEDS.THE_FILE_WHOLE]: ["ownLines", ...THE_FIELD_READINGS, "calledBodies", FIELD_TYPE_HEADS],
+  [SLICE_NEEDS.THE_FILE_WHOLE]: ["ownLines", ...THE_FIELD_READINGS, "calledBodies", FIELD_TYPE_HEADS, SAME_WORD_TYPES],
   [SLICE_NEEDS.THE_REFERENCES_AND_TYPE_HEADS]: ["references", "typeHeads"],
   [SLICE_NEEDS.THE_TEST_METHOD_AND_THE_HEADS_UNDER_TEST]: ["ownLines", "typeHeads", "calledBodies"],
   [SLICE_NEEDS.THE_DECLARING_LINES_AND_THEIR_TYPES]: ["ownLines", "typeHeads", ...THE_FIELD_READINGS],
@@ -192,9 +194,6 @@ const removeOwnLines = (heads, ownLines) => {
 };
 
 const NO_LINES = () => null;
-
-const hasChangesInSpan = (file, span) => file.status === FILE_STATUS.CREATED
-  || file.hunks.some(hunk => holdsANonBlankLine(hunk.findAddedLinesWithin(span.from, span.to)) || holdsANonBlankLine(hunk.findRemovedLinesWithin(span.from, span.to)));
 
 const readFirstDeclaringLine = abstraction => (abstraction.lines || ((abstraction.fields || [])[0] || {}).lines || {}).from;
 
@@ -351,6 +350,7 @@ export class SliceBuilder {
     this.folderChildren = new FolderChildren(change, listPathsShownAfterTheChange(change));
     this.importersInTheFolder = new ImportersInTheFolder(references.graph);
     this.fieldTypeHeads = new FieldTypeHeads(references);
+    this.sameWordTypes = new SameWordTypes(references, change);
     this.referenceContext = references.graph ? new ReferenceContext(references, change.files.map(file => file.path)) : NO_CONTEXT;
     this.referenceOrder = references.graph ? new ReferenceOrder(references, decisionSearches) : NO_ORDER;
   }
@@ -386,6 +386,7 @@ export class SliceBuilder {
       references: this.listReferenceLines(abstraction, ownLines),
       ...buildFieldReadingSections(abstraction),
       [FIELD_TYPE_HEADS]: this.fieldTypeHeads.listLines(abstraction),
+      [SAME_WORD_TYPES]: this.sameWordTypes.listLines(abstraction),
     }));
   }
 

@@ -1,10 +1,8 @@
-import { buildWholeWordPattern, findClosingParenthesis, formatPlacedSliceLine, listHeadLineNumbers, ONLY_PARENTHESES, Scale } from "../../../../code/index.mjs";
+import { buildWholeWordPattern, findClosingParenthesis, listHeadLineNumbers, ONLY_PARENTHESES, Scale } from "../../../../code/index.mjs";
 import { OutsideDeclarations } from "../OutsideDeclarations.mjs";
+import { listDeclaringLines } from "./DeclaringLines.mjs";
 
 export const MAX_FIELD_TYPES = 6;
-export const MAX_LINES_OF_A_FIELD_TYPE = 8;
-
-const keepOnceEach = numbers => [...new Set(numbers)].sort((left, right) => left - right);
 
 const readComponentListText = headText => {
   const opening = headText.indexOf(ONLY_PARENTHESES);
@@ -25,7 +23,7 @@ export class FieldTypeHeads {
     if (!this.outsideDeclarations || abstraction.scale !== Scale.CLASS.name || !abstraction.lines) return [];
     return this.findTheFieldTypes(abstraction)
       .slice(0, MAX_FIELD_TYPES)
-      .flatMap(type => this.listDeclaringLines(type));
+      .flatMap(type => listDeclaringLines(type, this.readLines(type.place.file)));
   }
 
   findTheFieldTypes(abstraction) {
@@ -49,14 +47,6 @@ export class FieldTypeHeads {
   listFieldLines(abstraction, headLines) {
     const type = this.references.abstractionLookup.findAbstractionAt(abstraction.path, abstraction.lines.from, abstraction.name);
     return (type ? type.members || [] : []).map(member => member.line).filter(line => !headLines.includes(line));
-  }
-
-  listDeclaringLines(type) {
-    const filePath = type.place.file;
-    const lines = this.readLines(filePath);
-    return keepOnceEach([...listHeadLineNumbers(lines, type.place.startLine), ...(type.members || []).map(member => member.line)])
-      .slice(0, MAX_LINES_OF_A_FIELD_TYPE)
-      .map(line => formatPlacedSliceLine(filePath, line, String(lines[line - 1] ?? "").trim()));
   }
 
   readLines(filePath) {
