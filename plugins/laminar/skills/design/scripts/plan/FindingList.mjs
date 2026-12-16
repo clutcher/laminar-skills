@@ -1,4 +1,5 @@
 import { readList, readOldTypeName } from "../model/DesignModel.mjs";
+import { listMethodsThatTakeTheFinding } from "../migration/FollowedFindings.mjs";
 import { createFindingCheckKey, readChecksOfTheFinding } from "./DecidedList.mjs";
 
 // The scales whose findings the model closes; a finding at the method or the variable scale becomes an entry of findings.json and a finding step.
@@ -80,6 +81,8 @@ export const listFindingEntries = (model, run, decisionOfFindingMap, decisionOfF
     .flatMap(finding => {
       const file = readFileOfTheFinding(finding);
       const theClass = findClassOfTheFinding(model, finding.displayName, finding.scale, file);
+      const takingMethods = listMethodsThatTakeTheFinding(model, theClass, readFindingNamePieces(finding.displayName, finding.scale), { file, testCode: finding.testCode });
+      const classOfTheGroup = takingMethods.length === 1 ? takingMethods[0].theClass : theClass;
       const checks = listChecksOfTheEntries(finding, decisionOfFindingCheckMap);
       return checks.map(check => {
         const decision = checks.length > 1 ? decisionOfFindingCheckMap.get(createFindingCheckKey(finding, check)) : decisionOfFindingMap.get(finding.index);
@@ -90,7 +93,7 @@ export const listFindingEntries = (model, run, decisionOfFindingMap, decisionOfF
           scale: finding.scale,
           file,
           testCode: finding.testCode,
-          group: findGroupOfTheFinding(model, theClass, file),
+          group: findGroupOfTheFinding(model, classOfTheGroup, file),
           ...(finding.toConsider ? { toConsider: true } : {}),
           ...(decision ? decision : {}),
         };

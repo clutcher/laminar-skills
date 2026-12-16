@@ -1,6 +1,7 @@
 import path from "node:path";
 import { KINDS, getFileOfTheChild, getFolderPath, isAText, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readList, readOldTypeName, readTypeNames } from "../model/DesignModel.mjs";
 import { isADocumentFile, isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
+import { OldNames, listOldNameDocumentSteps } from "./OldNameDocuments.mjs";
 import { IntegrationTestPlacement } from "./IntegrationTestPlacement.mjs";
 import { listReplacements } from "./Replacements.mjs";
 
@@ -759,6 +760,29 @@ class MigrationPlan {
     return [...notModelledFileSteps, ...notModelledFolderSteps];
   }
 
+  readOldNames() {
+    const oldNames = new OldNames(this.model);
+    for (const theClass of this.model.classes) {
+      if (isAText(theClass.oldName)) oldNames.addClass(getGroupOfTheClass(theClass), readOldTypeName(theClass), theClass.file);
+      for (const member of [...readList(theClass.methods), ...readList(theClass.fields)]) {
+        if (isAText(member.oldName)) oldNames.addMember(this.getGroupOfTheMemberRename(theClass, member), theClass, member.oldName);
+      }
+      for (const [group, removedNames] of this.readRemovedNamesByGroupMap(theClass)) removedNames.forEach(removedName => oldNames.addMember(group, theClass, removedName));
+    }
+    for (const { child, file } of this.children) {
+      readList(child.removedClasses).forEach(className => oldNames.addClass(this.getGroupOfTheFile(file), className, file));
+      if (child.kind === KINDS.REMOVED && isAReadExtension(file)) oldNames.addClass(this.getGroupOfTheRemoval(file), readNameOfTheFile(file), file);
+    }
+    return oldNames;
+  }
+
+  listOldNameDocumentSteps(steps) {
+    if (!this.currentTree) return [];
+
+    const coveredFiles = new Set([...steps.flatMap(step => step.files).filter(file => !isADocumentFile(file)), ...this.removedFiles.keys()]);
+    return listOldNameDocumentSteps(this.currentTree, this.readOldNames(), coveredFiles, (group, says, files) => this.createStep(MIGRATION_STAGES.BODIES, group, says, files));
+  }
+
   listSteps() {
     const steps = [
       ...this.listFolderSteps(),
@@ -772,6 +796,7 @@ class MigrationPlan {
       ...this.listRemovalSteps(),
       ...this.listTestSteps(),
     ];
+    steps.push(...this.listOldNameDocumentSteps(steps));
     const readRank = step => STAGE_ORDER.indexOf(step.rank || step.stage);
     const existingDefectGroups = new Set(this.existingDefects.map(existingDefect => existingDefect.group));
     return steps

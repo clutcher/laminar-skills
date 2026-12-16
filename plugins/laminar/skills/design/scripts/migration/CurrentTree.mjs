@@ -163,7 +163,7 @@ const runGit = (repositoryRoot, words, input = undefined) => {
 const listWorkingTreeFiles = (repositoryRoot, folder, isSkipped) => fs.readdirSync(path.join(repositoryRoot, folder), { withFileTypes: true }).flatMap(child => {
   const childFile = folder ? `${folder}/${child.name}` : child.name;
   if (isSkipped(child.name)) return [];
-  if (child.isDirectory()) return listWorkingTreeFiles(repositoryRoot, childFile, isSkipped);
+  if (child.isDirectory()) return fs.existsSync(path.join(repositoryRoot, childFile, ".git")) ? [] : listWorkingTreeFiles(repositoryRoot, childFile, isSkipped);
   return child.isFile() ? [childFile] : [];
 });
 
@@ -299,6 +299,12 @@ class CurrentTree {
   readFileText(file) {
     if (!this.textOfFileMap.has(file)) this.textOfFileMap.set(file, readSourceText(this.source.readFileText(file)));
     return this.textOfFileMap.get(file);
+  }
+
+  readFileTexts(files) {
+    const unreadFiles = files.filter(file => !this.textOfFileMap.has(file));
+    for (const [file, text] of this.source.readFileTexts(unreadFiles)) this.textOfFileMap.set(file, readSourceText(text));
+    return new Map(files.map(file => [file, this.textOfFileMap.get(file)]));
   }
 
   readEveryFileText() {

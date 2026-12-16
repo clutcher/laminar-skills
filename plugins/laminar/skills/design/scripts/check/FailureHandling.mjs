@@ -114,7 +114,7 @@ export const findExitFailureResult = model => {
 // download: a read of a remote file or object.
 // receive: a read of a message from a queue or a channel, which can be empty.
 // poll: a read of the next item of a queue, which can be empty.
-const READING_VERBS = new Set(["find", "get", "read", "load", "fetch", "list", "query", "search", "select", "look", "lookup", "open", "parse", "count", "has", "exists", "contains", "is", "retrieve", "download", "receive", "poll"]);
+export const READING_VERBS = new Set(["find", "get", "read", "load", "fetch", "list", "query", "search", "select", "look", "lookup", "open", "parse", "count", "has", "exists", "contains", "is", "retrieve", "download", "receive", "poll"]);
 
 // A return type that carries no reply in the languages the scripts read.
 const NO_REPLY_TYPE = /^(?:void|None|Unit)$|<\s*[Vv]oid\s*>$/;
@@ -185,7 +185,7 @@ const hasNoAbsentReply = returnType => {
   return NO_REPLY_TYPE.test(returnType) || YES_NO_OR_NUMBER_TYPES.has(replyType) || isEmptyByType(replyType);
 };
 
-const readFirstWord = methodName => methodName.split(/(?=[A-Z])|_/)[0].toLowerCase();
+export const readFirstWord = methodName => methodName.split(/(?=[A-Z])|_/)[0].toLowerCase();
 
 const readsAReply = method => isAText(method.name) && isAText(method.returns) && !hasNoAbsentReply(method.returns.trim()) && READING_VERBS.has(readFirstWord(method.name));
 

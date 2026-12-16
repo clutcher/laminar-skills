@@ -194,3 +194,37 @@ test("should report no lost narrowing when the model gives a query text in 1 lin
   // then
   assert.deepEqual(lost, []);
 });
+
+const OLD_ORDER_DESK = `class OrderDesk {
+  public Order cancelOrder(String orderId) {
+    Order order = orders.find(orderId);
+    String refusal = "an order that is shipped cannot be cancelled, asked " + orderId;
+    if (order.isShipped()) throw new IllegalStateException(refusal);
+    return orders.cancel(order);
+  }
+}
+`;
+
+const ORDER_DESK_FILE = "src/main/java/orders/OrderDesk.java";
+
+test("should report a lost failure text of a kept method when the old text was held in a local and the written body throws a bare failure", () => {
+  // given
+  const writtenDesk = OLD_ORDER_DESK.replace(/    String refusal.*\n/, "").replace("new IllegalStateException(refusal)", "new IllegalStateException()");
+
+  // when
+  const lost = findLostOf({ [ORDER_DESK_FILE]: OLD_ORDER_DESK }, { [ORDER_DESK_FILE]: writtenDesk });
+
+  // then
+  assert.deepEqual(lost.map(item => `${item.kind} ${item.at}`), ["failure text OrderDesk#cancelOrder"]);
+});
+
+test("should keep a failure text of a kept method when the old text stays in a local of the written body", () => {
+  // given
+  const writtenDesk = OLD_ORDER_DESK.replace("orders.cancel(order)", "orders.cancelAndNotify(order)");
+
+  // when
+  const lost = findLostOf({ [ORDER_DESK_FILE]: OLD_ORDER_DESK }, { [ORDER_DESK_FILE]: writtenDesk });
+
+  // then
+  assert.deepEqual(lost, []);
+});

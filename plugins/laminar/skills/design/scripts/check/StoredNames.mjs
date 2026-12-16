@@ -24,7 +24,7 @@ const listFilesThatQuoteTheName = (currentTree, theClass, oldName) => currentTre
   .filter(file => (isATestFile(file) || isAResourceFile(file)) && currentTree.readFileText(file) !== null && quotesTheName(currentTree.readFileText(file), oldName));
 
 // The key forms of a name of 2 or more words, as a configuration key, a column or an environment variable writes it in every stack: kebab-case, snake_case and UPPER_SNAKE_CASE. A name of 1 word has no form that differs from the name, and a form equal to the name itself, such as that of a constant or a Python field, is a reference in code where no quotes stand around it.
-const listKeyForms = name => {
+export const listKeyForms = name => {
   const words = splitNameWords(name);
   if (words.length < 2) return [];
 

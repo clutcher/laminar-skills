@@ -100,3 +100,21 @@ test("should print the defect decision-step-without-body from the design check w
   assert.match(withFindings.stdout, /^defect\tdecision-step-without-body\tLoanDesk#refuseRenewalOverLimit\tthe finding 4 /m);
   assert.doesNotMatch(withoutFindings.stdout, /decision-step-without-body/);
 });
+
+test("should report a decision step without body when the finding follows its method into a created class and its entry has no group", () => {
+  // given
+  const createTheMovedModel = calls => createDesignModel({
+    version: 1,
+    folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "removed" }, { name: "RenewalDesk.java", kind: "created" }] }],
+    classes: [{ file: `${LOANS}/RenewalDesk.java`, kindWord: "class", name: "RenewalDesk", group: 3, methods: [{ ...REFUSE_RENEWAL, ...calls }] }],
+    decisions: {},
+  });
+  const models = [createTheMovedModel({}), createTheMovedModel({ calls: ["RenewalRules#isOverTheLimit"] })];
+
+  // when
+  const sentences = models.map(model => findDecisionStepWithoutBodyDefects(model, [{ ...RENEWAL_LIMIT_ENTRY, group: null }]).map(defect => defect.sentence));
+
+  // then
+  assert.deepEqual(sentences.map(list => list.length), [1, 0]);
+  assert.match(sentences[0][0], /gives a writer a finding step in group 3, and the model gives RenewalDesk#refuseRenewalOverLimit no body and no calls/);
+});
