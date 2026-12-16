@@ -1,5 +1,6 @@
 import { DOES, isATestFileOfTheModel, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
+import { isATypesOnlyFile } from "../../../review/scripts/code/index.mjs";
 
 const DOMAIN_ZONE = "domain";
 
@@ -93,6 +94,11 @@ const areRelatedByTheirDesign = (theClass, other) => {
   return outerName !== "" && outerName === readOuterName(other);
 };
 
+const isATypeOfASchema = theClass => isATypesOnlyFile(String(theClass.file || ""));
+
+// A type of a schema carries the data of a domain object across the edge of the application, so beside that object it is no copy, while 2 types of the same side may still stand for 1 thing.
+const standOnTheSameSideOfTheSchema = (theClass, other) => isATypeOfASchema(theClass) === isATypeOfASchema(other);
+
 const countRepeatedFieldNames = (ownNames, otherNames) => otherNames.filter(name => ownNames.includes(name)).length;
 
 const repeatsTheFieldsOf = (ownNames, otherNames) => {
@@ -109,7 +115,7 @@ const findCopiedDomainObject = (model, theClass, boundaryTypes) => {
   const theModule = readModuleOfTheClass(theClass);
   for (const other of model.classes) {
     if (other === theClass || !isADomainObject(model, other) || boundaryTypes.has(other)) continue;
-    if (readModuleOfTheClass(other) !== theModule || areRelatedByTheirDesign(theClass, other)) continue;
+    if (readModuleOfTheClass(other) !== theModule || areRelatedByTheirDesign(theClass, other) || !standOnTheSameSideOfTheSchema(theClass, other)) continue;
     // A pair of 2 changed types is reported once, on the type that the model lists later.
     if (mayCopyADomainObject(model, other, boundaryTypes) && model.classes.indexOf(other) > model.classes.indexOf(theClass)) continue;
     if (repeatsTheFieldsOf(ownNames, listInstanceFieldNames(other))) return other;
