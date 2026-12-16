@@ -65,8 +65,9 @@ export class RepositoryFiles {
       .filter(isTextFile);
   }
 
-  textFilesWithIgnoredMaintainerFilesIn(includedPatterns, excludedPatterns = []) {
-    return [...this.textFilesIn(includedPatterns, excludedPatterns), ...this.#ignoredMaintainerTextFilesIn(includedPatterns, excludedPatterns)];
+  *textFilesWithIgnoredMaintainerFilesIn(includedPatterns, excludedPatterns = []) {
+    yield* this.textFilesIn(includedPatterns, excludedPatterns);
+    yield* this.#ignoredMaintainerTextFilesIn(includedPatterns, excludedPatterns);
   }
 
   headTextOf(relativePath) {
@@ -85,11 +86,18 @@ export class RepositoryFiles {
     return this.#textsByPath.get(relativePath);
   }
 
-  #ignoredMaintainerTextFilesIn(includedPatterns, excludedPatterns) {
-    return this.ignoredMaintainerPaths
-      .filter((relativePath) => isInScope(relativePath, includedPatterns, excludedPatterns))
-      .map((relativePath) => ({ path: relativePath, text: readDiskText(this.repositoryRoot, relativePath) }))
-      .filter(isTextFile);
+  *#ignoredMaintainerTextFilesIn(includedPatterns, excludedPatterns) {
+    for (const relativePath of this.ignoredMaintainerPaths) {
+      if (!isInScope(relativePath, includedPatterns, excludedPatterns)) {
+        continue;
+      }
+
+      const file = { path: relativePath, text: readDiskText(this.repositoryRoot, relativePath) };
+
+      if (isTextFile(file)) {
+        yield file;
+      }
+    }
   }
 }
 

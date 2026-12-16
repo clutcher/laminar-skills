@@ -13,16 +13,19 @@ export const clientWordsCheck = {
     recorder.note(projectsNoteOf(config));
 
     const leftOutPatterns = [PROJECT_FOLDERS_PATTERN, ...config.scopes.clientWordsLeftOut];
-    const scopedFiles = files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.clientWords, leftOutPatterns);
-    recorder.countFilesRead(scopedFiles.length);
+    let fileCount = 0;
 
-    for (const file of scopedFiles) {
+    for (const file of files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.clientWords, leftOutPatterns)) {
+      fileCount += 1;
+
       for (const clientWord of config.clientWords) {
         for (const lineNumber of lineNumbersHoldingWholeWord(file.text, clientWord.word)) {
           recorder.add(placeOf(file.path, lineNumber), "client-word", `holds a client word of ${clientWord.projectAlias}, ${clientWord.source}`);
         }
       }
     }
+
+    recorder.countFilesRead(fileCount);
   },
 };
 
