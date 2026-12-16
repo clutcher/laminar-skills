@@ -87,6 +87,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D449 | DECIDED / changed | A batched release gates each body by its target cases, and the verify stage is never replaced by that gate |
 | D450 | DECIDED / changed | The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule |
 | D451 | DECIDED / changed | The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand |
+| D461 | DECIDED / changed | The checks of ignored files leave out the .jsonl logs under .workspace/ |
 
 ## Dropped ids
 
@@ -1028,3 +1029,15 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-10
 - **Refs:** docs/records/decisions.md
 - **Keywords:** open question, book's author, isValid, NONE, fragile, backlog
+
+---
+
+## D461 The checks of ignored files leave out the .jsonl logs under .workspace/
+
+- **Status:** DECIDED / changed
+- **Idea:** The client-words and banned-strings checks read every ignored file outside the project folders and the scratch folder, with the raw logs of the stored runs.
+- **Decision:** Every rules check that reads ignored files leaves out each .jsonl file under .workspace/, by scopes.maintainerFilesLeftOut. Every other file under .workspace/ stays in the checks, also the notes, the cases and the reports of the stored runs, and the checks of tracked files and both publish checks stay unchanged.
+- **Why:** A .jsonl file under .workspace/ is the raw output of a run, git ignores it and nobody edits it, and these logs are most of the data that the 2 checks read. A word that a person copies from a log into a tracked file is still reported there. The notes and reports stay in, because their text is reused in tracked files.
+- **Decided:** 2026-12-16
+- **Refs:** .claude/rules/projects.md, .claude/maintainer-settings.json
+- **Keywords:** jsonl, log, transcript, memory, ignored files, client-words, banned-strings, .workspace

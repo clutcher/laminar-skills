@@ -20,7 +20,7 @@ The skill is measured on private projects, and each person registers their own. 
 
 ## 2. The client words
 
-- The client words of a project are its folder name, the names of its repositories, the owner and the name of the git remote of each repository, and the words of its `words.txt`. They may stand only under `.workspace/projects/`, and the check `client-words` reports them in every other file, tracked or not, except the scratch folder `.workspace/tmp/`, which every check of ignored files leaves out by `scopes.maintainerFilesLeftOut`. A person with no project folder has 0 client words, and the check passes.
+- The client words of a project are its folder name, the names of its repositories, the owner and the name of the git remote of each repository, and the words of its `words.txt`. They may stand only under `.workspace/projects/`, and the check `client-words` reports them in every other file, tracked or not, except the scratch folder `.workspace/tmp/` and the `.jsonl` files under `.workspace/`, the raw logs of the runs, which every check of ignored files leaves out by `scopes.maintainerFilesLeftOut`. A person with no project folder has 0 client words, and the check passes.
 - A tracked file names a project only by its project alias, from its `project.json`, else as the project.
 
 ## 3. What stays in the project folder

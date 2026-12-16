@@ -140,3 +140,27 @@ test("should leave out the scratch folder .workspace/tmp/ and report the same wo
   assert.deepEqual(result.places.sort(), [".workspace/briefs/loans.md:1 banned-string", ".workspace/briefs/loans.md:1 client-word"]);
   assert.equal(result.exitCode, 1);
 });
+
+test("should leave out a .jsonl log under .workspace/ and report an .md file beside it and a .jsonl file outside .workspace/", (context) => {
+  // given
+  const logLine = `Measure the review on Northwind; the prompt was ${BANNED_PROMPT_SOURCE}.\n`;
+  const repository = new FixtureRepository()
+    .writeFile(".gitignore", IGNORE_EVERY_ROOT_ENTRY_BUT_THE_PLUGINS)
+    .writeFile(".workspace/run.jsonl", logLine)
+    .writeFile(".workspace/runs/first/transcript.jsonl", logLine)
+    .writeFile(".workspace/runs/first/notes.md", logLine)
+    .writeFile(".claude/logs/run.jsonl", logLine)
+    .writeClientWords(["Northwind"]);
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("client-words,banned-strings");
+
+  // then
+  assert.deepEqual(result.places.sort(), [
+    ".claude/logs/run.jsonl:1 banned-string",
+    ".claude/logs/run.jsonl:1 client-word",
+    ".workspace/runs/first/notes.md:1 banned-string",
+    ".workspace/runs/first/notes.md:1 client-word",
+  ]);
+});
