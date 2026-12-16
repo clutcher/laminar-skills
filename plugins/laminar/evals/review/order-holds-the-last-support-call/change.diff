@@ -1,0 +1,75 @@
+diff --git a/src/main/java/com/example/shop/order/Order.java b/src/main/java/com/example/shop/order/Order.java
+--- a/src/main/java/com/example/shop/order/Order.java
++++ b/src/main/java/com/example/shop/order/Order.java
+@@ -1,10 +1,20 @@
+ package com.example.shop.order;
+ 
++import org.springframework.lang.Nullable;
++
+ import java.math.BigDecimal;
++import java.time.Instant;
+ 
+-public record Order(String id, String customerId, BigDecimal total, OrderStatus status) {
++public record Order(String id, String customerId, BigDecimal total, OrderStatus status, @Nullable SupportCall lastSupportCall) {
+ 
+     public Order withStatus(OrderStatus newStatus) {
+-        return new Order(id, customerId, total, newStatus);
++        return new Order(id, customerId, total, newStatus, lastSupportCall);
++    }
++
++    public Order withLastSupportCall(SupportCall newCall) {
++        return new Order(id, customerId, total, status, newCall);
++    }
++
++    public record SupportCall(String agentName, Instant calledAt) {
+     }
+ }
+diff --git a/src/main/java/com/example/shop/order/OrderPage.java b/src/main/java/com/example/shop/order/OrderPage.java
+--- a/src/main/java/com/example/shop/order/OrderPage.java
++++ b/src/main/java/com/example/shop/order/OrderPage.java
+@@ -1,4 +1,6 @@
+ package com.example.shop.order;
++
++import org.springframework.lang.Nullable;
+ 
+ public class OrderPage {
+ 
+@@ -15,6 +17,15 @@
+                 Order: %s
+                 Status: %s
+                 Total: %s
+-                """.formatted(order.id(), order.status(), order.total());
++                Last support call: %s
++                """.formatted(order.id(), order.status(), order.total(), renderSupportCall(order.lastSupportCall()));
++    }
++
++    private String renderSupportCall(@Nullable Order.SupportCall call) {
++        if (call == null) {
++            return "none";
++        }
++
++        return call.agentName() + ", " + call.calledAt();
+     }
+ }
+diff --git a/src/main/java/com/example/shop/order/SupportCallRecorder.java b/src/main/java/com/example/shop/order/SupportCallRecorder.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/SupportCallRecorder.java
+@@ -0,0 +1,17 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++
++public class SupportCallRecorder {
++
++    private final OrderRepository orderRepository;
++
++    public SupportCallRecorder(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public void recordCall(String orderId, String agentName, Instant calledAt) {
++        Order order = orderRepository.getOrder(orderId);
++        orderRepository.save(order.withLastSupportCall(new Order.SupportCall(agentName, calledAt)));
++    }
++}
