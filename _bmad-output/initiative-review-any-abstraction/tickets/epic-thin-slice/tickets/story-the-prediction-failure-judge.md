@@ -28,3 +28,4 @@ Verify: Done when the judge keeps the planted Prediction Failures of the 3 ficti
 ## Notes
 
 - Open for the party review: AD-18 is PROPOSED: Sonnet first, held-out items from the start, and a move to Haiku only after the judge matches Sonnet on held-out items.
+- Dropped: 2026-12-16 — the architecture builds the Prediction Failure judge file with the check record and the rules of form in one story (the story of the rules of form, 7.5), so this story no longer stands alone.

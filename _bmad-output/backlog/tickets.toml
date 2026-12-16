@@ -280,3 +280,21 @@ risk = "medium"
 references = ["related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-fix-the-code-graph-span-of-an-interface-method.md, story 2.4"]
 notes = ["2026-12-11: filed from story 2.4; status draft."]
 refine = true
+
+[[entry]]
+id = 128
+type = "spike"
+title = "Reconsider dropping the Workflow tool for another runner"
+description = "The question: should the generic review run its calls with another runner than the Workflow tool, so the engine can run in hosts other than Claude Code. The maintainer waits on the answer, and it goes into the decisions record as a ruling (D472, PRD OQ-19)."
+verify = "Done when the answer names the host that needs the engine, the runner that fits, the cost of the change to the 3 workflows of the engine, and a ruling is written in the decisions record."
+hitl = true
+risk = "low"
+references = ["source — docs/records/decisions.md, D472, D435", "prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR5, OQ-19", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14, section Explicitly deferred decisions"]
+notes = ["Reopens when: a host without the Workflow tool must run the review, or the thin layer of the engine (start the calls in parallel, check the schema, resume) shows a cost that another runner removes.", "Not before: the engine of E01 has its judge workflow built as a thin layer (story 7.12), because the question needs a real thin layer to measure the change against.", "Open question: which host and which runner; the maintainer decides, and a new runner is a change of the plain interface only if the steps of the SKILL.md stay the same."]
+refine = true
+
+[[entry]]
+id = 129
+type = "story"
+title = "Clean up the can-wait findings of the publish review of the thin slice"
+description = "The publish review of the thin slice left these findings that can wait. Each item is one line.\n\n- The architecture still names \"the brief proposed\" and \"an independent critique\", which are private sources.\n- 29 old lines that point into the private scratch folder stand in the backlog tickets.toml and the decisions record, and backlog story 104 describes a TMPDIR rule that no longer holds.\n- Stale notes and number words stand in the 2 dropped E01 stories and in the labels of stories 7.6 and 7.1.\n- The decisions record is near its cap of entries.\n- The bare shape-defect ids D1 to D8 in the architecture and the PRD read like decision ids.\n- D58 is cited for \"prediction first\" where it does not say so.\n- The label \"No invented owner\" in E01-REQ-15 needs a check.\n- The retired words \"plan check\" and \"design guide\" still stand in the skill-and-trigger story, the analysis, the initiative file and the titles of the design-guide epic and story; D473 names the guide abstraction-guide.\n- OQ-19 stands out of order in the PRD."
