@@ -860,3 +860,23 @@ verify = "Done when the method judge and the module judge are run, with an estim
 risk = "low"
 references = ["source — story 2.51, the criterion of chapter 4 asked of every member, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-16"]
 notes = ["2026-12-16: filed from story 2.51, whose A/Bs measured the class judge only."]
+
+[[entry]]
+id = 181
+type = "story"
+title = "A copied paid time in an order is reported by the class judge in only 14 of 24 calls"
+description = "The class judge reports the copied paid time in an order in 14 of 24 calls with the old body and in 14 of 24 with the new body (8 and 5 of 12 first, then 12 more calls per arm, $0.30), and in 28 of 48 calls over both bodies, 14 of 24 each. The change of release 0.80.0 is no cause, since the gap is 0. The miss is a weakness of its own for the one-shot goal, because a second review can find what the first missed, so the first review should find it. The case paid-time-copied-and-read-apart-from-the-transactions failed in the suite eval-r801 on it."
+verify = "Done when the calls that miss the copy are read at $0 from the stored runs for the reason of each miss, a wording or a script fact that makes the judge report it in 10 or more of 12 calls is tested by the skill test-agent-wording with its clean twin, and the count before and after stands in the notes."
+risk = "medium"
+references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16", "related — story 2.32, the full suite eval-r801"]
+notes = ["2026-12-16: filed from the attribution A/B of the 3 failures on changed judges of eval-r801 (class judge, old and new body, 14 of 24 each). Proposed for release 0.81; the backlog has no release field, so it is set nowhere."]
+
+[[entry]]
+id = 182
+type = "story"
+title = "The method judge misses a name that holds no verb, such as labourMinutes"
+description = "The method judge misses labourMinutes, a name with no verb, in 24 of 24 calls with the old and the new body, although its body states the rule with no exception; the suite of 2026-12-12 found it with the same old body, so the miss is older than release 0.80.0 and no change of it causes it. repairCostEstimate shows 0 of 12 with the old body and 8 of 12 with the new, so the change does not cause that either. The case method-named-by-a-noun-phrase-or-a-value failed in the suite eval-r801."
+verify = "Done when the stored calls are read at $0 for why the judge passes the name, what differs from the suite of 2026-12-12 is named, and a wording or fact that raises the finding on labourMinutes to 10 or more of 12 calls passes the skill test-agent-wording with its clean twin and its controls."
+risk = "medium"
+references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16"]
+notes = ["2026-12-16: filed from the attribution A/B of eval-r801 (96 calls, $1.19). Proposed for release 0.81; the backlog has no release field, so it is set nowhere."]
