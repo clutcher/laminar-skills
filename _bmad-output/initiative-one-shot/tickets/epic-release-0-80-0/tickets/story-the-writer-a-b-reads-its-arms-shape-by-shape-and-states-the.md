@@ -45,6 +45,8 @@ Verify: Done when the maintainer skill test-agent-wording holds the reading rule
 
 ## Notes
 
+- Outcome, 2026-12-16: `references/writer-ab.md` of the skill test-agent-wording holds the reading rule: the shapes of each arm are named from the code first, the findings stand apart, and a gap within the variance of the review is ascribed to no text. No tracked script counts the arms, and a person or a subagent names the shapes, so the story adds no script and no test.
+- Evidence of the Verify line: the stored writer A/B of story 2.19, read again at $0. In case 7 the gap is 0.33 kept findings for 1 review against a variance of 1, and 0.67 against 2 with the items to consider, so it is ascribed to no text, and the verdict of that A/B holds. The report is .workspace/reports/2026-12-16-s231-writer-ab-reread.md, which is local.
 - 2026-12-16: split from backlog ticket 126, whose reading rule is a maintainer-skill change apart from the text edits of story 2.32.
 - The reading rule of this story must be ready when the writer A/B of story 2.32 is read; story 2.32 has no `after` on this story.
 - Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.
