@@ -73,3 +73,30 @@ test("should report the recheck case when only a class of the same module reads 
   // then
   assert.deepEqual(defects.map(defect => defect.code), ["copies-a-domain-object"]);
 });
+
+const LOAN_SCHEMA = `${LOAN_MODULE}/resources/schema.graphqls`;
+
+const createASchemaType = name => createAClass(`${LOAN_MODULE}/resources`, name, { file: LOAN_SCHEMA, kindWord: "type", fields: LOAN_FIELDS });
+
+test("should report no case when the type that repeats the fields is a type of the schema mapped from the domain object", () => {
+  // given
+  const model = createTheModel([LOAN, createASchemaType("LoanDetails")]);
+
+  // when
+  const defects = findDomainObjectCopyDefects(model);
+
+  // then
+  assert.deepEqual(defects, []);
+});
+
+test("should report the recheck case when a domain object beside the schema type, or a second schema type, repeats the fields", () => {
+  // given
+  const secondDomainObject = createTheModel([LOAN, createASchemaType("LoanDetails"), createAClass(`${LOAN_MODULE}/internal`, "LoanRecord", { fields: LOAN_FIELDS })]);
+  const secondSchemaType = createTheModel([LOAN, createASchemaType("LoanDetails"), createASchemaType("LoanSummary")]);
+
+  // when
+  const defects = [secondDomainObject, secondSchemaType].map(findDomainObjectCopyDefects);
+
+  // then
+  assert.deepEqual(defects.map(found => found.map(defect => defect.code)), [["copies-a-domain-object"], ["copies-a-domain-object"]]);
+});
