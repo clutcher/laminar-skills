@@ -831,4 +831,32 @@ references = ["source — .claude/rules/authority.md, sections 4, 5, 7, 12 and 1
 notes = ["2026-12-16: filed by the maintainer's ruling in the backlog, not in a release epic."]
 refine = true
 
+[[entry]]
+id = 178
+type = "story"
+title = "The writer leaves a public constructor that takes any mix of status and time"
+description = "In the paid order case of story 2.51 the writer builds an Order whose public constructor takes any mix of status and paid time, so a paid order with no time and an unpaid order with a time can both be made. The review raises Protect the State on it, and in 1 of 2 reviews also Exclude Illegal States. It stands on both writer texts: run 32 on the new text and run 34 on the old text give the same Order, so no text of 0.80.0 caused it. The book asks that a type allow no invalid state and that its constructor protect the state."
+verify = "Done when the stored writer runs of the case are read at $0 for the shape, the text of the writer that lets it through is named, and a writer case with its clean twin in a shop domain passes by the rule of the writer A/B or the story ends with a ruling that no text changes."
+risk = "low"
+references = ["source — story 2.51, runs 32 and 34 of the case orders-marked-paid-with-the-time-of-payment, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-16", "related — backlog 143, the writer works against the design"]
+notes = ["2026-12-16: filed from the guard case of story 2.51; seen on both texts, so it is a miss of the writers and not of the new text."]
 
+[[entry]]
+id = 179
+type = "story"
+title = "A test class with 2 groups of tests and 2 setups, and the reset of a count written in 2 methods"
+description = "In the writer runs of story 2.51 the review reports a test class that holds 2 groups of tests with 2 setups, and the reset of a failure count written in 2 methods. Each shows in 2 of 3 runs of the new writer text (runs 27 and 31); the test class with 2 setups also in run 21 of the old text. So it is no effect of the new text. Whether the plugin holds a text that lets the writer do it is not read."
+verify = "Done when the stored writer runs are read at $0 for both shapes, the text that allows each is named or the story states that none does, and where a text changes, a writer case with its clean twin passes by the rule of the writer A/B."
+risk = "low"
+references = ["source — story 2.51, runs 21, 27 and 31 of the case shipments-show-where-the-carrier-last-saw-them, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-16", "related — backlog 41, the test layout"]
+notes = ["2026-12-16: filed from the reviews of the writer runs of story 2.51."]
+
+[[entry]]
+id = 180
+type = "story"
+title = "The method judge and the module judge ask the belonging question too, and were not measured on a member that is only about the thing"
+description = "The class judge asks whether a member belongs to what the name describes (chapter 4 of the book). The method judge and the module judge ask the belonging question of a step and of a file too, and no A/B of story 2.51 measured them on a member that is only about the thing, such as a step that is about the thing and still belongs to something more specific. A wording that changes the class judge for this question may change them, or they may miss the same fault."
+verify = "Done when the method judge and the module judge are run, with an estimate stated before, on the stored cases and at 12 calls per line on a member that is only about the thing and on its clean twin, and the count before and after stands in the notes; a text changes only where a call misses a fault."
+risk = "low"
+references = ["source — story 2.51, the criterion of chapter 4 asked of every member, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-16"]
+notes = ["2026-12-16: filed from story 2.51, whose A/Bs measured the class judge only."]
