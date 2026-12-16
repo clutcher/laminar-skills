@@ -41,8 +41,10 @@ Verify: Done when the maintainer skill test-agent-wording holds the reading rule
 - parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
 - source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19
 - related — story 2.32, which reads its writer A/B by this rule
+- background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, README.md and analysis.md
 
 ## Notes
 
 - 2026-12-16: split from backlog ticket 126, whose reading rule is a maintainer-skill change apart from the text edits of story 2.32.
 - The reading rule of this story must be ready when the writer A/B of story 2.32 is read; story 2.32 has no `after` on this story.
+- Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.

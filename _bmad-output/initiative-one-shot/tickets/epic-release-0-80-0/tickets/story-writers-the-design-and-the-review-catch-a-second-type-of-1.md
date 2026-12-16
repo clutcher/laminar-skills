@@ -77,6 +77,7 @@ Verify: Done when the verdicts of the 3 causes stand in the record before the fi
 - related — _bmad-output/backlog/story-naming-gaps-that-the-person-raised.md, ticket 141, on several verbs for 1 act in 1 interface
 - related — _bmad-output/backlog/tickets.toml, ticket 173, on a name compared with the words that sibling names use
 - related — _bmad-output/backlog/story-review-everything-the-plugin-ships-so-that-general-rules-sta.md, ticket 177, which does not make this story wait
+- background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, conversation-2-domain-model.md, facts-code-and-reviews.md, analysis.md and the folder designs/
 
 ## Notes
 
@@ -89,3 +90,4 @@ Verify: Done when the verdicts of the 3 causes stand in the record before the fi
 - A note, not a requirement: the back office task asks for page numbers over 3 million orders, and 3 of 6 writers answered with a position cursor, 3 with an offset.
 - Ticket 173 compares a name with the words that the sibling names of its class use in a narrower sense, and ticket 141 asks for 1 verb for 1 act; neither asks whether 2 names mean 1 thing, so they stay apart and this story reads them first.
 - Related spike: story 2.33 asks why a design still offers a type per state where no business rule forbids a field; this story does not wait for it.
+- Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.

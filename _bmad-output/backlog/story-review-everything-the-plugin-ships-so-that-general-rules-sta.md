@@ -61,6 +61,7 @@ Verify: Done when every rule in scope has 1 row with its home, the maintainer ha
 - related — _bmad-output/backlog/story-a-standing-contradiction-and-glossary-audit.md, ticket 92
 - related — _bmad-output/backlog/story-code-style-rules-decided-on-the-design-model.md, ticket 63
 - related — _bmad-output/backlog/story-a-code-style-rule-on-libraries.md, ticket 78
+- background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, analysis.md
 
 ## Notes
 
@@ -68,3 +69,4 @@ Verify: Done when every rule in scope has 1 row with its home, the maintainer ha
 - Overlap, read at $0 and kept as separate tickets: ticket 84 redoes the structure of the conventions (rules as data with tiers, natural size, limits), which may use the home column of this inventory; ticket 85 adds a convention pack and a load trigger; ticket 90 dedups repeated code-style sentences and counts types for values; ticket 92 makes the audit of contradictions and glossary use a standing audit; ticket 63 lists the code-style rules a script could decide; ticket 78 adds a rule on libraries. None asks for the home of each rule or for the level of a rule, so none is folded; the first step reads them again before the inventory and folds a ticket only where its rows are the same rows.
 - Tickets filed since: 123 and 124 resolve the conflicts that the consistency check found, and ticket 148 holds a lowest-level rule eval among its candidates; none sorts the rules by level, so none is folded.
 - The maintainer skills audit-agent-bodies and check-consistency stay as they are: the first audits the bodies against the rules and the book, and the second finds texts that pull 1 shape in opposite directions; neither sorts the rules by level.
+- Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.
