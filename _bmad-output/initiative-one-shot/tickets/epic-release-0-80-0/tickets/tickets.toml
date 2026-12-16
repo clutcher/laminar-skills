@@ -549,7 +549,7 @@ type = "story"
 title = "Run the new eval cases of the change stories until they are stable"
 description = "Step 2 of the plan of 2026-12-16. Each change story of the epic writes its new eval cases in parallel with its change. This story runs the new cases together until each is stable, and shows first for each case that it fails on the version before the fix (the failing run is the proof that the case tests the change). A case that is not stable is fixed in the change or in the case, and the run goes again. The cost of each run is stated before and measured after, by the spending rules."
 verify = "Done when every new eval case of the change stories has 1 failing run on the version before its fix, and passes in the same count of runs on the fixed version in each of the last 2 runs, each case with its clean twin in a shop domain, the estimate before and the measured cost after each run stand in the notes, and no case that failed on the version before is missing."
-after = [31, 32, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47]
+after = [31, 32, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46, 47, 51]
 hitl = false
 risk = "medium"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16", "related — story 2.31, which fixes how the writer A/B is read"]
@@ -580,4 +580,17 @@ hitl = true
 risk = "high"
 references = ["related — story 2.22, the record of the first run on 0.80.0", "source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-16"]
 notes = ["2026-12-16: filed by the go of the maintainer; waits on story 2.49 and on the maintainer seeing the suite result, so the story is marked as needing a person. Story 2.22 stays as the record of the failed run, and story 2.29 waits on this story instead of 2.22."]
+refine = true
+
+[[entry]]
+id = 51
+type = "story"
+title = "A domain type holds only its direct parts, and its name predicts each of them"
+description = "When a change needs a fact that another actor's event or process makes, such as the latest scan of a carrier or the state of the polling, the writer puts it into the nearest domain type, such as Shipment, also as a named nested type. The review reports the polling state and, in 4 reviews of 4 writers, never the scan. The book says each field should be a part of what the class name describes, not a detail of a part, and asks whether the name predicts what is inside. This is a story of its own because story 2.32 is about 2 types for 1 thing, and this is 1 type that holds 2 things."
+verify = "Done when the class judge reports each of the 2 faults in 10 or more of 12 calls and the clean twin in at most 1 of 12 calls, the writer case shipments-show-where-the-carrier-last-saw-them passes by the rule of the writer A/B on the new text, the design case asks the question of each type it changes and its expected.md forbids the scan in Shipment, and the estimate before and the measured cost after each run stand in the notes."
+after = [31]
+hitl = false
+risk = "medium"
+references = ["source — story 2.32, the part of its writer text that showed no effect on the carrier case", "related — story 2.31, the reading rule of the writer A/B", "related — story 2.34, the same 2 questions on the types of an API schema", "related — story 2.48, which runs the new eval cases until they are stable"]
+notes = ["2026-12-16: filed from the part of story 2.32 whose writer text showed no effect on the carrier case (old text 3 of 3, new text 1 of 1 reported by the review); that part moves here.", "2026-12-16: the work starts at once with the other change stories; story 2.48 waits on this story, and story 2.31 must be ready when the writer A/B of this story is read."]
 refine = true
