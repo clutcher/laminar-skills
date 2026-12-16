@@ -12,10 +12,11 @@ export const homePathsCheck = {
   modes: ["file", "staged", "all"],
 
   run({ config, files }, recorder) {
-    const scopedFiles = files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.homePaths, config.scopes.homePathsLeftOut);
-    recorder.countFilesRead(scopedFiles.length);
+    let fileCount = 0;
 
-    for (const file of scopedFiles) {
+    for (const file of files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.homePaths, config.scopes.homePathsLeftOut)) {
+      fileCount += 1;
+
       file.text.split("\n").forEach((line, index) => {
         const reason = getHomePathReason(line, config.home);
 
@@ -24,6 +25,8 @@ export const homePathsCheck = {
         }
       });
     }
+
+    recorder.countFilesRead(fileCount);
   },
 };
 

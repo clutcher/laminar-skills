@@ -20,10 +20,11 @@ export const hardWrapCheck = {
   run({ config, files }, recorder) {
     const shippedFiles = files.textFilesIn([...config.shipped.prose, ...config.scopes.evalReadmes], config.shipped.notShipped);
     const maintainerFiles = files.textFilesWithIgnoredMaintainerFilesIn(config.scopes.hardWrapMaintainer, config.scopes.hardWrapMaintainerLeftOut);
-    const markdownFiles = [...shippedFiles, ...maintainerFiles].filter((file, index, allFiles) => file.path.endsWith(".md") && allFiles.findIndex((other) => other.path === file.path) === index);
-    recorder.countFilesRead(markdownFiles.length);
+    let fileCount = 0;
 
-    for (const file of markdownFiles) {
+    for (const file of newMarkdownFilesIn(shippedFiles, maintainerFiles)) {
+      fileCount += 1;
+
       const lineKinds = lineKindsOf(linesOf(file.text));
 
       lineKinds.forEach((kind, index) => {
@@ -34,5 +35,20 @@ export const hardWrapCheck = {
         }
       });
     }
+
+    recorder.countFilesRead(fileCount);
   },
 };
+
+function* newMarkdownFilesIn(...fileLists) {
+  const seenPaths = new Set();
+
+  for (const files of fileLists) {
+    for (const file of files) {
+      if (file.path.endsWith(".md") && !seenPaths.has(file.path)) {
+        seenPaths.add(file.path);
+        yield file;
+      }
+    }
+  }
+}

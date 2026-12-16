@@ -67,7 +67,7 @@ export const frontmatterCheck = {
 function skillFilesToCheck(hostSpec, files, notShippedPatterns) {
   const pluginSkillFiles = files.textFilesIn([skillFilesPatternOf(hostSpec.skillsFolder)], notShippedPatterns)
     .map((skillFile) => ({ ...skillFile, skillsFolder: hostSpec.skillsFolder }));
-  const maintainerSkillFiles = files.textFilesWithIgnoredMaintainerFilesIn([skillFilesPatternOf(hostSpec.maintainerSkillsFolder)])
+  const maintainerSkillFiles = [...files.textFilesWithIgnoredMaintainerFilesIn([skillFilesPatternOf(hostSpec.maintainerSkillsFolder)])]
     .map((skillFile) => ({ ...skillFile, skillsFolder: hostSpec.maintainerSkillsFolder }));
 
   return [...pluginSkillFiles, ...maintainerSkillFiles];
