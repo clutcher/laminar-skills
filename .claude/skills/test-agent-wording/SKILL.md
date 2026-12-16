@@ -81,4 +81,4 @@ An A/B or a replay runs without asking only where its estimate is under `spendin
 
 ## 10. A writer A/B
 
-A change to the text of `code-style` that can change what a writer writes is measured by a writer A/B, by `references/writer-ab.md`.
+A change to the text of `code-style` that can change what a writer writes is measured by a writer A/B, by `references/writer-ab.md`. Its section 4 reads the arms shape by shape and states the variance of the review beside each count, in place of the 4 of 12 rule of section 6.
