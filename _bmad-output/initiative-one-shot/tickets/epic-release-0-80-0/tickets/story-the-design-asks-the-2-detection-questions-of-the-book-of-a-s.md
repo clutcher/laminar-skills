@@ -63,6 +63,7 @@ Verify: Done when the first step lists what exists at $0, the design asks both q
 - related — _bmad-output/backlog/story-forms-the-design-model-does-not-hold.md, ticket 66, whose schema-language part moves here
 - related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-and-coverage/tickets/story-every-part-form-of-a-markdown-document-enters-both-trees.md, story 3.1, which holds a schema written in a document
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/spike-find-why-a-design-still-offers-a-type-per-state-where-no-bus.md, spike 2.33
+- background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, conversation-1-schema.md, facts-code-and-reviews.md and analysis.md
 
 ## Notes
 
@@ -71,3 +72,4 @@ Verify: Done when the first step lists what exists at $0, the design asks both q
 - Existing cases whose subject is a GraphQL schema: the review cases `availability-schema-with-misnamed-additions` and `availability-input-widened-with-pricing-values`. No design case holds a schema. Other cases carry a schema file inside a larger diff, so the first step checks whether they test a schema type: the review cases `returned-case-added-at-one-service`, `partner-store-id-tested-in-a-frontend-across-an-entry-boundary`, `refundable-question-on-the-return`, `refundable-flag-computed-beside-the-return-status`, `hire-quote-types-copied-per-craft`, `decision-across-an-entry-boundary-on-imported-constants` and `decision-and-free-text-code-across-an-entry-boundary`, and the code-style case `returns-shown-as-refundable-on-the-shop-page`.
 - Material for writing cases, not requirements and not the expected wording of a finding: the real change showed several words for 1 thing, a thing split by its outcome, loose fields of a part that the type never names, and the words of a library or a store in the contract.
 - The overlap with ticket 66 and story 3.1: ticket 66 still names a schema language such as GraphQL, and this story takes that part; the part of 66 on a schema written in a document went to story 3.1, which extracts table and column items from a document, so the 2 stories do not overlap.
+- Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.

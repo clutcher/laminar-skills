@@ -43,6 +43,7 @@ The question: which text or judge of 0.79.2 still pulls a design toward a type p
 - source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19, REQ-06 and REQ-07
 - source — docs/records/decisions.md, D439
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-the-design-asks-the-2-detection-questions-of-the-book-of-a-s.md, story 2.34, which holds the schema types and leaves the type per state to this spike
+- background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, missing.md, conversation-2-domain-model.md and the folder designs/, which holds 2 rendered overviews of designs and not the results folder, so the spike still waits on the person who ran the design
 
 ## Notes
 
@@ -51,3 +52,4 @@ The question: which text or judge of 0.79.2 still pulls a design toward a type p
 - Open question: which commit the design started from; not confirmed, and the person who ran it answers.
 - Open question: which input was given to the skill, and whether it asked for or showed the split; not confirmed.
 - Contrast, a fact of the same work: a person kept 1 schema type and did not split it by state, which is the form that D439 asks for.
+- Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.
