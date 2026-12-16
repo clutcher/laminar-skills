@@ -27,4 +27,5 @@ Verify: Done when the report of each of the 3 fictional documents lists every st
 
 ## Notes
 
-- Open for the party review: disagreement 2 of the architecture with the PRD: the PRD puts the coverage report in E02, and the architecture moves a thin form into E01 so that OKR-3 and OKR-4 are not read on a run that hides its drops; E02 keeps the change marks, the conventions and the full part forms.
+- Settled by D471: the PRD put the coverage report in E02, and the architecture moved a thin form into E01 so that OKR-3 and OKR-4 are not read on a run that hides its drops; E02 keeps the change marks, the conventions and the full part forms.
+- Dropped: 2026-12-16 — the architecture builds the thin coverage report derived by script with the document extractor in one story (7.7), because the report reads the quoted-name check and the outline.

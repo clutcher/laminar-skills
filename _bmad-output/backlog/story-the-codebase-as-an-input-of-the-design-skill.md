@@ -20,7 +20,7 @@ Verify: Done when the input is built with a design case.
 ## References
 
 - source — docs/records/decisions.md, D184
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/tickets/story-the-abstraction-item-and-its-checks.md
+- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/tickets/story-the-abstraction-item-its-checks-and-the-item-fixtures.md
 
 ## Notes
 

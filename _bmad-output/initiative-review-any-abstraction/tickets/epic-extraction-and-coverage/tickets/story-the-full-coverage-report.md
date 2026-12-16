@@ -3,7 +3,7 @@ id: 2
 type: story
 title: "The full coverage report"
 parent: epic-extraction-and-coverage
-after: [1, "7.8"]
+after: [1, "7.7"]
 refined: false
 hitl: false
 ---
@@ -27,4 +27,4 @@ Verify: Done when the report of each eval document lists 100% of its stated part
 
 ## Notes
 
-- Open for the party review: disagreement 2 of the architecture with the PRD: the thin form of the report moves into E01, and this story keeps the full part forms, the empty lookups and the counts.
+- Settled by D471: the thin form of the report moves into E01, and this story keeps the full part forms, the empty lookups and the counts.
