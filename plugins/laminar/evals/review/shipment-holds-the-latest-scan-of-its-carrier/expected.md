@@ -1,8 +1,9 @@
 # shipment-holds-the-latest-scan-of-its-carrier
 
-## Simplicity
+## Must not appear
 
-### Production code
-
-1. Class `Shipment`
-   - Unnamed Part Failure
+Class `Shipment`, Unnamed Part Failure
+Class `Shipment`, Prediction Failure
+Class `Shipment.Scan`, Unnamed Part Failure
+Class `Shipment.Scan`, Prediction Failure
+Any other finding
