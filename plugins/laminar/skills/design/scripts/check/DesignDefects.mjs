@@ -20,6 +20,9 @@ import { findNameOfThePath } from "./DefectNames.mjs";
 import { findEventListenerDefects } from "./EventListeners.mjs";
 import { findIoBodyTextDefects } from "./IoBodyTexts.mjs";
 import { findKeptTestOfReplacedFailureDefects } from "./KeptTestsOfReplacedFailures.mjs";
+import { findFieldTypedByTheClassDefects } from "./FieldsTypedByTheClass.mjs";
+import { findValidatorOutsideTheEntryDefects } from "./ValidatorsOutsideTheEntry.mjs";
+import { findLostTextOfBodyDefects } from "./LostTextsOfBodies.mjs";
 import { findLoosePieceDefects } from "./LoosePieces.mjs";
 import { findNameOfRenamedClassDefects } from "./NamesOfRenamedClasses.mjs";
 import { findExitListResult } from "./ExitList.mjs";
@@ -58,6 +61,7 @@ import { findCreatedClassWithoutTestDefects, findTestOfChangedClassDefects } fro
 import { findTriedNameDefects } from "./TriedNames.mjs";
 import { findUnchangedCopyDefects } from "./UnchangedCopies.mjs";
 import { findUnknownKeyDefects } from "./UnknownKeys.mjs";
+import { findValueComputedInAQueryTooDefects } from "./ValuesComputedInAQueryToo.mjs";
 import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
@@ -157,13 +161,16 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findLoosePieceDefects(model, currentTree),
     ...findDomainObjectCopyDefects(model),
     ...findEventListenerDefects(model),
-    ...findChangingCollectionDefects(model),
+    ...findChangingCollectionDefects(model, currentTree),
+    ...findFieldTypedByTheClassDefects(model),
     ...findConfigApiCallDefects(model, zoneOrder),
     ...findConstantInstanceDefects(model),
     ...findOwnerValueDefects(model, currentTree),
     ...findOwnerWithoutPartsDefects(model),
+    ...findValidatorOutsideTheEntryDefects(model, currentTree),
     ...findStaticFunctionOwnerDefects(model),
     ...findRepeatedDecisionDefects(model, currentTree),
+    ...findValueComputedInAQueryTooDefects(model, currentTree),
     ...findUnchangedCopyDefects(model, currentTree),
     ...findRepeatedConditionDefects(model),
     ...findIoBodyTextDefects(model),
@@ -176,6 +183,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findCheckLeftTheConstructorDefects(model, currentTree) : []),
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
     ...(currentTree ? findKeptTestOfReplacedFailureDefects(model, currentTree) : []),
+    ...(currentTree ? findLostTextOfBodyDefects(model, currentTree) : []),
     ...findCreatedClassWithoutTestDefects(model),
     ...findNameFindingOnKeptNameDefects(model, findingEntries),
     ...findDecidedVisibilityDefects(model, decidedList),

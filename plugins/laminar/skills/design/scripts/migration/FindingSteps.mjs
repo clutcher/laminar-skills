@@ -1,9 +1,10 @@
 import { KINDS, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
-import { findClassOfTheFinding, readFindingNamePieces } from "../plan/FindingList.mjs";
+import { findClassOfTheFinding, getGroupOfTheClass, readFindingNamePieces } from "../plan/FindingList.mjs";
 import { isAReadExtension } from "../model/SourceLanguages.mjs";
+import { listMethodsThatTakeTheFinding } from "./FollowedFindings.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
 
-export const FINDING_DEFECT_CODES = Object.freeze({ FINDING_WITHOUT_GROUP: "finding-without-group", FINDING_ON_UNCHANGED_METHOD: "finding-on-unchanged-method", FINDING_ON_ANOTHER_ITEM: "finding-on-another-item" });
+export const FINDING_DEFECT_CODES = Object.freeze({ FINDING_WITHOUT_GROUP: "finding-without-group", FINDING_ON_UNCHANGED_METHOD: "finding-on-unchanged-method", FINDING_ON_ANOTHER_ITEM: "finding-on-another-item", FINDING_ON_A_METHOD_OF_SEVERAL_CLASSES: "finding-on-a-method-of-several-classes" });
 
 const METHOD_MARK = "#";
 
@@ -23,6 +24,11 @@ const findGroupOfTheNotModelledFile = (model, steps, file) => {
 
   const notModelledStep = steps.find(step => step.stage === MIGRATION_STAGES.BODIES && step.files.includes(file));
   return notModelledStep ? notModelledStep.group : null;
+};
+
+const findGroupOfTheEntry = (model, steps, entry, followed) => {
+  if (followed) return getGroupOfTheClass(followed.theClass);
+  return Number.isFinite(entry.group) ? entry.group : findGroupOfTheTestFile(steps, entry.file) ?? findGroupOfTheNotModelledFile(model, steps, entry.file);
 };
 
 // A file in no language the scripts read holds no class to list, so the model lists the file itself.
@@ -67,6 +73,12 @@ const createNoStepLine = (entry, why) => ({ number: entry.number, check: entry.c
 
 const createFindingDefect = (code, entry, sentence) => ({ code, sentence: `finding ${entry.number}: ${entry.check} on ${entry.displayName} ${sentence}` });
 
+const createSeveralClassesDefect = (model, entry, takingMethods) => {
+  const methodNames = takingMethods.map(({ theClass, method }) => model.getMethodDisplayName(theClass, method));
+  const answer = `"replacedBy": [{"removed": "${entry.displayName}", "by": "${methodNames[0]}"}]`;
+  return createFindingDefect(FINDING_DEFECT_CODES.FINDING_ON_A_METHOD_OF_SEVERAL_CLASSES, entry, `names a method of a class that the model removes, and ${methodNames.join(" and ")} can each hold its statements now, so no step can follow it; write on 1 of these classes which method takes over the statements, such as ${answer}`);
+};
+
 // A writer reads the item of its step in review.md by the number, so a number that names no item, or an item that holds no point of the check, sends the writer to another finding; none where no review.md is given.
 const findItemDefect = (itemChecks, entry) => {
   if (!itemChecks || itemChecks.holdsTheCheck(entry.number, entry.check)) return null;
@@ -101,18 +113,25 @@ export const listFindingSteps = (model, steps, entries, itemChecks = null, curre
       continue;
     }
     const pieces = readFindingNamePieces(entry.displayName, entry.scale);
-    const theClass = findClassOfTheFinding(model, entry.displayName, entry.scale, entry.file);
-    const removedName = findRemovedName(model, theClass, entry, pieces);
-    if (removedName) {
+    const classOfTheName = findClassOfTheFinding(model, entry.displayName, entry.scale, entry.file);
+    const removedName = findRemovedName(model, classOfTheName, entry, pieces);
+    const takingMethods = removedName ? listMethodsThatTakeTheFinding(model, classOfTheName, pieces, entry) : [];
+    if (takingMethods.length > 1) {
+      defects.push(createSeveralClassesDefect(model, entry, takingMethods));
+      continue;
+    }
+    const followed = takingMethods[0] ?? null;
+    if (removedName && !followed) {
       noStepLines.push(createNoStepLine(entry, `the model removes ${removedName}`));
       continue;
     }
-    const method = findMethodOfTheFinding(theClass, pieces.methodName);
+    const theClass = followed ? followed.theClass : classOfTheName;
+    const method = followed ? followed.method : findMethodOfTheFinding(theClass, pieces.methodName);
     if (method && isMarkedUnchanged(method)) {
       defects.push(createFindingDefect(FINDING_DEFECT_CODES.FINDING_ON_UNCHANGED_METHOD, entry, `names ${model.getMethodDisplayName(theClass, method)}, which the model marks unchanged, so its step would change a method the model keeps as it is`));
       continue;
     }
-    const group = Number.isFinite(entry.group) ? entry.group : findGroupOfTheTestFile(steps, entry.file) ?? findGroupOfTheNotModelledFile(model, steps, entry.file);
+    const group = findGroupOfTheEntry(model, steps, entry, followed);
     // A finding on a file the plan commit no longer holds names code no writer can change, such as a file an earlier committed group deleted or moved away.
     if (group === null && currentTree && entry.file && !currentTree.holdsThePath(entry.file)) {
       noStepLines.push(createNoStepLine(entry, `${entry.file} is not in the plan commit`));

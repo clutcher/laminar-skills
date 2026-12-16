@@ -132,6 +132,10 @@ export const DEFECT_CODES = Object.freeze({
   METHOD_ORDER_BREAKS_CODE_STYLE: "method-order-breaks-code-style",
   NULLABLE_MARK_DROPPED: "nullable-mark-dropped",
   SHOWN_BY_THE_CODE_UNPROVEN: "shown-by-the-code-unproven",
+  BODY_LOSES_A_TEXT: "body-loses-a-text",
+  FIELD_TYPED_BY_THE_CLASS: "field-typed-by-the-class",
+  VALIDATOR_OUTSIDE_THE_ENTRY: "validator-outside-the-entry",
+  VALUE_COMPUTED_IN_A_QUERY_TOO: "value-computed-in-a-query-too",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });

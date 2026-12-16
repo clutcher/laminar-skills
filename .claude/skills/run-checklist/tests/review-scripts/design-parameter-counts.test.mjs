@@ -7,6 +7,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
 const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
+const { checkDesignModel } = await import(path.join(scripts, "check/DesignDefects.mjs"));
 const { findParameterCountDefects } = await import(path.join(scripts, "check/ParameterCounts.mjs"));
 
 const PARCELS = "src/main/java/parcels";
@@ -61,4 +62,33 @@ test("should not report a method that is marked unchanged or that a project over
 
   // then
   assert.deepEqual(defects, []);
+});
+
+const checkTheAnswer = reason => {
+  const model = createTheModel([createTheMethod("placeParcel", 5)]);
+  const [defect] = findParameterCountDefects(model, null);
+  model.decisions.scriptCases = [{ code: defect.code, name: "ParcelShelf#placeParcel", text: defect.sentence, reason }];
+  return checkDesignModel(model).defects.filter(checked => checked.code === defect.code).map(checked => [checked.matched, checked.foundWrong]);
+};
+
+test("should keep the case open when the answer under scriptCases names no parameter of the method", () => {
+  // given
+  const reason = "Each value is needed to place the parcel.";
+
+  // when
+  const marks = checkTheAnswer(reason);
+
+  // then
+  assert.deepEqual(marks, [[false, false]]);
+});
+
+test("should close the case when the answer under scriptCases names every parameter and says why they are unrelated", () => {
+  // given
+  const reason = "value0/value1/value2, value3 and value4 come from 5 separate sources, and no grouping can name them.";
+
+  // when
+  const marks = checkTheAnswer(reason);
+
+  // then
+  assert.deepEqual(marks, [[true, true]]);
 });

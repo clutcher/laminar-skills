@@ -140,7 +140,7 @@ const readDisplayName = (file, methodName) => `${path.posix.basename(file).repla
 
 const describeLostText = statementText => `${statementText.kind === STATEMENT_KINDS.LOG ? LOST_KINDS.LOG_TEXT : LOST_KINDS.FAILURE_TEXT} "${statementText.words}"`;
 
-const listLostTextsOfTheMethod = (file, methodName, oldStatementTexts, writtenStatementTexts) => oldStatementTexts
+export const listLostTextsOfTheMethod = (file, methodName, oldStatementTexts, writtenStatementTexts) => oldStatementTexts
   .filter(statementText => statementText.kind !== STATEMENT_KINDS.OTHER && !isKeptBy(statementText, writtenStatementTexts))
   .map(statementText => ({
     at: readDisplayName(file, methodName),
@@ -151,8 +151,8 @@ const listLostTextsOfTheMethod = (file, methodName, oldStatementTexts, writtenSt
 
 const describeLostTextOfARemoval = lostText => ({ ...lostText, says: `${lostText.says}; the model removes the method and names no method or check that replaces it` });
 
-// A method that throws a failure keeps the text of the failure in a statement of its own as often as in the throw, so each text of its body is a failure text.
-const listStatementTextsOfARemovedMethod = body => listStatementTexts(body)
+// A method that throws a failure keeps the text of the failure in a statement of its own as often as in the throw, so each text of its body is a failure text, in a removed method and in a kept method alike.
+export const listStatementTextsOfAThrowingBody = body => listStatementTexts(body)
   .map(statementText => (statementText.kind === STATEMENT_KINDS.OTHER && FAILURE_MARK.test(body) ? { ...statementText, kind: STATEMENT_KINDS.FAILURE } : statementText));
 
 // The failure texts and log texts of a method the model removes, which the written file no longer declares, and which no statement of the written production code keeps, unless the model names what replaces the method.
@@ -164,7 +164,7 @@ const listLostTextsOfTheRemovals = ({ removedMethods, changedFiles, readOldText,
     if (oldText === null || writtenText === null || readMethodBodyOfNameMap(writtenText).has(name)) continue;
 
     const oldBody = readMethodBodyOfNameMap(oldText).get(name);
-    if (oldBody !== undefined) lost.push(...listLostTextsOfTheMethod(file, name, listStatementTextsOfARemovedMethod(oldBody), writtenStatementTexts).map(describeLostTextOfARemoval));
+    if (oldBody !== undefined) lost.push(...listLostTextsOfTheMethod(file, name, listStatementTextsOfAThrowingBody(oldBody), writtenStatementTexts).map(describeLostTextOfARemoval));
   }
   return lost;
 };
@@ -202,7 +202,7 @@ export const findLostBehavior = ({ changedFiles, readOldText, readWrittenText, w
     for (const [methodName, oldBody] of readMethodBodyOfNameMap(oldText)) {
       const writtenBody = writtenBodyOfNameMap.get(methodName);
       if (writtenBody === undefined) continue;
-      lost.push(...listLostTextsOfTheMethod(file, methodName, listStatementTexts(oldBody), writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody, modelBodiesOfMethodMap.get(`${file}#${methodName}`) ?? []));
+      lost.push(...listLostTextsOfTheMethod(file, methodName, listStatementTextsOfAThrowingBody(oldBody), writtenStatementTexts), ...findLostNarrowingOfTheMethod(file, methodName, oldBody, writtenBody, modelBodiesOfMethodMap.get(`${file}#${methodName}`) ?? []));
     }
   }
   return [...lost, ...listLostTextsOfTheRemovals({ removedMethods, changedFiles, readOldText, readWrittenText, writtenStatementTexts })];

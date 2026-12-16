@@ -48,7 +48,7 @@ const readWordStem = word => {
 const listWordStems = name => splitNameWords(name).map(readWordStem);
 
 // The stems of the words of a name that name its value. A method name starts with its verb, which names the act and not the value, and a name that starts with is, has, can or should, as isPaid, hasDiscount, canShip or shouldNotify, starts with the question it answers and not with its value, so that first word is left out, and so are the words that only join other words.
-const listValueWordStems = (name, isAMethod) => {
+export const listValueWordStems = (name, isAMethod) => {
   const words = splitNameWords(name);
   const valueWords = words.length > 1 && (isAMethod || PREDICATE_WORDS.has(words[0])) ? words.slice(1) : words;
   return valueWords.map(readWordStem).filter(stem => !GRAMMAR_WORDS.has(stem));

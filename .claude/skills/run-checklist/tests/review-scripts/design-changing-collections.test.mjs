@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createTemporaryFolder } from "./temporary-folders.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
 const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
+const { readCurrentTree } = await import(path.join(scripts, "migration/CurrentTree.mjs"));
 const { findChangingCollectionDefects } = await import(path.join(scripts, "check/ChangingCollections.mjs"));
 
 const GREENHOUSE = "src/main/java/org/example/greenhouse/watering";
@@ -41,7 +44,7 @@ test("should report a recheck case when a method of a modified computing class p
   const defects = findChangingCollectionDefects(model);
 
   // then
-  assert.deepEqual(defects.map(defect => defect.sentence), ["WateringPlanner is a modified computing class of the domain zone whose field lastWateringOfBedMap holds a changing collection: recordWatering changes its content"]);
+  assert.deepEqual(defects.map(defect => defect.sentence), ["WateringPlanner is a modified computing class of the domain zone whose field lastWateringOfBedMap holds a changing collection: recordWatering changes its content, so the same inputs can give other outputs; keep what a call has seen in a parameter or a local of that call (designing.md §3), or answer under scriptCases with why the collection is filled once and then only read"]);
 });
 
 test("should report no case when the computing class is unchanged", () => {
@@ -111,4 +114,46 @@ test("should report a recheck case when a class marked work refuses a change of 
 
   // then
   assert.deepEqual(defects.map(defect => defect.code), ["computation-holds-a-changing-collection"]);
+});
+
+const STOCK_FOLDER = "src/main/java/shop/stock";
+
+const MOVED_STOCK_FOLDER = "src/main/java/shop/stock/ledger";
+
+const createStockTree = () => {
+  const repositoryRoot = createTemporaryFolder("changing-collections-");
+  fs.mkdirSync(path.join(repositoryRoot, STOCK_FOLDER), { recursive: true });
+  fs.writeFileSync(path.join(repositoryRoot, STOCK_FOLDER, "StockLedger.java"), "public class StockLedger {\n    public void receiveProduct(String productId, int count) {\n        stockOfProductMap.put(productId, count);\n    }\n}\n");
+  return readCurrentTree(repositoryRoot);
+};
+
+const createMovedStockLedger = methods => createDesignModel({
+  version: 1,
+  folders: [{ path: MOVED_STOCK_FOLDER, kind: "modified", children: [{ name: "StockLedger.java", kind: "moved", oldPath: `${STOCK_FOLDER}/StockLedger.java` }] }],
+  classes: [{ file: `${MOVED_STOCK_FOLDER}/StockLedger.java`, kindWord: "class", name: "StockLedger", zone: "domain", does: "computes", exposed: true, fields: [{ name: "stockOfProductMap", type: "Map<String, Integer>" }], methods }],
+  decisions: {},
+});
+
+test("should report a recheck case when the tree body of a moved computing class puts into its map and the model gives no body", () => {
+  // given
+  const model = createMovedStockLedger([]);
+
+  // when
+  const defects = findChangingCollectionDefects(model, createStockTree());
+
+  // then
+  assert.deepEqual(defects.map(defect => defect.sentence), ["StockLedger is a moved computing class of the domain zone whose field stockOfProductMap holds a changing collection: receiveProduct changes its content, so the same inputs can give other outputs; keep what a call has seen in a parameter or a local of that call (designing.md §3), or answer under scriptCases with why the collection is filled once and then only read"]);
+  assert.deepEqual(findChangingCollectionDefects(model), []);
+});
+
+test("should report no case for a moved computing class when the model removes the method that puts into its map", () => {
+  // given
+  const model = createMovedStockLedger([]);
+  model.classes[0].removed = ["receiveProduct"];
+
+  // when
+  const defects = findChangingCollectionDefects(model, createStockTree());
+
+  // then
+  assert.deepEqual(defects, []);
 });
