@@ -65,6 +65,7 @@ Verify: Done when the class judge A/B and the prevention judge A/B by the skill 
 - source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19
 - related — _bmad-output/backlog/tickets.toml, ticket 118, the question whether a single property such as fragile is a real property; this story may absorb it
 - source — docs/records/decisions.md, D442, the branch ruling on a boolean and a closed set, whose first sentence and last sentence the answers replace
+- related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-writers-the-design-and-the-review-catch-a-second-type-of-1.md, story 2.32, which edits the same class judge and writer texts and needs its own A/Bs
 
 ## Notes
 

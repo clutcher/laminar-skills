@@ -1,3 +1,5 @@
+next_id = 177
+
 [[entry]]
 id = 104
 type = "story"
@@ -253,19 +255,6 @@ hitl = false
 risk = "medium"
 references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — _bmad-output/backlog/tickets.toml, ticket 118"]
 notes = ["2026-12-11: filed from the 4 answers of the book's author; status draft."]
-refine = true
-
-[[entry]]
-id = 126
-type = "story"
-title = "Writers name a read view as a domain concept and the review sees it only beside its query"
-description = "In the back office case of the writer A/B, writers of the old and of the new code-style texts alike write a read view named like the domain (PaidOrder) and copy it into a response with the same fields (PaidOrderResponse). The class judge flags such a view only where its query stands beside it in 1 unit, and it has no rule for a type named after an order in 1 state. The writer A/B of the skill test-agent-wording reads its arms by a count of passing runs, which mixes the choice of the writer with the variance of the review: 3 re-reviews of the same PaidOrderPosition file drew 0 to 2 findings. The A/B should compare the arms shape by shape. Note: page numbers against a position cursor at 3 million orders, which no case grades."
-verify = "Done when the proposed edits pass their A/Bs by the skill test-agent-wording, and the writer-ab reading rule changes in the maintainer skill so that it compares the arms shape by shape."
-after = []
-hitl = false
-risk = "medium"
-references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — _bmad-output/backlog/tickets.toml, ticket 125"]
-notes = ["2026-12-11: filed from the diagnosis of case 7 of the writer A/B of story 2.19 and its critique; status draft."]
 refine = true
 
 [[entry]]
@@ -883,3 +872,17 @@ hitl = true
 risk = "low"
 references = ["source — grade report of the fix cycle compare-11 on release 0.80.0 (run folder, outside the repository), proposals for new tickets; story 2.22"]
 notes = ["2026-12-16: filed from the grade of the fix cycle compare-11 of story 2.22 (items CC9 and R5). Measure on the next graded run before a rule changes."]
+
+[[entry]]
+id = 177
+type = "story"
+title = "Review everything the plugin ships so that general rules stand apart from low-level code rules"
+description = "Rules on code constructs fail on the next construct and pull a review the wrong way on other code (authority.md sections 4, 5, 7, 12 and 13, and D438). D438 applied this only to the texts on invented domain types. This ticket reviews the rest of what the plugin ships and gives each rule 1 home, in an inventory at $0, so the general texts hold no low-level code rule. It changes no shipped text; the changes become tickets of their own."
+verify = "Done when every rule in scope has 1 row with its home, the maintainer has ruled on the inventory, and the follow-up tickets are filed."
+after = []
+hitl = true
+risk = "medium"
+references = ["source — .claude/rules/authority.md, sections 4, 5, 7, 12 and 13", "source — docs/records/decisions.md, D438"]
+notes = ["2026-12-16: filed by the maintainer's ruling in the backlog, not in a release epic."]
+refine = true
+

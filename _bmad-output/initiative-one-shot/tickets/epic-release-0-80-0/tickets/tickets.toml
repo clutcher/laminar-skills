@@ -194,7 +194,7 @@ verify = "Done when the root cause is ruled with the maintainer, each accepted c
 after = []
 hitl = true
 risk = "medium"
-notes = ["2026-12-11: done. Released in 0.79.2 by pull request 9, not in the 0.80.0 release of this epic; the gates passed, rulings D438 to D451, follow-ups backlog 112 to 126."]
+notes = ["2026-12-11: done. Released in 0.79.2 by pull request 9, not in the 0.80.0 release of this epic; the gates passed, rulings D438 to D451, follow-ups backlog 112 to 125 and story 2.32, filed as backlog 126."]
 refine = true
 
 [[entry]]
@@ -293,6 +293,58 @@ notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (
 refine = true
 
 [[entry]]
+id = 31
+type = "story"
+title = "The writer A/B reads its arms shape by shape and states the variance of the review"
+description = "The writer A/B of the skill test-agent-wording reads its arms by a count of runs that pass the review, which mixes the choice of the writer with the variance of the review. In the 7-case A/B of story 2.19, 3 reviews of the same file drew 0 to 2 findings, so the old arm failed 2 of 9 reviews and the new arm 5 of 9 on the same shapes. The reading rule compares the arms shape by shape and states the variance beside each count. This changes a maintainer skill and ships no file."
+verify = "Done when the maintainer skill test-agent-wording holds the reading rule, and a re-read of the stored writer A/B report of story 2.19 at $0 shows the shapes per arm and the variance of the review."
+after = []
+hitl = false
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "related — story 2.32, which reads its writer A/B by this rule"]
+notes = ["2026-12-16: split from backlog ticket 126, whose reading rule is a maintainer-skill change apart from the text edits of story 2.32."]
+refine = true
+
+[[entry]]
+id = 32
+type = "story"
+title = "Writers, the design and the review catch a second type of 1 business thing placed as a domain object"
+description = "A design, a writer or a change models 1 business thing a second time, from the view of something outside it, and places that type as a domain object although the domain already holds the thing. A name promises the thing while the type holds something else (prediction failure), and the parts of a type belong to something it never names (unnamed part failure); the result is an incomplete mental model where the thing stands in several types. Two forms were measured on 1 case followed from start to end, so shop cases must show that the miss is general before any wording changes. Several names for 1 thing is the same prediction question across names. Three causes are unproven and tested at $0 before any text changes: the class judge reads the name of the class for a technology, it reads 1 class at a time, and the design has no step that states which things exist with 1 word each. The fix is 1 coherent wording for design, writer and review, proven by cases of both directions and by A/Bs."
+verify = "Done when the verdicts of the 3 causes stand in the record before the first text edit, the proposed edits pass their A/Bs by the skill test-agent-wording, and the eval suite holds each failure as a finding and each opposite case as clean."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — docs/records/decisions.md, D438", "related — _bmad-output/backlog/tickets.toml, ticket 125", "related — _bmad-output/backlog/tickets.toml, ticket 122", "related — _bmad-output/backlog/tickets.toml, ticket 113", "related — story 2.34", "related — _bmad-output/backlog/tickets.toml, ticket 177"]
+notes = ["2026-12-11: filed as backlog ticket 126 from the diagnosis of case 7 of the writer A/B of story 2.19; status draft.", "2026-12-16: reworked around the general miss and moved into this epic, the next release; the reading of the writer A/B is story 2.31."]
+refine = true
+
+[[entry]]
+id = 34
+type = "story"
+title = "The design asks the 2 detection questions of the book of a schema type, and the review answers them the same way"
+description = "A type of an API schema represents the domain for a query, so it is designed and judged by the same rules as a domain class, and no rule set of its own stands for 1 schema language. On 1 real change, the published designs named only classes of the code as owners and entries and no schema type, while the reviews did judge the schema types; whether a shape run took the schema file as input is not known. The story rests on the 2 detection questions of the book, asked of a schema type and its fields as of any abstraction: whether the prediction from the name matches what the type holds (prediction failure), and whether each part belongs to what the name describes (unnamed part failure). The design asks them and the review answers them the same way."
+verify = "Done when the first step lists what exists at $0, the design asks both questions of a schema type, the review answers them the same way, each failure has a case with a clean twin in a shop domain, and each text edit has passed its test-agent-wording A/B."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — .claude/rules/authority.md, sections 4 and 5", "source — docs/records/decisions.md, D438", "related — story 2.32, the second type of 1 business thing, which this story never pulls against", "related — _bmad-output/backlog/story-forms-the-design-model-does-not-hold.md, ticket 66, whose schema-language part moves here"]
+notes = ["2026-12-16: filed by the maintainer's ruling for the next release."]
+refine = true
+
+[[entry]]
+id = 33
+type = "spike"
+title = "Find why a design still offers a type per state where no business rule forbids a field"
+description = "After 0.79.2 changed the texts on a type per state, a later design proposed a closed set of state types for 1 thing, each with its own fields, argued from fields that would be empty in some states and from the belief that the review would not pass without it. Waiting, failing and running follow each other in 1 life, and no business rule forbidding the fields was found, so by the text of 0.79.2 the split should not be offered. The plugin version, the input and the starting commit of that design are not confirmed, and the first suspect is earlier published reviews that asked about a state field beside fields only some states use."
+verify = "Done when the plugin version and the kind of input of the design are recorded, the older findings and the starting commit are checked, the text or the judge that pulled is named from the stored run at $0 (or the spike ends because the version is older than 0.79.2, with at most 1 design case), no text of the plugin is changed, and the maintainer confirms the answer."
+after = []
+hitl = true
+risk = "low"
+references = ["source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19", "source — docs/records/decisions.md, D439"]
+notes = ["2026-12-16: filed by the maintainer's ruling; the first step waits on a person."]
+refine = true
+
+[[entry]]
 id = 22
 type = "story"
 title = "Run the fix cycle of the db-scheduler case on 0.80.0"
@@ -333,7 +385,7 @@ type = "story"
 title = "Push the release branch and open the pull request of 0.80.0"
 description = "After the release suite (2.8), the audit (2.24) and the fix cycle (2.22) pass on the epic branch, the branch release-0-80-0 is pushed on the yes of the person who runs the session and its pull request is opened with every commit of the epic and with the change-log entry of the consumer contract, the history rows and the release note of 0.80.0. After the merge, the deploy runs and the local test install is undone."
 verify = "Done when the change-log entry of the consumer contract, the history rows and the release note of 0.80.0 stand in the branch, the publish check is clean, the branch is pushed on the yes of the person who runs the session, the pull request is open, and, after its merge by the code owner, the deploy (claude plugin marketplace update laminar-skills, claude plugin update laminar@laminar-skills, then a restart by the person) is done and the project-local setting that turns off the installed laminar for the test is removed."
-after = [8, 22, 24, 30]
+after = [8, 22, 24, 30, 31, 32, 34]
 hitl = false
 risk = "low"
 references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-7"]
