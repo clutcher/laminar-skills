@@ -1,0 +1,34 @@
+diff --git a/src/main/java/com/example/shop/packing/PackingListPrinterFactory.java b/src/main/java/com/example/shop/packing/PackingListPrinterFactory.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/packing/PackingListPrinterFactory.java
+@@ -0,0 +1,29 @@
++package com.example.shop.packing;
++
++import java.io.IOException;
++import java.io.UncheckedIOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++
++public class PackingListPrinterFactory {
++
++    private final Path packingListFolder;
++
++    public PackingListPrinterFactory(Path packingListFolder) {
++        this.packingListFolder = packingListFolder;
++    }
++
++    public PackingListPrinter createPackingListPrinter() {
++        createMissingPackingListFolder();
++
++        return new PackingListPrinter(packingListFolder);
++    }
++
++    private void createMissingPackingListFolder() {
++        try {
++            Files.createDirectories(packingListFolder);
++        } catch (IOException exception) {
++            throw new UncheckedIOException("The folder " + packingListFolder + " is not created", exception);
++        }
++    }
++}

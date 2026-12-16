@@ -1,0 +1,28 @@
+diff --git a/src/main/java/com/example/shop/packing/PackingListPrinter.java b/src/main/java/com/example/shop/packing/PackingListPrinter.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/packing/PackingListPrinter.java
+@@ -0,0 +1,23 @@
++package com.example.shop.packing;
++
++import java.io.IOException;
++import java.io.UncheckedIOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++
++public class PackingListPrinter {
++
++    private final Path packingListFolder;
++
++    public PackingListPrinter(Path packingListFolder) {
++        this.packingListFolder = packingListFolder;
++    }
++
++    public void printPackingList(String orderId, String packingList) {
++        try {
++            Files.writeString(packingListFolder.resolve(orderId + ".txt"), packingList);
++        } catch (IOException exception) {
++            throw new UncheckedIOException("The packing list of order " + orderId + " is not printed", exception);
++        }
++    }
++}

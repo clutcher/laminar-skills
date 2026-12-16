@@ -1,0 +1,61 @@
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java b/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
+@@ -0,0 +1,11 @@
++package com.example.shop.carrier;
++
++import java.time.Instant;
++
++public record CarrierScanPollingState(
++        String shipmentId,
++        String scanKey,
++        String pageToken,
++        int retryCount,
++        Instant nextRetryAt) {
++}
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java b/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java
+@@ -0,0 +1,11 @@
++package com.example.shop.carrier;
++
++import java.time.Instant;
++import java.util.List;
++
++public interface CarrierScanPollingStateRepository {
++
++    List<CarrierScanPollingState> findPollingStatesToRetry(Instant now);
++
++    void save(CarrierScanPollingState pollingState);
++}
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanReader.java b/src/main/java/com/example/shop/carrier/CarrierScanReader.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanReader.java
+@@ -0,0 +1,24 @@
++package com.example.shop.carrier;
++
++import com.example.shop.shipping.Shipment;
++import com.example.shop.shipping.ShipmentStatus;
++import com.parcelwire.client.ScanClient;
++import com.parcelwire.client.ScanPage;
++
++public class CarrierScanReader {
++
++    private final ScanClient scanClient;
++
++    public CarrierScanReader(ScanClient scanClient) {
++        this.scanClient = scanClient;
++    }
++
++    public Shipment readScannedShipment(Shipment shipment, CarrierScanPollingState pollingState) {
++        ScanPage page = scanClient.readPage(pollingState.scanKey(), pollingState.pageToken());
++        return shipment.withStatus(mapToShipmentStatus(page));
++    }
++
++    private ShipmentStatus mapToShipmentStatus(ScanPage page) {
++        return page.hasDeliveryScan() ? ShipmentStatus.DELIVERED : ShipmentStatus.HANDED_OVER;
++    }
++}

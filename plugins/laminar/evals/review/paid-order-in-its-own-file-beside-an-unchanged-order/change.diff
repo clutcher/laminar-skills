@@ -1,0 +1,79 @@
+diff --git a/src/main/java/com/example/shop/accounting/ReceiptWriter.java b/src/main/java/com/example/shop/accounting/ReceiptWriter.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/accounting/ReceiptWriter.java
+@@ -0,0 +1,18 @@
++package com.example.shop.accounting;
++
++import com.example.shop.order.PaidOrder;
++import com.example.shop.order.PaidOrderRepository;
++
++public class ReceiptWriter {
++
++    private final PaidOrderRepository paidOrderRepository;
++
++    public ReceiptWriter(PaidOrderRepository paidOrderRepository) {
++        this.paidOrderRepository = paidOrderRepository;
++    }
++
++    public String writeReceipt(String orderId) {
++        PaidOrder paidOrder = paidOrderRepository.getPaidOrder(orderId);
++        return "Order " + paidOrder.id() + " of " + paidOrder.total() + " was paid at " + paidOrder.paidAt();
++    }
++}
+diff --git a/src/main/java/com/example/shop/accounting/RevenueCalculator.java b/src/main/java/com/example/shop/accounting/RevenueCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/accounting/RevenueCalculator.java
+@@ -0,0 +1,23 @@
++package com.example.shop.accounting;
++
++import com.example.shop.order.PaidOrder;
++import com.example.shop.order.PaidOrderRepository;
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public class RevenueCalculator {
++
++    private final PaidOrderRepository paidOrderRepository;
++
++    public RevenueCalculator(PaidOrderRepository paidOrderRepository) {
++        this.paidOrderRepository = paidOrderRepository;
++    }
++
++    public BigDecimal calculateRevenue(Instant from, Instant until) {
++        BigDecimal revenue = BigDecimal.ZERO;
++        for (PaidOrder paidOrder : paidOrderRepository.findPaidOrders(from, until)) {
++            revenue = revenue.add(paidOrder.total());
++        }
++        return revenue;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/PaidOrder.java b/src/main/java/com/example/shop/order/PaidOrder.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/PaidOrder.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record PaidOrder(String id, String customerId, BigDecimal total, Instant paidAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/PaidOrderRepository.java b/src/main/java/com/example/shop/order/PaidOrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/PaidOrderRepository.java
+@@ -0,0 +1,11 @@
++package com.example.shop.order;
++
++import java.time.Instant;
++import java.util.List;
++
++public interface PaidOrderRepository {
++
++    PaidOrder getPaidOrder(String orderId);
++
++    List<PaidOrder> findPaidOrders(Instant from, Instant until);
++}
