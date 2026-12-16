@@ -1,0 +1,113 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop shipping
++
++Java 21, Spring Boot. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice. The package `com.parcelwire.client` is the library of the carrier Parcelwire, copied in as it is, and no task changes it. `BookingClient#readBookings` gives 1 row for each booking of a day. The customer reference of a row is the order id, and the status code is `NEW`, `PUP` for picked up or `DLV` for delivered.
+diff --git a/src/main/java/com/example/shop/shipping/Shipment.java b/src/main/java/com/example/shop/shipping/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -0,0 +1,4 @@
++package com.example.shop.shipping;
++
++public record Shipment(String id, String orderId, String address, ShipmentStatus status) {
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentController.java b/src/main/java/com/example/shop/shipping/ShipmentController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentController.java
+@@ -0,0 +1,21 @@
++package com.example.shop.shipping;
++
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class ShipmentController {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public ShipmentController(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    @GetMapping("/shipments/{shipmentId}")
++    public ShipmentResponse getShipment(@PathVariable String shipmentId) {
++        Shipment shipment = shipmentRepository.getShipment(shipmentId);
++        return new ShipmentResponse(shipment.id(), shipment.orderId(), shipment.status());
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentRepository.java b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.shipping;
++
++import java.util.List;
++
++public interface ShipmentRepository {
++
++    Shipment getShipment(String shipmentId);
++
++    List<Shipment> findByStatus(ShipmentStatus status);
++
++    void save(Shipment shipment);
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentResponse.java b/src/main/java/com/example/shop/shipping/ShipmentResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentResponse.java
+@@ -0,0 +1,4 @@
++package com.example.shop.shipping;
++
++public record ShipmentResponse(String shipmentId, String orderId, ShipmentStatus status) {
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentStatus.java b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.shipping;
++
++public enum ShipmentStatus { WAITING, HANDED_OVER, DELIVERED }
+diff --git a/src/main/java/com/parcelwire/client/BookingClient.java b/src/main/java/com/parcelwire/client/BookingClient.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/parcelwire/client/BookingClient.java
+@@ -0,0 +1,9 @@
++package com.parcelwire.client;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public interface BookingClient {
++
++    List<BookingRow> readBookings(LocalDate day) throws ParcelwireException;
++}
+diff --git a/src/main/java/com/parcelwire/client/BookingRow.java b/src/main/java/com/parcelwire/client/BookingRow.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/parcelwire/client/BookingRow.java
+@@ -0,0 +1,4 @@
++package com.parcelwire.client;
++
++public record BookingRow(String bookNo, String custRef, String rcvStreet, String rcvZip, String rcvCity, String stCd, String srcSys) {
++}
+diff --git a/src/main/java/com/parcelwire/client/ParcelwireException.java b/src/main/java/com/parcelwire/client/ParcelwireException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/parcelwire/client/ParcelwireException.java
+@@ -0,0 +1,8 @@
++package com.parcelwire.client;
++
++public class ParcelwireException extends RuntimeException {
++
++    public ParcelwireException(String message) {
++        super(message);
++    }
++}

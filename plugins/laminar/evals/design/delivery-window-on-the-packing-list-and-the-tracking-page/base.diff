@@ -1,0 +1,129 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop shipping
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice. It stores the shipments in the table `shipments`, 1 row for each shipment, and implements `ShipmentRepository` and `ConsignmentRepository` over that table.
+diff --git a/src/main/java/com/example/shop/packing/Consignment.java b/src/main/java/com/example/shop/packing/Consignment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/packing/Consignment.java
+@@ -0,0 +1,4 @@
++package com.example.shop.packing;
++
++public record Consignment(String shipmentId, String orderId, String address, int weightGrams) {
++}
+diff --git a/src/main/java/com/example/shop/packing/ConsignmentRepository.java b/src/main/java/com/example/shop/packing/ConsignmentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/packing/ConsignmentRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.packing;
++
++import java.util.List;
++
++public interface ConsignmentRepository {
++
++    List<Consignment> findConsignmentsToPack();
++}
+diff --git a/src/main/java/com/example/shop/packing/PackingListService.java b/src/main/java/com/example/shop/packing/PackingListService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/packing/PackingListService.java
+@@ -0,0 +1,21 @@
++package com.example.shop.packing;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class PackingListService {
++
++    private final ConsignmentRepository consignmentRepository;
++
++    public PackingListService(ConsignmentRepository consignmentRepository) {
++        this.consignmentRepository = consignmentRepository;
++    }
++
++    public List<String> writePackingList() {
++        List<String> packingLines = new ArrayList<>();
++        for (Consignment consignment : consignmentRepository.findConsignmentsToPack()) {
++            packingLines.add(consignment.orderId() + " to " + consignment.address() + ", " + consignment.weightGrams() + " g");
++        }
++        return packingLines;
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/Shipment.java b/src/main/java/com/example/shop/shipping/Shipment.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/Shipment.java
+@@ -0,0 +1,4 @@
++package com.example.shop.shipping;
++
++public record Shipment(String id, String orderId, String address, ShipmentStatus status) {
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentCreationService.java b/src/main/java/com/example/shop/shipping/ShipmentCreationService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentCreationService.java
+@@ -0,0 +1,18 @@
++package com.example.shop.shipping;
++
++import java.util.UUID;
++
++public class ShipmentCreationService {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public ShipmentCreationService(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    public Shipment createShipment(String orderId, String address) {
++        Shipment shipment = new Shipment(UUID.randomUUID().toString(), orderId, address, ShipmentStatus.WAITING);
++        shipmentRepository.save(shipment);
++        return shipment;
++    }
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentRepository.java b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.shipping;
++
++public interface ShipmentRepository {
++
++    Shipment getShipment(String shipmentId);
++
++    void save(Shipment shipment);
++}
+diff --git a/src/main/java/com/example/shop/shipping/ShipmentStatus.java b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/ShipmentStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.shipping;
++
++public enum ShipmentStatus { WAITING, PACKED, HANDED_OVER }
+diff --git a/src/main/java/com/example/shop/shipping/TrackingPageService.java b/src/main/java/com/example/shop/shipping/TrackingPageService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/shipping/TrackingPageService.java
+@@ -0,0 +1,15 @@
++package com.example.shop.shipping;
++
++public class TrackingPageService {
++
++    private final ShipmentRepository shipmentRepository;
++
++    public TrackingPageService(ShipmentRepository shipmentRepository) {
++        this.shipmentRepository = shipmentRepository;
++    }
++
++    public String writeTrackingText(String shipmentId) {
++        Shipment shipment = shipmentRepository.getShipment(shipmentId);
++        return "Order " + shipment.orderId() + " to " + shipment.address() + ": " + shipment.status();
++    }
++}

@@ -1,0 +1,152 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,5 @@
++# Shop cart
++
++Java 21 with Spring JDBC. The carts of the shop live under `com.example.shop.cart`. Each customer with an account has 1 stored cart. A visitor with no account fills a guest cart, which the shop keeps in the session and never stores.
++
++A cart holds at most 50 items. A gift wrap is a line of the cart and no item.
+diff --git a/src/main/java/com/example/shop/cart/Cart.java b/src/main/java/com/example/shop/cart/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/Cart.java
+@@ -0,0 +1,16 @@
++package com.example.shop.cart;
++
++import java.util.List;
++
++public record Cart(String customerId, String deliveryNote, String voucherCode, List<CartLine> lines) {
++
++    public int countItems() {
++        int itemCount = 0;
++        for (CartLine line : lines) {
++            if (line.kind() != CartLineKind.GIFT_WRAP) {
++                itemCount += line.quantity();
++            }
++        }
++        return itemCount;
++    }
++}
+diff --git a/src/main/java/com/example/shop/cart/CartLine.java b/src/main/java/com/example/shop/cart/CartLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/CartLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.cart;
++
++public record CartLine(String productId, String productName, String description, byte[] photo, CartLineKind kind, int quantity) {
++}
+diff --git a/src/main/java/com/example/shop/cart/CartLineKind.java b/src/main/java/com/example/shop/cart/CartLineKind.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/CartLineKind.java
+@@ -0,0 +1,6 @@
++package com.example.shop.cart;
++
++public enum CartLineKind {
++    PRODUCT,
++    GIFT_WRAP
++}
+diff --git a/src/main/java/com/example/shop/cart/CartPage.java b/src/main/java/com/example/shop/cart/CartPage.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/CartPage.java
+@@ -0,0 +1,14 @@
++package com.example.shop.cart;
++
++public class CartPage {
++
++    private final CartRepository cartRepository;
++
++    public CartPage(CartRepository cartRepository) {
++        this.cartRepository = cartRepository;
++    }
++
++    public Cart showCart(String customerId) {
++        return cartRepository.getCartOfCustomer(customerId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/cart/CartRepository.java b/src/main/java/com/example/shop/cart/CartRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/CartRepository.java
+@@ -0,0 +1,6 @@
++package com.example.shop.cart;
++
++public interface CartRepository {
++
++    Cart getCartOfCustomer(String customerId);
++}
+diff --git a/src/main/java/com/example/shop/cart/CartRepositoryUsingJdbc.java b/src/main/java/com/example/shop/cart/CartRepositoryUsingJdbc.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/cart/CartRepositoryUsingJdbc.java
+@@ -0,0 +1,41 @@
++package com.example.shop.cart;
++
++import java.util.List;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class CartRepositoryUsingJdbc implements CartRepository {
++
++    private static final String GET_CART_SQL = "SELECT customer_id, delivery_note, voucher_code FROM carts WHERE customer_id = ?";
++
++    private static final String FIND_CART_LINES_SQL = """
++            SELECT l.product_id, p.name, p.description, p.photo, l.kind, l.quantity
++            FROM cart_lines l JOIN products p ON p.product_id = l.product_id
++            WHERE l.customer_id = ?
++            ORDER BY p.name""";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public CartRepositoryUsingJdbc(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public Cart getCartOfCustomer(String customerId) {
++        List<CartLine> lines = findCartLines(customerId);
++        return jdbcTemplate.queryForObject(GET_CART_SQL, (row, rowNumber) -> new Cart(
++                row.getString("customer_id"),
++                row.getString("delivery_note"),
++                row.getString("voucher_code"),
++                lines), customerId);
++    }
++
++    private List<CartLine> findCartLines(String customerId) {
++        return jdbcTemplate.query(FIND_CART_LINES_SQL, (row, rowNumber) -> new CartLine(
++                row.getString("product_id"),
++                row.getString("name"),
++                row.getString("description"),
++                row.getBytes("photo"),
++                CartLineKind.valueOf(row.getString("kind")),
++                row.getInt("quantity")), customerId);
++    }
++}
+diff --git a/src/main/resources/schema.sql b/src/main/resources/schema.sql
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/schema.sql
+@@ -0,0 +1,20 @@
++CREATE TABLE carts (
++    customer_id VARCHAR(40) PRIMARY KEY,
++    delivery_note VARCHAR(2000) NOT NULL,
++    voucher_code VARCHAR(40) NOT NULL
++);
++
++CREATE TABLE products (
++    product_id VARCHAR(40) PRIMARY KEY,
++    name VARCHAR(200) NOT NULL,
++    description TEXT NOT NULL,
++    photo BLOB NOT NULL
++);
++
++CREATE TABLE cart_lines (
++    customer_id VARCHAR(40) NOT NULL REFERENCES carts (customer_id),
++    product_id VARCHAR(40) NOT NULL REFERENCES products (product_id),
++    kind VARCHAR(20) NOT NULL,
++    quantity INTEGER NOT NULL,
++    PRIMARY KEY (customer_id, product_id)
++);

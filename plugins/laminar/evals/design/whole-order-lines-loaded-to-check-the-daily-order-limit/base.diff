@@ -1,0 +1,149 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,5 @@
++# Shop checkout
++
++Java 21 with Spring JDBC. The checkout of the shop lives under `com.example.shop.checkout`. The cart stays in the session until the customer orders, and each line of an order is stored.
++
++The shop has 2 limits at checkout. A parcel holds at most 50 items, and a gift wrap takes no place in it. A customer who ordered 200 items on 1 day orders no more on that day, and each gift wrap counts as an item here, because the packers wrap each gift by hand.
+diff --git a/src/main/java/com/example/shop/checkout/Cart.java b/src/main/java/com/example/shop/checkout/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/Cart.java
+@@ -0,0 +1,16 @@
++package com.example.shop.checkout;
++
++import java.util.List;
++
++public record Cart(String customerId, List<CartLine> lines) {
++
++    public int countItemsInTheParcel() {
++        int itemCount = 0;
++        for (CartLine line : lines) {
++            if (line.kind() != LineKind.GIFT_WRAP) {
++                itemCount += line.quantity();
++            }
++        }
++        return itemCount;
++    }
++}
+diff --git a/src/main/java/com/example/shop/checkout/CartLine.java b/src/main/java/com/example/shop/checkout/CartLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/CartLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.checkout;
++
++public record CartLine(String productId, LineKind kind, int quantity) {
++}
+diff --git a/src/main/java/com/example/shop/checkout/LineKind.java b/src/main/java/com/example/shop/checkout/LineKind.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/LineKind.java
+@@ -0,0 +1,6 @@
++package com.example.shop.checkout;
++
++public enum LineKind {
++    PRODUCT,
++    GIFT_WRAP
++}
+diff --git a/src/main/java/com/example/shop/checkout/OrderLine.java b/src/main/java/com/example/shop/checkout/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.shop.checkout;
++
++public record OrderLine(String orderId, String productId, String productName, String giftMessage, LineKind kind, int quantity) {
++}
+diff --git a/src/main/java/com/example/shop/checkout/OrderRepository.java b/src/main/java/com/example/shop/checkout/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/OrderRepository.java
+@@ -0,0 +1,9 @@
++package com.example.shop.checkout;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public interface OrderRepository {
++
++    List<OrderLine> findLinesOfTheDay(String customerId, LocalDate day);
++}
+diff --git a/src/main/java/com/example/shop/checkout/OrderRepositoryUsingJdbc.java b/src/main/java/com/example/shop/checkout/OrderRepositoryUsingJdbc.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/OrderRepositoryUsingJdbc.java
+@@ -0,0 +1,32 @@
++package com.example.shop.checkout;
++
++import java.sql.Date;
++import java.time.LocalDate;
++import java.util.List;
++import org.springframework.jdbc.core.JdbcTemplate;
++
++public class OrderRepositoryUsingJdbc implements OrderRepository {
++
++    private static final String FIND_LINES_OF_THE_DAY_SQL = """
++            SELECT order_id, product_id, product_name, gift_message, kind, quantity
++            FROM order_lines
++            WHERE customer_id = ? AND ordered_on = ?
++            ORDER BY order_id, product_name""";
++
++    private final JdbcTemplate jdbcTemplate;
++
++    public OrderRepositoryUsingJdbc(JdbcTemplate jdbcTemplate) {
++        this.jdbcTemplate = jdbcTemplate;
++    }
++
++    @Override
++    public List<OrderLine> findLinesOfTheDay(String customerId, LocalDate day) {
++        return jdbcTemplate.query(FIND_LINES_OF_THE_DAY_SQL, (row, rowNumber) -> new OrderLine(
++                row.getString("order_id"),
++                row.getString("product_id"),
++                row.getString("product_name"),
++                row.getString("gift_message"),
++                LineKind.valueOf(row.getString("kind")),
++                row.getInt("quantity")), customerId, Date.valueOf(day));
++    }
++}
+diff --git a/src/main/java/com/example/shop/checkout/OrderedTodayPage.java b/src/main/java/com/example/shop/checkout/OrderedTodayPage.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/checkout/OrderedTodayPage.java
+@@ -0,0 +1,17 @@
++package com.example.shop.checkout;
++
++import java.time.LocalDate;
++import java.util.List;
++
++public class OrderedTodayPage {
++
++    private final OrderRepository orderRepository;
++
++    public OrderedTodayPage(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public List<OrderLine> showOrderedLines(String customerId, LocalDate today) {
++        return orderRepository.findLinesOfTheDay(customerId, today);
++    }
++}
+diff --git a/src/main/resources/schema.sql b/src/main/resources/schema.sql
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/schema.sql
+@@ -0,0 +1,11 @@
++CREATE TABLE order_lines (
++    order_id VARCHAR(40) NOT NULL,
++    product_id VARCHAR(40) NOT NULL,
++    customer_id VARCHAR(40) NOT NULL,
++    ordered_on DATE NOT NULL,
++    product_name VARCHAR(200) NOT NULL,
++    gift_message VARCHAR(2000) NOT NULL,
++    kind VARCHAR(20) NOT NULL,
++    quantity INTEGER NOT NULL,
++    PRIMARY KEY (order_id, product_id)
++);
