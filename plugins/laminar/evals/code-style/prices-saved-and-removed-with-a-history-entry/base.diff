@@ -1,0 +1,83 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop prices
++
++Java 21. Domain packages under `com.example.shop`. Repositories and the price history are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/price/Price.java b/src/main/java/com/example/shop/price/Price.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/price/Price.java
+@@ -0,0 +1,7 @@
++package com.example.shop.price;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.Currency;
++
++public record Price(String productId, BigDecimal amount, Currency currency, LocalDate validFrom) {}
+diff --git a/src/main/java/com/example/shop/price/PriceHistory.java b/src/main/java/com/example/shop/price/PriceHistory.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/price/PriceHistory.java
+@@ -0,0 +1,6 @@
++package com.example.shop.price;
++
++public interface PriceHistory {
++
++    void add(PriceHistoryEntry entry);
++}
+diff --git a/src/main/java/com/example/shop/price/PriceHistoryEntry.java b/src/main/java/com/example/shop/price/PriceHistoryEntry.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/price/PriceHistoryEntry.java
+@@ -0,0 +1,5 @@
++package com.example.shop.price;
++
++import java.time.Instant;
++
++public record PriceHistoryEntry(String productId, String text, Instant recordedAt) {}
+diff --git a/src/main/java/com/example/shop/price/PriceList.java b/src/main/java/com/example/shop/price/PriceList.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/price/PriceList.java
+@@ -0,0 +1,20 @@
++package com.example.shop.price;
++
++import java.time.Clock;
++
++public class PriceList {
++
++    private final PriceRepository priceRepository;
++    private final PriceHistory priceHistory;
++    private final Clock clock;
++
++    public PriceList(PriceRepository priceRepository, PriceHistory priceHistory, Clock clock) {
++        this.priceRepository = priceRepository;
++        this.priceHistory = priceHistory;
++        this.clock = clock;
++    }
++
++    public void removePrice(String productId) {
++        priceRepository.deleteByProductId(productId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/price/PriceRepository.java b/src/main/java/com/example/shop/price/PriceRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/price/PriceRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.price;
++
++import java.util.Optional;
++
++public interface PriceRepository {
++
++    Optional<Price> findByProductId(String productId);
++
++    void save(Price price);
++
++    void deleteByProductId(String productId);
++}
