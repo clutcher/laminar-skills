@@ -9,6 +9,11 @@ import { createTemporaryFolder } from "./temporary-folders.mjs";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 const FIXTURE = path.join(here, "fixtures/design/repair-jobs-design-model.json");
+
+const { DesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
+
+const { listUnfinishedGroupsOfThePlanBefore } = await import(path.join(scripts, "plan/FixedFindings.mjs"));
+
 const MODEL_FILE = "design-model.json";
 
 const runScript = (script, words) => spawnSync(process.execPath, [path.join(scripts, script), ...words], { encoding: "utf8" });
@@ -655,6 +660,46 @@ test("should keep the held item for the next start when a second stop of a write
   assert.equal(started.status, 0, started.stdout + started.stderr);
   assert.equal(readResultOf(started).plan, 3);
   assert.equal(readRecordedAnswers(chain).length, 1);
+});
+
+const planTheGroups = (chain, plan, groups) => fs.writeFileSync(path.join(chain.resultsFolder, "plans", String(plan), "migration.workflow.js"), `return ${JSON.stringify({ groups: groups.map(group => ({ group, dependsOn: [] })) })}\n`);
+
+const createChainWithTheStopOfPlan1 = () => {
+  const chain = createPlanChainAfter(2, []);
+  const modelPath = path.join(chain.resultsFolder, MODEL_FILE);
+  const model = readJson(modelPath);
+  model.decisions.stops = [{ ...STOPPED_GROUP.stop, plan: 1, group: 1 }];
+  writeJson(modelPath, model);
+  planTheGroups(chain, 2, [1, 2]);
+  return { chain, stopPath: writeTheStopList([STOPPED_GROUP]) };
+};
+
+test("should plan every group of the plan before again when its writers never ran and the session passes the old stop again", () => {
+  // given
+  const { chain, stopPath } = createChainWithTheStopOfPlan1();
+
+  // when
+  const started = runStartPlan(chain, ["--stop", stopPath, "--autonomous"]);
+
+  // then
+  assert.equal(started.status, 0, started.stdout + started.stderr);
+  assert.match(started.stdout, /^not tried again\tRepairDesk\tno writer of plan 2 ran, so this is no second stop$/m);
+  assert.equal(readResultOf(started).secondStops, 0);
+  const startedModel = new DesignModel(readJson(path.join(chain.resultsFolder, MODEL_FILE)));
+  assert.deepEqual(listUnfinishedGroupsOfThePlanBefore(startedModel, chain.resultsFolder, 3), [1, 2]);
+});
+
+test("should end the autonomous run at a second stop when the stop list of the plan before holds the same stop", () => {
+  // given
+  const { chain, stopPath } = createChainWithTheStopOfPlan1();
+  fs.copyFileSync(stopPath, path.join(chain.resultsFolder, "plans/2/stops.json"));
+
+  // when
+  const ended = runStartPlan(chain, ["--stop", stopPath, "--autonomous"]);
+
+  // then
+  assert.equal(ended.status, 1, ended.stdout + ended.stderr);
+  assert.match(ended.stdout, /^second stop\tRepairDesk\tplans 1 and 2\t/m);
 });
 
 const MALFORMED_SELF_CHECKS = {

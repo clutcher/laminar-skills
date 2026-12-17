@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isAText, readList } from "../model/DesignModel.mjs";
-import { FINDINGS_FILE, getPlanFolder } from "./PlanFolder.mjs";
-import { isAnAnswerOfACommittedGroup, readGroupOfTheStop, readPlanOfTheStop } from "./StopList.mjs";
+import { FINDINGS_FILE, getPlanFolder, hasAWriterRunOfThePlan } from "./PlanFolder.mjs";
+import { isAStopNotTriedAgain, isAnAnswerOfACommittedGroup, readGroupOfTheStop, readPlanOfTheStop } from "./StopList.mjs";
 
 const MIGRATION_WORKFLOW_FILE = "migration.workflow.js";
 
@@ -30,11 +30,21 @@ export const listUnfinishedGroups = (model, stops, plannedGroups) => {
   return unfinished;
 };
 
+export const listUnfinishedGroupsOfThePlan = (model, resultsFolder, plan, stopsOfThePlan, recordedStops) => {
+  const plannedGroups = readPlannedGroups(getPlanFolder(resultsFolder, plan));
+  const unfinishedGroups = listUnfinishedGroups(model, stopsOfThePlan, plannedGroups);
+  const stopsOfTheWriters = stopsOfThePlan.filter(stop => !isAnAnswerOfACommittedGroup(stop));
+  const hasAWriterRun = hasAWriterRunOfThePlan(resultsFolder, plan);
+  const hasWrittenNothing = stopsOfTheWriters.length > 0 && stopsOfTheWriters.every(stop => isAStopNotTriedAgain(stop, recordedStops, hasAWriterRun));
+  return hasWrittenNothing ? new Set([...unfinishedGroups, ...plannedGroups.map(planned => planned.group)]) : unfinishedGroups;
+};
+
 // The unfinished groups of the plan before, from its stops under decisions.stops and its migration workflow file, with or without a run folder.
 export const listUnfinishedGroupsOfThePlanBefore = (model, resultsFolder, plan) => {
-  const stops = readList(model.decisions.stops).filter(stop => readPlanOfTheStop(stop) === plan - 1);
+  const recordedStops = readList(model.decisions.stops);
+  const stops = recordedStops.filter(stop => readPlanOfTheStop(stop) === plan - 1);
   if (plan < 2 || !stops.length) return [];
-  const unfinishedGroups = listUnfinishedGroups(model, stops, readPlannedGroups(getPlanFolder(resultsFolder, plan - 1)));
+  const unfinishedGroups = listUnfinishedGroupsOfThePlan(model, resultsFolder, plan - 1, stops, recordedStops);
   return [...unfinishedGroups].sort((first, second) => first - second);
 };
 

@@ -287,6 +287,7 @@ test("should take a writer stop into the next plan with no run folder, plan its 
   // when
   const thirdStart = runStartPlan(resultsFolder, shop, ["--base", shop.baseCommit, "--stop", stopPath]);
   const thirdFinish = runFinishModel(resultsFolder, shop, ["--classes", ""]);
+  fs.copyFileSync(stopPath, path.join(resultsFolder, "plans/3/stops.json"));
   const fourthStart = runStartPlan(resultsFolder, shop, ["--base", shop.baseCommit, "--stop", stopPath, "--autonomous"]);
 
   // then
@@ -302,6 +303,26 @@ test("should take a writer stop into the next plan with no run folder, plan its 
   assert.match(fourthStart.stdout, /^second stop\tOrderPaymentService#pay\tplans 2 and 3\t/m);
   assert.equal(fourthStart.stdout.trimEnd().split("\n").at(-1), `plan 4 stop ${resultsFolder}`);
   assert.deepEqual(readJson(path.join(resultsFolder, "plans/4/outcome.json")).stop, { reason: "behavior-the-design-did-not-decide", at: "OrderPaymentService#pay", says: readJson(stopPath)[0].stop.says });
+});
+
+test("should write a class that the plan adds into the migration of the finish command when --classes leaves it out", () => {
+  // given
+  const { shop, resultsFolder } = finishTheSecondPlan();
+  runStartPlan(resultsFolder, shop, ["--base", shop.baseCommit, "--stop", path.join(FIXTURE, "stop.json")]);
+  changeTheModel(resultsFolder, given => {
+    const orderService = given.classes.find(theClass => theClass.name === "OrderService");
+    const orderFolder = path.posix.dirname(orderService.file);
+    given.folders.find(folder => folder.path === orderFolder).children.push({ name: "OrderNumbers.kt", kind: "created" });
+    given.classes.push({ file: path.posix.join(orderFolder, "OrderNumbers.kt"), kindWord: "interface", name: "OrderNumbers", represents: "contract", exposed: true, group: 1, methods: [{ visibility: "public", name: "createOrderNumber", parameters: [], returns: "String" }] });
+  });
+
+  // when
+  const finished = runFinishModel(resultsFolder, shop, ["--classes", ""]);
+
+  // then
+  assert.equal(finished.status, 0, finished.stdout + finished.stderr);
+  assert.match(fs.readFileSync(path.join(resultsFolder, "migration.md"), "utf8"), /^Planned groups: 1, 2, 3; every other group is left out$/m);
+  assert.match(fs.readFileSync(path.join(resultsFolder, "plans/3/migration.workflow.js"), "utf8"), /OrderNumbers\.kt/);
 });
 
 test("should stop on a malformed stop list before it writes the folder of the next plan", () => {

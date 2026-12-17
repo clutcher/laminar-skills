@@ -52,6 +52,12 @@ export const holdsAModelOfAPlanBefore = (resultsFolder, plan) => {
 // The files and folders that the writer workflow and the calling session leave in a plan folder once a writer of that plan ran.
 const WRITER_TRACES = [SELF_CHECK_FILE, "self-check", "build"];
 
+const STOP_LIST_FILE = "stops.json";
+
+const holdsOneOf = (folder, names) => names.some(name => fs.existsSync(path.join(folder, name)));
+
+export const hasAWriterRunOfThePlan = (resultsFolder, plan) => holdsOneOf(getPlanFolder(resultsFolder, plan), [...WRITER_TRACES, STOP_LIST_FILE]);
+
 // A re-plan plans the tree of the plan before again, because no group of the plan before was written: the 2 plans have 1 plan commit, the folder before holds no trace of the writers, and no writer of the plan before stopped. A plan before with no plan commit, as in a results folder of 0.72.0, may have had writers, so it gives no re-plan.
 export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops, planCommit = readCommitOfThePlan(getPlanFolder(resultsFolder, plan), PLAN_COMMIT_FILE)) => {
   if (plan < 2) return false;
@@ -59,7 +65,7 @@ export const isAReplanOfThePlanBefore = (resultsFolder, plan, stops, planCommit 
   const planCommitBefore = readCommitOfThePlan(folderBefore, PLAN_COMMIT_FILE);
   if (!planCommitBefore) return false;
 
-  const holdsAWriterTrace = WRITER_TRACES.some(name => fs.existsSync(path.join(folderBefore, name)));
+  const holdsAWriterTrace = holdsOneOf(folderBefore, WRITER_TRACES);
   const holdsAStopOfThePlanBefore = stops.some(stop => readPlanOfTheStop(stop) === plan - 1);
   return planCommitBefore === planCommit && !holdsAWriterTrace && !holdsAStopOfThePlanBefore;
 };
