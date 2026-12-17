@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { acceptEveryItemOfTheAnswerCheck } from "./answer-check-returns.mjs";
 import { createTemporaryFolder } from "./temporary-folders.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -54,7 +55,10 @@ const MODEL_FILE = "design-model.json";
 
 const runStartPlan = (resultsFolder, shop, words = []) => runScript("startPlan.mjs", ["--results", resultsFolder, "--repo", shop.repositoryRoot, ...words]);
 
-const runFinishModel = (resultsFolder, shop, words = []) => runScript("finishModel.mjs", ["--model", path.join(resultsFolder, MODEL_FILE), "--results", resultsFolder, "--repo", shop.repositoryRoot, ...words]);
+const runFinishModel = (resultsFolder, shop, words = []) => {
+  acceptEveryItemOfTheAnswerCheck(resultsFolder, shop.repositoryRoot);
+  return runScript("finishModel.mjs", ["--model", path.join(resultsFolder, MODEL_FILE), "--results", resultsFolder, "--repo", shop.repositoryRoot, ...words]);
+};
 
 const runTheReview = (runFolder = RUN_FOLDER) => ["--review", path.join(runFolder, "review.md")];
 

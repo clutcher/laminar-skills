@@ -137,6 +137,11 @@ export const DEFECT_CODES = Object.freeze({
   FIELD_TYPED_BY_THE_CLASS: "field-typed-by-the-class",
   VALIDATOR_OUTSIDE_THE_ENTRY: "validator-outside-the-entry",
   VALUE_COMPUTED_IN_A_QUERY_TOO: "value-computed-in-a-query-too",
+  FIELD_NOT_IN_CONSTRUCTOR: "field-not-in-constructor",
+  UNCHANGED_CALLER_OF_A_NEW_ANSWER: "unchanged-caller-of-a-new-answer",
+  REPEATED_QUERY_CONDITIONS: "repeated-query-conditions",
+  OLD_KEY_NOT_IN_TREE: "old-key-not-in-tree",
+  MEMBER_OUT_OF_REACH: "member-out-of-reach",
 });
 
 export const createDefect = (code, path, sentence) => ({ code, path, sentence, recheck: false });

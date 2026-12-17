@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { acceptEveryItemOfTheAnswerCheck } from "./answer-check-returns.mjs";
 import { createTemporaryFolder } from "./temporary-folders.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -78,6 +79,7 @@ const writeTheRepository = text => {
 test("should end the plan ready in autonomous mode when a kept item of a shape run is shown by a member of the model", () => {
   // given
   const given = writeTheResults(createShownFinding([EVIDENCE_IN_THE_MODEL]));
+  acceptEveryItemOfTheAnswerCheck(given.resultsFolder, writeTheRepository("class PartsFeedReader {}\n"));
 
   // when
   const check = runTheCheck(given, ["--autonomous"]);

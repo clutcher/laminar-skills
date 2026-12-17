@@ -189,6 +189,11 @@ const writeTreeBlock = (model, currentTree) => {
   return ["## Tree", "", CODE_FENCE + "text", ...lines, CODE_FENCE];
 };
 
+const writeRenamedKeySection = renamedKeys => {
+  if (!renamedKeys.length) return [];
+  return ["## Renamed configuration keys", "", ...renamedKeys.map(({ oldKey, newKey, reason }) => `- ${writeCode(newKey)} (renamed from ${writeCode(oldKey)}): ${reason}`), ""];
+};
+
 const writeForecast = forecast => {
   if (!forecast) return "no forecast yet";
   const levels = `6 months ${forecast.sixMonths}, 1 year ${forecast.oneYear}, 3 years ${forecast.threeYears}`;
@@ -424,6 +429,7 @@ export const writeDesignText = (model, roundCounts = null, findingsToConsider = 
     "",
     ...writeTreeBlock(model, currentTree),
     "",
+    ...writeRenamedKeySection(readList(decisions.renamedKeys)),
     ...writeOwnerSection(readList(decisions.owners)),
     "",
     ...writeEntrySection(readList(decisions.entries), readList(tests.integration)),

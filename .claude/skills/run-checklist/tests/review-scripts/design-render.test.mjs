@@ -365,3 +365,26 @@ test("should print each removed test with its file, its class and why, and no se
   assert.match(designText, /## Removed tests\n\n- `shouldRejectALabourLineWhenItsMinutesAreNegative` of `src\/test\/java\/com\/example\/workshop\/invoicing\/InvoicePricingTest.java`, by `InvoicePricing`: the check of the minutes moves to FinishJobRequest\n/);
   assert.doesNotMatch(fixtureText, /## Removed tests/);
 });
+
+test("should list each renamed configuration key with its reason between the tree and the owners", () => {
+  // given
+  const given = readFixture();
+  given.decisions.renamedKeys = [{ oldKey: "shop.orders.max-retries", newKey: "shop.orders.retry-limit", reason: "The first try counts too." }];
+
+  // when
+  const designText = writeDesignText(createDesignModel(given));
+
+  // then
+  assert.match(designText, /```\n\n## Renamed configuration keys\n\n- `shop\.orders\.retry-limit` \(renamed from `shop\.orders\.max-retries`\): The first try counts too\.\n\n## Owners/);
+});
+
+test("should write no section of renamed configuration keys when the model renames none", () => {
+  // given
+  const model = createDesignModel(readFixture());
+
+  // when
+  const designText = writeDesignText(model);
+
+  // then
+  assert.doesNotMatch(designText, /Renamed configuration keys/);
+});

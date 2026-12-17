@@ -3,6 +3,7 @@ import { KINDS, getFileOfTheChild, getFolderPath, isAText, isAnInterface, isLeft
 import { isADocumentFile, isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { OldNames, listOldNameDocumentSteps } from "./OldNameDocuments.mjs";
 import { IntegrationTestPlacement } from "./IntegrationTestPlacement.mjs";
+import { listRenamedKeySteps } from "./RenamedKeySteps.mjs";
 import { listReplacements } from "./Replacements.mjs";
 
 export const MIGRATION_STAGES = Object.freeze({
@@ -776,6 +777,30 @@ class MigrationPlan {
     return oldNames;
   }
 
+  getGroupOfTheConfigurationFiles(files) {
+    const groups = this.children
+      .filter(({ child, file }) => child.kind === KINDS.MODIFIED && files.includes(file))
+      .map(({ folder, child }) => this.getGroupOfTheNotModelledFile(folder, child));
+    return groups.length ? Math.min(...groups) : FIRST_GROUP;
+  }
+
+  findFileInTheGroup(treeFile, group) {
+    const newFile = this.newFileOfOldPathMap.get(treeFile) ?? this.createdFileOfRemovedFileMap.get(treeFile);
+    if (newFile) return this.getGroupOfTheFile(newFile) <= group ? newFile : treeFile;
+    const isRemovedBefore = this.removedFiles.has(treeFile) && this.getGroupOfTheRemoval(treeFile) <= group;
+    return isRemovedBefore ? null : treeFile;
+  }
+
+  listRenamedKeySteps() {
+    if (!this.currentTree) return [];
+
+    return listRenamedKeySteps(this.model, this.currentTree, {
+      readGroupOfTheFiles: files => this.getGroupOfTheConfigurationFiles(files),
+      findFileInTheGroup: (treeFile, group) => this.findFileInTheGroup(treeFile, group),
+      createStep: (group, says, files) => this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, group, says, files),
+    });
+  }
+
   listOldNameDocumentSteps(steps) {
     if (!this.currentTree) return [];
 
@@ -788,6 +813,7 @@ class MigrationPlan {
       ...this.listFolderSteps(),
       ...this.listMoveSteps(),
       ...this.listRenameSteps(),
+      ...this.listRenamedKeySteps(),
       ...this.listCreatedClassSteps(),
       ...this.listChangedMemberSteps(),
       ...this.listExistingDefectSteps(),

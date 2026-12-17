@@ -1,10 +1,10 @@
 # The decisions of the design model
 
-Contents: `conventions` · `owners` · `questions` · Which script reads which key
+Contents: `conventions` · `owners` · `questions` · `renamedKeys` · Which script reads which key
 
 This file holds the decisions half of the design model, the 1 top-level key `decisions`. The designer writes `owners` and `exits` in pass 1 with the tree, and the `placement` of each owner and the other keys in pass 2 on the tree that passed the shape check (`design-model.md`, section 2). Every key that names an abstraction holds a display name (`design-model.md`, section 5).
 
-This file holds `conventions`, `owners` and `questions`. `design-boundaries.md` holds `entries`, `exits` and `tests`, the decisions of each boundary, and `design-findings.md` holds `findings`, `stops` and `scriptCases`, which the designer fills from what the review, the checks and the writer return. Each key is a list of objects, except `conventions` and `tests`. A text key holds 1 sentence or a short phrase in the words of the business.
+This file holds `conventions`, `owners`, `questions` and `renamedKeys`. `design-boundaries.md` holds `entries`, `exits` and `tests`, the decisions of each boundary, and `design-findings.md` holds `findings`, `stops` and `scriptCases`, which the designer fills from what the review, the checks and the writer return. Each key is a list of objects, except `conventions` and `tests`. A text key holds 1 sentence or a short phrase in the words of the business.
 
 ## `conventions`
 
@@ -17,7 +17,7 @@ An object, required. The designer reads the project conventions at step 1 of the
 | `files` | list of paths | yes; empty where none is found | design check, which reports a file of the folder that the list does not hold; render |
 | `zoneOrder` | the path of the conventions file that holds the fenced block `zones` (`design-model.md`, section 3), or `default` for the default zone order of the design skill (`design-checks.md`, section 2) | yes | design check, render |
 | `testNameForms` | list of texts: each form of a test name that the conventions file of the language of the tests states, such as `should<Outcome>When<Condition>` or `test_should_<outcome>_when_<condition>`, where a word in angle brackets stands for 1 or more words | no | design check, which reports a test name that fits no form; where the key is missing, it reports only a name that states no behavior: 1 word, or `test` and the name of a method of the model |
-| `overrides` | list of objects: `kind`, 1 of `override`, `contradiction` and `proposed`, with the keys of its kind below | no; 1 object per clash of a project rule with a rule of the skill `code-style`, written once per plan | design check, which reports `override-on-a-book-rule` and `override-file-unlisted`; render, which prints each `override` and `contradiction` in the head of `design.md` and each `proposed` rule under its own heading |
+| `overrides` | list of objects: `kind`, 1 of `override`, `contradiction` and `proposed`, with the keys of its kind below | no; 1 object per clash of a project rule with a rule of the skill `code-style`, written once per plan | design check, which reports `override-on-a-book-rule` and `override-file-unlisted`; answer check, which judges each `override`; render, which prints each `override` and `contradiction` in the head of `design.md` and each `proposed` rule under its own heading |
 
 ```json
 "conventions": { "folder": ".claude/rules/conventions", "found": false, "files": [], "zoneOrder": "default", "testNameForms": ["should<Outcome>When<Condition>"] }
@@ -70,12 +70,26 @@ The design check reads `overrides` at no agent cost. It reports `override-on-a-b
 | `autonomous` | `default`, `stop` or `open` | yes | design check, render |
 | `answer` | object: `option` and `by`, 1 of `user`, `default` and `delegate`; with `delegate`, also `says`, who answered on the user's delegation | only once the question is answered | design check, render, which prints an answer by `delegate` as `answered on the author's delegation by <says>` |
 
-`autonomous` says what happens where no user answers. `default`: the question takes its `recommendation`, for every kind of question, and `design.md` prints it as a decision taken by default; for a failure policy the recommendation is the first choice of the failure line that fits the execution. `stop`: only for a change of an existing output that a program outside the application reads, because such an output never changes without a user, so the run stops before any writer runs. `open`: the question stays a question, and the writer writes no code across it. Only a question that decides no line that a writer writes in this change takes `open`, and a question that decides a signature, a constructor or a failure line never does (`designing.md`, section 1). A shape finding open after the ceiling is no question and takes none of these answers: it has no recommendation, so it ends the plan with the outcome `question` where no user or decided list decides it (`design-findings.md`, `findings`). These answers are a format of this skill, not of the book.
+`autonomous` says what happens where no user answers. `default`: the question takes its `recommendation`, for every kind of question, and `design.md` prints it as a decision taken by default; for a failure policy the recommendation is the first choice of the failure line that fits the execution. `stop`: the run stops before any writer runs. Only 2 kinds of question take it: a change of an existing output that a program outside the application reads, because such an output never changes without a user, and an open item of the answer check. The question on such an item has the id of the item (`answer-check.md`, section 5). `open`: the question stays a question, and the writer writes no code across it. Only a question that decides no line that a writer writes in this change takes `open`, and a question that decides a signature, a constructor or a failure line never does (`designing.md`, section 1). A shape finding open after the ceiling is no question and takes none of these answers: it has no recommendation, so it ends the plan with the outcome `question` where no user or decided list decides it (`design-findings.md`, `findings`). These answers are a format of this skill, not of the book.
 
 ```json
 { "id": "finish-response", "fact": "response readers", "options": [ { "name": "new response", "shape": "FinishedJobResponse" }, { "name": "1 more field", "shape": "RepairJob plus invoice" } ], "recommendation": "1 more field", "autonomous": "stop" }
 ```
 
+## `renamedKeys`
+
+1 object per key of a configuration file, such as YAML or properties, that the change renames. The model holds no class for such a file, so no `oldName` can state the rename. Empty or left out where the change renames no key. The migration script writes 1 step per group that names every place of the old key with its line: the configuration, the class that binds it, the tests and the documents (`design-checks.md`, section 5). `design.md` lists each new and old key with its reason after the tree.
+
+| Key | Type | Required | Read by |
+|---|---|---|---|
+| `oldKey` | text with no space: the whole key with its path, as the configuration files of the current tree hold it | yes | design check, which looks for it in the tree; migration script; render; answer check |
+| `newKey` | text with no space: the whole new key with its path | yes | design check, migration script, render |
+| `reason` | 1 sentence: what the old key made a reader predict and the new key says right | yes | design check, render, answer check |
+
+```json
+{ "oldKey": "shop.orders.max-retries", "newKey": "shop.orders.retry-limit", "reason": "the first try counts too" }
+```
+
 ## Which script reads which key
 
-The prepare command reads no key of `decisions`, so no judge of the shape check reads a decision. The design check and the render read every key of this file, as each table says. The migration script reads none of them.
+The prepare command reads no key of `decisions`, so no judge of the shape check reads a decision. The design check and the render read every key of this file, as each table says. The migration script reads `renamedKeys` alone.

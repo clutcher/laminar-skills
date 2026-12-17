@@ -96,7 +96,8 @@ const DECISIONS_FORM = createObjectOf({
   stops: createListOf(createObjectOf({ reason: createTextOf(STOP_REASONS), at: TEXT, says: TEXT, plan: NUMBER, group: NUMBER, round: NUMBER, committed: TRUE_OR_FALSE, keptBy: TEXT })),
   findings: createListOf(createObjectOf({ run: NUMBER, number: NUMBER, check: TEXT, closedBy: TEXT, reason: TEXT, says: TEXT, decidedBy: TEXT, openAfterCeiling: TEXT, doesNotClose: TEXT, shownBy: createListOf(createObjectOf({ file: TEXT, member: TEXT, question: TEXT_WITH_NO_SPACE })) })),
   existingDefects: createListOf(createObjectOf({ class: TEXT, member: TEXT, defect: TEXT, fix: TEXT, notFixed: TEXT, group: NUMBER })),
-  scriptCases: createListOf(createObjectOf({ code: TEXT, name: TEXT, text: TEXT, reason: TEXT, businessRules: TEXTS })),
+  scriptCases: createListOf(createObjectOf({ code: TEXT, name: TEXT, text: TEXT, reason: TEXT, businessRules: TEXTS, unrelatedInputs: createListOf(createObjectOf({ parameter: TEXT, belongsTo: TEXT })) })),
+  renamedKeys: createListOf(createObjectOf({ oldKey: TEXT_WITH_NO_SPACE, newKey: TEXT_WITH_NO_SPACE, reason: TEXT })),
   referencesRead: TEXTS,
 });
 

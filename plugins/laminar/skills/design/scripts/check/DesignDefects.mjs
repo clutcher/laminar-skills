@@ -30,6 +30,7 @@ import { findAddedIoExecutionDefects } from "./AddedIoExecutions.mjs";
 import { findExitReachDefects } from "./ExitReach.mjs";
 import { findAbsentResult, findExitFailureResult, findFailureHandlingDefects } from "./FailureHandling.mjs";
 import { findFieldListResult } from "./FieldListCheck.mjs";
+import { findFieldNotInConstructorDefects } from "./FieldsNotInTheConstructor.mjs";
 import { findMethodListResult } from "./MethodListCheck.mjs";
 import { findMethodOrderDefects } from "./MethodOrder.mjs";
 import { findMethodWiderThanItsCallersDefects } from "./MethodVisibilities.mjs";
@@ -54,12 +55,16 @@ import { findRegistryNameDefects } from "./RegistryNames.mjs";
 import { findRemovedBodilessMethodDefects } from "./RemovedBodilessMethods.mjs";
 import { findRepeatedConditionDefects } from "./RepeatedConditions.mjs";
 import { findRepeatedDecisionDefects } from "./RepeatedDecisions.mjs";
+import { findRepeatedQueryConditionDefects } from "./RepeatedQueryConditions.mjs";
+import { findOldKeyNotInTreeDefects } from "./RenamedKeysInTheTree.mjs";
 import { findRepresentedKindDefects } from "./RepresentedKinds.mjs";
 import { findRequestAndResultTypeDefects } from "./RequestAndResultTypes.mjs";
 import { findSimplestFormDefects, isAnAnswerOfTheCollectionCase, namesAMethodWithARule } from "./SimplestForm.mjs";
 import { findTestFileBehaviorDefects } from "./TestFileBehaviors.mjs";
 import { findCreatedClassWithoutTestDefects, findTestOfChangedClassDefects } from "./TestsOfChangedClasses.mjs";
 import { findTriedNameDefects } from "./TriedNames.mjs";
+import { findUnchangedCallerOfANewAnswerDefects } from "./UnchangedCallersOfANewAnswer.mjs";
+import { findMemberOutOfReachDefects } from "./MembersOutOfReach.mjs";
 import { findUnchangedCopyDefects } from "./UnchangedCopies.mjs";
 import { findUnknownKeyDefects } from "./UnknownKeys.mjs";
 import { findValueComputedInAQueryTooDefects } from "./ValuesComputedInAQueryToo.mjs";
@@ -67,7 +72,7 @@ import { readZoneOrder } from "./ZoneOrder.mjs";
 
 const describeCurrentTree = currentTree => (currentTree
   ? `current tree: read from ${currentTree.describe()}`
-  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the kept tests of a removed failure, the order of the methods of a modified Java class, the nullable marks of the methods of a modified Java class, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the new facts in 2 types, the classes the change leaves with no caller and each shape-run item left outside the change are not checked");
+  : "current tree: not read, no --repo given, so old paths, old names, removed names, current classes, current members, the fields and the public methods of modified classes, the methods marked unchanged and the private parts that copy their lines, the removed tests, the test files of the changed classes, the kept tests of a removed failure, the order of the methods of a modified Java class, the nullable marks of the methods of a modified Java class, the readers of a field in another folder, the conventions files, the project files of the convention overrides, the closed sets and the tables of the files the model names, the new facts in 2 types, the classes the change leaves with no caller and each shape-run item left outside the change, the new fields that a constructor does not take, the unchanged callers of a new answer and the old keys of the configuration are not checked");
 
 const describeResponseTypes = libraryTypeNames => (libraryTypeNames.length
   ? `response types: library type, not checked: ${libraryTypeNames.join(", ")}`
@@ -175,6 +180,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findValueComputedInAQueryTooDefects(model, currentTree),
     ...findUnchangedCopyDefects(model, currentTree),
     ...findRepeatedConditionDefects(model),
+    ...findRepeatedQueryConditionDefects(model),
     ...findIoBodyTextDefects(model),
     ...findRenamesWithoutFindingDefects(model, { shapeRuns: shapeReviews, roundModels, reviewText, decidedList }),
     ...findNameOfRenamedClassDefects(model, planModels, currentTree),
@@ -186,6 +192,10 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...(currentTree ? findTestOfChangedClassDefects(model, currentTree) : []),
     ...(currentTree ? findKeptTestOfReplacedFailureDefects(model, currentTree) : []),
     ...(currentTree ? findLostTextOfBodyDefects(model, currentTree) : []),
+    ...(currentTree ? findFieldNotInConstructorDefects(model, currentTree) : []),
+    ...(currentTree ? findUnchangedCallerOfANewAnswerDefects(model, currentTree) : []),
+    ...(currentTree ? findOldKeyNotInTreeDefects(model, currentTree) : []),
+    ...(currentTree ? findMemberOutOfReachDefects(model, currentTree) : []),
     ...findCreatedClassWithoutTestDefects(model),
     ...findNameFindingOnKeptNameDefects(model, findingEntries),
     ...findDecidedVisibilityDefects(model, decidedList),

@@ -4,6 +4,7 @@ import { standsInConfig } from "../check/ConfigApiCalls.mjs";
 import { listKeyForms } from "../check/StoredNames.mjs";
 import { isATestFileOfTheModel, readList, readOldTypeName } from "../model/DesignModel.mjs";
 import { isADocumentFile, isAReadExtension } from "../model/SourceLanguages.mjs";
+import { listRenamedKeys } from "./RenamedKeySteps.mjs";
 
 // The formats of configuration that hold the keys and the class names of a project in the common stacks: YAML, properties, TOML, JSON and XML.
 const CONFIG_EXTENSIONS = new Set([".yml", ".yaml", ".properties", ".toml", ".json", ".xml"]);
@@ -45,11 +46,17 @@ const readOutermostName = typeName => typeName.split(NESTED_TYPE_MARK)[0];
 
 const listNamesOfTheClass = theClass => [...new Set([theClass.name, theClass.oldName ? readOldTypeName(theClass) : theClass.name].map(readOutermostName))];
 
+const isARemovedClass = (model, theClass) => model.isRemovedClass(theClass)
+  || readList(model.findChildOfTheFile(theClass.file)?.removedClasses).includes(theClass.name)
+  || model.listRemovedFolderPaths().some(folderPath => String(theClass.file || "").startsWith(folderPath));
+
 export class OldNames {
   constructor(model) {
     this.model = model;
-    this.currentNames = new Set(model.classes.flatMap(theClass => [theClass.name, ...readList(theClass.methods).map(method => method.name), ...readList(theClass.fields).map(field => field.name)]));
+    const keptClasses = model.classes.filter(theClass => !isARemovedClass(model, theClass));
+    this.currentNames = new Set(keptClasses.flatMap(theClass => [theClass.name, ...readList(theClass.methods).map(method => method.name), ...readList(theClass.fields).map(field => field.name)]));
     this.currentKeys = new Set(model.classes.filter(theClass => isAConfigClass(model, theClass)).flatMap(theClass => readList(theClass.fields)).map(field => joinTheWords(field.name)));
+    this.renamedKeys = new Set(listRenamedKeys(model).map(({ oldKey }) => joinTheWords(oldKey.split(".").pop())));
     this.oldNamesOfGroupMap = new Map();
   }
 
@@ -62,7 +69,7 @@ export class OldNames {
   }
 
   addMember(group, theClass, name) {
-    if (isAConfigClass(this.model, theClass) && !this.currentKeys.has(joinTheWords(name))) this.add(group, { classFile: theClass.file, patterns: listKeyPatterns(name), classPatterns: [] });
+    if (isAConfigClass(this.model, theClass) && !this.currentKeys.has(joinTheWords(name)) && !this.renamedKeys.has(joinTheWords(name))) this.add(group, { classFile: theClass.file, patterns: listKeyPatterns(name), classPatterns: [] });
     if (this.currentNames.has(name) || !isAWholeName(name)) return;
 
     const classPatterns = KEY_MARK.test(name) ? [] : listNamesOfTheClass(theClass).map(createWholeNamePattern);
