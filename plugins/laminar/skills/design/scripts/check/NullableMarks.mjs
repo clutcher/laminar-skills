@@ -61,9 +61,18 @@ const listDroppedMarks = (method, declaration) => {
   return dropped;
 };
 
-const describeTheDroppedMarks = (model, theClass, method, dropped) => `${model.getMethodDisplayName(theClass, method)} gives ${dropped.join(" and ")} with no @${NULLABLE_ANNOTATION}, which the current tree declares for ${isAText(method.oldName) ? method.oldName : method.name}; keep the mark in the type where null can still reach it, because the mark tells the reader where a missing value can appear (code-style java.md §2), or answer under scriptCases why null no longer reaches it`;
-
 const isAJavaClassOfTheCurrentTree = (model, theClass) => isAText(theClass.file) && readMemberLanguage(theClass.file) === MEMBER_LANGUAGES.JAVA && KINDS_IN_THE_CURRENT_TREE.has(model.getKindOfClass(theClass));
+
+export const gainsTheNullableMark = (model, theClass, method, currentTree) => {
+  if (!isAJavaClassOfTheCurrentTree(model, theClass) || !isMarkedNullable(method.returns)) return false;
+
+  const file = readTreeFileOfTheClass(model, theClass);
+  const text = currentTree.readFileText(file);
+  const declaration = isAText(text) ? findTheCurrentDeclaration(readClassTokens(readCodeTokens(text, file), theClass.name), method) : null;
+  return declaration !== null && !holdsTheNullableAnnotation(declaration.headTokens);
+};
+
+const describeTheDroppedMarks = (model, theClass, method, dropped) => `${model.getMethodDisplayName(theClass, method)} gives ${dropped.join(" and ")} with no @${NULLABLE_ANNOTATION}, which the current tree declares for ${isAText(method.oldName) ? method.oldName : method.name}; keep the mark in the type where null can still reach it, because the mark tells the reader where a missing value can appear (code-style java.md §2), or answer under scriptCases why null no longer reaches it`;
 
 // A method the change writes in a Java class of a modified or moved file whose return type or parameter type in the model lacks the nullable mark that its declaration in the current tree holds is a recheck case: a writer who copies the type of the model drops the mark while the body may still return or take null.
 export const findNullableMarkDroppedDefects = (model, currentTree) => {

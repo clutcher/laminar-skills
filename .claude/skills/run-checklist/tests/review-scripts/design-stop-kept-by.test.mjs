@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { acceptEveryItemOfTheAnswerCheck } from "./answer-check-returns.mjs";
 import { createTemporaryFolder } from "./temporary-folders.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -34,6 +35,7 @@ const readTheStopRow = resultsFolder => fs.readFileSync(path.join(resultsFolder,
 test("should print the rule that keeps the model after what an answer of a committed group says", () => {
   // given
   const given = writeTheResults(createAnswerOfACommittedGroup(KEPT_BY));
+  acceptEveryItemOfTheAnswerCheck(given.resultsFolder, createTemporaryFolder("design-stop-kept-by-repository-"));
 
   // when
   const finish = runTheFinish(given);

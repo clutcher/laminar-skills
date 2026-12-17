@@ -22,6 +22,7 @@ const NAME_OF_DECISION_MAP = new Map([
   ["stops", stop => stop.at],
   ["findings", describeFinding],
   ["scriptCases", scriptCase => scriptCase.name],
+  ["renamedKeys", renamedKey => renamedKey.oldKey],
   ["existingDefects", existingDefect => joinNameOfTheTwoKeys(existingDefect.class, existingDefect.member)],
   ["conventions.overrides", override => override.project || override.codeStyle],
 ]);

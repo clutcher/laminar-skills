@@ -1,8 +1,9 @@
 import { KINDS, getFileOfTheChild, isAText, readList } from "../model/DesignModel.mjs";
-import { isATestFile } from "../model/SourceLanguages.mjs";
+import { isADocumentFile, isATestFile } from "../model/SourceLanguages.mjs";
 import { DEFECT_CODES, createDefect } from "../check/DesignDefect.mjs";
 import { listTestChangesAgainstThePlanBefore } from "./CutSteps.mjs";
 import { isAnOldNameDocumentStep } from "./OldNameDocuments.mjs";
+import { isARenamedKeyStep } from "./RenamedKeySteps.mjs";
 
 const MIGRATION_PATH = "migration";
 
@@ -39,13 +40,15 @@ const listChildPaths = model => model.folders.flatMap(folder => readList(folder.
   .filter(isAText)
   .map(childPath => childPath.replace(/\/+$/, ""));
 
+const isADocumentOfARenamedKey = (step, file) => isARenamedKeyStep(step) && isADocumentFile(file);
+
 const isListedByAChild = (childPaths, file) => childPaths.some(childPath => file === childPath || file.startsWith(`${childPath}/`));
 
 // A test file stays outside, because the model states its tests under decisions.tests and lists a test file as a child only where it chooses.
 const findUnlistedFileStepDefects = (model, steps) => {
   const childPaths = listChildPaths(model);
   return steps.filter(step => !isAnOldNameDocumentStep(step)).flatMap(step => {
-    const unlistedFiles = [...new Set(step.files)].filter(file => !file.endsWith("/") && !isATestFile(file) && !isListedByAChild(childPaths, file));
+    const unlistedFiles = [...new Set(step.files)].filter(file => !file.endsWith("/") && !isATestFile(file) && !isADocumentOfARenamedKey(step, file) && !isListedByAChild(childPaths, file));
     if (!unlistedFiles.length) return [];
     return [createDefect(DEFECT_CODES.STEP_ON_UNLISTED_FILE, MIGRATION_PATH, `step ${step.number} of migration group ${step.group} changes ${unlistedFiles.join(", ")}, which the model does not list; list each such file as modified`)];
   });

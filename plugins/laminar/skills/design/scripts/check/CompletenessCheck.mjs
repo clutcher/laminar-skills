@@ -498,6 +498,12 @@ const checkScriptCases = check => {
   });
 };
 
+const checkRenamedKeys = check => {
+  readList(check.model.decisions.renamedKeys).forEach((renamedKey, at) => {
+    for (const key of ["oldKey", "newKey", "reason"]) check.requireKey(`renamedKey.${key}`, renamedKey, key, `decisions.renamedKeys[${at}]`);
+  });
+};
+
 export const findCompletenessDefects = (model, zoneOrder) => {
   const check = new CompletenessCheck(model, zoneOrder);
   checkFolders(check);
@@ -513,5 +519,6 @@ export const findCompletenessDefects = (model, zoneOrder) => {
   checkStops(check);
   checkExistingDefects(check);
   checkScriptCases(check);
+  checkRenamedKeys(check);
   return { defects: check.defects, keyCountMap: check.keyCountMap, libraryTypeNames: [...check.libraryTypeNames] };
 };

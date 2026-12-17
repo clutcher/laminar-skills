@@ -3,6 +3,7 @@ import { getGroupOfTheClass } from "../plan/FindingList.mjs";
 import { isAnAnswerOfACommittedGroup, readGroupOfTheStop } from "../plan/StopList.mjs";
 import { findGroupOfTheTestFile } from "./FindingSteps.mjs";
 import { MIGRATION_STAGES } from "./MigrationSteps.mjs";
+import { isARenamedKeyStep } from "./RenamedKeySteps.mjs";
 
 const STAGE_ORDER = Object.values(MIGRATION_STAGES);
 
@@ -91,9 +92,9 @@ export const listCutSteps = (model, steps, { classNames, findingSteps, stoppedGr
   const changedFiles = new Set(changedClasses.map(theClass => theClass.file));
   const testChangeSteps = listTestChangeSteps(model, modelBefore, steps);
   const stoppedGroupSet = new Set(stoppedGroups);
-  const plannedGroups = new Set([...changedClasses.map(getGroupOfTheClass), ...findingSteps.map(step => step.group), ...testChangeSteps.map(step => step.group), ...stoppedGroups]);
+  const plannedGroups = new Set([...changedClasses.map(getGroupOfTheClass), ...findingSteps.map(step => step.group), ...testChangeSteps.map(step => step.group), ...steps.filter(isARenamedKeyStep).map(step => step.group), ...stoppedGroups]);
 
-  const keptSteps = steps.filter(step => plannedGroups.has(step.group) && (stoppedGroupSet.has(step.group) || isAStepOfTheFiles(step, changedFiles)));
+  const keptSteps = steps.filter(step => plannedGroups.has(step.group) && (stoppedGroupSet.has(step.group) || isARenamedKeyStep(step) || isAStepOfTheFiles(step, changedFiles)));
   return {
     steps: sortAndNumberTheSteps([...keptSteps, ...testChangeSteps, ...findingSteps]),
     plannedGroups: [...plannedGroups].sort((first, second) => first - second),

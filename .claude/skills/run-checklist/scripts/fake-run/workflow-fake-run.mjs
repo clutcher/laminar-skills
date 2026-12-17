@@ -1152,10 +1152,10 @@ const rolesOf = parts => Object.keys(defaultsOf(parts, "DEFAULT_MODELS"));
 const typeOfIn = parts => new Function("PLUGIN", `return role => \`\${PLUGIN}:review-\${role}\``)("laminar");
 const rolesTypeOfMisses = [[THE_JUDGE, rolesOf(THE_JUDGE)], [THE_VERIFY, rolesOf(THE_VERIFY)]]
   .flatMap(([parts, roles]) => roles.filter(role => !/typeOf\(role\) \{ return `\$\{PLUGIN\}:review-\$\{role\}` \}/.test(parts.source) || !listedAgentNames.has(typeOfIn(parts)(role).replace("laminar:", ""))));
-const DESIGN_AGENT_NAMES = ["design-build", "design-forecaster", "design-writer", "design-self-check"];
+const DESIGN_AGENT_NAMES = ["design-answer-check", "design-build", "design-forecaster", "design-writer", "design-self-check"];
 const agentsNoRoleNames = [...listedAgentNames].filter(name => !DESIGN_AGENT_NAMES.includes(name) && ![...rolesOf(THE_JUDGE), ...rolesOf(THE_VERIFY)].includes(name.replace(/^review-/, "")));
-check("the manifest's agents list names every agent file and no other, 26 in all, with the 18 judges, the 2 screens, the refuter, the verifier, the design writer, the design forecaster, the self-check helper and the build helper, and typeOf resolves every role of both workflows to a listed file's name",
-  listedAgentFiles.length === 26 && JSON.stringify(listedAgentFiles) === JSON.stringify(agentFilesOnDisk)
+check("the manifest's agents list names every agent file and no other, 27 in all, with the 18 judges, the 2 screens, the refuter, the verifier, the design writer, the design forecaster, the answer check, the self-check helper and the build helper, and typeOf resolves every role of both workflows to a listed file's name",
+  listedAgentFiles.length === 27 && JSON.stringify(listedAgentFiles) === JSON.stringify(agentFilesOnDisk)
   && listedAgentFiles.every(file => fs.existsSync(file))
   && agentFileNames().filter(name => name.startsWith("review-judge-")).length === 18
   && ["review-screen-presence", "review-screen-io", "review-refuter", "review-verifier", ...DESIGN_AGENT_NAMES].every(name => listedAgentNames.has(name))
@@ -2962,15 +2962,16 @@ check("every writer agent starts as the agent type laminar:design-writer, whose 
   && /^model: \S+$/m.test(fs.readFileSync(WRITER_AGENT_FILE, "utf8")) && /^effort: \S+$/m.test(fs.readFileSync(WRITER_AGENT_FILE, "utf8"))
   && toolsOfAgent("design-writer").join(",") === "Read,Write,Edit,Bash,Grep,Glob,Skill"
   && toolsOfAgent("design-forecaster").join(",") === "Read,Grep,Glob,Bash"
+  && toolsOfAgent("design-answer-check").join(",") === "Read,Grep,Glob,Write"
   && writerOptionsOf(withModel).every(options => options.agentType === "laminar:design-writer" && options.model === "sonnet" && options.effort === "high"),
   [...new Set([written, stoppedRun, restarted].flatMap(writerOptionsOf).map(options => options.agentType))].join(", "));
 
 const writerLabels = [...WRITER_WORKFLOW.source.matchAll(/^  [A-Z_]+: '([^']+:)',$/gm)].map(found => found[1]);
 const writerPrompt = written.prompts[`${WRITER_LABEL_PREFIX}1`];
 const promptLabels = writerPrompt.split("\n").map(line => line.slice(0, line.indexOf(":") + 1));
-check("every label of the writer prompt stands in writer.md and in the writer body, the prompt holds data lines only, the writer brief and the design SKILL.md name the writer workflow, and SKILL.md names the forecaster agent",
+check("every label of the writer prompt stands in writer.md and in the writer body, the prompt holds data lines only, the writer brief and the design SKILL.md name the writer workflow, and SKILL.md names the forecaster agent and the answer check agent",
   writerLabels.length === 11 && writerLabels.every(label => WRITER_BRIEF_TEXT.includes(`\`${label}`) && fs.readFileSync(WRITER_AGENT_FILE, "utf8").includes(`\`${label}`))
-  && DESIGN_SKILL_TEXT.includes("`laminar:design-forecaster`") && DESIGN_SKILL_TEXT.includes("`laminar:design-writer`")
+  && DESIGN_SKILL_TEXT.includes("`laminar:design-forecaster`") && DESIGN_SKILL_TEXT.includes("`laminar:design-answer-check`") && DESIGN_SKILL_TEXT.includes("`laminar:design-writer`")
   && promptLabels.every(label => writerLabels.includes(label))
   && writerPrompt.includes("Commit: by the session") && WRITER_BRIEF_TEXT.includes("`Commit: by the session`")
   && !writerPrompt.includes("Writer brief:") && writerPrompt.startsWith(`Design: ${writerResultsFolder}/design.md`) && writerPrompt.includes("Open questions: one-transaction")

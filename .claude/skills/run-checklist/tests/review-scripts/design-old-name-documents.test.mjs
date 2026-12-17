@@ -158,3 +158,22 @@ test("should write no step when the group removes a plain word that a document h
   // then
   assert.deepEqual(texts, []);
 });
+
+const createTheModelOfARemovedClass = ({ childKind, removedClasses }) => createDesignModel({
+  version: 1,
+  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: childKind, removedClasses }] }],
+  classes: [{ file: `${ORDERS}/OrderStore.java`, kindWord: "class", name: "OrderStore", fields: [], methods: [] }],
+  decisions: {},
+});
+
+test("should write the step for a removed class that the model still holds as an entry", () => {
+  // given
+  const tree = createTree({ "docs/orders.md": "# Orders\nThe OrderStore holds the orders.\n" });
+  const models = [createTheModelOfARemovedClass({ childKind: "removed" }), createTheModelOfARemovedClass({ childKind: "modified", removedClasses: ["OrderStore"] })];
+
+  // when
+  const texts = models.map(model => listDocumentTexts(model, tree));
+
+  // then
+  assert.deepEqual(texts, [["docs/orders.md line 2 (OrderStore)"], ["docs/orders.md line 2 (OrderStore)"]]);
+});

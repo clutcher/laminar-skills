@@ -1,5 +1,6 @@
 import { isAText, readList } from "../model/DesignModel.mjs";
 import { findClassOfTheFinding, readFindingNamePieces } from "../plan/FindingList.mjs";
+import { isAConfigurationFile, isTheSameKey } from "../migration/ConfigurationKeys.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 
 // The check of a prediction failure: a name predicts behavior the code does not have.
@@ -30,11 +31,27 @@ const isAKeptName = (theClass, member) => !isAText(member.oldName) && !readList(
 
 const describeTheFinding = (entry, memberName) => `finding ${entry.number ?? "with no item number"} (${entry.check}) on ${entry.displayName} says the name predicts behavior the code does not have, and the model keeps the name ${memberName}, so a writer can only change the body; give the new name by \`oldName\`, or answer with the change of the body that makes the name true`;
 
+const readKeyOfTheFinding = entry => entry.displayName.replace("#", ".");
+
+const isOnAConfigurationKey = (model, entry) => isAText(entry.file)
+  && isAConfigurationFile(entry.file)
+  && entry.displayName.includes("#")
+  && !model.classes.some(theClass => theClass.file === entry.file);
+
+const isARenamedKey = (model, key) => readList(model.decisions.renamedKeys).some(({ oldKey }) => isAText(oldKey) && isTheSameKey(oldKey, key));
+
+const describeTheKeyFinding = entry => `finding ${entry.number ?? "with no item number"} (${entry.check}) says the name of this key of ${entry.file} predicts behavior it does not have, and the model gives the key no new name, so no step names the other places that hold it; give the new key under decisions.renamedKeys, with oldKey ${readKeyOfTheFinding(entry)}, newKey and reason, or answer under scriptCases with why the key keeps its name`;
+
 // A prediction failure at the method or the variable scale that gets a finding step, on a method or a field that the model keeps by name, is a recheck case: where only a rename closes it, the writer meets a name the model fixed and stops.
 export const findNameFindingOnKeptNameDefects = (model, findingEntries) => {
   const defects = [];
   for (const entry of readList(findingEntries)) {
     if (entry.check !== PREDICTION_FAILURE_CHECK || !NAMED_SCALES.has(entry.scale) || !getsAFindingStep(entry) || holdsADecisionOfTheModel(model, entry)) continue;
+
+    if (isOnAConfigurationKey(model, entry)) {
+      if (!isARenamedKey(model, readKeyOfTheFinding(entry))) defects.push(createRecheckDefect(DEFECT_CODES.NAME_FINDING_ON_KEPT_NAME, entry.displayName, describeTheKeyFinding(entry)));
+      continue;
+    }
 
     const theClass = findClassOfTheFinding(model, entry.displayName, entry.scale, entry.file);
     const found = theClass ? findMemberOfTheFinding(model, theClass, entry) : null;

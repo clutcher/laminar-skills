@@ -7,6 +7,9 @@ import { splitAtTopLevelCommas } from "../model/TypeArguments.mjs";
 // Folders that hold installed packages or build output in the common stacks (npm, Maven, Gradle, most bundlers), never the source a rename changes.
 const FOLDERS_OF_NO_SOURCE = new Set(["node_modules", "target", "build", "dist"]);
 
+// The hidden files and folders that set the configuration of an application or run it in the common hosts: environment files, CI pipelines and deployment folders.
+const HIDDEN_CONFIGURATION_NAME = /^\.(?:env|github|gitlab|circleci|azure|devcontainer|docker|helm|config|mvn|travis|drone)/;
+
 const LARGEST_SOURCE_BYTES = 1024 * 1024;
 
 const LARGEST_GIT_OUTPUT_BYTES = 1024 * 1024 * 1024;
@@ -169,6 +172,8 @@ const listWorkingTreeFiles = (repositoryRoot, folder, isSkipped) => fs.readdirSy
 
 const isNoSourceName = name => name.startsWith(".") || FOLDERS_OF_NO_SOURCE.has(name);
 
+const isNoConfigurationName = name => isNoSourceName(name) && !HIDDEN_CONFIGURATION_NAME.test(name);
+
 class WorkingTreeSource {
   constructor(repositoryRoot) {
     this.repositoryRoot = repositoryRoot;
@@ -177,6 +182,10 @@ class WorkingTreeSource {
 
   listSourceFiles() {
     return listWorkingTreeFiles(this.repositoryRoot, "", isNoSourceName);
+  }
+
+  listFilesThatCanHoldAKey() {
+    return listWorkingTreeFiles(this.repositoryRoot, "", isNoConfigurationName);
   }
 
   holdsTheFile(file) {
@@ -243,6 +252,10 @@ class CommitSource {
     return [...this.sizeOfFileMap.keys()].filter(isASourcePath);
   }
 
+  listFilesThatCanHoldAKey() {
+    return [...this.sizeOfFileMap.keys()].filter(file => !file.split("/").some(isNoConfigurationName));
+  }
+
   holdsTheFile(file) {
     return this.sizeOfFileMap.has(path.posix.normalize(file));
   }
@@ -282,6 +295,10 @@ class CurrentTree {
 
   listSourceFiles() {
     return [...this.files];
+  }
+
+  listFilesThatCanHoldAKey() {
+    return this.source.listFilesThatCanHoldAKey();
   }
 
   holdsTheFile(file) {
