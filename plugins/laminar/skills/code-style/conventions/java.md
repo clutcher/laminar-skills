@@ -24,7 +24,7 @@ Use a stream only where it is clearly easier to understand than the plain loop; 
 
 ## 4. A closed switch over a sealed type or an enum
 
-Where a value is 1 of a closed set of cases, use a sealed interface with a record per case, or an enum, and a switch with pattern matching that names every case and has no default branch (correctness, section 2). The answer of a find is no such set: it returns the item or null (section 2).
+Where a value is 1 of a closed set of cases, use an enum. Only where a business rule forbids a case to hold a field, use a sealed interface with a record per case. Read either in a switch that names every case and has no default branch (correctness, section 2). The answer of a find is no such set: it returns the item or null (section 2).
 
 - Limits: a check of 1 value beside the switch stays until its kind has a second value (correctness, section 2).
 

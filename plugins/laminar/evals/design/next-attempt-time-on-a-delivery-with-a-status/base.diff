@@ -1,0 +1,184 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Garden shop deliveries
++
++Java 21. Domain packages under `com.example.shop`. Repositories are interfaces implemented by the persistence module, which is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/delivery/Delivery.java b/src/main/java/com/example/shop/delivery/Delivery.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/Delivery.java
+@@ -0,0 +1,50 @@
++package com.example.shop.delivery;
++
++public record Delivery(String id, String orderId, String address, DeliveryStatus status) {
++
++    public Delivery hold() {
++        if (status != DeliveryStatus.PLANNED) {
++            throw new DeliveryStepRefusedException(id);
++        }
++
++        return changeStatus(DeliveryStatus.HELD);
++    }
++
++    public Delivery release() {
++        if (status != DeliveryStatus.HELD) {
++            throw new DeliveryStepRefusedException(id);
++        }
++
++        return changeStatus(DeliveryStatus.PLANNED);
++    }
++
++    public Delivery sendOut() {
++        if (status != DeliveryStatus.PLANNED && status != DeliveryStatus.WAITING_FOR_NEW_ATTEMPT) {
++            throw new DeliveryStepRefusedException(id);
++        }
++
++        return changeStatus(DeliveryStatus.OUT_WITH_DRIVER);
++    }
++
++    public Delivery recordFailedAttempt() {
++        checkOutWithDriver();
++
++        return changeStatus(DeliveryStatus.WAITING_FOR_NEW_ATTEMPT);
++    }
++
++    public Delivery complete() {
++        checkOutWithDriver();
++
++        return changeStatus(DeliveryStatus.DELIVERED);
++    }
++
++    private void checkOutWithDriver() {
++        if (status != DeliveryStatus.OUT_WITH_DRIVER) {
++            throw new DeliveryStepRefusedException(id);
++        }
++    }
++
++    private Delivery changeStatus(DeliveryStatus newStatus) {
++        return new Delivery(id, orderId, address, newStatus);
++    }
++}
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryListEntry.java b/src/main/java/com/example/shop/delivery/DeliveryListEntry.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryListEntry.java
+@@ -0,0 +1,4 @@
++package com.example.shop.delivery;
++
++public record DeliveryListEntry(String deliveryId, String address, DeliveryStatus status) {
++}
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryListService.java b/src/main/java/com/example/shop/delivery/DeliveryListService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryListService.java
+@@ -0,0 +1,21 @@
++package com.example.shop.delivery;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class DeliveryListService {
++
++    private final DeliveryRepository deliveryRepository;
++
++    public DeliveryListService(DeliveryRepository deliveryRepository) {
++        this.deliveryRepository = deliveryRepository;
++    }
++
++    public List<DeliveryListEntry> listDeliveriesOfOrder(String orderId) {
++        List<DeliveryListEntry> entries = new ArrayList<>();
++        for (Delivery delivery : deliveryRepository.findDeliveriesOfOrder(orderId)) {
++            entries.add(new DeliveryListEntry(delivery.id(), delivery.address(), delivery.status()));
++        }
++        return entries;
++    }
++}
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryRepository.java b/src/main/java/com/example/shop/delivery/DeliveryRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.delivery;
++
++import java.util.List;
++
++public interface DeliveryRepository {
++
++    Delivery getDelivery(String deliveryId);
++
++    List<Delivery> findDeliveriesOfOrder(String orderId);
++
++    void save(Delivery delivery);
++}
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryService.java b/src/main/java/com/example/shop/delivery/DeliveryService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryService.java
+@@ -0,0 +1,43 @@
++package com.example.shop.delivery;
++
++import java.util.UUID;
++
++public class DeliveryService {
++
++    private final DeliveryRepository deliveryRepository;
++
++    public DeliveryService(DeliveryRepository deliveryRepository) {
++        this.deliveryRepository = deliveryRepository;
++    }
++
++    public Delivery planDelivery(String orderId, String address) {
++        Delivery delivery = new Delivery(UUID.randomUUID().toString(), orderId, address, DeliveryStatus.PLANNED);
++        deliveryRepository.save(delivery);
++        return delivery;
++    }
++
++    public void holdDelivery(String deliveryId) {
++        Delivery delivery = deliveryRepository.getDelivery(deliveryId);
++        deliveryRepository.save(delivery.hold());
++    }
++
++    public void releaseDelivery(String deliveryId) {
++        Delivery delivery = deliveryRepository.getDelivery(deliveryId);
++        deliveryRepository.save(delivery.release());
++    }
++
++    public void sendOutDelivery(String deliveryId) {
++        Delivery delivery = deliveryRepository.getDelivery(deliveryId);
++        deliveryRepository.save(delivery.sendOut());
++    }
++
++    public void recordFailedAttempt(String deliveryId) {
++        Delivery delivery = deliveryRepository.getDelivery(deliveryId);
++        deliveryRepository.save(delivery.recordFailedAttempt());
++    }
++
++    public void completeDelivery(String deliveryId) {
++        Delivery delivery = deliveryRepository.getDelivery(deliveryId);
++        deliveryRepository.save(delivery.complete());
++    }
++}
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryStatus.java b/src/main/java/com/example/shop/delivery/DeliveryStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.delivery;
++
++public enum DeliveryStatus { PLANNED, HELD, OUT_WITH_DRIVER, WAITING_FOR_NEW_ATTEMPT, DELIVERED }
+diff --git a/src/main/java/com/example/shop/delivery/DeliveryStepRefusedException.java b/src/main/java/com/example/shop/delivery/DeliveryStepRefusedException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/delivery/DeliveryStepRefusedException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.delivery;
++
++public class DeliveryStepRefusedException extends RuntimeException {
++
++    public DeliveryStepRefusedException(String deliveryId) {
++        super("Delivery " + deliveryId + " cannot take this step now");
++    }
++}
