@@ -880,3 +880,23 @@ verify = "Done when the stored calls are read at $0 for why the judge passes the
 risk = "medium"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16"]
 notes = ["2026-12-16: filed from the attribution A/B of eval-r801 (96 calls, $1.19). Proposed for release 0.81; the backlog has no release field, so it is set nowhere."]
+
+[[entry]]
+id = 183
+type = "story"
+title = "A constructor that checks fields leaves Protect the State closed in the screen, so a true gap there has no judge"
+description = "The screen closes the question on Protect the State for a constructor that checks fields, so where such a constructor still lets a caller store a combination that a business rule forbids, no judge reads it and no finding can come. It was seen in story 2.52 on a delivery whose constructor checks the time; that gap was no true finding there, because the base code already stored waiting deliveries with no time, so the ticket rests on the shape and not on that case. Related: backlog 19, where the screen turned true on every constructor variant, the opposite direction of the same question."
+verify = "Done when the stored screens are read at $0 for the count of constructors that check fields and get no Protect the State judge, a case with a true gap behind such a constructor and its clean twin in a shop domain stand in the suite, and a wording or script rule that reaches the true gap passes the skill test-agent-wording without a new false finding on the clean twin."
+risk = "low"
+references = ["source — story 2.52, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-17", "related — backlog 19, the screen question on state change beyond the call and a constructor"]
+notes = ["2026-12-17: filed from story 2.52; not scheduled."]
+
+[[entry]]
+id = 184
+type = "story"
+title = "A rename of a local in a test that leaves its siblings of the same form unrenamed"
+description = "A fix of a convention finding renamed 1 local of a test to name its purpose first and its kind last, and left a sibling local of the same form in the same file with the old name. The convention check reported only 1 of 2 equal cases in 1 file, and the fix pass did not follow the rule of its loop to list the siblings of the same form and rename the whole set. A script on the model cannot see it: the model holds no locals of test bodies, and a check on the methods of a class gave 22 hits and none was the item, so it should not be built. A script on the diff would: for a renamed local whose new name adds a kind word last, list each other local of the same type in the same file that lacks the word; on 4 renames of 1 run it gave 1 hit, the item, and no false hit, a small sample, and a common type such as a text or a number would likely give false hits, so it holds only for types of the project. It belongs in the fix loop that runs after the plugin, whose rules are its own."
+verify = "Done when the script on the diff is tried at $0 on the stored runs with the count of hits and false hits stated, and the loop that owns the fix pass holds it or the story ends with the count and a ruling that no script is built."
+risk = "low"
+references = ["source — .workspace/reports/2026-12-16-unanswered-items.md, item CC10", "related — story 2.41, which held the sibling rename and made no plugin change", "related — backlog 131, a convention fix that moves a name checks the name in its new place"]
+notes = ["2026-12-17: filed from the unanswered items of the graded fix cycle; not scheduled."]
