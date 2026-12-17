@@ -4,12 +4,12 @@ import { spawnSync } from "node:child_process";
 import { readDesignModelOrExit, readOptionsOrExit, readWholeNumberOrExit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
 import { readCurrentTree } from "./migration/CurrentTree.mjs";
 import { carryTheModel } from "./plan/CarriedModel.mjs";
-import { listUnfinishedGroups, readPlannedGroups } from "./plan/FixedFindings.mjs";
+import { listUnfinishedGroupsOfThePlan } from "./plan/FixedFindings.mjs";
 import { readTheInputDecidedList } from "./plan/InputDecidedList.mjs";
 import { readList } from "./model/DesignModel.mjs";
-import { MODEL_FILE, PLAN_OUTCOMES, SelfCheckStop, formatPlanLine, getPlanFolder, isAReplanOfThePlanBefore, readSelfCheckOfThePlan, writeOutcome } from "./plan/PlanFolder.mjs";
+import { MODEL_FILE, PLAN_OUTCOMES, SelfCheckStop, formatPlanLine, hasAWriterRunOfThePlan, isAReplanOfThePlanBefore, readSelfCheckOfThePlan, writeOutcome } from "./plan/PlanFolder.mjs";
 import { choosePlan, isReadyOnAnotherBase, keepTheModelAsPlan1, writeTheStartOfThePlan } from "./plan/PlanState.mjs";
-import { MOST_CONSECUTIVE_PLANS, REPLAN_CAP_REASON, StopListStop, carryTheAnswersIntoTheStops, checkStopListForm, countConsecutivePlans, findFirstPlanOfTheChain, formatThePossibleDuplicate, formatTheStop, holdsAStoppedGroup, isAnAnswerOfACommittedGroup, leaveOutTheRecordedStops, listAnswersOfTheStoppedGroups, listItemsOfTheSelfCheck, listSecondStops, listWaitingItems, readPlanOfTheStop, recordTheStops } from "./plan/StopList.mjs";
+import { MOST_CONSECUTIVE_PLANS, REPLAN_CAP_REASON, StopListStop, carryTheAnswersIntoTheStops, checkStopListForm, countConsecutivePlans, findFirstPlanOfTheChain, formatThePossibleDuplicate, formatTheStop, holdsAStoppedGroup, isAStopNotTriedAgain, isAnAnswerOfACommittedGroup, leaveOutTheRecordedStops, listAnswersOfTheStoppedGroups, listItemsOfTheSelfCheck, listSecondStops, listWaitingItems, readPlanOfTheStop, recordTheStops } from "./plan/StopList.mjs";
 
 const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--decided <decided list>] [--plan-cap <plans in a row>] [--last] [--autonomous]";
 
@@ -166,6 +166,10 @@ const printTheSecondStops = secondStops => {
   for (const stop of secondStops) console.log(["second stop", stop.at, `plans ${stop.earlierPlan} and ${stop.plan}`, stop.says].join("\t"));
 };
 
+const printTheStopsNotTriedAgain = stops => {
+  for (const stop of stops) console.log(["not tried again", stop.at, `no writer of plan ${stop.plan} ran, so this is no second stop`].join("\t"));
+};
+
 const endAtANewSecondStop = (input, chosen, newSecondStops) => {
   if (!input.options.autonomous || !newSecondStops.length) return;
   const [{ reason, at, says }] = newSecondStops;
@@ -180,7 +184,7 @@ const carryIntoThePlan = (input, chosen, stops, baseCommit) => {
   const isAReplan = !answersStops && isAReplanOfThePlanBefore(resultsFolder, plan, stops.recordedStops, headCommit);
   if (isInProgress || isAReplan) return { carriedModel: givenModel, counts: null, isAReplan, answersStops };
 
-  const unfinishedGroups = listUnfinishedGroups(model, stops.stopList, readPlannedGroups(getPlanFolder(resultsFolder, plan - 1)));
+  const unfinishedGroups = listUnfinishedGroupsOfThePlan(model, resultsFolder, plan - 1, recordTheStops([], stops.stopList, plan - 1), stops.recordedStops);
   const isANewChange = !options.run && !answersStops && isReadyOnAnotherBase(resultsFolder, chosen, baseCommit);
   const { model: carriedModel, counts } = runOrExitOnTreeStop(() => carryTheModel(givenModel, readCurrentTree(repositoryRoot, headCommit), unfinishedGroups, isANewChange));
   return { carriedModel, counts, isAReplan, answersStops };
@@ -218,16 +222,18 @@ const startTheFirstPlan = (input, chosen) => {
 const startALaterPlan = (input, chosen, stops) => {
   const { resultsFolder, headCommit, inputDecidedList } = input;
   const stoppedPlan = chosen.plan - 1;
+  const hasAWriterRun = hasAWriterRunOfThePlan(resultsFolder, stoppedPlan);
   const baseCommit = resolveTheBaseOrEnd(input, chosen);
-  endAtANewSecondStop(input, chosen, listSecondStops(stops.recordedStops, stops.newStops, stoppedPlan));
+  endAtANewSecondStop(input, chosen, listSecondStops(stops.recordedStops, stops.newStops, stoppedPlan, hasAWriterRun));
   const carried = carryIntoThePlan(input, chosen, stops, baseCommit);
   const startedModel = addTheStops(carried.carriedModel, stops, stoppedPlan);
-  const secondStops = listSecondStops(stops.recordedStops, stops.stopList, stoppedPlan);
+  const secondStops = listSecondStops(stops.recordedStops, stops.stopList, stoppedPlan, hasAWriterRun);
 
   writeTheStartOfThePlan(resultsFolder, chosen, { baseCommit, headCommit, inputDecidedList, model: startedModel });
   printTheStart(input, chosen, baseCommit);
   printTheCarriedWork(input, chosen, stops, carried);
   printTheSecondStops(secondStops);
+  printTheStopsNotTriedAgain(recordTheStops([], stops.stopList, stoppedPlan).filter(stop => !isAnAnswerOfACommittedGroup(stop) && isAStopNotTriedAgain(stop, stops.recordedStops, hasAWriterRun)));
   console.log(`RESULT ${JSON.stringify({ plan: chosen.plan, later: !carried.isAReplan, replan: carried.isAReplan, carried: carried.counts, stops: carried.answersStops ? startedModel.decisions?.stops?.length ?? 0 : null, secondStops: secondStops.length })}`);
 };
 

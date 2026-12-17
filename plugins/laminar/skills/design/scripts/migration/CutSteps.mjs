@@ -86,9 +86,9 @@ export const sortAndNumberTheSteps = steps => {
 // A step belongs to a changed class where it edits its file, or where it updates the tests of that class, whose files are test files, or the documents that hold an old name of it.
 const isAStepOfTheFiles = (step, files) => step.files.some(file => files.has(file)) || [...readList(step.testedFiles), ...readList(step.oldNameSourceFiles)].some(file => files.has(file));
 
-// A cut plan holds only the migration groups with a class the designer changed, a changed test, a finding step or a stopped writer: the steps of the changed classes with the test steps of their changed signatures, every step of a stopped group, 1 step per changed test object and the finding steps. Each group keeps its number.
-export const listCutSteps = (model, steps, { classNames, findingSteps, stoppedGroups, modelBefore = null }) => {
-  const changedClasses = classNames.map(className => model.findClass(className)).filter(Boolean);
+// A cut plan holds only the migration groups with a class the designer changed, named by --classes or found against the model of the plan before, a changed test, a finding step or a stopped writer: the steps of the changed classes with the test steps of their changed signatures, every step of a stopped group, 1 step per changed test object and the finding steps. Each group keeps its number.
+export const listCutSteps = (model, steps, { classNames, classesToWrite = [], findingSteps, stoppedGroups, modelBefore = null }) => {
+  const changedClasses = [...new Set([...classNames.map(className => model.findClass(className)).filter(Boolean), ...classesToWrite])];
   const changedFiles = new Set(changedClasses.map(theClass => theClass.file));
   const testChangeSteps = listTestChangeSteps(model, modelBefore, steps);
   const stoppedGroupSet = new Set(stoppedGroups);

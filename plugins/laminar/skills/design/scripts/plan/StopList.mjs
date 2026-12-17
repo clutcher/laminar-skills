@@ -46,10 +46,14 @@ const createRecordedStop = (stopped, stoppedPlan) => ({ reason: stopped.stop.rea
 
 const findEarlierStopOfAWriter = (stop, recordedStops) => recordedStops.find(other => !isAnAnswerOfACommittedGroup(other) && other.at === stop.at && readPlanOfTheStop(other) < stop.plan);
 
-// A stop of a writer on an abstraction that a writer of an earlier plan already stopped on is a second stop; the answer of a committed group is never one, because no writer stopped on it.
-export const listSecondStops = (recordedStops, stopList, stoppedPlan) => stopList
+export const isAStopNotTriedAgain = (stop, recordedStops, hasAWriterRun) => !hasAWriterRun
+  && recordedStops.some(other => readPlanOfTheStop(other) < stop.plan && getKeyOfTheRecordedStop(other) === getKeyOfTheRecordedStop(stop));
+
+// A stop of a writer on an abstraction that a writer of an earlier plan already stopped on is a second stop; the answer of a committed group is never one, because no writer stopped on it, and neither is a stop that was never tried again.
+export const listSecondStops = (recordedStops, stopList, stoppedPlan, hasAWriterRun = true) => stopList
   .filter(stopped => !isAnAnswerOfACommittedGroup(stopped))
   .map(stopped => createRecordedStop(stopped, stoppedPlan))
+  .filter(stop => !isAStopNotTriedAgain(stop, recordedStops, hasAWriterRun))
   .map(stop => ({ stop, earlier: findEarlierStopOfAWriter(stop, recordedStops) }))
   .filter(pair => pair.earlier)
   .map(pair => ({ ...pair.stop, earlierPlan: readPlanOfTheStop(pair.earlier) }));
