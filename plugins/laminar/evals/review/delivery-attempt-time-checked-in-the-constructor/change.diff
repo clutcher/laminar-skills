@@ -1,0 +1,85 @@
+diff --git a/shop/src/main/java/com/example/shop/delivery/DeliveryStatus.java b/shop/src/main/java/com/example/shop/delivery/DeliveryStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/DeliveryStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.delivery;
++
++public enum DeliveryStatus { PLANNED, HELD, WITH_DRIVER, WAITING_FOR_NEW_ATTEMPT, DELIVERED }
+diff --git a/shop/src/main/java/com/example/shop/delivery/Delivery.java b/shop/src/main/java/com/example/shop/delivery/Delivery.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/delivery/Delivery.java
+@@ -0,0 +1,72 @@
++package com.example.shop.delivery;
++
++import java.time.Instant;
++
++public class Delivery {
++    private final String id;
++    private final DeliveryStatus status;
++    /** Empty outside PLANNED and WAITING_FOR_NEW_ATTEMPT. */
++    private final Instant dueAt;
++
++    public Delivery(String id, DeliveryStatus status, Instant dueAt) {
++        if (dueAt != null && !awaitsAttempt(status)) {
++            throw new IllegalArgumentException("Delivery " + id + " is " + status + " and cannot be due");
++        }
++        this.id = id;
++        this.status = status;
++        this.dueAt = dueAt;
++    }
++
++    public String id() {
++        return id;
++    }
++
++    public DeliveryStatus status() {
++        return status;
++    }
++
++    public Instant dueAt() {
++        return dueAt;
++    }
++
++    public Delivery hold() {
++        requireStatus(DeliveryStatus.PLANNED);
++        return endWaitForAttempt(DeliveryStatus.HELD);
++    }
++
++    public Delivery release(Instant dueAt) {
++        requireStatus(DeliveryStatus.HELD);
++        return new Delivery(id, DeliveryStatus.PLANNED, dueAt);
++    }
++
++    public Delivery sendOut() {
++        if (!awaitsAttempt(status)) {
++            throw new IllegalStateException("Delivery " + id + " cannot go out while it is " + status);
++        }
++        return endWaitForAttempt(DeliveryStatus.WITH_DRIVER);
++    }
++
++    public Delivery recordFailedAttempt(Instant dueAt) {
++        requireStatus(DeliveryStatus.WITH_DRIVER);
++        return new Delivery(id, DeliveryStatus.WAITING_FOR_NEW_ATTEMPT, dueAt);
++    }
++
++    public Delivery complete() {
++        requireStatus(DeliveryStatus.WITH_DRIVER);
++        return endWaitForAttempt(DeliveryStatus.DELIVERED);
++    }
++
++    private Delivery endWaitForAttempt(DeliveryStatus newStatus) {
++        return new Delivery(id, newStatus, null);
++    }
++
++    private void requireStatus(DeliveryStatus requiredStatus) {
++        if (status != requiredStatus) {
++            throw new IllegalStateException("Delivery " + id + " is " + status + " and not " + requiredStatus);
++        }
++    }
++
++    private static boolean awaitsAttempt(DeliveryStatus status) {
++        return status == DeliveryStatus.PLANNED || status == DeliveryStatus.WAITING_FOR_NEW_ATTEMPT;
++    }
++}

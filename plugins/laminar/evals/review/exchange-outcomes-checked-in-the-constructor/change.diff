@@ -1,0 +1,62 @@
+diff --git a/shop/src/main/java/com/example/shop/exchange/ExchangeStatus.java b/shop/src/main/java/com/example/shop/exchange/ExchangeStatus.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/exchange/ExchangeStatus.java
+@@ -0,0 +1,3 @@
++package com.example.shop.exchange;
++
++public enum ExchangeStatus { REQUESTED, APPROVED, REFUSED }
+diff --git a/shop/src/main/java/com/example/shop/exchange/Exchange.java b/shop/src/main/java/com/example/shop/exchange/Exchange.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/exchange/Exchange.java
+@@ -0,0 +1,49 @@
++package com.example.shop.exchange;
++
++public record Exchange(String orderId, ExchangeStatus status, String replacementId, String refusalReason) {
++
++    public Exchange {
++        if (status != ExchangeStatus.APPROVED && replacementId != null) {
++            throw new IllegalArgumentException("Exchange of order " + orderId + " is " + status + " and has no replacement");
++        }
++        if (status != ExchangeStatus.REFUSED && refusalReason != null) {
++            throw new IllegalArgumentException("Exchange of order " + orderId + " is " + status + " and has no reason of refusal");
++        }
++    }
++
++    public static Exchange request(String orderId) {
++        return new Exchange(orderId, ExchangeStatus.REQUESTED, null, null);
++    }
++
++    public Exchange approve(String replacementId) {
++        requireRequested();
++        return new Exchange(orderId, ExchangeStatus.APPROVED, replacementId, null);
++    }
++
++    public Exchange refuse(String refusalReason) {
++        requireRequested();
++        return new Exchange(orderId, ExchangeStatus.REFUSED, null, refusalReason);
++    }
++
++    @Override
++    public String replacementId() {
++        if (status != ExchangeStatus.APPROVED) {
++            throw new IllegalStateException("Exchange of order " + orderId + " has no replacement");
++        }
++        return replacementId;
++    }
++
++    @Override
++    public String refusalReason() {
++        if (status != ExchangeStatus.REFUSED) {
++            throw new IllegalStateException("Exchange of order " + orderId + " has no reason of refusal");
++        }
++        return refusalReason;
++    }
++
++    private void requireRequested() {
++        if (status != ExchangeStatus.REQUESTED) {
++            throw new IllegalStateException("Exchange of order " + orderId + " is already " + status);
++        }
++    }
++}
