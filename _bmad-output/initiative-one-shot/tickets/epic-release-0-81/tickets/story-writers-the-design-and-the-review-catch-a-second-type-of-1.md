@@ -1,8 +1,8 @@
 ---
-id: 32
+id: 10
 type: story
 title: "Writers, the design and the review catch a second type of 1 business thing placed as a domain object"
-parent: epic-release-0-80-0
+parent: epic-release-0-81
 after: []
 refined: false
 hitl: false
@@ -66,7 +66,7 @@ Verify: Done when the verdicts of the 3 causes stand in the record before the fi
 
 ## References
 
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/epic-release-0-81.md
 - source — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-find-why-the-design-invents-domain-types-for-the-empty-case.md, story 2.19
 - source — docs/records/decisions.md, D438, the rules on invented domain types as 1 coherent set built from the cognitive failures
 - source — .claude/rules/authority.md, sections 4 and 5
@@ -99,3 +99,4 @@ Verify: Done when the verdicts of the 3 causes stand in the record before the fi
 - 2026-12-16 design, the case delivery window: the old version fails 3 of 3 ($3.19 for the first run), both types gain the window and no design says they are 1 thing. The text of designing.md alone shows no effect (0 of 2 new runs, $3.82 and $4.21). The check new-fact-in-2-types passes 3 of 3 ($10.57, runs 30 to 32, all end ready) against 0 of 3 on the old version; over 741 stored models it asks in 12, all of this case, and asks no false question, so its reach beyond that case is not shown. The 4 clean twins pass on the new version ($15.90).
 - 2026-12-16 not shown: the old writer on the second-type writer cases has no recorded run in the log of 2026-12-16, and the verdicts of the 3 causes are not read here. The story stays open until the full suite passes.
 - 2026-12-16 full review suite eval-r801 of 3d796114 (run by the maintainer, $46.13 against $38 planned, no technical failure): 314 of 336 pass; on the 322 cases that eval-r800 also ran it is 301 against 297 (13 newly pass, 9 newly fail). The 9 new failures come from no changed judge body of this release (6 on judges that did not change, on equal code; 3 on changed judges, and the attribution A/B of 96 calls, $1.19, plus 24 more calls, shows no effect of the change: copied paid time in Order 14 of 24 on the old body and 14 of 24 on the new). The cases of this story (the paid order, the outgoing shipment and the schema cases, the clean twins) are not among the 22 failures, so the suite part of the verify line is met for them; the only failing case of this family is shipment-holds-the-latest-scan-of-its-carrier, which belongs to story 2.51 and waits on the maintainer for the nested record. The state stays open: the verdicts of the 3 causes and the writer A/B of the text are not recorded, and the db-scheduler run is not done. Not set to done.
+- 2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). The verify line of this story is not met, so it is not closed and moves to epic 0.81, where the jobrunr run is its test. Evidence stands in the earlier notes (class judge, design check, full suite eval-r801 and the later replays); open: the verdicts of the 3 causes before the first text edit, the writer A/B of the text, and the proof in the one-shot run.

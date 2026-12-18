@@ -1,9 +1,9 @@
 ---
-id: 51
+id: 27
 type: story
 title: "A domain type holds only its direct parts, and its name predicts each of them"
-parent: epic-release-0-80-0
-after: [31]
+parent: epic-release-0-81
+after: ["2.31"]
 refined: false
 hitl: false
 risk: medium
@@ -47,7 +47,7 @@ Verify: Done when the class judge reports each of the 2 faults in 10 or more of 
 
 ## References
 
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/epic-release-0-81.md
 - source — story 2.32, the part of its writer text that showed no effect on the carrier case
 - related — story 2.31, the reading rule of the writer A/B
 - related — story 2.34, the same 2 questions on the types of an API schema
@@ -69,3 +69,4 @@ Verify: Done when the class judge reports each of the 2 faults in 10 or more of 
 - 2026-12-16: the work starts at once with the other change stories; story 2.48 waits on this story, and story 2.31 must be ready when the writer A/B of this story is read.
 - 2026-12-16 ruling of the maintainer on the third form: a record Shipment.Scan nested in Shipment, with the city and the time, is fine, because the scan has a type of its own. The review and the writer text stay as they are, and the case shipment-holds-the-latest-scan-of-its-carrier becomes a clean case that forbids the finding on Shipment; it fails in the full suite eval-r801 only because it still expects the finding (see story 2.32).
 - 2026-12-16 corrected, state open: the class judge was run on the nested record Shipment.Scan in ab-direct-parts (0 of 12) and on its later variants, so the clean bar on it is met. The 3 forms and the clean case now stand in the suite, in the newest commit of the branch. Only the design part, REQ-07 and REQ-08, is still not met: no design run asks the question of each changed type or forbids the data of the scan in Shipment.
+- 2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). The verify line of this story is not met, so it is not closed and moves to epic 0.81, where the jobrunr run is its test. Met: the class judge reports the polling state, the support call and the flat scan fields in 12 of 12 and the clean forms in 0 of 12, and the writer case 3 of 3 against 0 of 3; open: the design part, REQ-07 and REQ-08.
