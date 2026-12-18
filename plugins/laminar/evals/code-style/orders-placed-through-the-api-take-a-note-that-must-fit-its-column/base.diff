@@ -1,0 +1,178 @@
+diff --git a/.claude/rules/conventions/modules.md b/.claude/rules/conventions/modules.md
+new file mode 100644
+--- /dev/null
++++ b/.claude/rules/conventions/modules.md
+@@ -0,0 +1,18 @@
++---
++paths:
++  - "src/main/java/**/*.java"
++---
++# Modules
++
++## The zones of a module
++
++Each module holds `app`, `in` and `out`, and a class calls only along these relations, which an architecture test of the build enforces:
++
++```zones
++in calls api
++domain implements api
++domain calls spi
++out implements spi
++spi calls domain
++out calls domain
++```
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Orders of a shop
++
++Java 21, no framework. The module `order` has the hexagonal layout: `in` receives the calls from outside, `app/api` declares what the application offers, `app/domain` holds the domain, `app/spi` declares what the application needs, and `out` fulfils it. `.claude/rules/conventions/modules.md` says which zone may call which. The orders are stored in the table `orders` with the columns `order_number VARCHAR(40)`, `total DECIMAL(12,2)` and `placed_at TIMESTAMP`, and the recipient of each order in the table `recipients` with the columns `order_number VARCHAR(40)`, `name VARCHAR(100)` and `street VARCHAR(200)`. The database refuses a NUL character in a text column. The storage adapter under `out` is not in this repository slice.
+diff --git a/src/main/java/com/example/shop/order/app/api/ApiForOrderPlacing.java b/src/main/java/com/example/shop/order/app/api/ApiForOrderPlacing.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/api/ApiForOrderPlacing.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order.app.api;
++
++public interface ApiForOrderPlacing {
++
++    PlacedOrder placeOrder(OrderPlacement orderPlacement);
++}
+diff --git a/src/main/java/com/example/shop/order/app/api/OrderPlacement.java b/src/main/java/com/example/shop/order/app/api/OrderPlacement.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/api/OrderPlacement.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order.app.api;
++
++import java.math.BigDecimal;
++
++public record OrderPlacement(String orderNumber, BigDecimal total, String recipientName, String recipientStreet) {
++}
+diff --git a/src/main/java/com/example/shop/order/app/api/PlacedOrder.java b/src/main/java/com/example/shop/order/app/api/PlacedOrder.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/api/PlacedOrder.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order.app.api;
++
++import java.time.Instant;
++
++public record PlacedOrder(String orderNumber, Instant placedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/Order.java b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order.app.domain.model;
++
++import java.math.BigDecimal;
++import java.time.Instant;
++
++public record Order(String orderNumber, BigDecimal total, Recipient recipient, Instant placedAt) {
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/Recipient.java b/src/main/java/com/example/shop/order/app/domain/model/Recipient.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/Recipient.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.app.domain.model;
++
++public record Recipient(String name, String street) {
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/services/OrderPlacingService.java b/src/main/java/com/example/shop/order/app/domain/services/OrderPlacingService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/services/OrderPlacingService.java
+@@ -0,0 +1,28 @@
++package com.example.shop.order.app.domain.services;
++
++import com.example.shop.order.app.api.ApiForOrderPlacing;
++import com.example.shop.order.app.api.OrderPlacement;
++import com.example.shop.order.app.api.PlacedOrder;
++import com.example.shop.order.app.domain.model.Order;
++import com.example.shop.order.app.domain.model.Recipient;
++import com.example.shop.order.app.spi.OrderRepository;
++import java.time.Clock;
++
++public class OrderPlacingService implements ApiForOrderPlacing {
++
++    private final OrderRepository orderRepository;
++    private final Clock clock;
++
++    public OrderPlacingService(OrderRepository orderRepository, Clock clock) {
++        this.orderRepository = orderRepository;
++        this.clock = clock;
++    }
++
++    @Override
++    public PlacedOrder placeOrder(OrderPlacement orderPlacement) {
++        Recipient recipient = new Recipient(orderPlacement.recipientName(), orderPlacement.recipientStreet());
++        Order order = new Order(orderPlacement.orderNumber(), orderPlacement.total(), recipient, clock.instant());
++        orderRepository.saveOrder(order);
++        return new PlacedOrder(order.orderNumber(), order.placedAt());
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/spi/OrderRepository.java b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.app.spi;
++
++import com.example.shop.order.app.domain.model.Order;
++
++public interface OrderRepository {
++
++    void saveOrder(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderController.java b/src/main/java/com/example/shop/order/in/web/OrderController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderController.java
+@@ -0,0 +1,20 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.api.ApiForOrderPlacing;
++import com.example.shop.order.app.api.OrderPlacement;
++import com.example.shop.order.app.api.PlacedOrder;
++
++public class OrderController {
++
++    private final ApiForOrderPlacing apiForOrderPlacing;
++
++    public OrderController(ApiForOrderPlacing apiForOrderPlacing) {
++        this.apiForOrderPlacing = apiForOrderPlacing;
++    }
++
++    public OrderResponse placeOrder(OrderRequest request) {
++        OrderPlacement orderPlacement = new OrderPlacement(request.orderNumber(), request.total(), request.recipientName(), request.recipientStreet());
++        PlacedOrder placedOrder = apiForOrderPlacing.placeOrder(orderPlacement);
++        return new OrderResponse(placedOrder.orderNumber(), placedOrder.placedAt());
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderRequest.java b/src/main/java/com/example/shop/order/in/web/OrderRequest.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderRequest.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order.in.web;
++
++import java.math.BigDecimal;
++
++public record OrderRequest(String orderNumber, BigDecimal total, String recipientName, String recipientStreet) {
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderResponse.java b/src/main/java/com/example/shop/order/in/web/OrderResponse.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderResponse.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order.in.web;
++
++import java.time.Instant;
++
++public record OrderResponse(String orderNumber, Instant placedAt) {
++}
