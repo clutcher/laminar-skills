@@ -21,12 +21,14 @@ const standsInAFolderOfTheZone = (theClass, zone) => {
   return zoneIndex >= 0 && !folders.slice(0, zoneIndex).some(folder => OUTER_ZONE_FOLDERS.has(folder));
 };
 
-// The api zone of a class by its key; where the class has none, the folder gives it only where no zone order applies to the folder, because a zone order reads the zone from the key alone.
-const standsInTheApiZone = (zoneOrder, theClass) => {
-  if (isAText(theClass.zone)) return theClass.zone === API_ZONE;
+// The zone of a class by its key; where the class has none, the folder gives it only where no zone order applies to the folder, because a zone order reads the zone from the key alone.
+export const standsInTheZone = (zoneOrder, theClass, zone) => {
+  if (isAText(theClass.zone)) return theClass.zone === zone;
   if (zoneOrder && zoneOrder.appliesToTheFolder(readFolderOfTheFile(theClass.file))) return false;
-  return standsInAFolderOfTheZone(theClass, API_ZONE);
+  return standsInAFolderOfTheZone(theClass, zone);
 };
+
+const standsInTheApiZone = (zoneOrder, theClass) => standsInTheZone(zoneOrder, theClass, API_ZONE);
 
 const returnsNothing = method => NO_VALUE.test(String(method.returns || "").trim());
 

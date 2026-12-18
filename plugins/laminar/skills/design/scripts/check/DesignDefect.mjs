@@ -136,6 +136,7 @@ export const DEFECT_CODES = Object.freeze({
   BODY_LOSES_A_TEXT: "body-loses-a-text",
   FIELD_TYPED_BY_THE_CLASS: "field-typed-by-the-class",
   VALIDATOR_OUTSIDE_THE_ENTRY: "validator-outside-the-entry",
+  INPUT_CHECK_BEHIND_THE_API: "input-check-behind-the-api",
   VALUE_COMPUTED_IN_A_QUERY_TOO: "value-computed-in-a-query-too",
   FIELD_NOT_IN_CONSTRUCTOR: "field-not-in-constructor",
   UNCHANGED_CALLER_OF_A_NEW_ANSWER: "unchanged-caller-of-a-new-answer",

@@ -22,6 +22,7 @@ import { findIoBodyTextDefects } from "./IoBodyTexts.mjs";
 import { findKeptTestOfReplacedFailureDefects } from "./KeptTestsOfReplacedFailures.mjs";
 import { findFieldTypedByTheClassDefects } from "./FieldsTypedByTheClass.mjs";
 import { findValidatorOutsideTheEntryDefects } from "./ValidatorsOutsideTheEntry.mjs";
+import { findInputCheckBehindTheApiDefects } from "./InputChecksBehindTheApi.mjs";
 import { findLostTextOfBodyDefects } from "./LostTextsOfBodies.mjs";
 import { findLoosePieceDefects } from "./LoosePieces.mjs";
 import { findNameOfRenamedClassDefects } from "./NamesOfRenamedClasses.mjs";
@@ -175,6 +176,7 @@ export const checkDesignModel = (model, repositoryRoot = null, reviewText = null
     ...findOwnerValueDefects(model, currentTree),
     ...findOwnerWithoutPartsDefects(model),
     ...findValidatorOutsideTheEntryDefects(model, currentTree),
+    ...findInputCheckBehindTheApiDefects(model, zoneOrder),
     ...findStaticFunctionOwnerDefects(model),
     ...findRepeatedDecisionDefects(model, currentTree),
     ...findValueComputedInAQueryTooDefects(model, currentTree),
