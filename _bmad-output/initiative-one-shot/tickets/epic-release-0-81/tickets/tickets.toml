@@ -343,3 +343,27 @@ risk = "low"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines of 2026-12-17 on L15", "source — .workspace/reports/2026-12-16-unanswered-items.md, item L15", "related — story 2.50, the db-scheduler run that proves it"]
 notes = ["2026-12-17 evidence, commit 2dbea58c, state in progress: the test of 2 wordings of methods.md section 1 ($2.20, 32 calls) was not met (the writer words the record in the calling method 8 of 8 on the old text, 8 of 8 on wording 1 and 7 of 8 on wording 2); the cause test ($0.17) showed that with no second caller the first form is gone (0 of 4 against 8 of 8) and a second form stands in 2 of 4; wording 4 ($1.51, $4.93 in all, the $5 bar) passes: the fault falls from 8 of 8 to 0 of 8, with 1 caller from 2 of 4 to 0 of 4, on an unseen task from 4 of 4 to 0 of 4, the guard keeps 4 of 4 and the method judge reports nothing on the wording or the new steps.", "2026-12-17 not proven: the committed text is looser than wording 4 by the ruling (the second half, 1 step for each thing that happened where callers hold different values, is a possible form and no demand), and the measure was taken on the stricter text; the recheck of the committed text, about $0.76, is prepared and not run. The story is proven by the next db-scheduler run, so it stays open.", "2026-12-17: the recheck of the committed, looser text ($0.76, 12 calls, every body read): the fault in 0 of 8 on the price task and 0 of 4 on the unseen one, and all 12 choose 1 step for each event by themselves, so the looser text holds; the frozen plugin from 2dbea58c holds it. In the plan of compare-12 the wording of the log is right, so no item of the kind of L15 stands there. The story is proven by the full run and stays open.", "2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). The verify line of this story is not met, so it is not closed and moves to epic 0.81, where the jobrunr run is its test. The recheck of the committed text held (0 of 8 and 0 of 4); the proof is the one-shot run."]
 refine = true
+
+[[entry]]
+id = 29
+type = "story"
+title = "Keep a Protect the State finding of a constructor on its method after the merge"
+description = "In the release suite of 0.80.0 the review case lease-end-before-its-start-accepted-at-creation raised the finding on Class PlotLease instead of Method PlotLease#PlotLease. An attribution A/B (12 calls per arm, the old and the new prevention body) gave the method line 12 of 12 at the judge in both arms, so the move does not lie in the prevention body; it lies in the merge, in the refuter dedupe, or in the variance of 1 call."
+verify = "Done when the stored run shows where the line moves (judge, merge, refuter or verifier), and a $0 replay of the merge on that run keeps the method line, or the cause is shown to be variance."
+hitl = false
+risk = "medium"
+references = ["source — the release suite of 0.80.0, review case lease-end-before-its-start-accepted-at-creation", "related — the attribution A/B of the prevention body, 12 calls per arm"]
+notes = ["2026-12-18: filed from the release suite of 0.80.0, where this case was the 1 newly failing case, traced past the judge by the A/B; draft."]
+refine = true
+
+[[entry]]
+id = 30
+type = "story"
+title = "The renewal design case creates 13 children against its limit of 12"
+description = "Design case renewal-asked-by-a-member-at-the-web-entry, release suite of 0.80.0, level 1 grade: the design creates 13 children against the limit of 12. 2 of the 13 are new folders (an out/postbox folder and a test folder)."
+verify = "Done when the grade or the design is shown right on the book, and the case or the design is fixed by that reading."
+hitl = true
+risk = "medium"
+references = ["source — the release suite of 0.80.0, design case renewal-asked-by-a-member-at-the-web-entry, level 1 grade"]
+notes = ["2026-12-18: filed from the release suite of 0.80.0 (design 3 of 4); draft. The reading of the book decides whether the limit counts new folders, so the book's author rules the grade."]
+refine = true
