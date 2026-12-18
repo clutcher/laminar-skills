@@ -200,6 +200,18 @@ Another measurement ran earlier versions of the skill on a fictional feature in 
 
 It is not a review, and the designer writes no production code itself. In Claude Code, it checks the planned tree with the shape check, a mode of the review in which the review's own judges read the planned folders, classes and signatures before the code exists. The first shape run of a plan judges the whole tree. Each later shape run of the plan judges only the paths that the last change of the tree touched, so it costs less. A finding that a later shape run keeps on code that an earlier whole shape run judged as it stands and kept nothing on goes under the items to consider, and it does not hold the plan open. So an item on a line that a later shape run did not judge can first show in the review of the written code, which judges the whole change. In a host where the shape check cannot run, such as GitHub Copilot CLI, it asks the detection questions of the book about each folder, class and signature itself and marks each answer as not checked by the review. In both hosts, the review of the written code stays the check of the result.
 
+## Release notes
+
+### 0.80.0
+
+The review finds more in the shapes of a domain. It asks for a second type where a type stands for a thing the code already has, and it judges a method that builds a technical object for a hidden effect. It judges a domain type by the parts that the type holds directly. It asks for a type per state only where a business rule forbids the field. `prepare.json` now lists each boundary path and whether it was judged.
+
+The design ends a plan ready only on a whole run. It checks the designer's answers and the behavior the code keeps before a plan is ready, and it asks which thing 2 types stand for where a change adds 1 fact to both. It lists the things of a change before their types, places a shared helper by the dependency rules of its callers, and holds the late answers of committed groups. A chain of plans is capped at 3 plans in a row, and the argument `checkOnly` runs only the self-check of a written group.
+
+The skill `code-style` places a member that serves another thing outside the class, places a validator of the input where the entry may call it and never behind the api, and keeps the wording of a record inside the step that writes it.
+
+The one-shot goal, a design that a next review finds nothing in, is not proven yet. It is the test of 0.81.
+
 ## What this review is not
 
 It does not find logic errors. A wrong tax formula is written exactly like a correct one, so reading the code cannot tell them apart. Only running the code reaches such an error.
