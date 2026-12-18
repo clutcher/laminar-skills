@@ -9,7 +9,7 @@ import { readTheInputDecidedList } from "./plan/InputDecidedList.mjs";
 import { readList } from "./model/DesignModel.mjs";
 import { MODEL_FILE, PLAN_OUTCOMES, SelfCheckStop, formatPlanLine, hasAWriterRunOfThePlan, isAReplanOfThePlanBefore, readSelfCheckOfThePlan, writeOutcome } from "./plan/PlanFolder.mjs";
 import { choosePlan, isReadyOnAnotherBase, keepTheModelAsPlan1, writeTheStartOfThePlan } from "./plan/PlanState.mjs";
-import { MOST_CONSECUTIVE_PLANS, REPLAN_CAP_REASON, StopListStop, carryTheAnswersIntoTheStops, checkStopListForm, countConsecutivePlans, findFirstPlanOfTheChain, formatThePossibleDuplicate, formatTheStop, holdsAStoppedGroup, isAStopNotTriedAgain, isAnAnswerOfACommittedGroup, leaveOutTheRecordedStops, listAnswersOfTheStoppedGroups, listItemsOfTheSelfCheck, listSecondStops, listWaitingItems, readPlanOfTheStop, recordTheStops } from "./plan/StopList.mjs";
+import { MOST_CONSECUTIVE_PLANS, REPLAN_CAP_REASON, StopListStop, carryTheAnswersIntoTheStops, checkStopListForm, countConsecutivePlans, findFirstPlanOfTheChain, formatThePossibleDuplicate, formatTheStop, holdsAStoppedGroup, isAPlanThatCommittedAStoppedGroup, isAStopNotTriedAgain, isAnAnswerOfACommittedGroup, leaveOutTheRecordedStops, listAnswersOfTheStoppedGroups, listItemsOfTheSelfCheck, listSecondStops, listWaitingItems, readPlanOfTheStop, recordTheStops } from "./plan/StopList.mjs";
 
 const USAGE = "usage: node startPlan.mjs --results <results folder> --repo <repository root> [--base <commit>] [--run <run folder>] [--stop <stop list>] [--decided <decided list>] [--plan-cap <plans in a row>] [--last] [--autonomous]";
 
@@ -142,7 +142,8 @@ const endAtTheStartOrExit = ({ options, resultsFolder }, { plan, isInProgress, t
 const refuseAtTheCapIfReached = (input, chosen, stops) => {
   const { plan } = chosen;
   const { planCap } = input;
-  const consecutivePlanCount = countConsecutivePlans(stops.recordedStops, plan, countedPlan => hasAWriterRunOfThePlan(input.resultsFolder, countedPlan));
+  const hasCommittedAStoppedGroup = planInTheChain => isAPlanThatCommittedAStoppedGroup(stops.recordedStops, planInTheChain, readSelfCheckOfThePlan(input.resultsFolder, planInTheChain).map(group => group.group));
+  const consecutivePlanCount = countConsecutivePlans(stops.recordedStops, plan, countedPlan => hasAWriterRunOfThePlan(input.resultsFolder, countedPlan), hasCommittedAStoppedGroup);
   if (stops.isAnsweringAlready || !stops.newStops.length || consecutivePlanCount <= planCap) return;
 
   const says = `plan ${plan} would be plan ${consecutivePlanCount} in a row that answers stops, and ${planCap} are allowed; pass --plan-cap <number> above ${planCap} to start it`;
