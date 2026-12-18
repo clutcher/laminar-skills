@@ -21,9 +21,9 @@ Verify: Done when a run imports each new issue once, a second run imports nothin
 ## References
 
 - parent — _bmad-output/backlog/backlog.md
-- source — docs/records/decisions.md, D357, D422
+- source — docs/records/decisions.md, D357, D403
 
 ## Notes
 
 - Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because a later wish, not part of the cut-over)
-- 2026-12-09 status: draft, rewritten by the ruling D422: tickets come from GitHub Issues into the BMad backlog, 1 way, and the ticket is no longer blocked.
+- 2026-12-09 status: draft, rewritten by the ruling D403: tickets come from GitHub Issues into the BMad backlog, 1 way, and the ticket is no longer blocked.

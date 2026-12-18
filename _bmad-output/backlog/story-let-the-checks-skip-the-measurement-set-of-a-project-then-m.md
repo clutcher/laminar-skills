@@ -19,8 +19,8 @@ Verify: Done when the checks skip a measurement set, the set stands in its proje
 
 ## References
 
-- source — docs/records/decisions.md, D410
+- source — docs/records/decisions.md, D360
 
 ## Notes
 
-- Set aside by D410 on 2026-12-08: the move waits for the checks to skip a measurement set.
+- Set aside by D360 on 2026-12-08: the move waits for the checks to skip a measurement set.
