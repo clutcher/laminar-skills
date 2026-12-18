@@ -900,3 +900,15 @@ verify = "Done when the script on the diff is tried at $0 on the stored runs wit
 risk = "low"
 references = ["source — .workspace/reports/2026-12-16-unanswered-items.md, item CC10", "related — story 2.41, which held the sibling rename and made no plugin change", "related — backlog 131, a convention fix that moves a name checks the name in its new place"]
 notes = ["2026-12-17: filed from the unanswered items of the graded fix cycle; not scheduled.", "2026-12-17: answered in the fix skill of the project by a local commit, not pushed: a step of the fix loop lists after a rename the other names of the same type in the file that lack the added kind word. On the stored run it gives 1 hit, the known item, and no other; 339 tests pass. The ticket stays open until the next db-scheduler run shows no such item and the maintainer closes it."]
+
+[[entry]]
+id = 187
+type = "story"
+title = "Run the records review on the rows deferred from release 0.80.0"
+description = "The reader reports of 2026-12-18 left rows for a person: the unsure rows, the shrinks and the archive rows. Release 0.80.0 goes out without them; this story runs the records review on them."
+verify = "Done when each unsure row, each shrink and each archive row of the records review of 2026-12-18 has a decision of the maintainer and is applied or set aside in the decisions record, and the checklist is clean."
+hitl = true
+risk = "low"
+references = ["source — the records review of 2026-12-18, the unsure rows, the shrinks and the archive rows deferred from release 0.80.0"]
+notes = ["2026-12-18: filed at the close of release 0.80.0; draft, not scheduled."]
+refine = true
