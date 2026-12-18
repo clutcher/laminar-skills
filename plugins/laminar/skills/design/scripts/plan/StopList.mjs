@@ -73,9 +73,24 @@ export const findFirstPlanOfTheChain = (earlierStops, plan) => {
   return Math.max(firstPlan, 1);
 };
 
-// A plan whose writers never ran is no plan in the row, unless the plan before it was also such a plan, so a loop of plans with no writer stays bounded. The first plan of the chain and the plan that starts always count.
-export const countConsecutivePlans = (earlierStops, plan, hasAWriterRunOfThePlan = () => true) => {
-  const firstPlan = findFirstPlanOfTheChain(earlierStops, plan);
+// A plan that committed a group that stood stopped, uncommitted, in the stops of the plan before it makes progress, so it opens a new plan chain; a plan that commits only other groups, such as the held items of a committed group, opens none.
+export const isAPlanThatCommittedAStoppedGroup = (recordedStops, plan, committedGroups) => recordedStops
+  .some(stop => readPlanOfTheStop(stop) === plan - 1 && !isAnAnswerOfACommittedGroup(stop) && committedGroups.includes(stop.group));
+
+const findFirstPlanOfTheCountedChain = (earlierStops, plan, hasCommittedAStoppedGroup) => {
+  let firstPlan = findFirstPlanOfTheChain(earlierStops, plan);
+  for (let planInTheChain = plan - 1; planInTheChain > firstPlan; planInTheChain--) {
+    if (hasCommittedAStoppedGroup(planInTheChain)) {
+      firstPlan = planInTheChain;
+      break;
+    }
+  }
+  return firstPlan;
+};
+
+// A plan whose writers never ran is no plan in the row, unless the plan before it was also such a plan, so a loop of plans with no writer stays bounded. The first plan of the chain and the plan that starts always count; the chain starts again at the last plan that committed a stopped group.
+export const countConsecutivePlans = (earlierStops, plan, hasAWriterRunOfThePlan = () => true, hasCommittedAStoppedGroup = () => false) => {
+  const firstPlan = findFirstPlanOfTheCountedChain(earlierStops, plan, hasCommittedAStoppedGroup);
   const isCounted = planInTheChain => planInTheChain === firstPlan || planInTheChain === plan || hasAWriterRunOfThePlan(planInTheChain) || !hasAWriterRunOfThePlan(planInTheChain - 1);
   return Array.from({ length: plan - firstPlan + 1 }, (_, at) => firstPlan + at).filter(isCounted).length;
 };

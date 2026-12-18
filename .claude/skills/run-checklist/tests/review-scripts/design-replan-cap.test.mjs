@@ -12,6 +12,8 @@ const FIXTURE = path.join(here, "fixtures/design/repair-jobs-design-model.json")
 
 const { DesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
 
+const { countConsecutivePlans, isAPlanThatCommittedAStoppedGroup } = await import(path.join(scripts, "plan/StopList.mjs"));
+
 const { listUnfinishedGroupsOfThePlanBefore } = await import(path.join(scripts, "plan/FixedFindings.mjs"));
 
 const MODEL_FILE = "design-model.json";
@@ -769,7 +771,6 @@ test("should start the last plan again when the model holds the item and the sta
   assert.equal(readRecordedAnswers(chain).length, 1);
 });
 
-const { countConsecutivePlans } = await import(path.join(scripts, "plan/StopList.mjs"));
 
 const createRecordedStopsOfThePlans = plans => plans.map(plan => createStopOf(plan, 1, "RepairDesk"));
 
@@ -813,4 +814,43 @@ test("should count 3 where plan 3 ran no writer and the plans 2 and 4 did", () =
 
   // then
   assert.equal(consecutivePlanCount, 3);
+});
+
+// The recorded stops of plans 2, 3 and 4, where plan 3 records the stops of plan 2 again, and group 3 stands stopped in plan 4.
+const RECORDED_STOPS_OF_PLANS_2_TO_4 = [2, 3, 4].map(plan => createStopOf(plan, 3, "ReleaseDesk"));
+
+const COMMITTED_GROUPS_OF_PLAN = new Map([[2, [1, 2]], [4, [1]], [5, [3, 4]]]);
+
+const countPlansAtPlan6 = committedGroupsOfPlan => countConsecutivePlans(
+  RECORDED_STOPS_OF_PLANS_2_TO_4,
+  6,
+  plan => plan !== 3,
+  plan => isAPlanThatCommittedAStoppedGroup(RECORDED_STOPS_OF_PLANS_2_TO_4, plan, committedGroupsOfPlan.get(plan) ?? []),
+);
+
+test("should start a new plan chain at the plan that commits a group that was stopped in the plan before", () => {
+  // when
+  const count = countPlansAtPlan6(COMMITTED_GROUPS_OF_PLAN);
+
+  // then
+  assert.equal(count, 2);
+});
+
+test("should keep counting where a plan commits only other groups, such as the held items of a committed group", () => {
+  // given
+  const committedGroupsOfPlan = new Map([...COMMITTED_GROUPS_OF_PLAN, [5, [1, 4]]]);
+
+  // when
+  const count = countPlansAtPlan6(committedGroupsOfPlan);
+
+  // then
+  assert.equal(count, 4);
+});
+
+test("should keep counting 3 plans in a row that commit no stopped group", () => {
+  // when
+  const count = countConsecutivePlans([createStopOf(1, 3, "ReleaseDesk"), createStopOf(2, 3, "ReleaseDesk"), createStopOf(3, 3, "ReleaseDesk")], 4, () => true, () => false);
+
+  // then
+  assert.equal(count, 4);
 });
