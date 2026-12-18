@@ -206,6 +206,8 @@ const BUILD_HELPER_SCHEMA = {
   required: ['ran'],
 }
 
+const hasFiles = written => isAPlainObject(written) && Array.isArray(written.files) && written.files.length > 0
+
 const forward = given => String(given == null ? '' : given).replace(/\\/g, '/')
 
 const joinedOrNone = texts => (texts && texts.length ? texts.join(', ') : NONE)
@@ -216,6 +218,8 @@ const folderOf = given => forward(given).replace(/\/[^/]*$/, '')
 
 const quoted = given => `"${forward(given)}"`
 
+const isAPlainObject = given => Boolean(given) && typeof given === 'object' && !Array.isArray(given)
+
 const toFixPasses = given => (given === undefined || given === null ? DEFAULT_BUILD_FIX_PASSES : given)
 
 class WorkflowArguments {
@@ -223,7 +227,9 @@ class WorkflowArguments {
     const fields = given || {}
     this.results = forward(fields.results || '')
     this.planned = fields.planned || null
-    this.chosenGroupNumbers = toGroupNumbers(fields.groups)
+    this.checkOnlyGiven = fields.checkOnly !== undefined && fields.checkOnly !== null
+    this.writtenFieldsByGroupNumberMap = isAPlainObject(fields.checkOnly) ? fields.checkOnly : {}
+    this.chosenGroupNumbers = toGroupNumbers(this.checkOnlyGiven ? Object.keys(this.writtenFieldsByGroupNumberMap) : fields.groups)
     this.leftFilesOfGroupMap = fields.leftFiles || {}
     this.roundReview = forward(fields.review || '')
     this.model = fields.model || null
@@ -237,6 +243,22 @@ class WorkflowArguments {
 
   get buildsAfterTheLastGroup() {
     return this.buildMode === BUILD_MODES.AFTER_THE_LAST_GROUP
+  }
+
+  // With checkOnly the groups of the call are the groups it names, so no group it leaves out is written.
+  get whyCheckOnlyIsNotAllowed() {
+    if (!this.checkOnlyGiven) return ''
+    const writtenNumbers = Object.keys(this.writtenFieldsByGroupNumberMap)
+    if (!writtenNumbers.length || writtenNumbers.some(number => !Number.isInteger(Number(number)))) return 'checkOnly takes an object from a group number to its written group, {files, build, tests}'
+    const withoutFiles = writtenNumbers.filter(number => !hasFiles(this.writtenFieldsByGroupNumberMap[number]))
+    if (withoutFiles.length) return `checkOnly names no files for group ${withoutFiles.join(', ')}`
+    if (!this.runsTheSelfCheck) return 'checkOnly runs the self-check, so selfCheck cannot be false'
+    if (this.buildsAfterTheLastGroup) return `checkOnly takes build ${BUILD_MODES.PER_GROUP}, because it builds nothing`
+    return ''
+  }
+
+  writtenFieldsOf(group) {
+    return this.writtenFieldsByGroupNumberMap[String(group.group)] || null
   }
 
   get hasAKnownBuildMode() {
@@ -323,6 +345,8 @@ if (!theArguments.planned) return stoppedWith('the call did not run: it needs th
 if (theArguments.planned.defects > 0) return stoppedWith(`the call did not run: the migration holds ${theArguments.planned.defects} defect(s), so change the groups of the model and run the finish command again`)
 
 if (theArguments.unknownGroupNumbers.length) return stoppedWith(`the call did not run: the migration plans no group ${theArguments.unknownGroupNumbers.join(', ')}`)
+
+if (theArguments.whyCheckOnlyIsNotAllowed) return stoppedWith(`the call did not run: ${theArguments.whyCheckOnlyIsNotAllowed}`)
 
 if (!theArguments.hasAKnownBuildMode) return stoppedWith(`the call did not run: build takes ${Object.values(BUILD_MODES).join(' or ')}, not ${theArguments.buildMode}`)
 
@@ -436,7 +460,10 @@ function writtenOf(group, returned) {
   }
 }
 
+// A group that checkOnly names is written and built already, so its writer and its kept behavior check do not run again, and only its self-check does.
 async function writtenGroup(group) {
+  const givenFields = theArguments.writtenFieldsOf(group)
+  if (givenFields) return selfCheckedOnly(group, givenFields)
   const options = theArguments.writerOptionsFor(group)
   const returned = await agent(writerMessageOf(group), options).catch(() => null)
   if (!isAWriterAnswer(returned)) {
@@ -447,6 +474,16 @@ async function writtenGroup(group) {
   if (built.outcome !== OUTCOMES.FINISHED) return built
   const written = await keptBehaviorCheckedGroup(group, built)
   if (written.outcome !== OUTCOMES.FINISHED) return written
+  return selfCheckedWhereReady(group, written)
+}
+
+async function selfCheckedOnly(group, givenFields) {
+  const built = withAFailedBuildOrTestStopped(group, writtenOf(group, { ...givenFields, outcome: OUTCOMES.FINISHED }))
+  if (built.outcome !== OUTCOMES.FINISHED) return built
+  return selfCheckedWhereReady(group, built)
+}
+
+async function selfCheckedWhereReady(group, written) {
   const notReadyReason = theArguments.runsTheSelfCheck ? findWhyNotReadyForTheSelfCheck(written) : ''
   if (notReadyReason) return withTheSelfCheckNotRun(group, written, notReadyReason)
   return withAFailedBuildOrTestStopped(group, await selfCheckedGroup(group, written))

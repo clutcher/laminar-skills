@@ -3148,6 +3148,29 @@ check("a finished group runs the self-check where its build passed or did not ru
   && [...selfChecked.out.groups, ...readiness.out.groups, ...failedTest.out.groups].every(group => group.outcome !== "finished" || group.selfCheck !== undefined),
   [1, 2, 3].map(number => `group ${number}: ${JSON.stringify(groupOfTheRun(readiness, number).stop || selfCheckOf(readiness, number).notRun)}`).join(" · "));
 
+const CHECK_ONLY_GROUP_2 = { files: ["src/Group2.java", "src/Group2Test.java"], commitMessage: "feat: write group 2", build: { command: "mvn -q compile", result: "passed" }, tests: [{ command: "mvn -q test", result: "passed", testsRun: 3 }] };
+const CHECK_ONLY_CALL = { planned: SELF_CHECKED_MIGRATION, checkOnly: { 2: CHECK_ONLY_GROUP_2 } };
+const checkedOnly = await evaluate(WRITER_WORKFLOW, CHECK_ONLY_CALL, selfCheckAnswer({ keptOfGroup: { 2: KEPT_OF_GROUP_2 } }), [], [], answerTheReviewWorkflows());
+const checkedOnlyWithNoTest = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, checkOnly: { 3: { files: ["src/Group3.java"], build: NO_BUILD_STEP } } }, selfCheckAnswer(), [], [], answerTheReviewWorkflows());
+const checkedOnlyWithAFailedBuild = await evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, checkOnly: { 2: { ...CHECK_ONLY_GROUP_2, build: { command: "mvn -q compile", result: "failed" } } } }, selfCheckAnswer(), [], [], answerTheReviewWorkflows());
+const checkedOnlyHelperSilent = await evaluate(WRITER_WORKFLOW, CHECK_ONLY_CALL, selfCheckAnswer(), ["self-check prepare group 2"], [], answerTheReviewWorkflows());
+const checkOnlyNotAllowed = await Promise.all([
+  { checkOnly: {} },
+  { checkOnly: { 2: { files: [] } } },
+  { checkOnly: { 2: CHECK_ONLY_GROUP_2 }, selfCheck: false },
+  { checkOnly: { 2: CHECK_ONLY_GROUP_2 }, build: "after-the-last-group" },
+  { checkOnly: { 9: CHECK_ONLY_GROUP_2 } },
+].map(given => evaluate(WRITER_WORKFLOW, { planned: SELF_CHECKED_MIGRATION, ...given }, selfCheckAnswer(), [], [], answerTheReviewWorkflows())));
+check("with checkOnly, a group that it names starts no writer and no kept behavior check, and its self-check runs on the given files, build and tests, and a group that it leaves out is not written; it comes back finished with its selfCheck, as the answer round of its kept findings is the only writer call, or stopped with self-check-not-run where the given values let no self-check run, with build-failed where the given build failed, and with the reason in says; a call whose checkOnly is empty, names no files, turns the self-check off, builds after the last group or names a group the migration does not plan does not run",
+  !checkedOnly.calls.includes(`${WRITER_LABEL_PREFIX}2`) && !checkedOnly.calls.some(label => label.startsWith(WRITER_LABEL_PREFIX) && label !== "writer answers group 2")
+  && callsOfTheGroup(checkedOnly, "self-check prepare", 2).length === 1 && checkedOnly.out.groups.length === 1
+  && groupOfTheRun(checkedOnly, 2).outcome === "finished" && JSON.stringify(groupOfTheRun(checkedOnly, 2).files) === JSON.stringify(CHECK_ONLY_GROUP_2.files) && groupOfTheRun(checkedOnly, 2).commitMessage === "feat: write group 2" && selfCheckOf(checkedOnly, 2).kept.length === 2 && selfCheckOf(checkedOnly, 2).answered === true
+  && checkedOnlyWithNoTest.calls.length === 0 && JSON.stringify(groupOfTheRun(checkedOnlyWithNoTest, 3).stop) === JSON.stringify({ reason: "self-check-not-run", at: "migration group 3", says: "the writer ran no test" })
+  && groupOfTheRun(checkedOnlyWithAFailedBuild, 2).stop.reason === "build-failed" && checkedOnlyWithAFailedBuild.calls.length === 0
+  && groupOfTheRun(checkedOnlyHelperSilent, 2).stop.reason === "self-check-not-run" && groupOfTheRun(checkedOnlyHelperSilent, 2).stop.says.includes("the prepare commands did not run")
+  && checkOnlyNotAllowed.every(run => run.calls.length === 0 && run.out.groups.length === 0 && run.out.stopped.startsWith("the call did not run")),
+  checkOnlyNotAllowed.map(run => run.out.stopped).join(" · "));
+
 const NO_TEST_STARTED = { command: "mvn -q test", result: "passed", testsRun: 0 };
 const WITH_TEST_STEPS_IN_GROUP_3 = { ...SELF_CHECKED_MIGRATION, groups: SELF_CHECKED_MIGRATION.groups.map(group => ({ ...group, testSteps: group.group === 3 ? [7] : [] })) };
 const noTestStarted = await evaluate(WRITER_WORKFLOW, { planned: WITH_TEST_STEPS_IN_GROUP_3, groups: [3] }, selfCheckAnswer({ writtenOfGroup: { 3: { tests: [PASSED_TEST, NO_TEST_STARTED] } } }), [], [], answerTheReviewWorkflows());
