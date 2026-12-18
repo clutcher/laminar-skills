@@ -1,9 +1,9 @@
 ---
-id: 22
+id: 9
 type: story
 title: "Run the fix cycle of the db-scheduler case on 0.80.0"
-parent: epic-release-0-80-0
-after: [9, 8, 24, 25, 26, 28]
+parent: epic-release-0-81
+after: ["2.9", "2.8", "2.24", "2.25", "2.26", "2.28"]
 refined: false
 hitl: false
 ---
@@ -20,7 +20,7 @@ Verify: Done when the db-scheduler fix cycle is graded item by item against comp
 
 ## References
 
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/epic-release-0-81.md
 - source — .workspace/reports/2026-12-12-audit-merged.md, items T1-1, T1-2, T1-5, T1-6 and the answers to Q-1 and Q-2
 - source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 25 to 27 and 34
 
@@ -41,3 +41,4 @@ Verify: Done when the db-scheduler fix cycle is graded item by item against comp
 - 2026-12-12: story 2.27 moved to release 0.81 as story 6.5 (the ruling lines of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 37), so this story no longer waits on it; it uses the operator workaround: wait for the reset after a usage limit, then resume by a fixed leg template, with the run-state script (commit 81497467) that prints the next step and counts a step as finished only where its output is complete or its commit stands, and a cut writer group called again with its uncommitted files as input. The pass rule of story 2.28 holds.
 - 2026-12-16: the run compare-11 ended and was graded item by item against compare-10 (grade report in the run folder, outside the repository; ruling line of 2026-12-16 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md). It FAILS its bar by the reading rule fixed before the run: 20 valid open items in the change against 15 (bar at most 7), 16 escaped every check against 4 (bar at most 2), 4 caught and left open against 11 (bar met); about $322 against $130.88. The verdict holds without the 4 weakest valid items (16 against 15). The 5 proposals of the grade are backlog stories 172 to 176; items are attributed to backlog 63, 72, 74, 76 and 148. The Verify line is not met, so the story stays open. Next step: the maintainer decides: a further fix cycle or the release of the passing parts.
 - 2026-12-16: this story is the record of the failed run. Its Verify line is not met, so it is not done; the new run is story 2.50, which waits on the stable full suite, and story 2.29 and the jobrunr stories of epic 6 wait on story 2.50 and no longer on this one. The maintainer closes or drops this story.
+- 2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). Record of the db-scheduler fix cycle: compare-11 failed its bar, and compare-12 to compare-15 followed on the fixed plugin. compare-15 (about $117, with the closing reviews) holds 8 valid open items against a bar of 7, 4 escaped against 2, 2 caught and left open against 5, where compare-11 held 20, 16 and 4; of its 44 tracked findings 8 are open, 9 not reported again and 27 fixed. The criteria of the one-shot goal itself, a clean run from start to finish and a next review that finds nothing, are not met and move to 0.81 with the jobrunr run as their test. Landed in 0.80.0 with no ticket of their own: the boundary paths of a review listed with their entry, exit and judged mark in prepare.json, and the fix of member-out-of-reach.

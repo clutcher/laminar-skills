@@ -1,11 +1,11 @@
 ---
-id: 42
+id: 18
 type: story
 title: "A writer answer for a finding a fact shows false"
 after: []
 refined: false
 hitl: false
-parent: epic-release-0-80-0
+parent: epic-release-0-81
 ---
 
 # A writer answer for a finding a fact shows false
@@ -26,3 +26,4 @@ Verify: Done when a script test holds that the evidence script refuses a rejecti
 - 2026-12-16 evidence, state open: the log of 2026-12-16 uses this story for the clause that a method that builds or prepares a technical object states no business act, so an effect that its name leaves out is a finding (ruling on createInvoiceRenderer()). Shipped: design-writer.md (2eeff773), judge-method.md (06fd6d88), verifier.md (cff9dc19) and the naming clause (30893003). Old design writer on the hidden folder, 3 runs, about $1.40: changes-the-model in 3 of 3, so the miss is not reproduced in the writer and step 3.5 is dropped; the sentence ships on the ruling and the book alone.
 - 2026-12-16 judges, where the fault shows: the old judges raise the hidden folder of the printer factory in 3 of 12 (step 1.1); the method judge A/B (step 3.1, $0.54) names it in 12 of 12 against 8 of 12 and the clean cancel in 0 and 0, with a gain of uncertain size, since the old arm gave 3 of 12 first and 8 of 12 here; the verifier A/B (step 3.4, $4.16) keeps the true finding in 12 of 12 with both bodies and the 2 forbidden ones in 0 and 0, so the sentence shows no loss and no gain and ships so that the method judge, the verifier and naming.md give 1 rule; the class judge A/B on PackingListPrinterFactory and OrderCancellationService is part of step 3.3.
 - 2026-12-16 not shown: the script test of the evidence script (refuse a rejection with evidence the check does not name) has no record in the log, so that part of the verify line stands open; the change map advised against the blanket evidence rule.
+- 2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). The verify line of this story is not met, so it is not closed and moves to epic 0.81, where the jobrunr run is its test. Open: the script test of the evidence script, which the log does not record.

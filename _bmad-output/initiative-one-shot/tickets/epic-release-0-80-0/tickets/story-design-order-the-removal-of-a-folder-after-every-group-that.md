@@ -3,7 +3,7 @@ id: 30
 type: story
 title: "Design: order the removal of a folder after every group that still uses it"
 parent: epic-release-0-80-0
-after: [22]
+after: []
 refined: true
 hitl: false
 risk: medium

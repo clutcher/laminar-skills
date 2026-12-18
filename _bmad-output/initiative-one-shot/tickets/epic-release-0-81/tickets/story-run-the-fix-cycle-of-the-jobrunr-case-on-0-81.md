@@ -3,7 +3,7 @@ id: 2
 type: story
 title: "Run the fix cycle of the jobrunr case on 0.81"
 parent: epic-release-0-81
-after: ["2.50"]
+after: [26]
 refined: false
 hitl: false
 risk: low

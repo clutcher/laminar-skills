@@ -1,8 +1,8 @@
 ---
-id: 34
+id: 11
 type: story
 title: "The design asks the 2 detection questions of the book of a schema type, and the review answers them the same way"
-parent: epic-release-0-80-0
+parent: epic-release-0-81
 after: []
 refined: false
 hitl: false
@@ -56,7 +56,7 @@ Verify: Done when the first step lists what exists at $0, the design asks both q
 
 ## References
 
-- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/epic-release-0-80-0.md
+- parent — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/epic-release-0-81.md
 - source — .claude/rules/authority.md, sections 4 and 5
 - source — docs/records/decisions.md, D438
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-writers-the-design-and-the-review-catch-a-second-type-of-1.md, story 2.32, which this story never pulls against
@@ -74,3 +74,4 @@ Verify: Done when the first step lists what exists at $0, the design asks both q
 - The overlap with ticket 66 and story 3.1: ticket 66 still names a schema language such as GraphQL, and this story takes that part; the part of 66 on a schema written in a document went to story 3.1, which extracts table and column items from a document, so the 2 stories do not overlap.
 - Background documents: they stand only in the main checkout of the person who runs the session, not in a worktree or a new clone, so ask that person for the path; read README.md of that folder first. They are background on 1 real case, so an eval case is written fresh in a shop domain and takes no code, name or sentence from them, and a shape seen there is never a rule.
 - 2026-12-16 evidence of step 2, state open, verify not met: commit 34599836 makes the design check ask no copy question on a schema type that stands beside its domain object (script test design-domain-object-copies, $0). The original fault is not reproduced: the GraphQL case deliveries-of-an-order passes on the old version ($2.29), because the schema says shipment everywhere and holds the carrier in a type of its own, so the case closes and proves nothing for this story; the old review judges show no fault on the schema lines either (loose carrier facts 12 of 12 found, parcel and package 11 of 12). What still proves the story: a case in a shop domain that the old design fails on a schema type, with its clean twin, and the A/B of each text edit; none stands.
+- 2026-12-18: release 0.80.0 goes out without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix at $0, and the release notes say that the one-shot run is the test of 0.81 (ruling of 2026-12-18). The verify line of this story is not met, so it is not closed and moves to epic 0.81, where the jobrunr run is its test. Open: a case in a shop domain that the design fails on a schema type, with its clean twin, and the A/B of each text edit.

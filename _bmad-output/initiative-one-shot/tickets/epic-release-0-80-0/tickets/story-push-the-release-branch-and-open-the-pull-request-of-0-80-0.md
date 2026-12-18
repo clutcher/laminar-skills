@@ -3,7 +3,7 @@ id: 29
 type: story
 title: "Push the release branch and open the pull request of 0.80.0"
 parent: epic-release-0-80-0
-after: [8, 24, 30, 50]
+after: [8, 24, 30]
 refined: false
 hitl: false
 risk: low
@@ -30,3 +30,4 @@ Verify: Done when the change-log entry of the consumer contract, the history row
 - Replaces the push and the pull request that story 2.9 asked for, which closed a loop: 2.8 and 2.22 wait on 2.9, and the push waits on both. The ruling of 2026-12-12 that 0.80.0 is proven before any push (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 24) holds. The memory note on the test setup is undone with this story or moved into the repository (backlog story on the memory notes).
 - 2026-12-16: blocked on the decision of the maintainer after story 2.22 failed its bar (a further fix cycle or the release of the passing parts); 0.80.0 is not pushed and its pull request is not opened.
 - 2026-12-16: waits on the new db-scheduler run (story 2.50) instead of story 2.22, whose run failed its bar; the change stories, stories 2.31, 2.32 and 2.34 are covered by the chain 2.50 after 2.49 after 2.48.
+- 2026-12-18: the push no longer waits on the db-scheduler run (now story 6.26 of epic 0.81): the maintainer ruled that 0.80.0 is released without a full rerun, on the full eval suite, compare-15 against compare-11 and the replays of each fix, and the release notes say that the one-shot run is the test of 0.81. The 8 local commits of the project are pushed only after 0.80.0, on the maintainer's word. This story is the last open ticket of the epic.
