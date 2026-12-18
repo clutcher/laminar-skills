@@ -142,7 +142,7 @@ const endAtTheStartOrExit = ({ options, resultsFolder }, { plan, isInProgress, t
 const refuseAtTheCapIfReached = (input, chosen, stops) => {
   const { plan } = chosen;
   const { planCap } = input;
-  const consecutivePlanCount = countConsecutivePlans(stops.recordedStops, plan);
+  const consecutivePlanCount = countConsecutivePlans(stops.recordedStops, plan, countedPlan => hasAWriterRunOfThePlan(input.resultsFolder, countedPlan));
   if (stops.isAnsweringAlready || !stops.newStops.length || consecutivePlanCount <= planCap) return;
 
   const says = `plan ${plan} would be plan ${consecutivePlanCount} in a row that answers stops, and ${planCap} are allowed; pass --plan-cap <number> above ${planCap} to start it`;

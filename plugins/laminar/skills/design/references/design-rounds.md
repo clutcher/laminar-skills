@@ -93,7 +93,7 @@ On a stop, end the loop with its code and its text. In the mode with a user, ask
 
 ## 8. The plan after a round
 
-A plan chain is the plans in a row that the plan cap counts: a first plan, which answers no stop, and each plan after it that answers stops or takes held items. A plan that does neither starts a new plan chain.
+A plan chain is the plans in a row that the plan cap counts: a first plan, which answers no stop, and each plan after it that answers stops or takes held items. A plan that does neither starts a new plan chain. A plan whose writers never ran, such as a plan whose migration check failed, does not count in the row, unless the plan before it also had no writer run, so a loop of plans with no writer stays bounded; the first plan of the plan chain and the plan that starts always count.
 
 A held item is an answer of a committed group that no plan took yet (`writer.md`, section 5). It starts no plan alone, because its group is finished. It waits for the next plan that a stopped group needs, or for the 1 last plan of the plan chain, which a calling session starts with `last-plan: yes` once no group is stopped. The start command reads `self-check.json` of each plan of the plan chain. It does 1 of 3 things with a held item:
 

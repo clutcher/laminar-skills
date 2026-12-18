@@ -768,3 +768,49 @@ test("should start the last plan again when the model holds the item and the sta
   assert.equal(readResultOf(started).plan, 2);
   assert.equal(readRecordedAnswers(chain).length, 1);
 });
+
+const { countConsecutivePlans } = await import(path.join(scripts, "plan/StopList.mjs"));
+
+const createRecordedStopsOfThePlans = plans => plans.map(plan => createStopOf(plan, 1, "RepairDesk"));
+
+test("should leave a plan whose writers never ran out of the row, so the fifth plan starts after a dead plan 3", () => {
+  // given
+  const chain = createPlanChainAfter(4, [1, 2, 3]);
+  const modelPath = path.join(chain.resultsFolder, MODEL_FILE);
+  const model = readJson(modelPath);
+  model.decisions.stops = createRecordedStopsOfThePlans([2, 3]);
+  writeJson(modelPath, model);
+  for (const plan of [2, 4]) fs.mkdirSync(path.join(chain.resultsFolder, "plans", String(plan), "self-check"), { recursive: true });
+  const stopPath = writeTheStopList([STOPPED_GROUP]);
+
+  // when
+  const started = runStartPlan(chain, ["--stop", stopPath]);
+
+  // then
+  assert.equal(started.status, 0, started.stdout + started.stderr);
+  assert.equal(readResultOf(started).plan, 5);
+});
+
+test("should count the plan whose writers never ran where the plan before it ran no writer either", () => {
+  // given
+  const earlierStops = createRecordedStopsOfThePlans([2, 3, 4, 5]);
+  const hasAWriterRun = countedPlan => countedPlan === 2;
+
+  // when
+  const consecutivePlanCount = countConsecutivePlans(earlierStops, 6, hasAWriterRun);
+
+  // then
+  assert.equal(consecutivePlanCount, 4);
+});
+
+test("should count 3 where plan 3 ran no writer and the plans 2 and 4 did", () => {
+  // given
+  const earlierStops = createRecordedStopsOfThePlans([2, 3, 4]);
+  const hasAWriterRun = countedPlan => countedPlan !== 3;
+
+  // when
+  const consecutivePlanCount = countConsecutivePlans(earlierStops, 5, hasAWriterRun);
+
+  // then
+  assert.equal(consecutivePlanCount, 3);
+});
