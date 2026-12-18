@@ -72,10 +72,10 @@ refine = true
 id = 110
 type = "story"
 title = "Read the blocked state of the next teammate pull request before its review"
-description = "The cut-over record of the team-setup initiative shows the first pull request, which the maintainer merged by the admin bypass, so no teammate pull request has shown yet that the ruleset blocks a merge without the approving review of the code owner. When the next pull request of a teammate opens, read its state before any review and add the result to the cut-over record. This closes the check that D374 and D377 still owe."
-verify = "Done when `gh pr view <number> --json reviewDecision,mergeStateStatus` on a pull request of a teammate, run before any review, returns `REVIEW_REQUIRED` and `BLOCKED`, the output is written into the cut-over record, and D374 and D377 are set to their status by the decisions reader."
+description = "The cut-over record of the team-setup initiative shows the first pull request, which the maintainer merged by the admin bypass, so no teammate pull request has shown yet that the ruleset blocks a merge without the approving review of the code owner. When the next pull request of a teammate opens, read its state before any review and add the result to the cut-over record. This closes the check that D377 still owe."
+verify = "Done when `gh pr view <number> --json reviewDecision,mergeStateStatus` on a pull request of a teammate, run before any review, returns `REVIEW_REQUIRED` and `BLOCKED`, the output is written into the cut-over record, and D377 are set to their status by the decisions reader."
 risk = "low"
-references = ["source — docs/records/decisions.md, D374, D377, D420", "source — _bmad-output/.archive/initiative-team-setup/tickets/epic-cut-over-and-after/epic-cut-over-and-after-retrospective.md, action item 5"]
+references = ["source — docs/records/decisions.md, D377, D420", "source — _bmad-output/.archive/initiative-team-setup/tickets/epic-cut-over-and-after/epic-cut-over-and-after-retrospective.md, action item 5"]
 notes = ["2026-12-09: filed from the retrospective of the epic cut-over-and-after; status draft; it waits on a pull request of a teammate."]
 hitl = true
 after = []
@@ -647,7 +647,7 @@ verify = "Done when the book's author has ruled, the ruling stands in the decisi
 hitl = true
 risk = "low"
 references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T3-17"]
-notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-17; its sources: pending ruling file .workspace/rulings-pending/2026-12-09-story-2-19.md, D451; size S)."]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-17; its sources: pending ruling file .workspace/rulings-pending/2026-12-09-story-2-19.md, D438; size S)."]
 refine = true
 
 [[entry]]

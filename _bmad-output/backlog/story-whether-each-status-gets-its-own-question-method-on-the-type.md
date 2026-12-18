@@ -26,4 +26,4 @@ Verify: Done when the book's author has ruled, the ruling stands in the decision
 
 ## Notes
 
-- 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-17; its sources: pending ruling file .workspace/rulings-pending/2026-12-09-story-2-19.md, D451; size S).
+- 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-17; its sources: pending ruling file .workspace/rulings-pending/2026-12-09-story-2-19.md, D438; size S).

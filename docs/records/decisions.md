@@ -41,32 +41,22 @@ Every decision of this repository, decided or still open, so that no review or s
 | D348 | DECIDED / changed | The main session may delete any branch except main |
 | D355 | DECIDED / changed | The maintainer settings are JSON files |
 | D360 | DECIDED / changed | Project folders under .workspace/projects/ register a project |
-| D367 | DECIDED / changed | Only bmad-core-tools and bmad-method are installed from BMad |
-| D368 | DECIDED / changed | The decisions record uses the decisions format of the book plugin |
-| D371 | DECIDED / changed | The old maintainer tooling is deleted, with no compatibility export |
 | D372 | DECIDED / changed | The layout of the maintainer skills |
 | D373 | DECIDED / changed | What the checklist and the hooks cover |
-| D374 | OPEN / fix owed | The cut-over is checked by command |
 | D377 | OPEN / fix owed | A pull request lands its commits on main as they stand |
 | D378 | DECIDED / changed | The checks over the newly published text |
-| D386 | DECIDED / changed | The excluded-content check subtracts public text |
 | D403 | DECIDED / changed | The team uses BMad and everything it provides, and keeps its defaults |
 | D407 | DECIDED / changed | The fixes of the 0.80.0 compare, ranked by the kind of check that proves each |
 | D408 | DECIDED / changed | The book lives in its own repository of flat markdown files, and the glossary slice is tracked here |
-| D410 | DECIDED / changed | The measurement set of a project stays outside the repository until the checks skip it |
-| D411 | DECIDED / changed | The maintainer skills are renamed in their folders and every reference, with no laminar- prefix |
 | D413 | DECIDED / changed | The decisions record keeps the rule, its reason and the idea it rejects, under caps that a script enforces |
 | D418 | DECIDED / changed | The instructions of the repository stand in AGENTS.md alone |
 | D420 | DECIDED / changed | A push to main and every force push stay blocked for every session |
-| D422 | DECIDED / changed | Tickets come from GitHub Issues into the BMad backlog, 1 way |
 | D424 | DECIDED / changed | The temporary folder of a subagent stands outside every git working tree, and a rework note goes into the ticket |
 | D425 | DECIDED / changed | A comment stays only for domain knowledge from outside the code or the reason of a deliberate sacrifice |
 | D426 | OPEN / fix owed | The simplicity rules of the book judge any abstraction, a technical document and its own structure included |
 | D427 | OPEN / fix owed | A review of a document reports the cognitive failure, never a design fix |
 | D428 | OPEN / fix owed | Each level of nesting is 1 level inside its own parent, and 2 parents may name their children on different dimensions |
 | D429 | OPEN / fix owed | The judges of any abstraction are new generic judges in the split form, and the code judges migrate onto them later |
-| D430 | OPEN / fix owed | The generic review reports a heading of a fixed template, and a project may leave it out by its conventions |
-| D431 | DECIDED / changed | Whether a finding of the generic review carries a direction line |
 | D432 | OPEN / fix owed | The generic review of any abstraction ships as 2 skills, a design guide and a review |
 | D433 | OPEN / fix owed | An Abstraction item keeps a rule with no owner under each place that states it, and holds the limits its source states |
 | D434 | OPEN / fix owed | The generic review judges only by failures of the book, and the system-scale rules are a later epic |
@@ -79,14 +69,11 @@ Every decision of this repository, decided or still open, so that no review or s
 | D441 | DECIDED / changed | A copied fact beside its source is a finding, and a deliberate sacrifice for performance keeps only a concise comment |
 | D442 | OPEN / fix owed | A boolean that names 1 point of a process is an Unnamed Part failure, and the book's isActive stays a real state only as a property of the thing |
 | D443 | DECIDED / changed | A closed set holds only values the business names, and an unknown value is a value of the domain |
-| D444 | DECIDED / changed | A method that creates an object is named for the act of creation, never for a field it leaves empty or a later point of the process |
 | D445 | DECIDED / changed | A type that holds only functions or 1 collection is no domain object, and a carrier of fields stays the type of its caller |
 | D446 | DECIDED / changed | A field that puts a thing into a category belongs to the class of that thing only where the category is one of the thing itself |
 | D447 | DECIDED / changed | A name is fixed only where a book sentence states it, so naming section 8 holds no example of a set of states ending in Status |
 | D448 | DECIDED / changed | The size limit of an agent body is 15000 tokens and of a code-style reference or conventions file 150 lines |
 | D449 | DECIDED / changed | A batched release gates each body by its target cases, and the verify stage is never replaced by that gate |
-| D450 | DECIDED / changed | The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule |
-| D451 | DECIDED / changed | The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand |
 | D461 | DECIDED / changed | The checks of ignored files leave out the .jsonl logs under .workspace/ |
 | D462 | OPEN / fix owed | A check of the generic review has its own stable id, built from a marker of its cognitive failure and a number |
 | D463 | OPEN / fix owed | A Prediction Failure check needs a name and at least 1 statement of what the abstraction holds or does |
@@ -106,7 +93,6 @@ Every decision of this repository, decided or still open, so that no review or s
 | D452 | DECIDED / changed | An operation of a holder on what it holds is no business act for the verifier's business-act test |
 | D453 | DECIDED / changed | The review recognizes 2 test layouts by script and sends every other test folder to the module judge |
 | D454 | DECIDED / changed | The rules of the plugin rest on the book, so existing code, a count and a topic the book does not treat decide nothing |
-| D455 | DECIDED / changed | Release 0.80.0 is built on 1 epic branch, proven from a local install before any push, and lands as 1 pull request |
 | D456 | DECIDED / changed | The one-shot goal is a fix cycle with a staged bar, and the final code of a real case is no oracle |
 | D457 | DECIDED / changed | A To-consider item is a question the code cannot answer, so the refuter never checks it |
 | D458 | DECIDED / changed | Stories of release 0.80.0 close with no change of the plugin where the rule stands or the miss does not reproduce |
@@ -122,7 +108,7 @@ Every decision of this repository, decided or still open, so that no review or s
 
 ## Dropped ids
 
-D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114, D121, D123, D124, D125, D126, D128, D131, D134, D137, D139, D142, D146, D147, D149, D153, D163, D168, D176, D181.21, D181.33, D181.35, D181.36, D181.37, D181.38, D181.39, D181.40, D181.41, D181.44, D181.45, D181.47, D193, D194, D202, D203, D205, D206, D211, D217, D218, D219, D221, D230, D234, D235, D236, D239, D240, D242, D244, D247, D248, D252, D254, D257, D258, D259, D260, D261, D262, D263, D267, D271, D272, D276, D279, D285, D286, D289, D290, D291, D295, D296, D297, D300, D302, D308, D309, D310, D315, D317, D318, D322, D324, D325, D326, D327, D328, D329, D330, D331, D332, D334, D341, D342, D343, D344, D345, D346, D349, D350, D351, D352, D362, D364, D365, D379, D381, D405, DL-1, DL-3, DL-4, DL-10, DL-16, DL-17, DL-21, DL-24, DL-25, DL-26, DL-27, DL-29, DL-31, DL-33, DL-35, DL-40, DL-47, DLW-47, DL-48, DLW-48, DLW-49, DL-49, DL-51, DL-52, DL-53, DL-55, DL-59, DL-60, DL-61, DL-64, DL-71, DL-72, DL-73, DL-76, DL-77, DL-78, DL-79, DL-80, D9, D11, D15, D16, D181.8, D19, D20, D21, D24, D26, D181.26, D30, D100, D32, D33, D37, D38, D42, D68, D173, D43, D44, D45, D48, D49, D50, D51, D103, D52, D54, D55, D56, D57, D78, D283, D70, D60, D62, D61, D63, D64, D133, D181.17, D65, D179, D66, D75, D80, D89, D82, D81, D83, D90, D84, D86, D88, D91, D95, D99, D102, D101, D104, D108, D111, D141, D113, D115, D118, D119, D120, D129, D116, D117, D122, D130, D12, D132, D136, D138, D140, D144, D41, D160, D79, D18, D166, D175, D172, D176.2, D170, D171, D35, D181.1, D174, D177, D180, D181.2, D181.3, D181.30, D181.5, D181.6, D181.7, D181.10, D181.12, D181.18, D181.19, D181.20, D181.23, D183, D250, D185, D245, D256, D186, D233, D187, D188, D212, D189, D216, D241, D190, D197, D207, D209, D213, D215, D222, D313, D195, D208, D196, D224, D225, D228, D200, D214, D231, D237, D238, D220, D227, D229, D246, D223, D232, D249, D251, D201, D255, D266, D268, D243, D253, D269, D275, D288, D301, D305, D314, D323, D338, D270, D340, D353, D354, D369, D181.43, D370, D383, D181.46, DL-6, DL-5, DL-7, DL-9, DL-8, DL-11, DL-12, DL-36, DL-13, DL-14, DL-15, D181.24, DL-18, DL-28, DL-22, DL-19, DL-20, DL-23, DL-37, DL-38, DL-44, DL-32, DL-30, DL-34, DL-41, DL-42, DL-39, DL-43, DL-45, DL-54, DL-57, DL-58, DL-2, DL-65, DL-63, DL-70, DL-66, DL-67, D307, D337, D298, DL-69, DL-68, DL-74, DL-75, D31, D161, D148, D150, D155, D156, D157, D158, D159, D162
+D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114, D121, D123, D124, D125, D126, D128, D131, D134, D137, D139, D142, D146, D147, D149, D153, D163, D168, D176, D181.21, D181.33, D181.35, D181.36, D181.37, D181.38, D181.39, D181.40, D181.41, D181.44, D181.45, D181.47, D193, D194, D202, D203, D205, D206, D211, D217, D218, D219, D221, D230, D234, D235, D236, D239, D240, D242, D244, D247, D248, D252, D254, D257, D258, D259, D260, D261, D262, D263, D267, D271, D272, D276, D279, D285, D286, D289, D290, D291, D295, D296, D297, D300, D302, D308, D309, D310, D315, D317, D318, D322, D324, D325, D326, D327, D328, D329, D330, D331, D332, D334, D341, D342, D343, D344, D345, D346, D349, D350, D351, D352, D362, D364, D365, D379, D381, D405, DL-1, DL-3, DL-4, DL-10, DL-16, DL-17, DL-21, DL-24, DL-25, DL-26, DL-27, DL-29, DL-31, DL-33, DL-35, DL-40, DL-47, DLW-47, DL-48, DLW-48, DLW-49, DL-49, DL-51, DL-52, DL-53, DL-55, DL-59, DL-60, DL-61, DL-64, DL-71, DL-72, DL-73, DL-76, DL-77, DL-78, DL-79, DL-80, D9, D11, D15, D16, D181.8, D19, D20, D21, D24, D26, D181.26, D30, D100, D32, D33, D37, D38, D42, D68, D173, D43, D44, D45, D48, D49, D50, D51, D103, D52, D54, D55, D56, D57, D78, D283, D70, D60, D62, D61, D63, D64, D133, D181.17, D65, D179, D66, D75, D80, D89, D82, D81, D83, D90, D84, D86, D88, D91, D95, D99, D102, D101, D104, D108, D111, D141, D113, D115, D118, D119, D120, D129, D116, D117, D122, D130, D12, D132, D136, D138, D140, D144, D41, D160, D79, D18, D166, D175, D172, D176.2, D170, D171, D35, D181.1, D174, D177, D180, D181.2, D181.3, D181.30, D181.5, D181.6, D181.7, D181.10, D181.12, D181.18, D181.19, D181.20, D181.23, D183, D250, D185, D245, D256, D186, D233, D187, D188, D212, D189, D216, D241, D190, D197, D207, D209, D213, D215, D222, D313, D195, D208, D196, D224, D225, D228, D200, D214, D231, D237, D238, D220, D227, D229, D246, D223, D232, D249, D251, D201, D255, D266, D268, D243, D253, D269, D275, D288, D301, D305, D314, D323, D338, D270, D340, D353, D354, D369, D181.43, D370, D383, D181.46, DL-6, DL-5, DL-7, DL-9, DL-8, DL-11, DL-12, DL-36, DL-13, DL-14, DL-15, D181.24, DL-18, DL-28, DL-22, DL-19, DL-20, DL-23, DL-37, DL-38, DL-44, DL-32, DL-30, DL-34, DL-41, DL-42, DL-39, DL-43, DL-45, DL-54, DL-57, DL-58, DL-2, DL-65, DL-63, DL-70, DL-66, DL-67, D307, D337, D298, DL-69, DL-68, DL-74, DL-75, D31, D161, D148, D150, D155, D156, D157, D158, D159, D162, D444
 
 ## Details
 
@@ -518,58 +504,24 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** DECIDED / changed
 - **Idea:** Each person lists private projects with an alias, a path and a words file in their local settings.
-- **Decision:** The shared settings hold a default projects root that the local settings may override. A project is registered where the ignored folder .workspace/projects/<name>/ exists and the folder of that name under the projects root is a git repository or a folder of repositories, or where its project.json gives its path; every repository under it belongs to the project, its data per repository may stand in <name>/<repo>/, and a command that needs 1 repository takes <name>/<repo>. The client words are the folder name, the names of its repositories, the owner and name of each remote, and words.txt; they may stand only under .workspace/projects/, which the client-words check leaves out while it checks everything else, and the files of the local excluded list stay outside the repository in any form. A tracked record names a project only by its alias. A tracked file may carry counts, sizes and dates of the work on a project. The data of a project stays private to each person and is never shared through a repository; each teammate rebuilds their own measurement set and run results. With no project folder there are 0 words and the check passes.
+- **Decision:** The shared settings hold a default projects root that the local settings may override. A project is registered where the ignored folder .workspace/projects/<name>/ exists and the folder of that name under the projects root is a git repository or a folder of repositories, or where its project.json gives its path; every repository under it belongs to the project, its data per repository may stand in <name>/<repo>/, and a command that needs 1 repository takes <name>/<repo>. The client words are the folder name, the names of its repositories, the owner and name of each remote, and words.txt; they may stand only under .workspace/projects/, which the client-words check leaves out while it checks everything else, and the files of the local excluded list stay outside the repository in any form. A tracked record names a project only by its alias. A tracked file may carry counts, sizes and dates of the work on a project. The data of a project stays private to each person and is never shared through a repository; each teammate rebuilds their own measurement set and run results. With no project folder there are 0 words and the check passes. The measurement set of a project stays outside the repository, named by measurementSetFolder, until a backlog ticket lets the checks skip it, because they read every file of .workspace/.
 - **Why:** A folder that exists only where a person set it up never turns an ordinary name into a banned word, a project often spans several repositories, and data of a project in a tracked file would publish it.
 - **Decided:** 2026-12-07
 - **Refs:** AGENTS.md
 - **Keywords:** project folder, projects root, client words, alias
-- **Merged:** D361, D387, D394, D417
+- **Merged:** D361, D387, D394, D417, D410
 
----
-## D367 Only bmad-core-tools and bmad-method are installed from BMad
-
-- **Status:** DECIDED / changed
-- **Idea:** BMad is installed from its marketplace with every plugin.
-- **Decision:** Only bmad-core-tools and bmad-method are installed, from the marketplace bmad-code-org/bmad-plugins, never pinned, with auto-update on; the setup check keeps only that both are installed and enabled and auto-update is on. bmad-loop is never installed. A BMad skill that commits runs only in the main session and follows the commit rules.
-- **Why:** bmad-loop installs a global tool, adds hooks to .claude/ and runs commits and merges with no person present, and a pin would freeze every teammate on an old version.
-- **Decided:** 2026-12-07
-- **Refs:** AGENTS.md
-- **Keywords:** bmad-loop, marketplace, auto-update, plugins
-- **Merged:** D359, D390
-
----
-## D368 The decisions record uses the decisions format of the book plugin
-
-- **Status:** DECIDED / changed
-- **Idea:** The records pilot used its own format, and a reader of the record needs a stable form.
-- **Decision:** The decisions record is 1 file, docs/records/decisions.md, in the decisions format of the book plugin: a generated index read first, 1 entry at a time, 6 statuses and its fixed fields; a new finding or proposal is matched against the record before it is raised again. Topic groups are keywords, not files. A ruling no longer in force goes to docs/records/history/decisions-archive.md in the same format. An entry states the rule as it holds today and its reason as a general present-tense fact, never an event.
-- **Why:** 1 format with a matcher keeps a decided question from returning under a new id, 2 layouts would give the reader 2 inputs, and a reason written as an event describes the run, not the rule.
-- **Decided:** 2026-12-07
-- **Refs:** .claude/skills/run-checklist/scripts/decisions/decisions-format.md
-- **Keywords:** index, statuses, match, D-number
-- **Merged:** D376, D423
-
----
-## D371 The old maintainer tooling is deleted, with no compatibility export
-
-- **Status:** DECIDED / changed
-- **Idea:** Keep the old ignored tooling, or give the new settings loader a compatibility export for it.
-- **Decision:** The frozen old tooling and its old config file are deleted by literal paths after a backup (ticket 3.3 of the team-setup initiative), once the cut-over lands, with no wait of 1 week on main, and the move of local data of a project stays local. The settings loader lives only in the checklist skill with no compatibility export for the old config, and no live text names a path under the old folder.
-- **Why:** A legacy name in a tracked skill would publish a reader of a private file, and a second loader for a retired config would keep 2 names for 1 setting.
-- **Decided:** 2026-12-07
-- **Refs:** .claude/skills/run-checklist/SKILL.md
-- **Keywords:** settings loader, local data
 ---
 ## D372 The layout of the maintainer skills
 
 - **Status:** DECIDED / changed
 - **Idea:** Where the cost tools, a private agent type, the node packages, the setup, the excluded-content check and the repeated reviews of the maintainer tooling stand.
-- **Decision:** The budget writer and judge cost averages move into the eval-run skill. The design-text designer agent type stays local and untracked, denied by its exact path in .gitignore. .claude/package.json and its lock file are tracked, node_modules is ignored, and each worktree installs its own packages. The setup skill is invoked only by a person, and the guards and checklist name it where setup is missing; it writes the local settings only with the keys a person gives, never overwrites an existing file and never copies shared defaults, and the tracked example shows neutral placeholders. The excluded-content check is ported to node in the publish-check skill and reads the excluded list through the 1 settings loader. Each review the maintainer asks for repeatedly runs from a skill: the publish-readiness and glossary reviews in the publish-check skill, the records review in the decisions tool of the checklist skill. The agent files of an A/B arm, .claude/agents/ab-arm-*, are ignored by name in .gitignore, and they are the 1 exception to the rule that every scratch file stands under .workspace/.
+- **Decision:** The budget writer and judge cost averages move into the eval-run skill. The design-text designer agent type stays local and untracked, denied by its exact path in .gitignore. .claude/package.json and its lock file are tracked, node_modules is ignored, and each worktree installs its own packages. The setup skill is invoked only by a person, and the guards and checklist name it where setup is missing; it writes the local settings only with the keys a person gives, never overwrites an existing file and never copies shared defaults, and the tracked example shows neutral placeholders. The excluded-content check is ported to node in the publish-check skill and reads the excluded list through the 1 settings loader. Each review the maintainer asks for repeatedly runs from a skill: the publish-readiness and glossary reviews in the publish-check skill, the records review in the decisions tool of the checklist skill. The agent files of an A/B arm, .claude/agents/ab-arm-*, are ignored by name in .gitignore, and they are the 1 exception to the rule that every scratch file stands under .workspace/. A maintainer skill carries no laminar- prefix and is named by what it does, verb first, and the settings loader has no compatibility export for the old config.
 - **Why:** Node finds packages by walking up from the importing file, a model-invoked setup costs its description in every session, a local copy of a shared default hides a later change, and a review that runs from a skill runs the same way each time. Claude Code finds a project agent type only under .claude/agents/.
 - **Decided:** 2026-12-07
 - **Refs:** .claude/skills/run-eval/scripts/reset-budgets.mjs
 - **Keywords:** package.json, node_modules, setup, excluded-content check
-- **Merged:** D415
+- **Merged:** D415, D411, D371
 
 ---
 ## D373 What the checklist and the hooks cover
@@ -583,63 +535,41 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Keywords:** fail closed, exit 2, named skip, SessionStart, no book root, quote gate
 
 ---
-## D374 The cut-over is checked by command
-
-- **Status:** OPEN / fix owed
-- **Idea:** The check that the branch protection is active names no command.
-- **Decision:** The cut-over is done when each holds, read by a command whose output goes into the cut-over record: before the push, the publish check over the range from the last pushed main is clean; after the push, the local and remote hashes of main are equal; the guard check of the setup skill passes under the new hooks and denies git push origin main with the push rule set to pull-request; and the first pull request under the new rule reads as review required and blocked before any review. The push and the first pull request run only on a person's yes.
-- **Why:** A read from the side of a person with ordinary access proves the protection, and a read of an admin API is a step the migration does not take.
-- **Decided:** 2026-12-07
-- **Refs:** .claude/skills/check-before-push/SKILL.md
-- **Keywords:** branch protection, push rule, publish check, pull request
-
----
 ## D377 A pull request lands its commits on main as they stand
 
 - **Status:** OPEN / fix owed
 - **Idea:** How the commits of a pull request reach main once every force form is blocked.
-- **Decision:** Every commit of a pull request lands on main as it stands, with no merge commit and no squash, so each commit can be read and reverted alone. Where a pull request cannot land because main moved, the main session creates a new branch from main, cherry-picks the commits, opens a new pull request and closes the old one with a link; a pushed branch is never rebased in place, and a fix of a pushed commit is a new commit, while a fix found before the first push is folded into the unpushed commit it belongs to, so the text it fixes never enters public history. The GitHub repository allows the rebase merge as its only merge method and requires a linear history (the maintainer's setup, D420). In maintainer text a pull request lands, and merge keeps its sense of the merge step of the review.
+- **Decision:** Every commit of a pull request lands on main as it stands, with no merge commit and no squash, so each commit can be read and reverted alone. Where a pull request cannot land because main moved, the main session creates a new branch from main, cherry-picks the commits, opens a new pull request and closes the old one with a link; a pushed branch is never rebased in place, and a fix of a pushed commit is a new commit, while a fix found before the first push is folded into the unpushed commit it belongs to, so the text it fixes never enters public history. The GitHub repository allows the rebase merge as its only merge method and requires a linear history (the maintainer's setup, D420). In maintainer text a pull request lands, and merge keeps its sense of the merge step of the review. A backlog ticket owes the check that the first pull request of a teammate reads review required and blocked.
 - **Why:** A squash folds several concerns into 1 commit and loses the revert per concern, a rebase in place needs a force push, and only a rule in the GitHub settings holds for every person who lands a pull request.
 - **Decided:** 2026-12-07
 - **Refs:** AGENTS.md
 - **Keywords:** land, squash, merge commit, rebase
-- **Merged:** D380
+- **Merged:** D380, D374
 
 ---
 ## D378 The checks over the newly published text
 
 - **Status:** DECIDED / changed
 - **Idea:** The instructions file, .claude/, the records and the BMad output publish, but the prose and path checks cover only the shipped plugin.
-- **Decision:** The prose rules load for the instructions file, the rules, the skills and the records, while the rule on naming only shipped files keeps its scope. A home-paths check reports the home folder of the person who runs it and every home path form in the instructions file, .claude/**, the records and the BMad folders, leaving out personal files, and a test fixture builds a home path at run time. The hard-wrap check covers the same Markdown through a shared scope in the settings. The BMad output is tracked and checked by client-words, banned-strings, home-paths and hard-wrap, also while ignored. A new word gets its row in the vocabulary before any shipped file uses it, in the prose rules and in AGENTS.md alike. The advice of the check words on plain words and on numbers written as words stays on the shipped scope and does not run over the maintainer files.
+- **Decision:** The prose rules load for the instructions file, the rules, the skills and the records, while the rule on naming only shipped files keeps its scope. A home-paths check reports the home folder of the person who runs it and every home path form in the instructions file, .claude/**, the records and the BMad folders, leaving out personal files, and a test fixture builds a home path at run time. The hard-wrap check covers the same Markdown through a shared scope in the settings. The BMad output is tracked and checked by client-words, banned-strings, home-paths and hard-wrap, also while ignored. A new word gets its row in the vocabulary before any shipped file uses it, in the prose rules and in AGENTS.md alike. The advice of the check words on plain words and on numbers written as words stays on the shipped scope and does not run over the maintainer files. The excluded-content check subtracts the text already public, a match is fixed at its source and never by an exemption, and it has no ticket rule, because text already public cannot leak.
 - **Change:** The home-paths and hard-wrap checks now cover README.md and .github/, and the prose rules load for the instructions file, the rules, the skills and the records.
 - **Why:** A hand check does not hold for the next edit, and every file that publishes must pass the checks that guard the public tree.
 - **Decided:** 2026-12-07
 - **Refs:** .claude/rules/prose.md
 - **Keywords:** home paths, hard wrap, prose rules, BMad output, vocabulary row, words scope
-
----
-## D386 The excluded-content check subtracts public text
-
-- **Status:** DECIDED / changed
-- **Idea:** The publish checks report public text and the ids of the records as leaks.
-- **Decision:** The excluded-content check leaves out import and package lines and subtracts the text that already stands in the tree at the start of the range and in the manuscript of the book, read from the book root of the local settings; where the book is not set up it skips that subtraction and prints a line that says so. A match is fixed at its source, never by an exemption for text the plugin already ships. The ticket rule of the publish check is dropped with its known-names list, because the client words of the registered projects cover client names.
-- **Why:** Text already public cannot leak, every member has the book, and the ticket-shaped ids the dropped rule raised were fictional fixture ids.
-- **Decided:** 2026-12-07
-- **Refs:** .claude/skills/check-before-push/scripts/excluded-content-check.mjs
-- **Keywords:** publish check, import lines, book subtraction, book subtraction
-- **Merged:** D388, D419
+- **Merged:** D388, D419, D386
 
 ---
 ## D403 The team uses BMad and everything it provides, and keeps its defaults
 
 - **Status:** DECIDED / changed
 - **Idea:** The team defines its own statuses, ticket structure and steps beside BMad.
-- **Decision:** The team uses BMad and everything it provides, and keeps its defaults: where BMad defines a status, the ticket tree, refinement, the backlog folder, the board states or an agent's role, nobody adds their own, and a default changes only by BMad's own customization after a recorded ruling. Planning and tracking live in BMad, installed from its marketplace, its output tracked in this repository, and issues come from GitHub Issues 1 way (D422). An analysis of work to plan goes to the BMad Analyst, tickets are created, sliced, refined and given a status by the Product Owner, and the planning files under _bmad/ and _bmad-output/ are the only tracking. The instructions say what to use and never name the old files. The repository's adjustments are written with bmad-customize under _bmad/custom/, tracked, as cross-skill rules that point to the instructions file: a committing skill follows the commit rules and a push needs a person's yes; no client is named and nothing of the excluded files enters the tree; the plugin's code-style, design and review apply on the code of this repository with BMad's review and architecture work beside them; the book is the authority for the plugin's rules; every ruling goes into the decisions record. The commit, push, privacy and book rules take precedence over a BMad default. A closed initiative moves whole from _bmad-output/ to _bmad-output/.archive/ by git mv in the main session, after the retrospective of each epic and the close of its epics and the initiative by the Product Owner and after every path that points into it is changed to the archive path; the BMad customization names this step, so closing an initiative ends with it. All maintainer tooling is Claude skills under .claude/skills/ with their scripts, with no separate tracked tooling folder.
+- **Decision:** The team uses BMad and everything it provides, and keeps its defaults: where BMad defines a status, the ticket tree, refinement, the backlog folder, the board states or an agent's role, nobody adds their own, and a default changes only by BMad's own customization after a recorded ruling. Planning and tracking live in BMad, installed from its marketplace, its output tracked in this repository, and issues come from GitHub Issues 1 way, and a ticket created in BMad is never pushed to GitHub, because 1 tracker serves the team. An analysis of work to plan goes to the BMad Analyst, tickets are created, sliced, refined and given a status by the Product Owner, and the planning files under _bmad/ and _bmad-output/ are the only tracking. The instructions say what to use and never name the old files. The repository's adjustments are written with bmad-customize under _bmad/custom/, tracked, as cross-skill rules that point to the instructions file: a committing skill follows the commit rules and a push needs a person's yes; no client is named and nothing of the excluded files enters the tree; the plugin's code-style, design and review apply on the code of this repository with BMad's review and architecture work beside them; the book is the authority for the plugin's rules; every ruling goes into the decisions record. The commit, push, privacy and book rules take precedence over a BMad default. A closed initiative moves whole from _bmad-output/ to _bmad-output/.archive/ by git mv in the main session, after the retrospective of each epic and the close of its epics and the initiative by the Product Owner and after every path that points into it is changed to the archive path; the BMad customization names this step, so closing an initiative ends with it. All maintainer tooling is Claude skills under .claude/skills/ with their scripts, with no separate tracked tooling folder. Only bmad-core-tools and bmad-method are installed and never pinned, and bmad-loop is never installed, because it runs commits and merges with no person present.
 - **Why:** 1 set of defaults every teammate's agent already knows keeps the tracking the same for each member, and a structure of your own beside it splits the record; no BMad skill or script moves a closed initiative, so a step held in memory is skipped and stale tickets load in every planning session; every BMad skill reads its customization but not the instructions file, so each rule stands where its reader reads.
 - **Decided:** 2026-12-07
 - **Refs:** AGENTS.md
 - **Keywords:** statuses, tickets, backlog, precedence
-- **Merged:** D357, D395, D404
+- **Merged:** D357, D395, D404, D359, D390, D367, D422
 
 ---
 ## D407 The fixes of the 0.80.0 compare, ranked by the kind of check that proves each
@@ -666,38 +596,16 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Merged:** D412
 
 ---
-## D410 The measurement set of a project stays outside the repository until the checks skip it
-
-- **Status:** DECIDED / changed
-- **Idea:** the measurement set of a project moves into its project folder under .workspace/ at the cut-over.
-- **Decision:** The measurement set of a project stays outside the repository, where the local setting measurementSetFolder names it, until the checks skip a measurement set. The step of the cut-over that moved the measurement set into the project folder is set aside until the backlog ticket that lets the checks skip it is done.
-- **Why:** The checks read every file of .workspace/, and a measurement set holds whole clones of project repositories. Moving it in would slow every checklist run, and would break the paths that the notes of its runs hold.
-- **Decided:** 2026-12-08
-- **Refs:** AGENTS.md
-- **Keywords:** measurementSetFolder, project folder, cut-over, .workspace
-
----
-## D411 The maintainer skills are renamed in their folders and every reference, with no laminar- prefix
-
-- **Status:** DECIDED / changed
-- **Idea:** Keep the laminar- prefix on the names of the maintainer skills, as on the checklist skill and the release skill.
-- **Decision:** The maintainer skills are renamed in their folders, their name fields and every reference in the tracked tree, records and tickets included, so no laminar-<tool> name of a maintainer skill remains. Each is named by what it does, verb first, with the prefix laminar- dropped from the old name: checklist is run-checklist, publish-check is check-before-push, release is move-the-version, setup is set-up-clone, eval-run is run-eval, wording-test is test-agent-wording, audit is audit-agent-bodies, consistency is check-consistency, and guards is hook-scripts. The hook commands of .claude/settings.json change in the same commit, with the maintainer's yes given in the maintainer's own words.
-- **Why:** A name that reads as part of the plugin misleads every reader, and a partial rename leaves 2 names for 1 thing.
-- **Decided:** 2026-12-09
-- **Refs:** .claude/skills/
-- **Keywords:** skill names, name field, verb first, rename
-
----
 ## D413 The decisions record keeps the rule, its reason and the idea it rejects, under caps that a script enforces
 
 - **Status:** DECIDED / changed
 - **Idea:** Keep in the decisions record the evidence and the debate of each ruling, and let the record grow with no bound.
-- **Decision:** The decisions record keeps per entry the rule, its reason and the idea it rejects, and leaves evidence and debate to git history. The main file holds OPEN entries and rulings in force, capped at 100 entries, with a near-cap info above 75; an entry whose rule a rules file, skill, hook, setting or shipped file already carries and that no tracked file cites is dropped, and git history keeps its text. The archive holds only retired rulings that someone could propose again, capped at 60 entries, and everything else is dropped. The caps are counts only, with no size cap in KB, and an entry above 2.5 KB is an info. decisions.py enforces the caps in check, reads both files in match and show, and has commands to archive, drop and merge an entry. Ids are never reused.
+- **Decision:** The decisions record keeps per entry the rule, its reason and the idea it rejects, and leaves evidence and debate to git history. The main file holds OPEN entries and rulings in force, capped at 100 entries, with a near-cap info above 75; an entry whose rule a rules file, skill, hook, setting or shipped file already carries and that no tracked file cites is dropped, and git history keeps its text. The archive holds only retired rulings that someone could propose again, capped at 60 entries, and everything else is dropped. The caps are counts only, with no size cap in KB, and an entry above 2.5 KB is an info. decisions.py enforces the caps in check, reads both files in match and show, and has commands to archive, drop and merge an entry. Ids are never reused. The record is 1 file in the decisions format of the book plugin, and a reason is a general present-tense fact, never an event.
 - **Why:** Agents read the index and then 1 entry, so a count of entries bounds what they read, and a cap that a script keeps holds without memory; the records are never a source of rules, so an entry that only repeats a carried rule costs reading and adds nothing.
 - **Decided:** 2026-12-09
 - **Refs:** .claude/skills/run-checklist/scripts/decisions/decisions.py
 - **Keywords:** drop, merge, decisions.py, check
-- **Merged:** D416
+- **Merged:** D416, D376, D423, D368
 
 ---
 ## D418 The instructions of the repository stand in AGENTS.md alone
@@ -722,18 +630,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Refs:** AGENTS.md
 - **Keywords:** hook, ruleset, bypass, pull request
 - **Merged:** D421, D358, D363
-
----
-
-## D422 Tickets come from GitHub Issues into the BMad backlog, 1 way
-
-- **Status:** DECIDED / changed
-- **Idea:** Sync the BMad tickets and the GitHub Issues in both directions.
-- **Decision:** An issue opened on GitHub is imported into the BMad backlog as a ticket and is then worked by the rules of BMad. A ticket created in BMad is never pushed to GitHub.
-- **Why:** Outside people report through GitHub Issues and the team plans only in BMad, so a 2-way sync would keep 2 trackers in step for no reader.
-- **Decided:** 2026-12-09
-- **Refs:** docs/records/decisions.md
-- **Keywords:** GitHub Issues, import, BMad backlog, ticket, one-way
 
 ---
 
@@ -776,11 +672,12 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** OPEN / fix owed
 - **Idea:** A review of a technical document could also suggest how to redesign it, such as giving a rule a single owner.
-- **Decision:** The review reports the cognitive failure that a reader meets, such as an Incomplete Mental Model where 1 rule stands in several places. A fix, such as a single owner of that rule, is one way to remove the failure and belongs to the design, not to the review.
+- **Decision:** The review reports the cognitive failure that a reader meets, such as an Incomplete Mental Model where 1 rule stands in several places. A fix, such as a single owner of that rule, is one way to remove the failure and belongs to the design, not to the review. A finding carries no direction line, because it names 1 of several fixes and is read as the fix.
 - **Why:** A review is easier and more reliable than a design, as the review and design skills show, and a review that mixes in design proposals loses that reliability.
 - **Decided:** None
 - **Refs:** D426
 - **Keywords:** review not design, cognitive failure, single owner, fix direction
+- **Merged:** D431
 
 ---
 
@@ -805,30 +702,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** None
 - **Refs:** D335, D426
 - **Keywords:** generic judge, judge split, any abstraction, migration of the code judges
-
----
-
-## D430 The generic review reports a heading of a fixed template, and a project may leave it out by its conventions
-
-- **Status:** OPEN / fix owed
-- **Idea:** The headings of a document come from a fixed template, such as the default template of a BMad agent, which the project does not want to change.
-- **Decision:** The generic skill reports a heading of a fixed template like any other name, because the rule is the same for every heading. A project that keeps the template as it is leaves those findings out by its project conventions, not by a rule of the skill.
-- **Why:** A generic skill states the rule for every document, and only the project knows which template it keeps on purpose.
-- **Decided:** None
-- **Refs:** D426
-- **Keywords:** template heading, BMad template, project conventions, document structure
-
----
-
-## D431 Whether a finding of the generic review carries a direction line
-
-- **Status:** DECIDED / changed
-- **Idea:** A finding of the code review carries a direction line, which names 1 of several possible directions and is often misread; it may be dropped.
-- **Decision:** A finding of the generic review carries no direction line: it reports the cognitive failure only, by D427. The direction line of the code review stays with its own discussion.
-- **Why:** A direction line names 1 of several possible fixes and is read as the fix.
-- **Decided:** 2026-12-10
-- **Refs:** D427
-- **Keywords:** direction line, finding format, generic review
 
 ---
 
@@ -905,6 +778,7 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-10
 - **Refs:** plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/code-style/references/correctness.md, plugins/laminar/agents/review/simplicity/judge-class.md
 - **Keywords:** pretend domain type, rewrite, cognitive failure, Unnamed Part, high abstraction, book example
+- **Merged:** D451
 
 ---
 
@@ -969,18 +843,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 ---
 
-## D444 A method that creates an object is named for the act of creation, never for a field it leaves empty or a later point of the process
-
-- **Status:** DECIDED / changed
-- **Idea:** Name a factory for the empty case, such as place without tracking number or start undispatched.
-- **Decision:** A method that creates an object and whose name names a field it leaves without a value, or a later point of a process that has not come yet, is a Prediction Failure, because a creation reads as the act that makes the object, such as place or create; the book's author reads these names as it should be just place and create. A creation named for the start state that every new object of its kind has, and that the business names for the whole object, passes, as an empty shipment does. A factory for an unknown value may still fail by the other rules on the data it takes. The method judge passes the A/B on both cases: the creation named for a field left empty and the creation named for a later point of the process both 0 of 12 in the old and the new arm, with the clean twin at 0.
-- **Why:** The reader predicts the behavior of a method from its name, and a name for a field that is absent predicts a half-made object.
-- **Decided:** 2026-12-10
-- **Refs:** plugins/laminar/agents/review/simplicity/judge-method.md, plugins/laminar/skills/code-style/references/naming.md
-- **Keywords:** creation, factory, Prediction Failure, place, create, empty field, method name
-
----
-
 ## D445 A type that holds only functions or 1 collection is no domain object, and a carrier of fields stays the type of its caller
 
 - **Status:** DECIDED / changed
@@ -1041,30 +903,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 ---
 
-## D450 The design case run proves that the design skill no longer invents a type for each stage, with a frozen copy and a fixed reading rule
-
-- **Status:** DECIDED / changed
-- **Idea:** Judge the design skill by single runs read after the fact.
-- **Decision:** The design case run of the pretend-domain-type fix uses a plugin copy of the branch head with the new review bodies, checked by a hash of the review agents, because the design self-check calls every judge, and it restarts on a frozen copy after each change of the design texts. The reading rule of each case is fixed in the review file before the run, an ambiguous reading counts as a fail, and a case passes only at 3 of 3 runs after the restart; a run that showed a shape before the rule was fixed stays a fail in the record. Result, $95.71 measured: the new texts pass all 8 cases, cases 1 to 3 at 3 of 3, and the old texts fail case 1 at 0 of 3, with the 1-sided Fisher p of 0.05. The writer A/B stopped at a usage limit with case 1 passed and case 2 passed in both arms, and case 3 undecided; the new arm of the writer writes a nullable paid time on the order in 3 of 3 runs where the old arm writes it in 0 of 3. The judge A/Bs cost $23.89. A closed set such as a handling value with STANDARD made from 1 boolean of fragile goods is no stop, because both a boolean and a closed set are fine for 1 such property, by D442. The catch-all line of a code-style case stays, because code written with the code-style skill must draw no review finding, and a later writer A/B compares its arms shape by shape, because a count of passing runs mixes the choice of the writer with the variance of the review. The judge reading of names that the change coined cannot be tested in this harness and goes to the backlog.
-- **Why:** The proof must measure the final texts, and a reading rule fixed before the run keeps the grader from reading a run in the favor of the change.
-- **Decided:** 2026-12-10
-- **Refs:** .claude/skills/test-agent-wording/SKILL.md
-- **Keywords:** design case run, frozen copy, reading rule, attribution, writer A/B, cost
-
----
-
-## D451 The rulings that go to the book's author as open stay open, and the stored decisions of the type fix are recorded as they stand
-
-- **Status:** DECIDED / changed
-- **Idea:** Resolve a contradiction with the book, or a book example that the new rules would flag, by a ruling of the session, or take an explanation of the book's author as a rule that may go against the book.
-- **Decision:** A rule or an application that contradicts the book, or that the book's author has not answered, stays open and goes to the author in the end report, because it is of interest and is never resolved silently. The explanations of the book's author on concrete cases, and on statements the book leaves vague, count as the reading of the book, because the book is written in a generic way for any language; the rules built from them must not contradict the book. Open now: whether each status gets its own question method on the type. The type-checker setup check and the check of the contract words against the business vocabulary are backlog tickets, and the shape of the domain of a project stays with that project.
-- **Why:** A decision of the author on the book cannot be made by a session, and a record of what waits keeps the next session from guessing it.
-- **Decided:** 2026-12-10
-- **Refs:** docs/records/decisions.md
-- **Keywords:** open question, book's author, isValid, NONE, fragile, backlog
-
----
-
 ## D461 The checks of ignored files leave out the .jsonl logs under .workspace/
 
 - **Status:** DECIDED / changed
@@ -1114,10 +952,10 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** OPEN / fix owed
 - **Idea:** A project needs to leave out findings it does not want, such as on the headings of a fixed template.
-- **Decision:** A project may narrow the scope of a laminar rule, such as leaving out the headings of a fixed template, and may turn off a code convention; it never turns off a laminar rule and never adds to one, so no project setting can bypass the laminar rules.
+- **Decision:** A project may narrow the scope of a laminar rule, such as leaving out the headings of a fixed template, and may turn off a code convention; it never turns off a laminar rule and never adds to one, so no project setting can bypass the laminar rules. The generic review reports a heading of a fixed template like any name, because only the project knows which template it keeps on purpose.
 - **Decided:** None
-- **Refs:** D430
 - **Keywords:** project override, narrow a rule, code convention, laminar rule, bypass
+- **Merged:** D430
 
 ---
 
@@ -1183,7 +1021,7 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Idea:** The thin slice needs defaults for the screen, the model of the verifier, the form of a finding and the coverage report.
 - **Decision:** The thin slice runs no screen, because none of its checks is gated by one; the later Compression Failure check needs a cheap gate of its own. The generic verifier runs on Opus, and the slice measures its share of the cost. A finding has no field for a fix, and the verifier lowers or rejects a claim that proposes one. A thin coverage report stands in the slice, and a script derives which parts entered from the places of the kept items, so no agent claims a part entered.
 - **Decided:** None
-- **Refs:** D431, D436, D433
+- **Refs:** D427, D436, D433
 - **Keywords:** screen, verifier model, Opus, fix field, coverage report, thin slice
 
 ---
@@ -1274,19 +1112,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Decided:** 2026-12-12
 - **Refs:** plugins/laminar/skills/code-style/references/modules.md, .claude/rules/authority.md
 - **Keywords:** existing code, count, threshold, Unnamed Part, project convention, stored name, book authority, check message, kind
-
----
-
-## D455 Release 0.80.0 is built on 1 epic branch, proven from a local install before any push, and lands as 1 pull request
-
-- **Status:** DECIDED / changed
-- **Idea:** Push the release branch and run its release suite on the deployed copy of main.
-- **Decision:** The stories of release 0.80.0 are built on 1 branch of the epic, release-0-80-0, with 1 commit or more per story, and land together as 1 pull request that holds the release in full with its version move. The release is proven before any push, by a session that loads the plugin from the epic worktree with the installed laminar turned off for this project in the local settings, as move-the-version section 4 says; the release suite and then the one-shot runs on db-scheduler run there, and the branch is pushed only after they pass. The earlier line that ran the release suite after the merge on the deployed copy is withdrawn. The consumer contract rows are not reached, because the option paths only gains an optional path and method form, and the scope paths still prints bare path prefixes. The order is the release suite on the project-local install, a $0 audit of every source of the one-shot work against the tickets that is shown to the maintainer before any ticket is filed, the db-scheduler fix cycle after a $4 smoke run, and then the push and the pull request; the jobrunr fix cycle moves to release 0.81. A run of the fix cycle continues past a group stop to the re-plan and the next review, and the effort A/Bs and the redo of the Java eval cases stay in the backlog until the one-shot bar of D456 holds. The work runs in autonomous mode with the BMad agents, with an estimate before each paid run and the measured cost after it, at most 2 paid jobs at once, and a stop at the maintainer's go: about $185 for the db-scheduler fix cycle, a stop at $420, and the result shown before the push. Where a usage limit is hit, the work waits for the reset and then continues.
-- **Why:** The repository is public and a push cannot be taken back, so a release must show that it works before it is published; the installed plugin is the copy of main, so a suite on it can only test a release that already landed. 1 branch and 1 pull request keep the release whole, so no story lands without the others that its proof needs.
-- **Change:** Amended by D482 on 2026-12-18: the push no longer waits on a passing fix cycle of a real project; the evidence is the full eval suite, a later run against the first and the replays of each fix.
-- **Decided:** 2026-12-12
-- **Refs:** .claude/skills/move-the-version/SKILL.md, .claude/skills/run-eval/SKILL.md
-- **Keywords:** release 0.80.0, epic branch, plugin-dir, local install, release suite, push, usage limit, autonomous mode, db-scheduler, jobrunr
 
 ---
 
@@ -1392,11 +1217,12 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 - **Status:** DECIDED / changed
 - **Idea:** Change the text of a judge or a writer on a plausible reading, and try wordings until one passes.
-- **Decision:** The pass rule is written before the run. The failing cases run on the old version first: a case that passes there closes and proves nothing for its story, and a line that shows no fault on the old version leaves the later stages, its sentence shipping on the ruling and the book alone where those carry it. A judge body ships only after an A/B of 12 calls per arm with the lines that show no fault as controls, and with a positive control through the refuter where the rule clears a finding. Where a wording fails its bar the body stays as it is and the result goes to the backlog; no wording beyond the allowance is tried, and the allowance is the 2 of the brief plus 1 where the reads name a cause that the first 2 did not answer. In a writer A/B the arms differ where all 3 writers of 1 arm and none of the other wrote the shape; any other unequal split is settled by 3 more writers for each arm, and then the arms differ where they are 4 or more of 6 apart, counted over all 6; the number of writers is fixed before the second batch and no third batch follows. A line of a suite that newly fails on a judge whose body did not change is variance, and on a changed judge it gets an A/B of 12 calls per arm before it is blamed. A change that no case shows the effect of, such as the line lists of story 2.39, stays out of the release and is kept as a patch. A run that a usage limit cut does not count and runs again under a new number, and a writer run whose arm check fails only because it read the files by shell counts where both changed passages stand in what it read.
+- **Decision:** The pass rule is written before the run. The failing cases run on the old version first: a case that passes there closes and proves nothing for its story, and a line that shows no fault on the old version leaves the later stages, its sentence shipping on the ruling and the book alone where those carry it. A judge body ships only after an A/B of 12 calls per arm with the lines that show no fault as controls, and with a positive control through the refuter where the rule clears a finding. Where a wording fails its bar the body stays as it is and the result goes to the backlog; no wording beyond the allowance is tried, and the allowance is the 2 of the brief plus 1 where the reads name a cause that the first 2 did not answer. In a writer A/B the arms differ where all 3 writers of 1 arm and none of the other wrote the shape; any other unequal split is settled by 3 more writers for each arm, and then the arms differ where they are 4 or more of 6 apart, counted over all 6; the number of writers is fixed before the second batch and no third batch follows. A line of a suite that newly fails on a judge whose body did not change is variance, and on a changed judge it gets an A/B of 12 calls per arm before it is blamed. A change that no case shows the effect of, such as the line lists of story 2.39, stays out of the release and is kept as a patch. A run that a usage limit cut does not count and runs again under a new number, and a writer run whose arm check fails only because it read the files by shell counts where both changed passages stand in what it read. A design case run uses a frozen plugin copy checked by a hash, restarts after each change of the texts, and passes only at 3 of 3 runs, an ambiguous reading counting as a fail.
 - **Why:** A bar set after the result bends to it. A rule of no overlap alone can never settle a split such as 2 of 3 against 0 of 3, because a later writer cannot take the overlap away. In the A/B of the sentence for the settings key the false finding stood in 10 of 12 with and without it, and 3 wordings gave 12, 12 and 9 of 12 against 12 with the old body, so more wording would only have fitted the cases.
 - **Decided:** 2026-12-16
 - **Refs:** .claude/skills/test-agent-wording/SKILL.md, .claude/skills/run-eval/SKILL.md
 - **Keywords:** pass rule, A/B, writer A/B, allowance, control, variance, newly failing, stop rule, positive control, old version first
+- **Merged:** D450
 
 ---
 
@@ -1415,13 +1241,14 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 ## D482 Release 0.80.0 ships on its full eval suite and the replays, with the one-shot run as the test of 0.81
 
 - **Status:** DECIDED / changed
-- **Idea:** Prove release 0.80.0 by a passing fix cycle on a real project before any push, as D455 and D456 rule.
-- **Decision:** The first fix cycle on 0.80.0 failed its bar, which was written before the run: at most 7 valid open items in the change, at most 2 that escaped every check and at most 5 caught and left open, every valid open item attributed to a ticket, where a wrong finding or one outside the change never counts. It held 20 valid open items, 16 escaped and 4 caught and left open, so that build was not pushed. The work then went in this order: all changes at once with the new eval cases written in parallel, the new evals until stable, the full suite until stable, then a run on the code of the project. A later run held 8 valid open items against the bar of 7, a fail by either reading of caught, and 2 of its items were valid only by the ruling of D481. The ruling is that 0.80.0 is released without a full rerun: the evidence is the full eval suite, a later run against the first, and the $0 replays of each fix; a small design eval tests the input checks at the entries; the evals that later changes touched run again, which are the review cases of the prevention judge, the changed cases and 4 design cases, with a stop of $70; and the release notes say that the one-shot run is the test of 0.81. Story 2.27, the resume of a design run after a usage limit, moves to 0.81, and a run that meets a limit uses the operator workaround: wait for the reset, then resume by a fixed leg template with a script that reads the stored run and prints the next step. An intermediate release such as 0.79.3 stays an open idea. The pushed project skills run on 0.80.0 with no break and 4 degradations, which are the held exit 3 without last-plan, a self-check answer listed twice, the plan cap of 3 and self-check-not-run as a stop; the release goes first and the project commits after it, and contract rows 68, 71 and 88 name 0.80.0 where they named the release after 0.78.0 or 0.77.0. A run counts no weekly limit, because other projects use the same accounts; the dollar stops and the cost reports stay.
+- **Idea:** Prove release 0.80.0 by a passing fix cycle on a real project before any push, as D456 rules.
+- **Decision:** The first fix cycle on 0.80.0 failed its bar, which was written before the run: at most 7 valid open items in the change, at most 2 that escaped every check and at most 5 caught and left open, every valid open item attributed to a ticket, where a wrong finding or one outside the change never counts. It held 20 valid open items, 16 escaped and 4 caught and left open, so that build was not pushed. The work then went in this order: all changes at once with the new eval cases written in parallel, the new evals until stable, the full suite until stable, then a run on the code of the project. A later run held 8 valid open items against the bar of 7, a fail by either reading of caught, and 2 of its items were valid only by the ruling of D481. The ruling is that 0.80.0 is released without a full rerun: the evidence is the full eval suite, a later run against the first, and the $0 replays of each fix; a small design eval tests the input checks at the entries; the evals that later changes touched run again, which are the review cases of the prevention judge, the changed cases and 4 design cases, with a stop of $70; and the release notes say that the one-shot run is the test of 0.81. Story 2.27, the resume of a design run after a usage limit, moves to 0.81, and a run that meets a limit uses the operator workaround: wait for the reset, then resume by a fixed leg template with a script that reads the stored run and prints the next step. An intermediate release such as 0.79.3 stays an open idea. The pushed project skills run on 0.80.0 with no break and 4 degradations, which are the held exit 3 without last-plan, a self-check answer listed twice, the plan cap of 3 and self-check-not-run as a stop; the release goes first and the project commits after it, and contract rows 68, 71 and 88 name 0.80.0 where they named the release after 0.78.0 or 0.77.0. A run counts no weekly limit, because other projects use the same accounts; the dollar stops and the cost reports stay. A release is proven from a local install of its branch before any push, because a push cannot be taken back.
 - **Why:** The release suite passed its bar, with 301 of 322 shared cases against 297 and none of the 9 new failures from a changed body, and each fix was replayed at $0 on the stored runs, so the evidence covers the parts of the release that a rerun would test, and the one-shot run on a real project stays the measure of the next release.
 - **Decided:** 2026-12-18
-- **Change:** D455 no longer holds a passing fix cycle on a real project as the proof before the push: the push waits on the evidence above. D456 keeps its bar as the measure of 0.81.
+- **Change:** The earlier ruling no longer holds a passing fix cycle on a real project as the proof before the push: the push waits on the evidence above. D456 keeps its bar as the measure of 0.81.
 - **Refs:** .claude/skills/move-the-version/SKILL.md, .claude/skills/run-eval/SKILL.md
 - **Keywords:** release 0.80.0, one-shot, fix cycle, bar, full suite, replay, 0.81, usage limit, intermediate release, consumer contract, weekly limit
+- **Merged:** D455
 
 ---
 
