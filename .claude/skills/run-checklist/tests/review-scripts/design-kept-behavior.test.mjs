@@ -160,6 +160,18 @@ test("should report no lost narrowing when the written body equals the body the 
   assert.deepEqual(kinds, []);
 });
 
+test("should report no lost narrowing when the model gives the body with a short head and the written method has the full head", () => {
+  // given
+  const model = createModelOfWaitingParcels(`listWaitingParcels(lockerId) {\n  return ${WAITING_PARCELS_WITH_FEWER_CONDITIONS}\n}`);
+  const writtenDesk = OLD_PARCEL_DESK.replace(/jdbc\.query\(.*\);/, WAITING_PARCELS_WITH_FEWER_CONDITIONS);
+
+  // when
+  const lost = findLostOf({ [PARCEL_DESK_FILE]: OLD_PARCEL_DESK }, { [PARCEL_DESK_FILE]: writtenDesk }, listModelBodiesOfMethodMap(model));
+
+  // then
+  assert.deepEqual(lost.map(item => item.kind), []);
+});
+
 test("should report a lost narrowing when the model gives no body for the method with fewer conditions", () => {
   // given
   const model = { classes: [{ file: PARCEL_DESK_FILE, name: "ParcelDesk", methods: [{ name: "listWaitingParcels" }] }] };
