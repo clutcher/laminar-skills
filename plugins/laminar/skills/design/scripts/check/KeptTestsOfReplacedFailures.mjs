@@ -106,7 +106,7 @@ const listGoneFailures = (model, theClass, removedName, classTokens, currentTree
 };
 
 // The test files the change keeps: each test file of the current tree that no removed folder holds and that no child of the model removes.
-const listKeptTestFiles = (model, currentTree) => {
+export const listKeptTestFiles = (model, currentTree) => {
   const removedFolderPaths = model.listRemovedFolderPaths();
   const removedFiles = new Set(model.folders.flatMap(folder => readList(folder.children).filter(child => child.kind === KINDS.REMOVED).map(child => getFileOfTheChild(folder, child))));
   return currentTree.listSourceFiles().filter(file => isAReadExtension(file)
@@ -116,7 +116,7 @@ const listKeptTestFiles = (model, currentTree) => {
 };
 
 // A test the model keeps: no object of tests.removed names it, and no class of its file in the model removes it or writes a new body for it.
-const isKeptByTheModel = (model, testFile, testName) => {
+export const isKeptByTheModel = (model, testFile, testName) => {
   if (readList(model.decisions.tests?.removed).some(removedTest => removedTest.file === testFile && removedTest.test === testName)) return false;
 
   const testClasses = model.classes.filter(theClass => theClass.file === testFile);
