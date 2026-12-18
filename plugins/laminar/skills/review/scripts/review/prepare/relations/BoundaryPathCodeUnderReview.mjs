@@ -38,12 +38,24 @@ const countPaths = (kept, judged) => ({
   notJudged: kept.length - judged.length,
 });
 
+const listStartDisplayNames = found => (found.kind === BOUNDARY_PATH_KINDS.ENTRY ? [found.displayName] : found.entryMethods.map(entryMethod => entryMethod.displayName));
+
+const listPaths = (kept, judged) => kept.map(found => ({
+  displayName: found.displayName,
+  kind: found.kind,
+  path: found.path,
+  entry: listStartDisplayNames(found),
+  exit: found.sinks.map(sink => sink.displayName),
+  judged: judged.includes(found),
+}));
+
 export function buildBoundaryPathCodeUnderReview(extracted, { keeps, keepsScale = KEEPS_EVERY_SCALE, selectedIds, firstNumber, judged = true }) {
   const kept = (extracted.boundaryPaths || []).filter(isKeptBy(keeps, selectedIds)).sort(compareByKindThenPlace);
   const judgedPaths = judged ? kept.filter(found => keepsScale(found.scale)).slice(0, MAX_BOUNDARY_PATH_JUDGE_CALLS) : [];
   return {
     judgeCalls: numberCodeUnderReviewFrom(judgedPaths.map(createBoundaryPathCodeUnderReview), firstNumber),
     counts: countPaths(kept, judgedPaths),
+    list: listPaths(kept, judgedPaths),
   };
 }
 
