@@ -239,6 +239,26 @@ test("should schedule validate at the boundary only on the boundary path and not
   assert.ok(prepared.screenBatches.every(batch => batch.abstractions.every(abstraction => !abstraction.slice.some(section => section.section === "entryCallers"))));
 });
 
+test("should list each boundary path with its entry, its exit and whether it is judged in the prepared fields", () => {
+  // given
+  const { step, tree } = pathsOf(THE_BASE, theJavaShop);
+  const extracted = { ...step.writeTo(createTemporaryFolder("laminar-boundary-"), tree) };
+
+  // when
+  const { boundaryPaths } = new PrepareStep(extracted).run().buildPreparedFields();
+
+  // then
+  assert.equal(boundaryPaths.paths, boundaryPaths.list.length);
+  assert.deepEqual(boundaryPaths.list.find(listed => listed.displayName === "OrderPlacementService#placeOrder"), {
+    displayName: "OrderPlacementService#placeOrder",
+    kind: "inner",
+    path: SERVICE_JAVA,
+    entry: ["OrderController#placeOrder"],
+    exit: [],
+    judged: true,
+  });
+});
+
 test("should write the entry, the call and the lines of the order service into the code under review of the boundary judge", () => {
   // given
   const { step, tree } = pathsOf(THE_BASE, theJavaShop);

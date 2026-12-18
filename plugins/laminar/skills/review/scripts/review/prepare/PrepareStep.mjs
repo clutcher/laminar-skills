@@ -479,7 +479,7 @@ export class PrepareStep {
       ioRuleKey: this.ioRuleKey,
       ioEnds: this.io.ends,
       entryBoundaries: this.entryBoundaries.counts,
-      boundaryPaths: this.boundaryPaths.counts,
+      boundaryPaths: { ...this.boundaryPaths.counts, list: this.boundaryPaths.list },
       waves: this.waves,
       ...this.buildTheModulesLeftOutByThePaths(),
       ...this.buildTheTestBodiesLeftOut(),
