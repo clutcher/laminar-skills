@@ -24,7 +24,7 @@ An item judged wrong is repaired where the planned code it was judged on changed
 
 Run the prepare command, which writes the whole input, so you add no word of your own to it: `node scripts/prepareAnswerCheck.mjs --model "<results>/design-model.json" --results "<results>" --repo "<repository>"`, with `--review "<run folder>/review.md"` where the input is a run folder, and `--request "<file>"` where the input is or holds a described change. The file of `--request` holds the words of the input as they stand; where the input is no file, write them into `<results>/request.md`, word for word. The command needs at least 1 of the 2, because only a finding or the request says which behavior the change may drop.
 
-It writes `<results>/answer-checks/<n>/input.md`, with the question, the answer, the code files and the rule files of each answer, and the old and the new code of each behavior, and `items.json`, the list that the finish command compares with the return. It prints the 2 paths `input` and `return`. Where it prints `"run":null`, no item is open.
+It writes `<results>/answer-checks/<n>/input.md`, with the question, the answer, the code files and the rule files of each answer, and, beside an answer to a lost text of a body, the lines of the tests that the model keeps and that expect that text, so an answer that the case cannot be reached is judged against them, and the old and the new code of each behavior, and `items.json`, the list that the finish command compares with the return. It prints the 2 paths `input` and `return`. Where it prints `"run":null`, no item is open.
 
 ## 4. The agent
 

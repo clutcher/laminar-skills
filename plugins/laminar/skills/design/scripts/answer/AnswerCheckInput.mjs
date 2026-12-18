@@ -30,6 +30,7 @@ const writeAnswer = (answer, namedSources, writtenCodes) => {
     `About: ${answer.about}`,
     `Question: ${answer.question}`,
     `Answer: ${answer.answer}`,
+    ...(answer.keptTests ? [`Kept tests that expect the lost text: ${joinNames(answer.keptTests)}`] : []),
     `Code files: ${joinNames(namedSources.listCodeFiles(namingText))}`,
     `Rule files: ${joinNames(namedSources.listRuleFiles(namingText))}`,
     idOfTheSameCode ? `Planned code: as ${idOfTheSameCode}` : writeCode("Planned code:", plannedCode),

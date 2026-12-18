@@ -10,7 +10,8 @@ const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design
 
 const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
 const { readCurrentTree } = await import(path.join(scripts, "migration/CurrentTree.mjs"));
-const { findLostTextOfBodyDefects } = await import(path.join(scripts, "check/LostTextsOfBodies.mjs"));
+const { findLostTextOfBodyDefects, listKeptTestLinesOfTheLostTexts } = await import(path.join(scripts, "check/LostTextsOfBodies.mjs"));
+const { writeAnswerCheckInput } = await import(path.join(scripts, "answer/AnswerCheckInput.mjs"));
 
 const ORDERS = "src/main/java/shop/orders";
 
@@ -22,18 +23,33 @@ const CANCEL_WITH_A_LOCAL_TEXT = `
         if (order.isShipped()) throw new IllegalStateException(refusal);
         return orders.cancel(order);`;
 
-const createTree = ({ file = ORDER_DESK_FILE, className = "OrderDesk", treeBody = CANCEL_WITH_A_LOCAL_TEXT } = {}) => {
+const ORDER_DESK_TEST_FILE = "src/test/java/shop/orders/OrderDeskTest.java";
+
+const ORDER_DESK_TEST = `public class OrderDeskTest {
+    @Test
+    void shouldRefuseShippedOrder() {
+        assertThatThrownBy(() -> orderDesk.cancelOrder("A-7"))
+            .hasMessage("a shipped order cannot be cancelled, asked A-7");
+    }
+}
+`;
+
+const createTree = ({ file = ORDER_DESK_FILE, className = "OrderDesk", treeBody = CANCEL_WITH_A_LOCAL_TEXT, testText = null } = {}) => {
   const repositoryRoot = createTemporaryFolder("lost-texts-of-bodies-");
+  if (testText) {
+    fs.mkdirSync(path.dirname(path.join(repositoryRoot, ORDER_DESK_TEST_FILE)), { recursive: true });
+    fs.writeFileSync(path.join(repositoryRoot, ORDER_DESK_TEST_FILE), testText);
+  }
   fs.mkdirSync(path.dirname(path.join(repositoryRoot, file)), { recursive: true });
   fs.writeFileSync(path.join(repositoryRoot, file), `public class ${className} {\n    public Order cancelOrder(String orderId) {${treeBody}\n    }\n}\n`);
   return readCurrentTree(repositoryRoot);
 };
 
-const createTheModel = (body, { file = ORDER_DESK_FILE, className = "OrderDesk", otherMethods = [], otherClasses = [] } = {}) => createDesignModel({
+const createTheModel = (body, { file = ORDER_DESK_FILE, className = "OrderDesk", otherMethods = [], otherClasses = [], decisions = {} } = {}) => createDesignModel({
   version: 1,
   folders: [{ path: path.posix.dirname(file), kind: "modified", children: [{ name: path.posix.basename(file), kind: "modified" }] }],
   classes: [{ file, kindWord: "class", name: className, methods: [{ visibility: "public", name: "cancelOrder", parameters: [{ name: "orderId", type: "String" }], returns: "Order", body }, ...otherMethods] }, ...otherClasses],
-  decisions: {},
+  decisions,
 });
 
 const BODY_WITH_NO_TEXT = "return orders.cancel(orders.find(orderId));";
@@ -120,4 +136,41 @@ test("should count a text that the model gives as the value of a field as kept",
 
   // then
   assert.deepEqual(defects, []);
+});
+
+test("should report a defect that no answer closes, with the test file and line, where a test that the model keeps expects the lost text", () => {
+  // given
+  const model = createTheModel(BODY_WITH_NO_TEXT);
+
+  // when
+  const defects = findLostTextOfBodyDefects(model, createTree({ testText: ORDER_DESK_TEST }));
+
+  // then
+  assert.deepEqual(defects.map(defect => `${defect.code} ${defect.recheck} ${defect.path}`), ["body-loses-a-text false classes[0].methods[0]"]);
+  assert.match(defects[0].sentence, /and OrderDeskTest\.java:5 of a test that the model keeps expects it, so that test reaches the case and no answer closes it/);
+});
+
+test("should stay a recheck case where the model removes the test that expects the lost text", () => {
+  // given
+  const removedTest = { "class": "OrderDesk", file: ORDER_DESK_TEST_FILE, test: "shouldRefuseShippedOrder", why: "the entry no longer refuses a shipped order" };
+  const model = createTheModel(BODY_WITH_NO_TEXT, { decisions: { tests: { removed: [removedTest] } } });
+
+  // when
+  const defects = findLostTextOfBodyDefects(model, createTree({ testText: ORDER_DESK_TEST }));
+
+  // then
+  assert.deepEqual(defects.map(defect => defect.recheck), [true]);
+});
+
+test("should show the line of the kept test beside the answer that the case cannot be reached", () => {
+  // given
+  const model = createTheModel(BODY_WITH_NO_TEXT);
+  const namedSources = { projectRuleFiles: [], holdsTheZoneOrderFile: () => false, listCodeFiles: () => [], listRuleFiles: () => [] };
+  const answer = { id: "answer-1", kind: "recheck case", about: "OrderDesk#cancelOrder", question: "q", answer: "the case cannot be reached", plannedCode: [], keptTests: [...listKeptTestLinesOfTheLostTexts(model, createTree({ testText: ORDER_DESK_TEST })).get("OrderDesk#cancelOrder")] };
+
+  // when
+  const input = writeAnswerCheckInput({ items: [answer], newCode: [], model, namedSources, reviewText: null, paths: { design: "d", model: "m", returnFile: "r" } });
+
+  // then
+  assert.match(input, /Kept tests that expect the lost text: OrderDeskTest\.java:5/);
 });
