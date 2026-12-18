@@ -73,7 +73,12 @@ export const findFirstPlanOfTheChain = (earlierStops, plan) => {
   return Math.max(firstPlan, 1);
 };
 
-export const countConsecutivePlans = (earlierStops, plan) => plan - findFirstPlanOfTheChain(earlierStops, plan) + 1;
+// A plan whose writers never ran is no plan in the row, unless the plan before it was also such a plan, so a loop of plans with no writer stays bounded. The first plan of the chain and the plan that starts always count.
+export const countConsecutivePlans = (earlierStops, plan, hasAWriterRunOfThePlan = () => true) => {
+  const firstPlan = findFirstPlanOfTheChain(earlierStops, plan);
+  const isCounted = planInTheChain => planInTheChain === firstPlan || planInTheChain === plan || hasAWriterRunOfThePlan(planInTheChain) || !hasAWriterRunOfThePlan(planInTheChain - 1);
+  return Array.from({ length: plan - firstPlan + 1 }, (_, at) => firstPlan + at).filter(isCounted).length;
+};
 
 const normalizeTheSays = says => String(says ?? "").trim().replace(/\s+/g, " ");
 
