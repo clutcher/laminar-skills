@@ -1,0 +1,305 @@
+diff --git a/README.md b/README.md
+new file mode 100644
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,3 @@
++# Shop orders
++
++Java 21 with Spring Web and Spring Kafka. The order module lives under `com.example.shop.order`, in the folders `app`, `in` and `out`. A customer changes an order on the web shop, and the customer service tool sends the same change as a message. This repository slice holds an in-memory store in place of the database, whose table `src/main/resources/schema.sql` gives.
+diff --git a/src/main/java/com/example/shop/order/app/api/ApiForOrderUpdate.java b/src/main/java/com/example/shop/order/app/api/ApiForOrderUpdate.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/api/ApiForOrderUpdate.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.app.api;
++
++import com.example.shop.order.app.domain.model.Order;
++
++public interface ApiForOrderUpdate {
++
++    Order updateOrder(OrderUpdate update);
++}
+diff --git a/src/main/java/com/example/shop/order/app/api/OrderUpdate.java b/src/main/java/com/example/shop/order/app/api/OrderUpdate.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/api/OrderUpdate.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.app.api;
++
++public record OrderUpdate(long orderId, String customerNote) {
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/Order.java b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/Order.java
+@@ -0,0 +1,32 @@
++package com.example.shop.order.app.domain.model;
++
++public class Order {
++
++    private final long id;
++
++    private OrderStatus status;
++
++    private String customerNote;
++
++    public Order(long id, OrderStatus status, String customerNote) {
++        this.id = id;
++        this.status = status;
++        this.customerNote = customerNote;
++    }
++
++    public long getId() {
++        return id;
++    }
++
++    public OrderStatus getStatus() {
++        return status;
++    }
++
++    public String getCustomerNote() {
++        return customerNote;
++    }
++
++    public void changeCustomerNote(String customerNote) {
++        this.customerNote = customerNote;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java b/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/OrderNotFoundException.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order.app.domain.model;
++
++public class OrderNotFoundException extends RuntimeException {
++
++    public OrderNotFoundException(long orderId) {
++        super("No order has the id " + orderId);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/model/OrderStatus.java b/src/main/java/com/example/shop/order/app/domain/model/OrderStatus.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/model/OrderStatus.java
+@@ -0,0 +1,7 @@
++package com.example.shop.order.app.domain.model;
++
++public enum OrderStatus {
++    OPEN,
++    SHIPPED,
++    CLOSED
++}
+diff --git a/src/main/java/com/example/shop/order/app/domain/services/OrderUpdateService.java b/src/main/java/com/example/shop/order/app/domain/services/OrderUpdateService.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/domain/services/OrderUpdateService.java
+@@ -0,0 +1,30 @@
++package com.example.shop.order.app.domain.services;
++
++import com.example.shop.order.app.api.ApiForOrderUpdate;
++import com.example.shop.order.app.api.OrderUpdate;
++import com.example.shop.order.app.domain.model.Order;
++import com.example.shop.order.app.domain.model.OrderNotFoundException;
++import com.example.shop.order.app.spi.OrderRepository;
++import org.springframework.stereotype.Service;
++
++@Service
++public class OrderUpdateService implements ApiForOrderUpdate {
++
++    private final OrderRepository orderRepository;
++
++    public OrderUpdateService(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    @Override
++    public Order updateOrder(OrderUpdate update) {
++        Order order = orderRepository.findOrder(update.orderId());
++        if (order == null) {
++            throw new OrderNotFoundException(update.orderId());
++        }
++
++        order.changeCustomerNote(update.customerNote());
++        orderRepository.saveOrder(order);
++        return order;
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/app/spi/OrderRepository.java b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/app/spi/OrderRepository.java
+@@ -0,0 +1,12 @@
++package com.example.shop.order.app.spi;
++
++import com.example.shop.order.app.domain.model.Order;
++import org.springframework.lang.Nullable;
++
++public interface OrderRepository {
++
++    @Nullable
++    Order findOrder(long orderId);
++
++    void saveOrder(Order order);
++}
+diff --git a/src/main/java/com/example/shop/order/in/messaging/OrderUpdateConsumer.java b/src/main/java/com/example/shop/order/in/messaging/OrderUpdateConsumer.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/messaging/OrderUpdateConsumer.java
+@@ -0,0 +1,30 @@
++package com.example.shop.order.in.messaging;
++
++import com.example.shop.order.app.api.ApiForOrderUpdate;
++import com.example.shop.order.app.api.OrderUpdate;
++import com.example.shop.order.app.domain.model.OrderNotFoundException;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++import org.springframework.kafka.annotation.KafkaListener;
++import org.springframework.stereotype.Component;
++
++@Component
++public class OrderUpdateConsumer {
++
++    private static final Logger LOG = LoggerFactory.getLogger(OrderUpdateConsumer.class);
++
++    private final ApiForOrderUpdate apiForOrderUpdate;
++
++    public OrderUpdateConsumer(ApiForOrderUpdate apiForOrderUpdate) {
++        this.apiForOrderUpdate = apiForOrderUpdate;
++    }
++
++    @KafkaListener(topics = "order-updates")
++    public void consumeOrderUpdate(OrderUpdateMessage message) {
++        try {
++            apiForOrderUpdate.updateOrder(new OrderUpdate(message.orderId(), message.customerNote()));
++        } catch (OrderNotFoundException exception) {
++            LOG.warn("Order update refused: {}", exception.getMessage());
++        }
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/in/messaging/OrderUpdateMessage.java b/src/main/java/com/example/shop/order/in/messaging/OrderUpdateMessage.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/messaging/OrderUpdateMessage.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.in.messaging;
++
++public record OrderUpdateMessage(long orderId, String customerNote) {
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderBody.java b/src/main/java/com/example/shop/order/in/web/OrderBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderBody.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.domain.model.Order;
++
++public record OrderBody(long id, String status, String customerNote) {
++
++    public static OrderBody createFrom(Order order) {
++        return new OrderBody(order.getId(), order.getStatus().name(), order.getCustomerNote());
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderRestController.java b/src/main/java/com/example/shop/order/in/web/OrderRestController.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderRestController.java
+@@ -0,0 +1,25 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.api.ApiForOrderUpdate;
++import com.example.shop.order.app.api.OrderUpdate;
++import com.example.shop.order.app.domain.model.Order;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PutMapping;
++import org.springframework.web.bind.annotation.RequestBody;
++import org.springframework.web.bind.annotation.RestController;
++
++@RestController
++public class OrderRestController {
++
++    private final ApiForOrderUpdate apiForOrderUpdate;
++
++    public OrderRestController(ApiForOrderUpdate apiForOrderUpdate) {
++        this.apiForOrderUpdate = apiForOrderUpdate;
++    }
++
++    @PutMapping("/orders/{orderId}")
++    public OrderBody updateOrder(@PathVariable long orderId, @RequestBody OrderUpdateBody body) {
++        Order order = apiForOrderUpdate.updateOrder(new OrderUpdate(orderId, body.customerNote()));
++        return OrderBody.createFrom(order);
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderUpdateBody.java b/src/main/java/com/example/shop/order/in/web/OrderUpdateBody.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderUpdateBody.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order.in.web;
++
++public record OrderUpdateBody(String customerNote) {
++}
+diff --git a/src/main/java/com/example/shop/order/in/web/OrderWebExceptionHandler.java b/src/main/java/com/example/shop/order/in/web/OrderWebExceptionHandler.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/in/web/OrderWebExceptionHandler.java
+@@ -0,0 +1,17 @@
++package com.example.shop.order.in.web;
++
++import com.example.shop.order.app.domain.model.OrderNotFoundException;
++import org.springframework.http.HttpStatus;
++import org.springframework.web.bind.annotation.ExceptionHandler;
++import org.springframework.web.bind.annotation.ResponseStatus;
++import org.springframework.web.bind.annotation.RestControllerAdvice;
++
++@RestControllerAdvice
++public class OrderWebExceptionHandler {
++
++    @ExceptionHandler(OrderNotFoundException.class)
++    @ResponseStatus(HttpStatus.NOT_FOUND)
++    public String answerUnknownOrder(OrderNotFoundException exception) {
++        return exception.getMessage();
++    }
++}
+diff --git a/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java b/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/order/out/memory/OrderRepositoryInMemory.java
+@@ -0,0 +1,26 @@
++package com.example.shop.order.out.memory;
++
++import com.example.shop.order.app.domain.model.Order;
++import com.example.shop.order.app.spi.OrderRepository;
++import org.springframework.lang.Nullable;
++import org.springframework.stereotype.Repository;
++
++import java.util.HashMap;
++import java.util.Map;
++
++@Repository
++public class OrderRepositoryInMemory implements OrderRepository {
++
++    private final Map<Long, Order> ordersById = new HashMap<>();
++
++    @Override
++    @Nullable
++    public Order findOrder(long orderId) {
++        return ordersById.get(orderId);
++    }
++
++    @Override
++    public void saveOrder(Order order) {
++        ordersById.put(order.getId(), order);
++    }
++}
+diff --git a/src/main/resources/schema.sql b/src/main/resources/schema.sql
+new file mode 100644
+--- /dev/null
++++ b/src/main/resources/schema.sql
+@@ -0,0 +1,5 @@
++CREATE TABLE customer_order (
++    id BIGINT PRIMARY KEY,
++    status VARCHAR(16) NOT NULL,
++    customer_note VARCHAR(500)
++);
