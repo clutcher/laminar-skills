@@ -27,13 +27,23 @@ export class CurrentTreeStop extends Error {}
 
 const isAWordIn = (text, word) => new RegExp(`(^|[^\\w$])${word.replace(/[$]/g, "\\$")}([^\\w$]|$)`).test(text);
 
-// The start of each parameter list of a method by its name, up to its opening parenthesis: a call or a declaration, name(a, b), in every language the scripts read; and a JavaScript or TypeScript function assigned to the name, as a const or a class property, name = (a: A): R =>, name = async (a) =>, name = function (a), or name = a =>. The groups tell the form: 1 direct, 2 function, 3 arrow, 4 the single parameter of an arrow with no parentheses.
+const LARGEST_TYPE_PARAMETER_DEPTH = 3;
+
+const createTypeParameterContentPattern = depth => {
+  const flat = "=>|[^<>;]";
+  if (depth === 0) return `(?:${flat})*`;
+  return `(?:${flat}|<${createTypeParameterContentPattern(depth - 1)}>)*`;
+};
+
+const TYPE_PARAMETERS = `<${createTypeParameterContentPattern(LARGEST_TYPE_PARAMETER_DEPTH)}>`;
+
+// The start of each parameter list of a method by its name, up to its opening parenthesis: a call or a declaration, name(a, b) or name<T>(a, b), in every language the scripts read; and a JavaScript or TypeScript function assigned to the name, as a const or a class property, name = (a: A): R =>, name = async (a) =>, name = function (a), or name = a =>. The groups tell the form: 1 direct, 2 function, 3 arrow, 4 the single parameter of an arrow with no parentheses.
 const createParameterListStartsPattern = escapedName => {
   const nameStart = `(?:^|[^\\w$])${escapedName}`;
   const assignedStart = `${nameStart}\\s*(?::[^=;(){}]*)?=\\s*(?:async\\s+)?`;
-  const direct = `${nameStart}\\s*\\(`;
-  const functionForm = `${assignedStart}function\\s*\\*?\\s*(?:[\\w$]+\\s*)?(?:<[^<>()]*>\\s*)?\\(`;
-  const arrow = `${assignedStart}(?:<[^<>()]*>\\s*)?\\(`;
+  const direct = `${nameStart}\\s*(?:${TYPE_PARAMETERS}\\s*)?\\(`;
+  const functionForm = `${assignedStart}function\\s*\\*?\\s*(?:[\\w$]+\\s*)?(?:${TYPE_PARAMETERS}\\s*)?\\(`;
+  const arrow = `${assignedStart}(?:${TYPE_PARAMETERS}\\s*)?\\(`;
   const single = `${assignedStart}([\\w$]+)\\s*=>`;
   return new RegExp(`(${direct})|(${functionForm})|(${arrow})|${single}`, "gd");
 };
