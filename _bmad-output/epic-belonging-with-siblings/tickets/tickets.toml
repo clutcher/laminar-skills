@@ -1,0 +1,298 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The rulings that the evals rest on"
+description = "Every expected line of the new eval cases rests on a decided entry of the decisions record. The author has answered the open questions."
+verify = "Done when D504, a new entry or, for the invented case, this ticket answers 4 questions: whether D504 holds for public methods and fields; whether a subfolder is asked the same question as a file, with its siblings in view; whether a new case of a controller, a service and 2 repositories is expected or only allowed at low confidence; and whether the author accepts at most 3 wrong findings on 60 ordinary folders with a new positive line that may be missed; and no case that story 2 lists is marked as open."
+covers = ["REQ-01"]
+after = []
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D504, D151"]
+notes = ["Files: docs/records/decisions.md.", "Cost: $0.", "Answered in D504, decided 2026-12-22: files, subfolders, public methods and fields, and the trade of the first release. The answers on single folders stand in the eval cases.", "Decision: 2026-12-22: the case of a controller, a service and 2 repositories is invented and expects the finding. D151 stays as it is for a case built on a book listing, so the 2 do not conflict.", "Decision: 2026-12-22: the author accepts at most 3 wrong findings on 60 ordinary folders, and named new positive lines that may be missed.", "Evidence, methods and fields: docs/records/decisions.md, D504, the sentence on the public methods and the fields of a class.", "Evidence, subfolders: D504, the sentence that names a file or a subfolder of a folder as an inner abstraction.", "Evidence, controller case: the decision above on the invented case, and the row of the case in the evals README.", "Evidence, open cases: the Notes of story 2 mark no case as open.", "Decision: 2026-12-22: stories 2, 3 and 6 wait on the ruling, not on its landing on main.", "Evidence, trade: docs/records/decisions.md, D504, the sentence of the Decision line on the first release."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The folder eval cases"
+description = "The review suite shows the unnamed part at the folder scale, each finding beside its clean twin. The cases exist before the judge text changes."
+verify = "Done when 109 new cases and the changed cases exist, every positive case has a clean twin, or a borderline twin for the 3 chooser findings and the hive finding, and a note that lists each child that may not be answered yes, no path that a judge reads names the case or the failure, both cases of 1 answer grade the finding and leave the split target free, 5 held-back cases, at least 2 positive and 2 clean, exist before the first arm, 4 of them written by an agent that has not seen the measured drafts, the 2 new cases that are known gaps say so in their notes, and eval-integrity/check.mjs is clean."
+covers = ["REQ-01", "REQ-02"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D504", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-analysis.md, sections 5.1 to 5.3", "local, not published — .workspace/evals/review/drafts/belonging-with-siblings/inputs/, the inputs of the cases"]
+notes = [
+  "Files: case folders under plugins/laminar/evals/review/, and plugins/laminar/evals/design/fee-files-moved-into-the-appointment-folder/.",
+  "New, 22 from the scope: the 15 rows of section 5.1 of the analysis without the formatter beside the only service; checkout and its twin with a named model folder; discount and its twin with model and facade folders; 3 services in a service folder; the clean twins of the utilities folder and the documents folder.",
+  "Changed answer among the 22: the harvest folder of HarvestPlanner, CrateCounter and LadderInspection expects the finding on LadderInspection, under a case name that says so, and neither expects nor forbids a remark on the 2 other names.",
+  "New, crossword: crossword/service with CrosswordDifficultyService, CrosswordPublicationService, CrosswordRenderingService, CrosswordSymmetryService, SolverRankingService and SolverStreakService expects a finding on the 2 solver classes; the twin with crossword/ and solver/ in service/ is clean. Not measured in this form. The first form of the pair, in another business, measured 6 of 6 found, 0 of 6 today, twin reported 0 of 6.",
+  "New, rental services: RentalCreationService beside remote/ with InsuranceCheckService and InsuranceCheckHttpService expects a finding, a known gap; the twin with rental/ and insurance/ is clean, reported 0 of 6.",
+  "New, rental internal: service/ beside remote/ expects a finding, because with service/ in view the remote services are details of the part that service/ names; a known gap. Its clean twin holds rental/ and insurance/.",
+  "New clean: theatre ticketing with SeatReservation, TicketPrinting and RefundHandling, 2 library repositories in loan/repositories beside the controller and the service, payroll with 1 class for each part.",
+  "New findings: payroll with PayrollDeduction, clinic admission with Patient and Ward, a loan folder with 2 repositories, which is an invented case and expects the finding, a gym membership folder with 2 formatters. The clean twins of the clinic case, the gym case, the rental internal case, the chess checks case and the harvest case stand in the tree.",
+  "Left out, domain services: BookingService with BookingValidator, and the same folder with BookingCancellationService. A validator beside 1 or 2 domain services is a naming suggestion at most, so no case grades it, as the note of the dropped story 9 says.",
+  "Changed: the utilities folder and the documents folder become expected; the 2 records of test-folder-mirrors-its-code move into a folder of their own; the handover and the document row cases get their notes. Read the design case fee-files-moved-into-the-appointment-folder and the review case subfolder-that-names-a-kind-of-its-parent against D504, and change each line that D504 reverses.",
+  "Held back: a new clean folder in business words takes the place of the harvest folder in the 5: bakery/catering with MenuTasting, TableSetting and DepositPayment. No judge has run on it. Theatre ticketing has run, so it is a normal clean case. No text runs on the 5 before the text is final.",
+  "The other 4 held-back cases are written by an agent that has not seen the measured drafts, and each runs once.",
+  "Known gaps on the first wordings: discount, the 2 rental cases, never found in 6 calls, and the chooser of label formats. They are targets of story 10, and stay gaps only where the maintainer says so at its stop.",
+  "New, subfolders at a root: a root that holds admission/, letter/, referralletter/, dischargeletter/ and httpcall/ expects the finding; the clean twin holds admission/ and correspondence/. Several folders that each hold 1 kind of document beside each other are details of a part that needs 1 folder.",
+  "No case expects or forbids a finding on the api folder or on the model folder with Order, OrderLine and Product.",
+  "Land in 1 pull request with story 5, because the new lines fail on today's body and would disturb the suite of release 0.81.",
+  "Cost: $0, no judge call.",
+  "This story changes every eval line that the question of D504 reverses.",
+  "Waiting for the author, taken out of the set because D504 does not settle them: the library catalogue with service/ beside remote/ that holds only SupplierCatalogueRequest and SupplierCatalogueResponse, and the validation folder with 3 validators beside the ValidationResult they return. No case expects or forbids a finding on either until the author answers.",
+  "New, an interface with its implementations: `formats-with-their-interface-in-a-subfolder-beside-their-chooser`, `formats-in-an-impl-folder-below-their-interface` and `ways-to-remind-with-their-interface-in-a-subfolder-beside-their-chooser` are clean twins of the 2 chooser findings, and `roast-profiles-beside-a-batch-planner` is the finding where the class beside the implementations is no chooser, with its clean twin `roast-profiles-in-a-folder-beside-a-batch-planner`.",
+  "New on 2026-12-24, 9 cases: `chooser-arrives-among-the-bindings-of-a-bindery`, a chooser added to an interface with its implementations; the folders judged blind, `persistence-folder-beside-the-exhibits-and-the-loans-of-a-museum` and `grading-scales-beside-the-grade-converter` with a finding, `show-narration-and-projector-in-folders-of-their-own` and `harvest-service-arrives-among-the-services-of-a-vineyard` clean; and the 2 moves that repeat the fault 1 folder down, `exhibit-and-loan-services-flat-in-a-services-folder` and `loan-services-beside-the-loan-repository`, each with a clean twin. The first 3 findings take a clean case of another domain as their twin, which their row names.",
+  "Count: 109 new folder cases stand under plugins/laminar/evals/review/ on 2026-12-24. With the 25 class cases of story 6, they are the 134 new case folders of this change. The plan of 2026-12-22 named 45. The 3 chooser findings, `formats-beside-their-chooser`, `ways-to-remind-beside-their-chooser` and `stain-treatments-beside-their-adviser`, each have a borderline twin, and the first 2 have a clean twin too.",
+  "Open point: the held-back folder bakery/catering with MenuTasting, TableSetting and DepositPayment does not stand in the tree on 2026-12-23, so the held-back line of the Verify is not shown yet.",
+  "Open point: this story does not name its 5 held-back cases yet. Name them before the first paid call of story 10, so that no run of story 10 touches them.",
+  "Decision: 2026-12-24 — 2 cases that were clean are findings: in `services/ticketing` the choice of a seat is part of the sale, and in the validation folder the crew and the hull are both about the entered boat. The old layouts stand in 2 new cases, `seat-choice-loose-beside-the-ticket-sale-of-a-cinema` and `crew-and-hull-checks-loose-beside-a-course-check`. `cinema-ticketing-under-a-services-folder` and `crew-hull-and-course-checks-in-a-validation-folder` keep their names and what they tested, get a layout that is clean now, and are the clean twins.",
+  "Decision: 2026-12-24 — borderline, so both results pass: the payment folder and the inventory folder of `new-package-that-does-not-belong`, the driver folder and the vehicle folder of `driver-cache-inside-the-driver-folder`, and the equipment folder of `hive-and-topbar-folders-beside-each-other`, whose answer needs knowledge of the domain. The other lines of these cases do not change.",
+  "New on 2026-12-24, 6 cases judged blind: `harbour-signals-beside-their-switchboard`, `perfume-ingredients-beside-the-blender` and `nightly-jobs-beside-the-jobs-folder` with a finding, and `courses-with-their-interface-in-a-folder-beside-the-placement-adviser`, `pledge-with-its-redemption-and-its-ticket-printer` and `donor-and-donation-folders-beside-each-other` clean. The coordinating session graded them before the run at the request of the author, and the author has not confirmed them 1 by 1.",
+  "Known gaps on 2026-12-24, with the texts that story 10 ended with: `remote-services-beside-the-service-folder` and `voucher-command-arrives-among-the-commands-of-a-shop`. The discounts, the insurance check beside the rental creation and the label formats are found now, so they are no known gaps any more.",
+]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The sample of ordinary folders and today's rate"
+description = "A number shows how often today's folder judge reports ordinary code. A script picks the folders by a rule written before any call."
+verify = "Done when 60 folders from 12 public repositories with an open licence, 3 each in Java, Kotlin, TypeScript and Python, are chosen by a script, the list with repository, commit and path is stored, today's body has run 3 times on each for 180 calls, every reported folder has 1 of 3 verdicts, right, wrong or open, at most 10 open ones go to the author, and the counts stand in the ticket."
+covers = ["REQ-03"]
+after = [1]
+hitl = true
+risk = "medium"
+references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, section 4"]
+notes = [
+  "Files: a sample script and its counts under .claude/skills/run-eval/; the cloned code stays outside every git working tree.",
+  "5 folders from each repository: 3 where a commit adds a file to a production folder of 8 or more files, and 2 where a commit creates a production folder of 4 or more files, newest first. No repository teaches a layout or uses this plugin.",
+  "The prepare step of the review builds each input from the real commit at no model cost.",
+  "A folder counts as reported where 2 or 3 of 3 calls report it at moderate or high confidence; low confidence is counted beside it.",
+  "An Opus agent that does not know which text reported a folder gives the verdicts.",
+  "Cost: 180 calls, $2.70, and the go of the person who runs the session.",
+  "Depends on story 1 for the verdicts only, so it can run beside story 2.",
+  "Run every measurement call from a headless session, which copies no session message into the agents.",
+  "Handoff: story 10 needs a verdict for the ordinary folders that today's judge does not report too, a real problem or clean, because it measures both what is found and what stays clean.",
+]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "A review that does not know the conversation"
+description = "No judge, refuter or verifier receives what the starting session discussed. A run that did is marked."
+verify = "Done when a probe writes 1 unique marker sentence into an interactive session, starts a review and, where the host can stop the copy, counts 0 judges, refuters and verifiers that hold it; a script marks a run whose transcripts hold copied session messages, with 1 test on a run that holds them and 1 on a run that does not; eval and wording-test runs refuse a marked run; the README and the review skill say how to start an independent review; where the host cannot stop the copy, the report of a review from a session with history says that it was not independent, checked by 1 such review, and a headless start is documented; and the count of stored agents whose copied message holds an expected line of a case is recorded."
+covers = ["REQ-04", "REQ-05"]
+after = []
+hitl = true
+risk = "high"
+references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 4"]
+notes = [
+  "Files: README.md, plugins/laminar/skills/review/SKILL.md, a script under .claude/skills/run-eval/scripts/ with its test under .claude/skills/run-checklist/tests/, .claude/skills/test-agent-wording/SKILL.md.",
+  "Fact: the host copies messages of the starting session into the agents of a Workflow call. In the stored transcripts of the 0.80.0 suite worktree, 327 of 1,749 agents of interactive sessions hold such messages and 0 of 836 agents of headless sessions.",
+  "IF the host offers no way to switch the copy off, THEN users get a visible line in the report that the review was not independent, and a headless start as the documented way.",
+  "Cost: the probe is 2 small reviews, about $2 (assumed). It also measures the git status for backlog 96.",
+  "May ship before the folder release, within the freeze of release 0.81.",
+]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The folder judge tells a direct part from a detail"
+description = "The folder judge finds a child that is about the same thing as its folder and is no direct part of it, such as Cart and Voucher in checkout/, as reliably as a child about another thing. This is an investigation with a stop: it ends with an approach that meets the bar, or with a choice of the maintainer."
+verify = "Done when the design result states how the book tells a direct part from a detail and names at most 3 approaches; and either 1 approach finds each of the 10 target cases in 10 or more of 12 calls, reports no clean case and no clean ordinary folder in more than 1 call of its set, misses in most calls no eval line and no ordinary folder that the candidate text finds in most of its calls, and meets the same bar in 1 run on new cases whose answers the maintainer confirmed from the tree before that run; or the stop is reached and the choice of the maintainer between the candidate text with named gaps and today's judge stands in the decisions record; and each paid run stands with its estimate, its go and its measured cost."
+covers = ["REQ-13", "REQ-14", "REQ-15", "REQ-16"]
+after = [2, 3]
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D504, D335", "local, not published — .workspace/decisions.md, D119, D128, D129 and D130, whose ids docs/records/decisions.md lists as dropped", "context — .claude/rules/authority.md, sections 7, 8 and 12", "context — .claude/skills/test-agent-wording/SKILL.md", "context — plugins/laminar/evals/README.md, the rows of the target cases", "local, not published — .workspace/evals/review/drafts/belonging-with-siblings/round-2/, the candidate text and the later texts"]
+notes = [
+  "Result so far: the candidate text of 2026-12-23 finds 14 of 20 real problems in ordinary folders, where today's judge finds 5 of 20, and it reports 0 of 12 clean ordinary folders. It finds 72 of 82 expected eval findings with 0 of 216 wrong reports. Today's judge has 65 of 86 and 12 of 222, on a slightly earlier set of evals, so the 2 rates are close and not exact. It loses 1 finding that today's judge has, the label formats beside their chooser. 3 later wordings each gained some folders and lost others.",
+  "Cause: every judge catches a child that is about another thing, and is unstable on a child that is about the same thing and is no direct part of it, such as Cart and Voucher in checkout/, or the services of a second subject among those of the first.",
+  "The same gap at the scale of the class: in release 0.80.0 no wording fixed the latest scan held inside a shipment as 1 field with a type of its own, and the shape itself was then ruled fine. So the design step first asks of each target whether the shape is a fault by the book, and only then how a judge sees it.",
+  "Target set, case folders under plugins/laminar/evals/review/: `order-and-its-line-beside-facade-service-and-repository`, `cart-and-voucher-beside-the-checkout-service`, `patient-and-ward-beside-the-admission-service`, `flat-folder-of-documents-only` for the printed documents beside the print step, `discounts-beside-their-facade`, `formats-beside-their-chooser`, `solver-services-among-the-services-of-a-crossword`, `two-image-controllers-beside-the-product-controller`, `remote-insurance-check-beside-the-rental-creation-service` and `remote-services-beside-the-service-folder`. The last 2 are the 2 placements of the remote insurance check.",
+  "Clean twins and controls: `order-beside-its-facade-service-and-repository`, `order-and-its-line-in-a-model-folder`, `cart-and-voucher-in-a-model-folder`, `patient-and-ward-in-a-model-folder`, `printed-documents-in-a-folder-beside-the-print-step`, `discounts-in-a-model-folder-beside-a-facade-folder`, `crossword-services-and-solver-services-in-folders-of-their-own`, `insurance-check-and-rental-services-in-folders-by-subject`, `internal-folder-split-into-rental-and-insurance-check` and `portrait-and-framing-at-the-root-of-a-portrait-service`. `product-controller-and-one-image-controller` is borderline and not graded.",
+  "Ground: a call counts as found only where it names every child that the row of the case in the evals README lists and answers no other child as a detail.",
+  "Step 1, at $0, is the work of the architect of BMad with the book open. Its result goes to the maintainer before the first paid call.",
+  "Candidates to weigh, none chosen: (1) a second call that receives only the written parts and not the folder; (2) the kind of declaration of each file, such as an interface, a record or a class, as a fact that the script writes; (3) Opus for this 1 judge, which found an earlier hard folder in 6 of 6 calls where Sonnet found it in 0 of 6. 1 more sentence in the text is no approach.",
+  "Against candidate 1: D335 splits judges by natural question with 1 question for each call. So the second call must ask a question that really ends where the first one stops.",
+  "Against candidate 2: the dropped entry D119 judges belonging by the name of the file against the full path, never by what the file holds, and removes the usage test; D504 allows no rule on a kind of class. The fact may inform the answer and never decide it. The design step says whether D119 has to change, and the maintainer decides that.",
+  "Against candidate 3: the maintainer wants Sonnet at low effort, and D335 makes Sonnet the base model.",
+  "Read with these, dropped entries too: D129, a part is a direct part, 1 level down; D130, which reverses D128, a child that serves 1 part of a folder is a detail of that part.",
+  "Bar: 10 of 12 calls, approved by the maintainer on 2026-12-23. The small tests may use fewer calls to drop an approach; only 12 calls show that a bar is met.",
+  "Tuning: the target set has been used to tune texts, so a pass on it proves nothing about new code. The final check of REQ-15 exists for that. A failure on the new cases is reported and never repaired by a new text on the same cases.",
+  "Assumption: at least 6 new cases, 3 with a finding and 3 clean, in domains and languages that the target set does not use.",
+  "Stop: about $4 for each small test, at most 5 small tests, about $10 for a full recheck and about $2 for the final check, so about $32 in all. The maintainer approved the start of this story on 2026-12-23; paid work stays inside the limit of $135 for the folder work, of which about $127 is spent; small test 1 ran inside it, the third approach, about $3, has no go yet, and no paid work beyond $135 has a go. A small test is about 160 Sonnet calls at the measured $0.024 to $0.034 a call; a second call or Opus costs more for each folder, so state the estimate again for each approach. Replaced by the decision of 2026-12-23 that lifts the limit.",
+  "Not decided: whether these $32 stand beside the stop at $80 of the folder part or inside it. Replaced by the decision of 2026-12-23 that lifts the limit.",
+  "Check beyond the criteria, because the risk is high: an independent reviewer reads the text of the chosen approach for a sentence made for 1 target case, before the final check.",
+  "Run every measurement call from a headless session, which copies no session message into the agents.",
+  "Files: the new cases of the final check go under plugins/laminar/evals/review/ after their run and join the suite. The texts and the counts stay under .workspace/, and story 5 ships the result.",
+  "Before the first paid call, the list of the ordinary folders with a verdict, 20 real problems and 12 clean ones, stands in the ticket of story 3 with who gave each verdict. The 28 other folders of the sample have none here.",
+  "Assumption: found in most calls means 2 or 3 of 3 calls, as story 3 counts a reported folder.",
+  "The 5 held-back cases of story 2 are run in no test of this story.",
+  "Result, 2026-12-24: the story ends with a pair of questions, each asked in a call of its own. The first is the candidate text of 2026-12-23: does each file and each subfolder belong to what the whole path describes? The second asks which choice the inner abstractions make next, what they do or what code they contain, asks of each answer what it is for, and asks whether 1 inner abstraction takes several of the others as 1 thing.",
+  "Count of the pair, with a folder found at half of its calls or more: 50 of 57 folders with a finding and 0 clean folders reported. The second question alone also finds the 3 blind findings in 3 of 3 calls each and reports none of the 3 blind clean folders. The number of clean reports is a lower bound, because only reported folders were reviewed again, by an author who saw the reports.",
+  "Known misses of the pair: `remote-services-beside-the-service-folder`, `voucher-command-arrives-among-the-commands-of-a-shop` and 5 ordinary folders.",
+  "Rounds 4 to 10, dropped: a script that decides from 2 answers on each file, for which no count is recorded; the question whether the reader must invent a name, which finds other folders than the candidate text but fewer; the children read 1 at a time, where every child joins the first whole; the next word of the path, where a loose question fits all; and the path question for an added file, which shows no gain.",
+  "Rounds 11 to 14, dropped: the direct question business or technical, because a name can be read both ways and what stands around it decides, so it reported 7 to 9 clean folders and found the label formats for the wrong reason; a strict rule on a lone inner abstraction, which lost the label formats and the discounts; the menu and the recipe, which found 1 of 13; and new rules for the refuter, which changed nothing after both judges.",
+  "Rounds 15 to 17: the plain reading of names lost findings, and the text with general words was weaker than the candidate text. The question what each answer is for stays, inside the second question. Of the 4 texts of round 17, the chosen one reported no clean folder after the last verdicts, where the question whether 1 inner abstraction overlaps another reported the most clean folders and the text on 1 level found 1 more folder but reported 3 clean ones.",
+  "Verifier, round 15: it keeps 21 of 22 right reports that the refuter had refuted, and 7 of 10 wrong ones. With both, the result is the same as with the judges alone, so the refuter and the verifier do not change for folders. Each item held only 1 finding, so the combination of findings is not tested.",
+  "Decision: 2026-12-24 — technical is what only software developers know, such as layered architecture, patterns and protocols. The finding on the label formats rests on the chooser that takes the formats as 1 thing, and never on a mix of business and technical names.",
+  "Decision: 2026-12-24 — the author closes the search on folders with the known misses above. Cost: about $297.7 for the folder work.",
+  "Open point: the last texts ran 2 or 3 calls for each folder, so the bar of 10 of 12 calls is not shown, and the pair needs a second call for each folder in the shipped review.",
+]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The folder judge asks the question with the siblings in view"
+description = "The folder judge of the plugin takes the result of story 10, writes 1 answer for each child before its findings and finds a part that no folder names. The common layered folder stays clean."
+verify = "Done when, in order: the shipped judge is what story 10 ended with; each target line of story 10, the pottery checks, the chess checks and the depot line are found in 10 or more of 12 calls, except the gaps that the maintainer named at the stop of story 10; every clean target is reported in at most 1 of 12, among them portrait-and-framing-at-the-root-of-a-portrait-service; every expected and forbidden line of the module judge ran 6 calls per arm and no line that today's body gets right in 5 or 6 of 6 loses 3 or more calls, except the changed lines; the ordinary folders give at most 3 of 60 with a wrong finding and at most 1 more than today's body; 4 of the 5 held-back cases pass at 12 calls, run once; 4 positive targets are each kept by the refuter and verifier in 10 of 12; the wording-test record exists; check-consistency and the checklist are clean."
+covers = ["REQ-02", "REQ-06", "REQ-07"]
+after = [2, 3, 10]
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D504", "source — story 10 of this epic, the chosen approach and its counts", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 5 and section 4"]
+notes = [
+  "Files: plugins/laminar/agents/review/simplicity/judge-module.md, plugins/laminar/workflows/review-judge.js, .claude/skills/run-checklist/scripts/fake-run/workflow-fake-run.mjs, the module tests under .claude/skills/run-checklist/tests/review-scripts/, .claude/skills/run-checklist/data/vocabulary.md for the new word childAnswers. Where story 10 chooses a second call, a fact of the script or another model, the files of that approach join this list at pickup.",
+  "Decision: 2026-12-23 — the candidate text of 2026-12-23 does not ship alone. It is the version to beat in story 10, and it ships only where the maintainer chooses it at the stop of story 10.",
+  "The judge returns 1 written entry for each child in the field childAnswers before its findings, so the return form of the module judge changes: the schema in review-judge.js requires the field, its tests change with it, and the fake run returns it.",
+  "No docs/interfaces.md stands on this branch or on main. Where one exists at pickup and states the return form, it changes too.",
+  "Ground: a call counts as found only where it names every child that the row of the case lists and answers no other child as a detail.",
+  "WHERE a finding names OrderLine without Order, it is no found call, and the builder reports it.",
+  "Clean line of the bar: the case portrait-and-framing-at-the-root-of-a-portrait-service holds the answer that the root of a portrait service covers framing beside the portrait. An earlier wording reported a root of this shape in 6 of 6 calls.",
+  "A run of story 10 on the same final text counts here and is not paid twice.",
+  "Cost, by the scope and before story 10: controls 780 calls, $11.70, and about $3 more for the new inputs; ordinary folders 180 calls, $2.70; held back 60 calls, $0.90; verify stage 192 calls, $9.60; targets about $12.80, which the runs of story 10 replace in part. State each estimate again at pickup, because the approach may cost more for each folder, and the cost after each run, each with the go of the person who runs the session.",
+  "Stops: at $80 with no folder judge ready (replaced by the decision of 2026-12-23 that lifts the limit); where 3 or more of the first 20 ordinary folders get a wrong finding. A failed bar goes back to the maintainer and starts no new text here. Where more than 20 of 60 folders are reported, also rightly, the count goes to the author before the release.",
+  "Where the maintainer chooses today's judge at the stop of story 10, this story is dropped, the cases of story 2 go to the backlog with the results, and story 4 still ships.",
+  "Run every measurement call from a headless session, which copies no session message into the agents.",
+  "Story 2 lands in the same pull request.",
+  "Assumption: the text waits on the branch of the epic until story 8, because a deploy from main would release it alone.",
+  "From backlog 142: the confidence of the module judge, which it sets by the count of children, is settled with this text. From backlog 2: the sentence on a file of the kind its folder names is measured here or ruled out.",
+  "Check beyond the criteria, because the risk is high: an independent review of the changed judge body before the commit.",
+  "Built on 2026-12-24: judge-module.md narrows the whole by the path, predicts its parts, names the choice of the folder and answers for each child, and judge-module-inner-abstractions.md is the second call of story 10. Its patterns on the mix of layers and on business logic beside domain objects are gone, and the child count no longer sets the confidence.",
+  "Measured on 2026-12-24 at 12 calls: the first body alone finds 0, 0 and 1 of 12 on 3 target findings, where the old body finds 12, 0 and 6, and the second body finds 12 of 12 on each, so only the pair holds. Neither body finds the Prediction Failure of barrel-re-exports-the-domain-model, and the old body does not either. On 4 clean folders the first reports 0 of 48 calls and the second 1 of 48, Order.java as a detail of a missing model.",
+  "Repair on 2026-12-24, because the measured first body lost folders on which it had never run: a name that holds a word only software developers know now shows that the folder chose what code its inner abstractions contain. On cart and voucher, patient and ward, order and its line, the consignment and the app folder it names the right details in 59 of 60 calls, the first attempt in 6 and the old body in 11. 18 of 19 clean folders are never reported, and the planetarium is in 5 of 12.",
+  "Known gaps: the seat choice beside the ticket sale of a cinema, found in 3 of 12 calls; the files of the hive beside topbar/, 0 of 5 suite runs; remote/ beside service/ and the voucher command among the commands of a shop, 0 of 2 suite runs each; the remote insurance check, 2 of 12 calls; the crew and hull checks, 10 of 12 calls and 1 of 4 suite runs; the cart and the voucher, which the judge finds in 12 of 12 calls and the refuter and the verifier drop in 2 of 12; and some ordinary folders.",
+  "Not run on the final bodies: the full control set of the module judge, the ordinary folders, the held-back cases and the verify stage on 4 targets. The full suite of the release is the control.",
+]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Code-style and design place services and a validator as D504 says"
+description = "A writer who follows code-style or the design skill no longer puts 2 services beside a validator in the services folder of a domain layer. The review and the writer then agree."
+verify = "Done when SKILL.md, modules.md section 3, classes.md and design-checks.md of code-style and design state a placement in which 1 service with 1 validator stays in domain/services and a second service moves the validator out, no sentence decides the form of an api folder or a model folder, the writer A/B ran on 1 new case of a domain services folder with 2 services that needs a validator, check-consistency and the checklist are clean, and each design or code-style eval line on these folders that disagrees with D504 is named to story 2."
+covers = ["REQ-08"]
+after = []
+hitl = true
+risk = "medium"
+references = ["source — docs/records/decisions.md, D504, D339", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-contradictions.md, section 1.4"]
+notes = [
+  "Files: plugins/laminar/skills/code-style/SKILL.md, plugins/laminar/skills/code-style/references/modules.md (section 3), plugins/laminar/skills/code-style/references/classes.md, plugins/laminar/skills/design/references/design-checks.md.",
+  "spring.md and the check message of LoosePieces.mjs stay as they are: spring.md only gives name words, is 14 characters under its limit and places no validator, and the message prints on every split by kind, also where no validator is involved.",
+  "Cost: the writer A/B needs 1 new case first, a domain services folder with 2 services that needs a validator. About $9, inside the $80 stop, with the go of the person who runs the session.",
+  "Lands with the folder release.",
+  "This story changes no eval line. Story 2 changes them.",
+  "Dropped: 2026-12-23 — the text change is withdrawn, and the 4 named files keep their earlier text on validators. A validator beside 1 or 2 services in the services folder of a domain layer is a naming suggestion at most, so no eval case grades it and no placement rule is owed. The writer A/B is not needed.",
+]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The class eval cases, methods and fields"
+description = "The review suite shows the same question at the scale of the class, for a member about another thing and for a member about the same thing that is no direct part. The cases exist before the class judge text changes."
+verify = "Done when 13 method cases and 3 field cases exist, and beside them 2 method cases and 2 field cases of a member that is about the same thing and no direct part, each with a clean twin and with an answer that the maintainer confirmed from the code, every positive case names in its note every member that does not belong, B2BUnitService and Customer each have a clean line, 4 cases are named as held back, at least 1 of them of the new kind, and eval-integrity/check.mjs is clean."
+covers = ["REQ-01", "REQ-10", "REQ-12"]
+after = [1, 10]
+hitl = true
+risk = "medium"
+references = ["source — docs/records/decisions.md, D504", "source — story 10 of this epic, how the book tells a direct part from a detail", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-analysis.md, sections 5.4 and 5.5"]
+notes = [
+  "Files: case folders under plugins/laminar/evals/review/.",
+  "Waits for story 10, because the expected answer of a member about the same thing rests on how the book tells a direct part from a detail. The 16 cases about another thing can be drafted before.",
+  "Assumption: 2 method cases and 2 field cases of the new kind are enough to see the gap. The count is a proposal.",
+  "Clean control that stands already: `shipment-holds-the-latest-scan-of-its-carrier`. The shape is ruled fine, so no new case expects a finding on it.",
+  "The draft case one-text-beside-the-act is left out, because it is the formatter beside the only service at the scale of the class, which is neither expected nor forbidden.",
+  "Cost: $0, no judge call.",
+  "New on 2026-12-24, 22 cases in 11 pairs. 5 findings on fields: `address-kept-in-a-member-with-no-shared-word`, `bank-account-loose-on-an-invoice`, `shelf-place-loose-on-a-library-copy`, `last-firing-loose-on-a-kiln` and `one-field-of-the-customer-on-a-rental`. 4 findings on public methods: `rules-of-a-voucher-on-a-basket`, `address-texts-in-a-file-that-books-slots`, `join-beside-the-lookups-of-its-class` and `weather-inside-a-watering-plan`. Each has a clean twin, the next row of the evals README.",
+  "Borderline: `times-of-a-recipe-loose` and `layout-steps-that-callers-of-a-printer-reach`. The coordinating session reads both as findings, and the author has not answered. Their 2 clean twins count among the 11 clean cases.",
+  "The coordinating session graded the 22 cases at the request of the author, so the author has not confirmed them 1 by 1.",
+  "Each case grades only Unnamed Part Failure on the class, and its row in the evals README names the details.",
+  "Open point: these cases alone do not show the counts of the Verify line, which are 13 method cases, 3 field cases and 4 held-back cases, and no held-back case is named yet.",
+  "Decision: 2026-12-24 — 2 more class answers, graded by the coordinating session at the request of the author. The count and the next time of a retry, loose on the polling state of a carrier scan, are a finding: `retry-fields-loose-on-a-polling-state` is the new case of it, and `polling-state-holds-the-retries-of-a-carrier-scan` keeps what it tested, names the retry in a type and stays clean. The customer type on the user of `category-held-as-two-enums` is borderline, and the other lines of that case do not change.",
+  "New on 2026-12-24, 2 cases in 1 pair: `address-check-that-callers-of-an-order-service-reach`, a finding on a public method that only answers whether an address is complete, and `address-check-that-an-order-service-hides`, its clean twin with the check private. The author confirmed both answers: the public check offers a detail of another thing in the visible part of the class. A class of its own is clean too, and a method on the address is an open choice, so no case holds either.",
+  "Count on 2026-12-24: 25 new class cases, the 22 of the 11 pairs, the case of the retry and the pair of the address check.",
+]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The class judge asks the same question of methods and fields"
+description = "1 question serves files, methods and fields, and the class judge takes the approach that worked on folders. A class finding names every member of the unnamed part, and a check shows whether the method judge has the same gap."
+verify = "Done when the question is the same sentence in both judge bodies except the words of the scale, the class judge uses the approach of story 5, every positive target of both kinds is found with all its members in 10 of 12 or is a gap that the maintainer named, B2BUnitService and Customer are clean at 12 calls, the clean case of the latest scan is reported in at most 1 of 12, no control line that today's body gets right in 5 or 6 of 6 loses 3 or more calls, at least 3 of the 4 held-back cases pass at 12 calls run once, 30 ordinary classes at 3 calls per arm give at most 2 new wrong findings, the effort and its reason are recorded, and the method judge ran with its present body on 4 methods and their clean twins at 12 calls."
+covers = ["REQ-10", "REQ-11", "REQ-12", "REQ-18"]
+after = [5, 6]
+hitl = true
+risk = "medium"
+references = ["source — docs/records/decisions.md, D504", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 7", "local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-design.md, section 6"]
+notes = [
+  "Files: plugins/laminar/agents/review/simplicity/judge-class.md, plugins/laminar/workflows/review-judge.js for the effort, and the files that the approach of story 5 needs at this scale.",
+  "Waits on story 27 of epic-release-0-81 because: both change the field rule of the class judge. Replaced by the decision of 2026-12-24 that releases this epic as 0.80.1, before the work of epic-release-0-81.",
+  "Decision: 2026-12-23 — this story comes before the release of story 8 and no longer after it, because the folder result, the class result and the check of the method judge go out together.",
+  "The effort goes to low only if the new text at low raises no more forbidden lines than today's body at high over the full control set. Else it stays at high.",
+  "A miss of the method judge becomes a backlog story and no text here. The maintainer then says whether the release waits for it.",
+  "Assumption: 4 methods in place of 2 in the check of the method judge, so that both kinds of step are measured.",
+  "Not approved: the class part, about $49 by the scope, needs its own go before any paid step. State the estimate again after story 5, because the approach may cost more for each class. Replaced by the decision of 2026-12-23 that lifts the limit.",
+  "Cost, by the scope and before the new cases: screens 144 calls $2.20, targets 408 calls $6.10, controls 1,284 calls $19.30, ordinary classes 180 calls $2.70, held back 48 calls $0.70, method judge 48 calls $0.70, which the 2 added methods double, verify stage 192 calls $9.60. The arm at high effort costs more per call, so measure it in the first screen.",
+  "Stops: after 2 texts that fail the screen, or where a final text reports 1 of the 2 book classes in 2 or more of 6.",
+  "The 30 ordinary classes come from the repositories of story 3, by a rule written before any call, and an agent that does not know which text reported a class gives the verdicts. The 4 methods and their twins are written in this story before its first paid call, with answers that the maintainer confirms.",
+  "Answered: the wait on story 27 of epic-release-0-81 does not hold. Replaced by the decision of 2026-12-24 that releases this epic as 0.80.1, before the work of epic-release-0-81.",
+  "Built on 2026-12-24: judge-class.md says when a field that names another thing is still a part, and judge-class-inner-abstractions.md asks of each public method, and of each field of a type that holds values, whether it belongs to what the class name describes. The second body runs at low effort and judge-class.md stays at high.",
+  "Class rounds of 2026-12-24: the first round measured the first questions on the existing and the new cases, the next 2 rounds cut the wrong reports of the question of belonging with clearing sentences, at most 3 calls for most counts, and the last class round measured the bodies as built at 12 calls.",
+  "Measured in the last class round, calls with a finding of 12, old body then new: air shipping on Product 5 and 5, the partner answer in a domain type 12 and 12, the latest scan city and time 12 and 11, the retry fields 0 and 0; the 6 clean classes 7 of 72 and 0 of 72. The second judge, measured draft then built body: 4 and 5, 6 and 9, 0 and 0, 0 and 0; clean 2 of 72 and 0 of 72.",
+  "Known gaps: the join of LessonService; reservePickup of Shipment, 1 of 12 calls; the approval on Vessel; the retry fields of a polling state, which each class judge finds in 0 of 12 calls; and the air shipping rule on Product, which each class judge finds in 5 of 12 calls. The 6 class cases of backlog 193, the pickup of Shipment among them, fail with the released body too and are no loss of this change.",
+  "Refuter control on 2026-12-24, closed: with the first attempt the refuter refuted the true finding on the latest scan in 12 of 12 calls, by the sentence on what happened to the whole. Without that sentence in the rules it refutes 0 of 12, and 0 of 12 on the copied payment time. judge-class.md then finds the latest scan in 12 of 12 calls and reports 0 of 42 on 5 clean classes.",
+  "Not run: the 30 ordinary classes, B2BUnitService and Customer, the held-back cases, the check of the method judge, and any call of judge-class-inner-abstractions.md on its text in force, which the second suite of story 8 holds.",
+]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The release of the folder judge and the class judge"
+description = "A person gets the folder result, the class result and the check of the method judge in 1 release, and the release note says what they do and what they miss."
+verify = "Done when 1 version holds the folder judge and the class judge, every case with a module judge line or a class judge line, those of today and the new ones, ran once end to end, each newly failing line is read and attributed by an A/B at 12 calls per arm, the release note names the new findings a team will see, the lines below 10 of 12, the gaps that stories 10, 5 and 7 ended with, the result of the check of the method judge, and how to start an independent review, a backlog ticket holds each missed line, and the version is moved by move-the-version."
+covers = ["REQ-09", "REQ-17"]
+after = [4, 5, 7]
+hitl = true
+risk = "high"
+references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 8"]
+notes = [
+  "Files: the version files of the plugin and its release note, by .claude/skills/move-the-version/SKILL.md.",
+  "Decision: 2026-12-24 — this branch is released before the branch write/review-any-abstraction, because its change is small and measured. The other branch takes over the new texts of the folder judge and the class judge when it is brought onto main.",
+  "Decision: 2026-12-23 — the release comes last and holds the folder result, the class result and the check of the method judge. No part of it ships alone.",
+  "Cost: 275 cases name the module judge or the class judge on 2026-12-24, 154 of them the module judge, so about $52.25 end to end at $0.19, with the 25 cases that story 6 holds so far. It needs the go of the person who runs the session for a full suite. The scope priced about 88 cases, $16.70, for the folder judge alone.",
+  "Decision: 2026-12-24 — this epic is released as 0.80.1, before the work of epic-release-0-81, which keeps its number 0.81.0.",
+  "Check beyond the criteria, because the risk is high: the maintainer reads the release note against the list of missed lines before the version moves.",
+  "State on 2026-12-24: the texts are final, the version is moved from 0.80.0 to 0.80.1, and the release note stands in the README. Open: the pull request, the word to the reader of the consumer contract, the deploy, 1 run on the deployed version and the check of the method judge. Backlog 193, 194 and 195 hold the missed lines. Story 4, the independent review, which this story comes after, is not built, so the release note gives the headless start and no report says that a review was not independent.",
+  "Version: 2026-12-24 — 0.80.1, a patch number by the ruling of the maintainer. The sentence of move-the-version on every other change to the skill set counts it as a minor version, because a patch asks that the structure of the report and the way it is invoked stay the same, and here --judges takes 2 new judge names and review-evidence.md holds a new line. A reader that reviews at whole scales is not affected.",
+  "Consumer contract: 2026-12-24 — 1 row gains values, scope.judges and scope.paths of review.sarif, because scope.judges can name judge-simplicity-class-inner-abstractions and judge-simplicity-module-inner-abstractions; its form and the way a reader reads it stay. release.mjs lists 10 more rows, whose source files changed and whose fields did not.",
+  "First suite on 2026-12-24: 247 of 275 cases pass, $35.23. Then 3 texts changed: the first folder judge, the evidence of the second folder judge and 1 sentence in the rules of both class judges.",
+  "Second suite on 2026-12-24, on the final texts: 188 of 198 cases pass, $25.80. It holds the cases with a folder judge and those where the class judge raised an Unnamed Part Failure in the first suite. The other 77 cases ran only in the first suite, where 12 of them fail. 9 failures of the first suite pass, 7 still fail and 3 are new: the stock data case passes 3 of 3 repeats, the crew and hull checks 1 of 3, the remote insurance check 0 of 3.",
+  "Not run: the check of the method judge that the verify line names.",
+  "Repair on 2026-12-24, after the first suite: the text of the first folder judge lost 5 folders, 6 of 60 calls, and the text in force finds them with the right details in 59 of 60. The second folder judge also names the inner abstraction that takes the details, so a finding is in the change where the change added only that one. 1 sentence left the rules of both class judges, because the refuter quoted it against a true finding.",
+  "Refuter on folders, 2026-12-24: a second text of the rules that the refuter reads was measured and not adopted, because it lets 44 of 84 wrong findings survive, where the present rules let 12. Backlog 194 holds it.",
+  "Known gaps of the folders: the seat choice beside the ticket sale of a cinema, found in 3 of 12 calls; the files of the hive beside topbar/, 0 of 5 suite runs; remote/ beside service/ and the voucher command among the commands of a shop, 0 of 2 suite runs each; the remote insurance check, 2 of 12 calls; the crew and hull checks, 10 of 12 calls and 1 of 4 suite runs; the cart and the voucher, which the judge finds in 12 of 12 calls and the refuter and the verifier drop in 2 of 12; and some ordinary folders.",
+  "Known wrong reports on clean cases: the planetarium folder show-narration-and-projector-in-folders-of-their-own, which the first folder judge reports in 5 of 12 calls, where the old body did in 9; held-order-status-in-business-words, which the class judge reports in 2 of 5 suite runs, where the old body did in 3 of 12 calls; order-summary-that-the-order-implements, which the second class judge reports in 2 of 4 suite runs on the text before its last change.",
+  "Known gaps of the classes: the join of LessonService; reservePickup of Shipment, 1 of 12 calls; the approval on Vessel; the retry fields of a polling state, which each class judge finds in 0 of 12 calls; and the air shipping rule on Product, which each class judge finds in 5 of 12 calls. The 6 class cases of backlog 193, the pickup of Shipment among them, fail with the released body too and are no loss of this change.",
+]
+refine = true

@@ -912,3 +912,103 @@ risk = "low"
 references = ["source — the records review of 2026-12-18, the unsure rows, the shrinks and the archive rows deferred from release 0.80.0"]
 notes = ["2026-12-18: filed at the close of release 0.80.0; draft, not scheduled."]
 refine = true
+
+[[entry]]
+id = 188
+type = "story"
+title = "A class name that carries a second subject is read by the class judge"
+description = "A room rate folder holds 3 rate services and a fourth whose name also carries the stay amount. The folder judge sees names only and clears it, so the class judge, which reads the body, must be measured on the question what the calculation is for."
+verify = "Done when 1 class case and its clean twin with the short name ran 12 calls each, and the finding on the second subject is at 10 or more of 12 with the twin at 1 or less, or the miss is recorded with its cause."
+risk = "low"
+notes = ["2026-12-22: split from epic-belonging-with-siblings as a limit of a judge that sees names only. Nothing is measured on the class judge yet."]
+refine = true
+
+[[entry]]
+id = 189
+type = "story"
+title = "UP1 of the abstraction review reads a second subject in a child name"
+description = "The Unnamed Part Failure judge UP1 asks what each child belongs to from the abstractions it receives, and a name that carries a second subject beside the part of its parent may pass. It is the same limit as the folder judge of the code review."
+verify = "Done when 1 eval item with a second subject in a child name and its clean twin ran 12 calls each on UP1, and the result is recorded with the decision to change the judge or to keep the limit."
+risk = "low"
+notes = ["2026-12-22: split from epic-belonging-with-siblings. Waits for the first graded runs of UP1."]
+refine = true
+
+[[entry]]
+id = 190
+type = "story"
+title = "A folder split that the names promise and the signatures do not show"
+description = "The classes of a ports folder can all take the whole voyage, so the names promise a split that the signatures do not show. The folder judge sees names only and cannot find it."
+verify = "Done when a decision record entry names the judge that owns this question, or records that no judge owns it, with 1 fictional case that shows the shape."
+risk = "low"
+notes = ["2026-12-22: filed beside epic-belonging-with-siblings.", "Open question: which judge owns it."]
+refine = true
+
+[[entry]]
+id = 191
+type = "spike"
+title = "A detail used past its entry where no module declares a boundary is covered by no judge"
+description = "The review judges whether a boundary is used past what it exposes only where a module declares what it exposes, so a detail used past its entry with no declared boundary is covered by no judge. The question in general form, from the memory limit that encapsulation serves: can a caller use this knowing only what it exposes, or must the caller also hold what is inside? It needs the imports and callers and cannot be answered from file names, so it is no part of epic-belonging-with-siblings and does not block it. It depends on whether the book's author puts the question into the book; a note for the book is being written."
+verify = "Done when the count, taken first and at $0 on the stored review runs and eval cases, of how often the question would fire is recorded, because open layered code, which the book calls simple, may trigger it widely, and the maintainer has ruled on it; no wording is written before that count and that ruling."
+hitl = true
+risk = "low"
+references = ["source — plugins/laminar/agents/review/simplicity/judge-module.md, When to report and the review conventions", "related — epic-belonging-with-siblings, which it does not block"]
+notes = ["2026-12-23: filed; status draft, not scheduled.", "Open question: does the book's author put the question into the book."]
+refine = true
+
+[[entry]]
+id = 192
+type = "story"
+title = "The design skill analyses where a piece of behavior goes"
+description = "The skill design takes from the book how to analyse where a piece of behavior goes: a private method, a class of its own, a method of the domain object it reads, or the caller above. It starts with what the book, code-style and design already say, so no rule is written twice."
+verify = "Done when the analysis is recorded, the design skill repeats no rule of code-style, each gap of the book is a note for its author, design eval cases for the 4 places pass, and check-consistency and the checklist are clean."
+hitl = true
+risk = "medium"
+references = ["context — plugins/laminar/skills/code-style/SKILL.md, section 6", "context — plugins/laminar/skills/design/references/designing.md, sections 2 to 4"]
+notes = ["2026-12-24: filed; starts after the release of the folder judge and the class judge (story 8 of epic-belonging-with-siblings); the priority stays with the maintainer."]
+refine = true
+
+[[entry]]
+id = 193
+type = "story"
+title = "Class eval cases that fail on a newer model, and the suite before a release names that model"
+description = "6 eval cases on classes passed in an earlier suite and fail on the newer model, also with the released body of the class judge. The model change is the likely cause and is not proven, so the proof comes before the diagnosis of each line."
+verify = "Done when a run of each listed case on the older and the newer model on equal inputs is recorded, each line has a diagnosis from its stored answer, and a decisions record entry says whether every judge type needs a suite on a new model before a release names it."
+hitl = true
+risk = "medium"
+notes = ["2026-12-24: filed; not scheduled."]
+refine = true
+
+[[entry]]
+id = 194
+type = "story"
+title = "The refuter refutes true findings on folders split by the kind of code"
+description = "The refuter refutes 59 of 60 calls on true findings of folders split by the kind of code, and only the verifier keeps them, so the cart and the voucher beside the checkout service are lost in 2 of 12 calls. A first new text of the rules cured that and let more wrong findings through, so it was not adopted."
+verify = "Done when a changed text of the rules that the refuter and the verifier read is measured on the 12 stored findings at 12 calls each, true findings survive in 58 or more of 60 and wrong ones in 12 or fewer of 84, or a decisions record entry says that the present rules stay."
+hitl = true
+risk = "medium"
+notes = ["2026-12-24: filed; not scheduled."]
+refine = true
+
+[[entry]]
+id = 195
+type = "story"
+title = "Known gaps of the folder judge and the class judge in release 0.80.1"
+description = "The review of 0.80.1 misses the unnamed part of some folders and classes, or does not find it each time, and it still reports some clean cases. Each of these cases stands here, without those that stories 193 and 194 hold."
+verify = "Done when each listed case has a diagnosis from its stored answers, and each case is either right in 10 or more of 12 calls or a decisions record entry says that the gap stays."
+hitl = true
+risk = "medium"
+references = ["source — plugins/laminar/evals/README.md, section Known gaps", "related — epic-belonging-with-siblings"]
+notes = ["2026-12-24: filed; not scheduled."]
+refine = true
+
+[[entry]]
+id = 196
+type = "story"
+title = "Small gaps where the review joins the findings of the 2 judges of an abstraction"
+description = "The review of 0.80.1 reads each folder and each class with 2 judges and joins their findings on the same missing part. 5 small gaps of this work are left: overloads read as 1 member, a class with no inner abstraction still needs an answer, a joined finding is checked against an earlier shape run by the id of 1 judge, the count of findings at 1 line depends on which judge found them, and 1 sentence of the decider rules leaves open whom to ask."
+verify = "Done when each of the 5 gaps has a fix with a test, or for the rules sentence a changed text, or a decisions record entry says that it stays."
+hitl = true
+risk = "low"
+references = ["related — epic-belonging-with-siblings"]
+notes = ["2026-12-24: filed; not scheduled."]
+refine = true
