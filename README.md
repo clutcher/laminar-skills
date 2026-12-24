@@ -202,6 +202,10 @@ It is not a review, and the designer writes no production code itself. In Claude
 
 ## Release notes
 
+### 0.80.2
+
+**What you will see.** The design skill now confirms an unchanged function that has type parameters, such as `function f<T>(x: T)` or `<T extends Record<string, unknown>>`. Before, it wrongly reported such a function as changed, and it stopped the plan or copied the body of the function into the plan. 3 forms are still not read: type parameters with more than 3 pairs of brackets one inside the other within their outer brackets, type parameters that hold a semicolon, and the type parameters of Go, which stand in square brackets. Thanks to mkiselyow for the report and the fix, in [issue 4](https://github.com/clutcher/laminar-skills/issues/4) and [pull request 5](https://github.com/clutcher/laminar-skills/pull/5).
+
 ### 0.80.1
 
 **What you will see.** The review finds more parts that no name holds. In a folder, it finds files that together are 1 thing with no folder of its own, such as a cart and a voucher that lie loose beside the checkout service. It also finds files that another file takes as 1 thing, such as the ways to send a reminder beside the file that chooses 1 of them. A second judge now reads each folder and each class that these checks judge: it asks whether each file, or each public method and field, belongs to what the name describes. Where both judges find the same missing part, `review.md` shows 1 finding, and `review-evidence.md` adds the line `Also found by the other judge of this abstraction`. `--judges` takes 2 new names, `simplicity-module-inner-abstractions` and `simplicity-class-inner-abstractions`. The skill `code-style` now says where an interface and its implementations stand, puts a TypeScript test in the mirrored test folder, and accepts impl as the name of a folder.
