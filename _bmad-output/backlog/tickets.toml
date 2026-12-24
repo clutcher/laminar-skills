@@ -1012,3 +1012,15 @@ risk = "low"
 references = ["related — epic-belonging-with-siblings"]
 notes = ["2026-12-24: filed; not scheduled."]
 refine = true
+
+[[entry]]
+id = 197
+type = "story"
+title = "Declarations that the design check reads wrong or not at all"
+description = "The design check finds the declaration of a method in the current code by a text pattern that reads type parameters. It reads some text that holds no type parameters as type parameters, and it does not read 4 forms of a declaration."
+verify = "Done when each form has a test, or a decisions record entry says that it stays."
+hitl = true
+risk = "low"
+references = ["source — plugins/laminar/skills/design/scripts/migration/CurrentTree.mjs", "related — issue 4 and pull request 5 of clutcher/laminar-skills"]
+notes = ["2026-12-24: filed; not scheduled."]
+refine = true
