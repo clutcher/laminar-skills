@@ -4,10 +4,10 @@ import { CHANGE_MODES, chooseRepositoryToRead, findDeployableRoots, Scale } from
 import { ChangedLinesText } from "./formats/ChangedLinesText.mjs";
 import { resolveAbsolutePath } from "../../files/paths.mjs";
 import { AbstractionTreeWalk } from "./selection/AbstractionTreeWalk.mjs";
-import { CHECK_NAMES, GATE_KINDS, SCREEN_FIELDS_BY_CHECK_MAP, TRACKS } from "../../checks/CheckCatalog.mjs";
+import { CHECK_NAMES, CHECKS_BY_ID_MAP, GATE_KINDS, SCREEN_FIELDS_BY_CHECK_MAP, TRACKS } from "../../checks/CheckCatalog.mjs";
 import { listChecks, findJudgedComments, findDecisionPlaces, IO_PATHS_CHECKS, TEST_PLAN_CHECKS, listTracks } from "./selection/TrackSelection.mjs";
 import { holdsAScreenedCheck, buildScreenBatches } from "./agents/ScreenBatch.mjs";
-import { DESIGN_JUDGE_TYPES, readJudgeType } from "../../checks/JudgeType.mjs";
+import { DESIGN_JUDGE_TYPES, readInnerAbstractionsJudgeType, readJudgeType } from "../../checks/JudgeType.mjs";
 import { formatCodeUnderReviewText } from "./formats/CodeUnderReviewText.mjs";
 import { fitsOnOnePage, formatPlaceListLines, formatPlaceListText, readAtListLinesOf, readAtListTextOf } from "./formats/ListFileText.mjs";
 import { selectSectionsReadByTheChecks } from "./selection/SectionsByCheck.mjs";
@@ -115,7 +115,14 @@ const readsNames = track => TRACKS_READING_NAMES.has(track);
 
 const readScreenFields = (check, abstraction) => !abstraction.isTest && check.gate.kind === GATE_KINDS.SCREEN ? check.gate.fields : [];
 
-const createCodeUnderReview = (abstraction, track, checks, number) => ({
+const isReadByAnInnerAbstractionsJudge = check => check.id === CHECKS_BY_ID_MAP.S5.id;
+
+const listJudgeCallsOfTheTrack = ({ track, checks }, scale) => [
+  { track, checks, judgeType: readJudgeType({ track, scale }) },
+  { track, checks: checks.filter(isReadByAnInnerAbstractionsJudge), judgeType: readInnerAbstractionsJudgeType({ track, scale }) },
+].filter(judgeCall => judgeCall.judgeType && judgeCall.checks.length);
+
+const createCodeUnderReview = (abstraction, { track, checks, judgeType }, number) => ({
   id: createCodeUnderReviewId(number),
   abstractionId: abstraction.id,
   displayName: abstraction.displayName,
@@ -131,7 +138,7 @@ const createCodeUnderReview = (abstraction, track, checks, number) => ({
   isTest: abstraction.isTest,
   boundaryRank: abstraction.boundaryRank,
   track,
-  judgeType: readJudgeType({ track, scale: abstraction.scale }),
+  judgeType,
   checks: checks.map(check => ({ id: check.id, name: check.name, fields: readScreenFields(check, abstraction) })),
   comments: track === TRACKS.COMMENT ? findJudgedComments(abstraction) : [],
   openConstructs: abstraction.openConstructs || null,
@@ -232,7 +239,7 @@ export class PrepareStep {
     const keeps = abstraction => this.filter.keepsPath(abstraction.path);
     let number = 1;
     for (const { abstraction, tracks } of judged) {
-      for (const { track, checks } of tracks) this.codeUnderReview.push(createCodeUnderReview(abstraction, track, checks, number++));
+      for (const judgeCall of tracks) this.codeUnderReview.push(createCodeUnderReview(abstraction, judgeCall, number++));
     }
     const boundaries = this.keepsSystemTrack(TRACKS.TEST_PLAN) && this.filter.keepsScale(Scale.APPLICATION.name) ? this.walk.findBoundariesOwingATest().filter(({ abstraction, application }) => keeps(abstraction) && !isAnApplicationWithNoTestRunner(application)) : [];
     for (const plan of buildTestPlans(boundaries, TEST_PLAN_SLICE_LINES)) {
@@ -270,8 +277,8 @@ export class PrepareStep {
   findKeptTracks(abstraction) {
     return listTracks(abstraction)
       .filter(track => !this.isLeftOutOfTheShapeRun(track, abstraction))
-      .map(track => ({ track, checks: listChecks(abstraction, track) }))
-      .filter(({ track, checks }) => checks.length && this.filter.keepsJudgeType(readJudgeType({ track, scale: abstraction.scale })));
+      .flatMap(track => listJudgeCallsOfTheTrack({ track, checks: listChecks(abstraction, track) }, abstraction.scale))
+      .filter(({ judgeType }) => this.filter.keepsJudgeType(judgeType));
   }
 
   isLeftOutOfTheShapeRun(track, abstraction) {

@@ -8,6 +8,15 @@ export const JUDGE_TYPE_BY_SCALE_MAP = Object.freeze({
   [Scale.MODULE.name]: "judge-simplicity-module",
 });
 
+export const INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP = Object.freeze({
+  [Scale.CLASS.name]: "judge-simplicity-class-inner-abstractions",
+  [Scale.MODULE.name]: "judge-simplicity-module-inner-abstractions",
+});
+
+const INNER_ABSTRACTIONS_JUDGE_TYPES = Object.values(INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP);
+
+export const isAnInnerAbstractionsJudge = judgeType => INNER_ABSTRACTIONS_JUDGE_TYPES.includes(judgeType);
+
 export const JUDGE_TYPE_BY_DESIGN_CHECK_MAP = Object.freeze({
   D1: "judge-design-over-extraction",
   D2: "judge-design-scoped-parameters",
@@ -29,6 +38,8 @@ export const JUDGE_TYPE_BY_TRACK_MAP = Object.freeze({
   [TRACKS.DECISION]: "judge-simplicity-decision",
   [TRACKS.COMMENT]: "judge-simplicity-comment",
 });
+
+export const readInnerAbstractionsJudgeType = ({ track, scale }) => (track === TRACKS.SIMPLICITY ? INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[scale] : undefined);
 
 const readFirstCheckId = codeUnderReview => ((codeUnderReview.checks || [])[0] || {}).id;
 

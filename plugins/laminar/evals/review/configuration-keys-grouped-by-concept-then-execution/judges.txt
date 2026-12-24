@@ -1,1 +1,1 @@
-simplicity-class,simplicity-variable
+simplicity-class,simplicity-class-inner-abstractions,simplicity-variable

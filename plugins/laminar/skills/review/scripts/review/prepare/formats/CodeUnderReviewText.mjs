@@ -1,5 +1,5 @@
 import { ABSTRACTION_KINDS, Scale } from "../../../code/index.mjs";
-import { JUDGE_TYPE_BY_SCALE_MAP } from "../../../checks/JudgeType.mjs";
+import { INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_SCALE_MAP } from "../../../checks/JudgeType.mjs";
 import { PATH_FROM_THE_SOURCE_ROOT, listPlacesShownInSections, readPathFromTheSourceRoot, readSliceSections, showFileListLineFromTheSourceRoot } from "./SliceFormat.mjs";
 import { NO_CHANGED_LINES_TEXT } from "./ChangedLinesText.mjs";
 import { TRACKS } from "../../../checks/CheckCatalog.mjs";
@@ -110,9 +110,9 @@ const formatOutsideDeclaration = codeUnderReview => {
   return ["Declaration:", ...declared.lines.map(place => `- ${place.path}:${place.line}: ${place.text}`)].join("\n");
 };
 
-const MODULE_JUDGE = JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name];
+const MODULE_JUDGES = [JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name], INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]];
 
-export const readSourceRoot = codeUnderReview => (codeUnderReview.judgeType === MODULE_JUDGE && codeUnderReview.slice ? codeUnderReview.slice.sourceRoot : undefined);
+export const readSourceRoot = codeUnderReview => (MODULE_JUDGES.includes(codeUnderReview.judgeType) && codeUnderReview.slice ? codeUnderReview.slice.sourceRoot : undefined);
 
 const formatPathFromTheSourceRootLine = codeUnderReview => {
   const sourceRoot = readSourceRoot(codeUnderReview);

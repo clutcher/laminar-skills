@@ -217,7 +217,7 @@ test("should give a changed schema type the other types that hold a field of the
   ]);
 });
 
-test("should write the same name on other types to the variable judge and the class judge and never to the prevention judge", () => {
+test("should write the same name on other types to the variable judge and the 2 class judges and never to the prevention judge", () => {
   // given
   const change = THE_SEEDLING_CHANGE;
 
@@ -228,6 +228,7 @@ test("should write the same name on other types to the variable judge and the cl
   const holdingSameName = written.filter(({ text }) => text.includes("--- sameName")).map(({ codeUnderReview }) => `${codeUnderReview.judgeType} ${codeUnderReview.displayName}`);
   assert.deepEqual(holdingSameName.sort(), [
     "judge-simplicity-class nursery-api:Seedling",
+    "judge-simplicity-class-inner-abstractions nursery-api:Seedling",
     "judge-simplicity-variable nursery-api:Seedling#qty, tray, soilType",
   ]);
 });

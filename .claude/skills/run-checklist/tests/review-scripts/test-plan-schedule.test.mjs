@@ -262,7 +262,7 @@ test("should give a test class no detection call and send each changed test meth
     .map(codeUnderReview => [codeUnderReview.judgeType, codeUnderReview.checks.map(check => check.id)]);
 
   // then
-  assert.deepEqual(onTheTestClass, [["judge-simplicity-class", ["S2", "S5"]]]);
+  assert.deepEqual(onTheTestClass, [["judge-simplicity-class", ["S2", "S5"]], ["judge-simplicity-class-inner-abstractions", ["S5"]]]);
   assert.deepEqual(onTheTestMethod, [["judge-correctness-simplicity-test-method", ["S2", "S5", "CD2"]]]);
 });
 

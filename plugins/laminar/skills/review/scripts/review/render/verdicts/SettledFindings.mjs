@@ -5,10 +5,10 @@ import { isInTheChange } from "../../merge/returns/PossibleFindings.mjs";
 import { isAConsideration } from "../../merge/filing/Considerations.mjs";
 import { buildPlaceKey, stripLeadingDotSlash } from "../../merge/abstractions/AbstractionsAtPlaces.mjs";
 import { listMatchingKeyPlaces } from "../../merge/filing/ConfidenceCeilings.mjs";
+import { CONFIDENCE_LEVELS, sitsBelow } from "./ConfidenceLevels.mjs";
+import { foldTheSameDetails } from "./SameDetailFold.mjs";
 import { isRefuted, VerifyReturns } from "./VerifyReturns.mjs";
 import { Scale } from "../../../code/index.mjs";
-
-const CONFIDENCE_LEVELS = Object.freeze(["high", "moderate", "low"]);
 
 const LOWER_LEVELS = Object.freeze(["moderate", "low"]);
 
@@ -29,8 +29,6 @@ const FEWEST_COMBINED_POSSIBLE_FINDINGS = 2;
 const SCALES_A_FILTER_CAN_LEAVE_OUT = Object.freeze([Scale.APPLICATION, Scale.MODULE, Scale.CLASS, Scale.METHOD, Scale.VARIABLE].map(scale => scale.name));
 
 const chooseLevel = (given, fallback) => CONFIDENCE_LEVELS.includes(given) ? given : fallback;
-
-const sitsBelow = (level, other) => CONFIDENCE_LEVELS.indexOf(level) > CONFIDENCE_LEVELS.indexOf(other);
 
 const selectTheLower = (level, other) => sitsBelow(level, other) ? level : other;
 
@@ -375,7 +373,7 @@ export class SettledFindings {
     const combines = combinesOf(group, verdicts);
     this.unmatchedVerdicts.push(...listCombinesNotApplied(group, verdicts, combines));
     const ruled = keepThePlacesOfSurvivors(group.possibleFindings.map(finding => ruleFinding(finding, group, returns, combines)), this.matchingKeyPlacesOf);
-    const standing = foldTheSameLineChecks(foldTheCombines(ruled.filter(ruledFinding => !isRejected(ruledFinding))));
+    const standing = foldTheSameLineChecks(foldTheSameDetails(foldTheCombines(ruled.filter(ruledFinding => !isRejected(ruledFinding)))));
     this.rejected.push(...ruled.filter(isRejected).map(ruledFinding => ruledFinding.finding));
     const standingFindings = standing.map(ruledFinding => ruledFinding.finding);
     this.leftOut.push(...standingFindings.filter(finding => !this.isAtAScaleAskedFor(finding)));

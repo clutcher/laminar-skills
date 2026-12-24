@@ -1,1 +1,1 @@
-simplicity-class,simplicity-decision,correctness-prevention
+simplicity-class,simplicity-class-inner-abstractions,simplicity-decision,correctness-prevention

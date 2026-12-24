@@ -11,7 +11,7 @@ export const FULL_COST_PLAN_FILE = "cost-plan-full.json";
 
 export const THRESHOLD = Object.freeze({ judgeCalls: 750, newTokens: 2_000_000 });
 
-export const AVERAGES_MEASURED = "new tokens, output tokens and cache reads per agent call from the review runs of 2026-10-12 to 2026-10-17, the mean of the runs on fictional code and the runs on a real repository; wall seconds per judge call from earlier measured runs; possible findings per judge call before refutation, pooled over the first full review of each of 15 changes of a real repository from 2026-09-22 to 2026-10-17, for the judge types with at least 30 judge calls over at least 2 of those reviews, and 0.35 for every other judge type";
+export const AVERAGES_MEASURED = "new tokens, output tokens and cache reads per agent call from the review runs of 2026-10-12 to 2026-10-17, the mean of the runs on fictional code and the runs on a real repository; wall seconds per judge call from earlier measured runs; possible findings per judge call before refutation, pooled over the first full review of each of 15 changes of a real repository from 2026-09-22 to 2026-10-17, for the judge types with at least 30 judge calls over at least 2 of those reviews, and 0.35 for every other judge type; for the module judge and the 2 judges of the inner abstractions, output tokens, cache reads and wall seconds from test runs on 2026-12-24, 321 calls of the module judge, 358 calls on folders and 263 calls on classes, with the new input of the first judge of the same scale, and the possible findings per judge call of that first judge";
 
 export const DOLLARS_LEAVE_OUT = "the session that runs the review, the calls started again, a model or effort given to the workflow call, and the uncached input, which is counted at the cache write price";
 
@@ -25,7 +25,9 @@ const MEASURED_BY_JUDGE_TYPE_MAP = Object.freeze({
   "judge-simplicity-variable": { newTokens: 3_450, outputTokens: 420, cacheReadTokens: 12_760, wallSeconds: 8 },
   "judge-simplicity-method": { newTokens: 3_460, outputTokens: 470, cacheReadTokens: 21_130, wallSeconds: 6 },
   "judge-simplicity-class": { newTokens: 4_620, outputTokens: 560, cacheReadTokens: 21_190, wallSeconds: 9 },
-  "judge-simplicity-module": { newTokens: 4_390, outputTokens: 400, cacheReadTokens: 21_130, wallSeconds: 7 },
+  "judge-simplicity-class-inner-abstractions": { newTokens: 4_790, outputTokens: 730, cacheReadTokens: 9_190, wallSeconds: 5 },
+  "judge-simplicity-module": { newTokens: 5_750, outputTokens: 1_760, cacheReadTokens: 22_870, wallSeconds: 10 },
+  "judge-simplicity-module-inner-abstractions": { newTokens: 5_530, outputTokens: 1_540, cacheReadTokens: 10_000, wallSeconds: 9 },
   "judge-simplicity-decision": { newTokens: 4_260, outputTokens: 470, cacheReadTokens: 22_110, wallSeconds: 9 },
   "judge-simplicity-comment": { newTokens: 4_150, outputTokens: 380, cacheReadTokens: 10_490, wallSeconds: 6 },
   "judge-correctness-prevention": { newTokens: 4_420, outputTokens: 440, cacheReadTokens: 17_100, wallSeconds: 7 },
@@ -66,7 +68,9 @@ export const POSSIBLE_FINDINGS_PER_JUDGE_CALL_BY_JUDGE_TYPE = Object.freeze({
   "judge-simplicity-variable": 0.34,
   "judge-simplicity-method": 0.23,
   "judge-simplicity-class": 0.17,
+  "judge-simplicity-class-inner-abstractions": 0.17,
   "judge-simplicity-module": 0.06,
+  "judge-simplicity-module-inner-abstractions": 0.06,
   "judge-simplicity-decision": 0.16,
   "judge-correctness-prevention": 0.23,
   "judge-correctness-simplicity-test-method": 0.32,

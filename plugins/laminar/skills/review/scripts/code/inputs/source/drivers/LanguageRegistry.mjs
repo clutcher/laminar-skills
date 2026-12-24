@@ -8,6 +8,8 @@ export { findDiffDriver, readExtension, isOfTheFamilyOf, readLanguageFamily } fr
 
 const GRAPHQL = "graphql";
 
+const FILE_EXTENSION_PATTERN = /\.[A-Za-z0-9]+$/;
+
 const chooseDriverClass = diffDriver => {
   if (diffDriver === GRAPHQL) return GraphQLDriver;
   if (findLanguage(diffDriver).holdsKeyTrees) return KeyTreeDriver;
@@ -17,6 +19,8 @@ const chooseDriverClass = diffDriver => {
 const driverByDiffDriverMap = new Map();
 
 export const findDriver = filePath => findDriverForExtension(readExtension(filePath));
+
+export const stripSourceExtension = filePath => (findDriver(filePath) ? filePath.replace(FILE_EXTENSION_PATTERN, "") : filePath);
 
 export const holdsProseAt = filePath => Boolean(findDriver(filePath)?.holdsProse);
 

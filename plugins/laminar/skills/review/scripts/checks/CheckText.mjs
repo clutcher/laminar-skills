@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHECK_WORDS, findCheckWords } from "./CheckWords.mjs";
-import { JUDGE_TYPE_BY_DESIGN_CHECK_MAP } from "./JudgeType.mjs";
+import { INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_DESIGN_CHECK_MAP } from "./JudgeType.mjs";
 
 const REVIEW_AGENTS_FOLDER = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "..", "agents", "review");
 
@@ -49,6 +49,8 @@ const CHECKS_BY_JUDGE_TYPE_MAP = Object.freeze({
   [JUDGE_TYPE_BY_SCALE_MAP.METHOD]: ["S2", "S5", "S6"],
   [JUDGE_TYPE_BY_SCALE_MAP.CLASS]: ["S2", "S5"],
   [JUDGE_TYPE_BY_SCALE_MAP.MODULE]: ["S2", "S5"],
+  [INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP.CLASS]: ["S5"],
+  [INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP.MODULE]: ["S5"],
   "judge-simplicity-comment": ["S2", "S5"],
   "judge-correctness-simplicity-test-method": ["S2", "S4", "S5", "CD2"],
   "judge-performance-abstraction": ["P2", "P3", "P4"],

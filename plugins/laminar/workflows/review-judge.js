@@ -28,7 +28,9 @@ const DEFAULT_MODELS = {
   'judge-simplicity-variable': 'sonnet',
   'judge-simplicity-method': 'sonnet',
   'judge-simplicity-class': 'sonnet',
+  'judge-simplicity-class-inner-abstractions': 'sonnet',
   'judge-simplicity-module': 'sonnet',
+  'judge-simplicity-module-inner-abstractions': 'sonnet',
   'judge-design-over-extraction': 'sonnet',
   'judge-design-scoped-parameters': 'sonnet',
   'judge-design-leaked-details': 'sonnet',
@@ -51,7 +53,9 @@ const DEFAULT_EFFORT = {
   'judge-simplicity-variable': 'medium',
   'judge-simplicity-method': 'low',
   'judge-simplicity-class': 'high',
+  'judge-simplicity-class-inner-abstractions': 'low',
   'judge-simplicity-module': 'low',
+  'judge-simplicity-module-inner-abstractions': 'low',
   'judge-design-over-extraction': 'low',
   'judge-design-scoped-parameters': 'low',
   'judge-design-leaked-details': 'low',
@@ -325,7 +329,9 @@ const CHECKS_BY_JUDGE_TYPE = {
   'judge-simplicity-variable': ['S2'],
   'judge-simplicity-method': ['S2', 'S5', 'S6'],
   'judge-simplicity-class': ['S2', 'S5'],
+  'judge-simplicity-class-inner-abstractions': ['S5'],
   'judge-simplicity-module': ['S2', 'S5'],
+  'judge-simplicity-module-inner-abstractions': ['S5'],
   'judge-design-over-extraction': ['D1'],
   'judge-design-scoped-parameters': ['D2'],
   'judge-design-leaked-details': ['D3'],
@@ -342,11 +348,13 @@ const CHECKS_BY_JUDGE_TYPE = {
   'judge-simplicity-comment': ['S2', 'S5'],
 }
 
+const A_CONFIDENCE = { type: 'string', enum: ['high', 'moderate', 'low'] }
+
 const THE_FIELDS_EVERY_JUDGE_WRITES = {
   check: A_TEXT,
   evidence: { type: 'array', items: NAMED_LINES },
   summary: A_TEXT,
-  confidence: { type: 'string', enum: ['high', 'moderate', 'low'] },
+  confidence: A_CONFIDENCE,
   whatWouldConfirm: A_TEXT,
   inChange: { type: 'boolean' },
 }
@@ -370,6 +378,90 @@ const judgeSchemaOf = finding => ({
   properties: { findings: { type: 'array', items: finding } },
   required: ['findings'],
 })
+
+const THE_CHOICES_OF_A_FOLDER = ['what they do', 'what code they contain']
+
+const THE_CHILDREN_OF_1_NAME = {
+  type: 'object',
+  properties: { part: A_TEXT, children: STRINGS },
+  required: ['part', 'children'],
+}
+
+const A_CHILD_ANSWER = {
+  type: 'object',
+  properties: { child: A_TEXT, whatItIsFor: A_TEXT, answer: A_TEXT },
+  required: ['child', 'whatItIsFor', 'answer'],
+}
+
+const A_MODULE_FINDING = {
+  type: 'object',
+  properties: {
+    ...THE_FIELDS_EVERY_JUDGE_WRITES,
+    evidence: { type: 'array', items: A_NAMED_PLACE },
+    ...THE_PREDICTION,
+    ...THE_BELONGING_ANSWERS,
+    boundary: A_TEXT,
+    established: A_TEXT,
+    count: A_TEXT,
+  },
+  required: THE_FIELDS_EVERY_JUDGE_MUST_FILL,
+}
+
+const MODULE_SCHEMA = {
+  type: 'object',
+  properties: {
+    whole: A_TEXT,
+    predictedParts: A_TEXT,
+    choice: { type: 'string', enum: THE_CHOICES_OF_A_FOLDER },
+    parts: { type: 'array', items: THE_CHILDREN_OF_1_NAME },
+    childAnswers: { type: 'array', items: A_CHILD_ANSWER },
+    findings: { type: 'array', items: A_MODULE_FINDING },
+  },
+  required: ['whole', 'predictedParts', 'choice', 'parts', 'childAnswers', 'findings'],
+}
+
+const A_MISSING_NAME = {
+  type: 'object',
+  properties: {
+    check: A_TEXT,
+    missingName: A_TEXT,
+    details: { ...STRINGS, minItems: 1 },
+    ...THE_BELONGING_ANSWERS,
+    evidence: { type: 'array', items: A_NAMED_PLACE },
+    summary: A_TEXT,
+    confidence: A_CONFIDENCE,
+    whatWouldConfirm: A_TEXT,
+    inChange: { type: 'boolean' },
+  },
+  required: ['check', 'missingName', 'details', 'belongingAnswers', 'evidence', 'summary', 'confidence'],
+}
+
+const answersOfEachInnerAbstraction = fields => ({
+  type: 'array',
+  items: { type: 'object', properties: { innerAbstraction: A_TEXT, ...fields, standsAs: A_TEXT }, required: ['innerAbstraction', ...Object.keys(fields), 'standsAs'] },
+  minItems: 1,
+})
+
+const CLASS_INNER_ABSTRACTIONS_SCHEMA = {
+  type: 'object',
+  properties: {
+    whole: A_TEXT,
+    innerAnswers: answersOfEachInnerAbstraction({ isFor: A_TEXT }),
+    findings: { type: 'array', items: A_MISSING_NAME },
+  },
+  required: ['whole', 'innerAnswers', 'findings'],
+}
+
+const MODULE_INNER_ABSTRACTIONS_SCHEMA = {
+  type: 'object',
+  properties: {
+    madeByPath: A_TEXT,
+    nextChoice: { type: 'string', enum: THE_CHOICES_OF_A_FOLDER },
+    innerAnswers: answersOfEachInnerAbstraction({ answersBy: { type: 'string', enum: ['the next choice', 'only the other choice'] }, answer: A_TEXT }),
+    findings: { type: 'array', items: A_MISSING_NAME },
+  },
+  required: ['madeByPath', 'nextChoice', 'innerAnswers', 'findings'],
+}
 
 const A_TEST_PLAN_ITEM = findingOf({
   abstractionPlace: A_LINE,
@@ -401,19 +493,9 @@ const SCHEMA_OF_ANY_CHECK_BY_JUDGE_TYPE = {
   'judge-simplicity-variable': judgeSchemaOf(findingOf({ ...THE_PREDICTION, established: A_TEXT, field: A_TEXT }, ['prediction', 'found'])),
   'judge-simplicity-method': judgeSchemaOf(findingOf({ ...THE_PREDICTION, ...THE_BELONGING_ANSWERS, ...THE_QUESTION_TO_THE_AUTHOR, established: A_TEXT })),
   'judge-simplicity-class': judgeSchemaOf(findingOf({ ...THE_PREDICTION, ...THE_BELONGING_ANSWERS, established: A_TEXT })),
-  'judge-simplicity-module': judgeSchemaOf({
-    type: 'object',
-    properties: {
-      ...THE_FIELDS_EVERY_JUDGE_WRITES,
-      evidence: { type: 'array', items: A_NAMED_PLACE },
-      ...THE_PREDICTION,
-      ...THE_BELONGING_ANSWERS,
-      boundary: A_TEXT,
-      established: A_TEXT,
-      count: A_TEXT,
-    },
-    required: THE_FIELDS_EVERY_JUDGE_MUST_FILL,
-  }),
+  'judge-simplicity-class-inner-abstractions': CLASS_INNER_ABSTRACTIONS_SCHEMA,
+  'judge-simplicity-module': MODULE_SCHEMA,
+  'judge-simplicity-module-inner-abstractions': MODULE_INNER_ABSTRACTIONS_SCHEMA,
   'judge-design-over-extraction': judgeSchemaOf(findingOf({ abstractionPlace: A_LINE, alsoAt: { type: 'array', items: A_SECOND_PLACE } })),
   'judge-design-scoped-parameters': judgeSchemaOf(findingOf({ abstractionPlace: A_LINE, alsoAt: { type: 'array', items: A_SECOND_PLACE } })),
   'judge-design-leaked-details': judgeSchemaOf(findingOf({ abstractionPlace: A_LINE, alsoAt: { type: 'array', items: A_SECOND_PLACE } })),

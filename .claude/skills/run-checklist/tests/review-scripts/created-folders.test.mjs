@@ -158,7 +158,7 @@ test("should read a created package against its own name only, with no entry bes
 
 const codeUnderReviewAt = (extracted, folder) => new PrepareStep(extracted).run().codeUnderReview.filter(codeUnderReview => codeUnderReview.path === folder);
 
-test("should schedule only the module judge on the folder a created package joins when the change adds no file of its own to it", () => {
+test("should schedule only the 2 module judges on the folder a created package joins when the change adds no file of its own to it", () => {
   // given
   const repository = repositoryWith(ROSTERING_BASE, { [`${ROSTERING}/fares/FareTable.java`]: javaClass("org.harbour.rostering.fares", "FareTable") });
 
@@ -167,7 +167,7 @@ test("should schedule only the module judge on the folder a created package join
   const everyCodeUnderReview = codeUnderReviewAt(extracted, ROSTERING);
 
   // then
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => [codeUnderReview.judgeType, codeUnderReview.checks.map(check => check.id).join(",")]), [["judge-simplicity-module", "S2,S5"]]);
+  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => [codeUnderReview.judgeType, codeUnderReview.checks.map(check => check.id).join(",")]), [["judge-simplicity-module", "S2,S5"], ["judge-simplicity-module-inner-abstractions", "S5"]]);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 

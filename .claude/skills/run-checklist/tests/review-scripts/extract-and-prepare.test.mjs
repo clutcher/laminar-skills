@@ -448,9 +448,10 @@ test("should make a created test class a class scale abstraction carrying the na
   const classes = step.codeUnderReview.filter(codeUnderReview => codeUnderReview.scale === "CLASS");
 
   // then
-  assert.deepEqual(classes.map(type => type.displayName), ["LateFeeTest"]);
-  assert.deepEqual(checksOf(step, "LateFeeTest", "SIMPLICITY"), ["S2", "S5"]);
-  assert.equal(classes[0].judgeType, "judge-simplicity-class");
+  assert.deepEqual(classes.map(type => [type.displayName, type.judgeType, type.checks.map(check => check.id)]), [
+    ["LateFeeTest", "judge-simplicity-class", ["S2", "S5"]],
+    ["LateFeeTest", "judge-simplicity-class-inner-abstractions", ["S5"]],
+  ]);
 });
 
 test("should give a test class whose body changed no call of its own when only one of its methods changed", () => {

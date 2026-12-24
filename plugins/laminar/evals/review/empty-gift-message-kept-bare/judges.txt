@@ -1,1 +1,1 @@
-simplicity-class,simplicity-decision
+simplicity-class,simplicity-class-inner-abstractions,simplicity-decision

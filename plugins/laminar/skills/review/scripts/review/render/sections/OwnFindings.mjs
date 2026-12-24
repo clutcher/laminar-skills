@@ -1,3 +1,4 @@
+import { isAnInnerAbstractionsJudge } from "../../../checks/JudgeType.mjs";
 import { collectQuotedPlaceKeys, stripLeadingDotSlash } from "../../merge/abstractions/AbstractionsAtPlaces.mjs";
 
 const sitsAtTheSamePlace = (finding, other) => stripLeadingDotSlash(finding.file) === stripLeadingDotSlash(other.file) && finding.displayName === other.displayName;
@@ -14,8 +15,10 @@ const comesFromTheSameJudgeCall = (finding, other) => {
   return finding.possibleFindingId === other.possibleFindingId;
 };
 
+const wereLeftApartByTheFold = (finding, other) => isAnInnerAbstractionsJudge(finding.judgeType) !== isAnInnerAbstractionsJudge(other.judgeType);
+
 const isAnotherFindingThan = (finding, shown) => sitsAtTheSamePlace(finding, shown)
-  && (comesFromTheSameJudgeCall(finding, shown) || !shareAQuotedLine(finding, shown));
+  && (comesFromTheSameJudgeCall(finding, shown) || wereLeftApartByTheFold(finding, shown) || !shareAQuotedLine(finding, shown));
 
 const isAFindingOfItsOwn = (finding, shown) => shown
   .filter(other => other.check === finding.check)

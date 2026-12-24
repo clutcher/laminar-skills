@@ -1,11 +1,7 @@
 import path from "node:path";
-import { findDriver } from "../../../../../inputs/source/drivers/LanguageRegistry.mjs";
-
-const FILE_EXTENSION_PATTERN = /\.[A-Za-z0-9]+$/;
+import { stripSourceExtension } from "../../../../../inputs/source/drivers/LanguageRegistry.mjs";
 
 const INDEX_FILE_PATTERN = /\/(?:index|__init__|mod)$/;
-
-const stripSourceExtension = filePath => (findDriver(filePath) ? filePath.replace(FILE_EXTENSION_PATTERN, "") : filePath);
 
 export const buildOpenedPath = (root, specifier) => {
   const joinedPath = path.posix.normalize(path.posix.join(root || ".", specifier));

@@ -99,9 +99,9 @@ const TO_CONSIDER = "To consider";
 const SIMPLICITY_JUDGE_BY_KIND = {
   variable: ["simplicity-variable"],
   method: ["simplicity-method", "simplicity-comment", "correctness-simplicity-test-method"],
-  class: ["simplicity-class", "simplicity-comment"],
-  module: ["simplicity-module"],
-  system: ["simplicity-module"],
+  class: ["simplicity-class", "simplicity-class-inner-abstractions", "simplicity-comment"],
+  module: ["simplicity-module", "simplicity-module-inner-abstractions"],
+  system: ["simplicity-module", "simplicity-module-inner-abstractions"],
 };
 
 const JUDGES_BY_CHECK = {

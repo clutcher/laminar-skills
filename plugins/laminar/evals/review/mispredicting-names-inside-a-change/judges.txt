@@ -1,1 +1,1 @@
-simplicity-variable,simplicity-method,simplicity-class,correctness-simplicity-test-method,correctness-test-plan
+simplicity-variable,simplicity-method,simplicity-class,simplicity-class-inner-abstractions,correctness-simplicity-test-method,correctness-test-plan

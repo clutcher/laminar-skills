@@ -1,9 +1,9 @@
 import { Scale, SHAPE_SHOWS } from "../../../code/index.mjs";
 import { convertToPathPrefix } from "../../../files/paths.mjs";
-import { DESIGN_JUDGE_TYPES, JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "../../../checks/JudgeType.mjs";
+import { DESIGN_JUDGE_TYPES, INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "../../../checks/JudgeType.mjs";
 import { TRACKS } from "../../../checks/CheckCatalog.mjs";
 
-export const JUDGE_TYPES = Object.freeze([...new Set([...Object.values(JUDGE_TYPE_BY_SCALE_MAP), ...DESIGN_JUDGE_TYPES, ...Object.values(JUDGE_TYPE_BY_TRACK_MAP)])]);
+export const JUDGE_TYPES = Object.freeze([...new Set([...Object.values(JUDGE_TYPE_BY_SCALE_MAP), ...Object.values(INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP), ...DESIGN_JUDGE_TYPES, ...Object.values(JUDGE_TYPE_BY_TRACK_MAP)])]);
 
 const isUnder = (given, prefix) => given === prefix || given.startsWith(`${prefix}/`);
 
@@ -35,6 +35,10 @@ const resolveScaleNamed = name => {
 // The decision judge of a shape reads the values of the constants a body names and the bodies of the methods of its class that it calls, so it can see that 2 lists are 1.
 const DECISION_JUDGE_IN_SHAPE_MODE = true;
 
+const CLASS_JUDGES = [JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name], INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name]];
+
+const MODULE_JUDGES = [JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name], INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]];
+
 const VARIABLE_JUDGE = JUDGE_TYPE_BY_SCALE_MAP[Scale.VARIABLE.name];
 
 const JUDGE_TYPES_OF_A_BODY = DECISION_JUDGE_IN_SHAPE_MODE
@@ -47,11 +51,11 @@ const PERFORMANCE_JUDGE = JUDGE_TYPE_BY_TRACK_MAP[TRACKS.PERFORMANCE];
 const PREVENTION_JUDGE_IN_SHAPE_MODE = true;
 
 const JUDGE_TYPES_OF_A_CLASS = PREVENTION_JUDGE_IN_SHAPE_MODE
-  ? [JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name], VARIABLE_JUDGE, PERFORMANCE_JUDGE, JUDGE_TYPE_BY_TRACK_MAP[TRACKS.PREVENTION]]
-  : [JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name], VARIABLE_JUDGE, PERFORMANCE_JUDGE];
+  ? [...CLASS_JUDGES, VARIABLE_JUDGE, PERFORMANCE_JUDGE, JUDGE_TYPE_BY_TRACK_MAP[TRACKS.PREVENTION]]
+  : [...CLASS_JUDGES, VARIABLE_JUDGE, PERFORMANCE_JUDGE];
 
 const JUDGE_TYPES_BY_WHAT_THE_SHAPE_SHOWS_MAP = Object.freeze({
-  [SHAPE_SHOWS.FOLDERS]: [JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]],
+  [SHAPE_SHOWS.FOLDERS]: MODULE_JUDGES,
   [SHAPE_SHOWS.CLASSES]: JUDGE_TYPES_OF_A_CLASS,
   [SHAPE_SHOWS.BODIES]: [...JUDGE_TYPES_OF_A_BODY, PERFORMANCE_JUDGE],
 });

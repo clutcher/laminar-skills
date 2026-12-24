@@ -1,0 +1,22 @@
+# Wording test: new class judge, the inner abstractions of 1 class against the class name
+
+- File: plugins/laminar/agents/review/simplicity/judge-class-inner-abstractions.md
+- Old body hash: none (a new agent)
+- New body hash: 38eac5bf9c64392ab9bda6bccf3b99268a0811d0a99df7656e83a7a8f154dbb4
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: 392b70d8f7c712a9e74139f79d8d5e1e7478b1928b2d106ef5e25b1ae690ae1b
+- Kind: no A/B: the judge made no call on this text. It is the first attempt without 1 sentence of the rules section, and that sentence still stands in the steps of the judge. The A/B below ran on the first attempt, the refuter ran on this text, and the suite of the release holds the first judge calls
+- Change: a second judge of a class asks 1 question of each public method, and of each field of a type that holds values: does it belong to what the class name describes.
+- Why: D504. The question of belonging is asked of methods and fields as it is of the children of a folder.
+- Harness: F4a. The arms are project agent types, each the agent file with only its name line changed (sonnet at low), in a start folder outside every git working tree, with headless Sonnet operators started with --strict-mcp-config. Every arm gets the same judge input, prepared by the plugin from the eval case, and the schema of the workflow. Calls of earlier rounds count where the body and the input are the same. No identity question was asked. The measured arm is the draft that was measured before the body was written.
+- Arm body hashes (sha256, frontmatter stripped): class2-measured 5bc67bc8e779ed1205ea2c2dab5680e1542e67f3e4267c3dd5652d815a14d18c; class2-first-attempt 4d12a490e3e89eb12d0e8ed92b2d02a941e94620fb1e6d2b595857df26a41ba4
+- Arms and counts: calls with an Unnamed Part Failure, of 12, measured / first attempt. Findings expected: air-shipping-rule-on-the-product 4 / 5; partner-answer-copied-into-a-domain-type 6 / 9; shipment-with-the-city-and-the-time-of-its-latest-scan 0 / 0; retry-fields-loose-on-a-polling-state 0 / 0. No call failed, 120 calls for each arm.
+- First attempt: its rules held the sentence on what happened to the whole, which made the refuter refute a true finding of the class judge in 12 of 12 calls, so the sentence left the rules of both class bodies.
+- Drops: no expected line drops against the measured draft. The first attempt raises neither shipment-with-the-city-and-the-time-of-its-latest-scan, which the class judge raises in 12 of 12 calls, nor retry-fields-loose-on-a-polling-state, which neither class judge raises.
+- Controls and counts: clean classes, calls with a finding of 12, measured / first attempt: empty-gift-message-kept-bare 0 / 0; gift-wrap-flag-on-an-order 2 / 0; order-fields-grouped-into-named-parts 0 / 0; paid-time-beside-a-status-of-three-steps 0 / 0; paid-time-beside-a-status-that-only-says-paid 0 / 0; partner-answer-copied-into-an-out-adapter-type 0 / 0; in all 2 of 72 / 0 of 72.
+- Verify stage: closed. The refuter, Sonnet at medium, read the true finding of this judge on paid-time-beside-the-payment-transactions with the rules of the new body and refuted it in 0 of 12 calls.
+- Reading: the first attempt is no worse than the measured draft on any line, and the rules of the new body let the true finding through the refuter. The counts of the judge on the new text are open until the suite.
+- Suite of the release: the last suite ran later on this text, 1 run of each case, and 188 of its 198 cases pass. Of the 10 that fail, 8 miss an expected finding and 2 hold a forbidden one, and the class judge raised both of these, not this judge. No A/B ran on this text, and the suite does not count the calls of this judge alone.
+- Run folder: tmp/w260/ (key.json, op/class2-measured.json, op/class2-new.json, read_arms.py) and tmp/w260/repair/ (op/refuter-inner-optional.json)
+- Output cost: $2.64 for the 2 arms and $0.20 for the refuter calls, by the operator results.
+- Date: 2026-12-24
