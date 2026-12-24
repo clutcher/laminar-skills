@@ -30,7 +30,7 @@ A decider never rules on these, and a relayed go never stands for them, because 
 
 Write each ruling into the decisions record, or into the brief or story it changes, in the same turn it is given, before the work it governs starts, and never batch it with a later pass over the records, because a ruling that lives only in a conversation is lost when the context is compacted, and the work then follows the older brief. A ruling that changes the work of a ticket also updates that ticket in the same turn, by `.claude/rules/session-work.md`, section 7, because every agent reads the ticket. On each ruling, write the line first, and then brief the agent. Where an agent is editing the decisions record at that moment, write the line into its own file under `.workspace/` and merge it after. A decider that keeps its own log outside this tree compares it with the decisions record before a batch of work lands on `main`; that log stays local, because it can hold detail of a project.
 
-Write each ruling with its reason as a general fact in the present tense, and never name the person who proposed it or was overruled, because the decisions record is public.
+Write each ruling with its reason as a general fact in the present tense, and never name the person who proposed it or was overruled, because the decisions record is public. Where a ruling answers 1 example of code, put the example into an eval case and add no clause to the Decision, because the Decision holds the question of the book and every clause for an example comes back as a clause of a judge. Where that question does not give the answer of the example, ask the person which question of the book decides it.
 
 ## 5. A question is no order
 
