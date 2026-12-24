@@ -1,0 +1,54 @@
+diff --git a/theatre-office/src/main/java/com/example/theatre/ticketing/RefundHandling.java b/theatre-office/src/main/java/com/example/theatre/ticketing/RefundHandling.java
+new file mode 100644
+--- /dev/null
++++ b/theatre-office/src/main/java/com/example/theatre/ticketing/RefundHandling.java
+@@ -0,0 +1,14 @@
++package com.example.theatre.ticketing;
++
++import java.time.LocalDate;
++
++public class RefundHandling {
++
++    public int refundTicket(int paidCents, LocalDate playDay, LocalDate returnDay) {
++        if (!returnDay.isBefore(playDay)) {
++            throw new IllegalArgumentException("A ticket is refunded only before the day of the play");
++        }
++
++        return paidCents;
++    }
++}
+diff --git a/theatre-office/src/main/java/com/example/theatre/ticketing/SeatReservation.java b/theatre-office/src/main/java/com/example/theatre/ticketing/SeatReservation.java
+new file mode 100644
+--- /dev/null
++++ b/theatre-office/src/main/java/com/example/theatre/ticketing/SeatReservation.java
+@@ -0,0 +1,15 @@
++package com.example.theatre.ticketing;
++
++import java.util.HashSet;
++import java.util.Set;
++
++public class SeatReservation {
++
++    private final Set<String> reservedSeats = new HashSet<>();
++
++    public void reserveSeat(String seatNumber) {
++        if (!reservedSeats.add(seatNumber)) {
++            throw new IllegalStateException("Seat " + seatNumber + " is already reserved");
++        }
++    }
++}
+diff --git a/theatre-office/src/main/java/com/example/theatre/ticketing/TicketPrinting.java b/theatre-office/src/main/java/com/example/theatre/ticketing/TicketPrinting.java
+new file mode 100644
+--- /dev/null
++++ b/theatre-office/src/main/java/com/example/theatre/ticketing/TicketPrinting.java
+@@ -0,0 +1,10 @@
++package com.example.theatre.ticketing;
++
++import java.time.LocalDate;
++
++public class TicketPrinting {
++
++    public String printTicket(String playTitle, String seatNumber, LocalDate playDay) {
++        return playTitle + "\n" + playDay + "\nSeat " + seatNumber;
++    }
++}

@@ -1,0 +1,52 @@
+diff --git a/toy-shop/src/main/java/com/example/toyshop/basket/Basket.java b/toy-shop/src/main/java/com/example/toyshop/basket/Basket.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/basket/Basket.java
+@@ -0,0 +1,35 @@
++package com.example.toyshop.basket;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++import java.util.ArrayList;
++import java.util.List;
++
++public class Basket {
++
++    private final List<BasketLine> lines = new ArrayList<>();
++
++    public void addLine(BasketLine line) {
++        lines.add(line);
++    }
++
++    public void removeLine(BasketLine line) {
++        lines.remove(line);
++    }
++
++    public BigDecimal calculateTotal() {
++        BigDecimal total = BigDecimal.ZERO;
++        for (BasketLine line : lines) {
++            total = total.add(line.price());
++        }
++        return total;
++    }
++
++    public boolean isStillValid(Voucher voucher, LocalDate today) {
++        return !today.isAfter(voucher.lastDay());
++    }
++
++    public Voucher extendByOneMonth(Voucher voucher) {
++        return new Voucher(voucher.code(), voucher.rate(), voucher.lastDay().plusMonths(1));
++    }
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/basket/Voucher.java b/toy-shop/src/main/java/com/example/toyshop/basket/Voucher.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/basket/Voucher.java
+@@ -0,0 +1,7 @@
++package com.example.toyshop.basket;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++
++public record Voucher(String code, BigDecimal rate, LocalDate lastDay) {
++}

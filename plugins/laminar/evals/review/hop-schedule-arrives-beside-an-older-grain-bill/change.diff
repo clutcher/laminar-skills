@@ -1,0 +1,42 @@
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java b/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java
+--- a/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java
++++ b/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java
+@@ -2,6 +2,7 @@
+ 
+ import java.time.Duration;
+ import java.time.LocalTime;
++import java.util.List;
+ 
+ public class BrewDayPlanner {
+ 
+@@ -16,4 +17,12 @@
+ 
+         return brewersArriveAt.plus(Duration.ofMinutes(millingMinutes));
+     }
++
++    public List<LocalTime> planHopAdditions(LocalTime boilStartsAt, HopSchedule hopSchedule) {
++        LocalTime boilEndsAt = boilStartsAt.plusMinutes(hopSchedule.boilMinutes());
++
++        return hopSchedule.hopAdditions().stream()
++                .map(hopAddition -> boilEndsAt.minusMinutes(hopAddition.minutesBeforeBoilEnds()))
++                .toList();
++    }
+ }
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/HopSchedule.java b/brewery/src/main/java/com/example/brewery/brewing/HopSchedule.java
+new file mode 100644
+--- /dev/null
++++ b/brewery/src/main/java/com/example/brewery/brewing/HopSchedule.java
+@@ -0,0 +1,13 @@
++package com.example.brewery.brewing;
++
++import java.util.List;
++
++public record HopSchedule(int boilMinutes, List<HopAddition> hopAdditions) {
++
++    public HopSchedule {
++        hopAdditions = List.copyOf(hopAdditions);
++    }
++
++    public record HopAddition(String hopName, int grams, int minutesBeforeBoilEnds) {
++    }
++}

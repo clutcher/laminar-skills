@@ -1,0 +1,17 @@
+diff --git a/dog-kennel/src/main/java/com/example/kennel/boarding/BoardingContract.java b/dog-kennel/src/main/java/com/example/kennel/boarding/BoardingContract.java
+new file mode 100644
+--- /dev/null
++++ b/dog-kennel/src/main/java/com/example/kennel/boarding/BoardingContract.java
+@@ -0,0 +1,12 @@
++package com.example.kennel.boarding;
++
++import java.time.LocalDate;
++
++public record BoardingContract(String ownerName, String dogName, LocalDate firstDay, LocalDate lastDay) {
++
++    public BoardingContract {
++        if (lastDay.isBefore(firstDay)) {
++            throw new IllegalArgumentException("The stay of " + dogName + " ends before it starts");
++        }
++    }
++}

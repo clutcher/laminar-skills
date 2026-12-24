@@ -1,0 +1,14 @@
+diff --git a/clinic-desk/build.gradle b/clinic-desk/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/build.gradle
+@@ -0,0 +1,9 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}

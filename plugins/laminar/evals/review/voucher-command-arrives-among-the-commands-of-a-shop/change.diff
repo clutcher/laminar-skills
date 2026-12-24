@@ -1,0 +1,33 @@
+diff --git a/tea-shop/src/Command/DeleteExpiredVouchersCommand.php b/tea-shop/src/Command/DeleteExpiredVouchersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/DeleteExpiredVouchersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'vouchers:delete-expired')]
++final class DeleteExpiredVouchersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $deletedCount = $this->connection->exec('DELETE FROM voucher WHERE valid_until < CURRENT_DATE');
++        $output->writeln("Deleted vouchers: $deletedCount");
++
++        return Command::SUCCESS;
++    }
++}

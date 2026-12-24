@@ -1,0 +1,34 @@
+diff --git a/plant-shop/web/src/utils/HttpClient.ts b/plant-shop/web/src/utils/HttpClient.ts
+new file mode 100644
+--- /dev/null
++++ b/plant-shop/web/src/utils/HttpClient.ts
+@@ -0,0 +1,29 @@
++export class HttpClient {
++  constructor(
++    private readonly shopAddress: string,
++    private readonly sessionToken: string,
++  ) {}
++
++  async get(path: string): Promise<unknown> {
++    const response = await this.sendRequest("GET", path);
++    return response.json();
++  }
++
++  async post(path: string, body: unknown): Promise<void> {
++    await this.sendRequest("POST", path, JSON.stringify(body));
++  }
++
++  private async sendRequest(method: string, path: string, body?: string): Promise<Response> {
++    const response = await fetch(`${this.shopAddress}${path}`, {
++      method,
++      body,
++      headers: { Authorization: `Bearer ${this.sessionToken}`, "Content-Type": "application/json" },
++    });
++
++    if (!response.ok) {
++      throw new Error(`${method} ${path} failed with status ${response.status}`);
++    }
++
++    return response;
++  }
++}

@@ -1,0 +1,55 @@
+diff --git a/city-gym/src/main/java/com/example/gym/membership/MembershipMailFormatter.java b/city-gym/src/main/java/com/example/gym/membership/MembershipMailFormatter.java
+new file mode 100644
+--- /dev/null
++++ b/city-gym/src/main/java/com/example/gym/membership/MembershipMailFormatter.java
+@@ -0,0 +1,14 @@
++package com.example.gym.membership;
++
++import java.time.LocalDate;
++
++public class MembershipMailFormatter {
++
++    public String formatRenewalMail(String memberName, LocalDate lastDay) {
++        return """
++                Dear %s,
++
++                your membership now runs until %s.
++                """.formatted(memberName, lastDay);
++    }
++}
+diff --git a/city-gym/src/main/java/com/example/gym/membership/MembershipService.java b/city-gym/src/main/java/com/example/gym/membership/MembershipService.java
+new file mode 100644
+--- /dev/null
++++ b/city-gym/src/main/java/com/example/gym/membership/MembershipService.java
+@@ -0,0 +1,16 @@
++package com.example.gym.membership;
++
++import java.time.LocalDate;
++import java.util.HashMap;
++import java.util.Map;
++
++public class MembershipService {
++
++    private final Map<String, LocalDate> lastDayByMemberIdMap = new HashMap<>();
++
++    public LocalDate renewMembership(String memberId, LocalDate renewalDay, int months) {
++        LocalDate lastDay = renewalDay.plusMonths(months);
++        lastDayByMemberIdMap.put(memberId, lastDay);
++        return lastDay;
++    }
++}
+diff --git a/city-gym/src/main/java/com/example/gym/membership/MembershipSmsFormatter.java b/city-gym/src/main/java/com/example/gym/membership/MembershipSmsFormatter.java
+new file mode 100644
+--- /dev/null
++++ b/city-gym/src/main/java/com/example/gym/membership/MembershipSmsFormatter.java
+@@ -0,0 +1,10 @@
++package com.example.gym.membership;
++
++import java.time.LocalDate;
++
++public class MembershipSmsFormatter {
++
++    public String formatRenewalSms(LocalDate lastDay) {
++        return "Your gym membership runs until " + lastDay;
++    }
++}

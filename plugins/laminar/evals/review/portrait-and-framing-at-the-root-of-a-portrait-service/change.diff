@@ -1,0 +1,86 @@
+diff --git a/portrait-service/src/main/java/com/example/portraitservice/framing/exposed/PortraitFraming.java b/portrait-service/src/main/java/com/example/portraitservice/framing/exposed/PortraitFraming.java
+new file mode 100644
+--- /dev/null
++++ b/portrait-service/src/main/java/com/example/portraitservice/framing/exposed/PortraitFraming.java
+@@ -0,0 +1,8 @@
++package com.example.portraitservice.framing.exposed;
++
++import java.time.LocalDate;
++
++public interface PortraitFraming {
++
++    LocalDate getEarliestFramingDate(String sitterName);
++}
+diff --git a/portrait-service/src/main/java/com/example/portraitservice/framing/internal/PortraitFramingAfterDrying.java b/portrait-service/src/main/java/com/example/portraitservice/framing/internal/PortraitFramingAfterDrying.java
+new file mode 100644
+--- /dev/null
++++ b/portrait-service/src/main/java/com/example/portraitservice/framing/internal/PortraitFramingAfterDrying.java
+@@ -0,0 +1,21 @@
++package com.example.portraitservice.framing.internal;
++
++import com.example.portraitservice.framing.exposed.PortraitFraming;
++import com.example.portraitservice.portrait.exposed.PortraitPainting;
++import java.time.LocalDate;
++
++public class PortraitFramingAfterDrying implements PortraitFraming {
++
++    private final PortraitPainting portraitPainting;
++
++    public PortraitFramingAfterDrying(PortraitPainting portraitPainting) {
++        this.portraitPainting = portraitPainting;
++    }
++
++    @Override
++    public LocalDate getEarliestFramingDate(String sitterName) {
++        int dryingMonths = 6;
++
++        return portraitPainting.getFinishingDate(sitterName).plusMonths(dryingMonths);
++    }
++}
+diff --git a/portrait-service/src/main/java/com/example/portraitservice/portrait/exposed/PortraitPainting.java b/portrait-service/src/main/java/com/example/portraitservice/portrait/exposed/PortraitPainting.java
+new file mode 100644
+--- /dev/null
++++ b/portrait-service/src/main/java/com/example/portraitservice/portrait/exposed/PortraitPainting.java
+@@ -0,0 +1,10 @@
++package com.example.portraitservice.portrait.exposed;
++
++import java.time.LocalDate;
++
++public interface PortraitPainting {
++
++    void finishPortrait(String sitterName, LocalDate finishedOn);
++
++    LocalDate getFinishingDate(String sitterName);
++}
+diff --git a/portrait-service/src/main/java/com/example/portraitservice/portrait/internal/PortraitPaintingInOil.java b/portrait-service/src/main/java/com/example/portraitservice/portrait/internal/PortraitPaintingInOil.java
+new file mode 100644
+--- /dev/null
++++ b/portrait-service/src/main/java/com/example/portraitservice/portrait/internal/PortraitPaintingInOil.java
+@@ -0,0 +1,27 @@
++package com.example.portraitservice.portrait.internal;
++
++import com.example.portraitservice.portrait.exposed.PortraitPainting;
++import java.time.LocalDate;
++import java.util.HashMap;
++import java.util.Map;
++import java.util.NoSuchElementException;
++
++public class PortraitPaintingInOil implements PortraitPainting {
++
++    private final Map<String, LocalDate> finishingDateBySitterNameMap = new HashMap<>();
++
++    @Override
++    public void finishPortrait(String sitterName, LocalDate finishedOn) {
++        finishingDateBySitterNameMap.put(sitterName, finishedOn);
++    }
++
++    @Override
++    public LocalDate getFinishingDate(String sitterName) {
++        LocalDate finishingDate = finishingDateBySitterNameMap.get(sitterName);
++        if (finishingDate == null) {
++            throw new NoSuchElementException("The portrait of " + sitterName + " is still on the easel");
++        }
++
++        return finishingDate;
++    }
++}

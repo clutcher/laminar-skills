@@ -1,0 +1,172 @@
+diff --git a/zoo/app/Jobs/AnimalHealth/BookDentalChecks.php b/zoo/app/Jobs/AnimalHealth/BookDentalChecks.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/AnimalHealth/BookDentalChecks.php
+@@ -0,0 +1,22 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs\AnimalHealth;
++
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Database\ConnectionInterface;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class BookDentalChecks implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(ConnectionInterface $connection): void
++    {
++        $connection->insert(
++            "INSERT INTO vet_visit (animal_id, reason, planned_on)
++             SELECT id, 'TEETH', CURRENT_DATE + 14 FROM animal WHERE teeth_checked_on < CURRENT_DATE - 365"
++        );
++    }
++}
+diff --git a/zoo/app/Jobs/AnimalHealth/RemindKeepersOfVaccinations.php b/zoo/app/Jobs/AnimalHealth/RemindKeepersOfVaccinations.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/AnimalHealth/RemindKeepersOfVaccinations.php
+@@ -0,0 +1,30 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs\AnimalHealth;
++
++use Illuminate\Contracts\Mail\Mailer;
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Database\ConnectionInterface;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class RemindKeepersOfVaccinations implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(ConnectionInterface $connection, Mailer $mailer): void
++    {
++        $dueVaccinations = $connection->select(
++            'SELECT animal.name, animal.vaccine, keeper.email FROM animal
++             JOIN keeper ON keeper.id = animal.keeper_id WHERE animal.vaccinate_on = CURRENT_DATE + 3'
++        );
++
++        foreach ($dueVaccinations as $dueVaccination) {
++            $mailer->raw(
++                "{$dueVaccination->name} gets {$dueVaccination->vaccine} in 3 days",
++                fn ($message) => $message->to($dueVaccination->email)->subject('Vaccination in 3 days')
++            );
++        }
++    }
++}
+diff --git a/zoo/app/Jobs/AnimalHealth/ReorderMedicine.php b/zoo/app/Jobs/AnimalHealth/ReorderMedicine.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/AnimalHealth/ReorderMedicine.php
+@@ -0,0 +1,22 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs\AnimalHealth;
++
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Database\ConnectionInterface;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class ReorderMedicine implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(ConnectionInterface $connection): void
++    {
++        $connection->insert(
++            'INSERT INTO pharmacy_order (medicine_id, doses)
++             SELECT id, full_stock_doses - stock_doses FROM medicine WHERE stock_doses < lowest_stock_doses'
++        );
++    }
++}
+diff --git a/zoo/app/Jobs/CloseTicketTills.php b/zoo/app/Jobs/CloseTicketTills.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/CloseTicketTills.php
+@@ -0,0 +1,21 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs;
++
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Database\ConnectionInterface;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class CloseTicketTills implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(ConnectionInterface $connection): void
++    {
++        $connection->update(
++            'UPDATE till SET closed_at = CURRENT_TIMESTAMP, counted_cents = expected_cents WHERE closed_at IS NULL'
++        );
++    }
++}
+diff --git a/zoo/app/Jobs/DeleteOldWebcamFootage.php b/zoo/app/Jobs/DeleteOldWebcamFootage.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/DeleteOldWebcamFootage.php
+@@ -0,0 +1,25 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs;
++
++use Illuminate\Contracts\Filesystem\Filesystem;
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class DeleteOldWebcamFootage implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(Filesystem $footageDisk): void
++    {
++        $oldestKeptDay = now()->subDays(30)->format('Y-m-d');
++
++        foreach ($footageDisk->directories() as $recordingDay) {
++            if ($recordingDay < $oldestKeptDay) {
++                $footageDisk->deleteDirectory($recordingDay);
++            }
++        }
++    }
++}
+diff --git a/zoo/app/Jobs/PlanHedgeTrimming.php b/zoo/app/Jobs/PlanHedgeTrimming.php
+new file mode 100644
+--- /dev/null
++++ b/zoo/app/Jobs/PlanHedgeTrimming.php
+@@ -0,0 +1,22 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Jobs;
++
++use Illuminate\Contracts\Queue\ShouldQueue;
++use Illuminate\Database\ConnectionInterface;
++use Illuminate\Foundation\Queue\Queueable;
++
++final class PlanHedgeTrimming implements ShouldQueue
++{
++    use Queueable;
++
++    public function handle(ConnectionInterface $connection): void
++    {
++        $connection->insert(
++            'INSERT INTO gardener_task (hedge_id, planned_on)
++             SELECT id, CURRENT_DATE + 7 FROM hedge WHERE height_cm > allowed_height_cm'
++        );
++    }
++}

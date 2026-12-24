@@ -1,0 +1,63 @@
+diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/TicketRefund.java b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/TicketRefund.java
+new file mode 100644
+--- /dev/null
++++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/TicketRefund.java
+@@ -0,0 +1,14 @@
++package com.example.cinema.services.ticketing;
++
++import java.time.LocalDateTime;
++
++public class TicketRefund {
++
++    public int refundTicket(int paidCents, LocalDateTime filmStart, LocalDateTime returnTime) {
++        if (!returnTime.isBefore(filmStart)) {
++            throw new IllegalArgumentException("A ticket is refunded only before the film starts");
++        }
++
++        return paidCents;
++    }
++}
+diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java
+new file mode 100644
+--- /dev/null
++++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java
+@@ -0,0 +1,18 @@
++package com.example.cinema.services.ticketing.sale;
++
++import java.util.Set;
++
++public class SeatChoice {
++
++    private final Set<String> freeSeats;
++
++    public SeatChoice(Set<String> freeSeats) {
++        this.freeSeats = freeSeats;
++    }
++
++    public void chooseSeat(String seatNumber) {
++        if (!freeSeats.remove(seatNumber)) {
++            throw new IllegalStateException("Seat " + seatNumber + " is taken");
++        }
++    }
++}
+diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/TicketSale.java b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/TicketSale.java
+new file mode 100644
+--- /dev/null
++++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/TicketSale.java
+@@ -0,0 +1,16 @@
++package com.example.cinema.services.ticketing.sale;
++
++public class TicketSale {
++
++    private final int adultPriceCents;
++    private final int childPriceCents;
++
++    public TicketSale(int adultPriceCents, int childPriceCents) {
++        this.adultPriceCents = adultPriceCents;
++        this.childPriceCents = childPriceCents;
++    }
++
++    public int calculatePriceCents(int adults, int children) {
++        return adults * adultPriceCents + children * childPriceCents;
++    }
++}

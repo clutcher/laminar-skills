@@ -1,0 +1,15 @@
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/view/factory/LegacyWishlistViewFactory.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/view/factory/LegacyWishlistViewFactory.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/view/factory/LegacyWishlistViewFactory.kt
+@@ -0,0 +1,10 @@
++package com.example.bikeshop.screens.wishlist.view.factory
++
++import com.example.bikeshop.screens.wishlist.WishlistAdapter
++import com.example.bikeshop.screens.wishlist.view.WishlistView
++import com.example.bikeshop.screens.wishlist.view.WishlistViewContract
++
++class LegacyWishlistViewFactory {
++
++    fun createLegacyWishlistView(): WishlistViewContract = WishlistView(WishlistAdapter(showsPrices = false), "Saved bikes")
++}

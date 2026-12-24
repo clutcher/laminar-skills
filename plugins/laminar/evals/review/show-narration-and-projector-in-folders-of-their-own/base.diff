@@ -1,0 +1,14 @@
+diff --git a/planetarium/build.gradle b/planetarium/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/planetarium/build.gradle
+@@ -0,0 +1,9 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}

@@ -1,0 +1,85 @@
+diff --git a/museum/src/main/java/com/example/museum/loan/JdbcLoanRepository.java b/museum/src/main/java/com/example/museum/loan/JdbcLoanRepository.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/loan/JdbcLoanRepository.java
+@@ -0,0 +1,32 @@
++package com.example.museum.loan;
++
++import java.time.LocalDate;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++public class JdbcLoanRepository {
++
++    private final JdbcClient jdbcClient;
++
++    public JdbcLoanRepository(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public void saveLoan(String paintingId, String borrowingMuseum, LocalDate dueDay) {
++        jdbcClient.sql("insert into loan (painting_id, borrowing_museum, due_day) values (?, ?, ?)")
++            .params(paintingId, borrowingMuseum, dueDay)
++            .update();
++    }
++
++    public LocalDate getDueDay(String paintingId) {
++        return jdbcClient.sql("select due_day from loan where painting_id = ? and returned_on is null")
++            .params(paintingId)
++            .query(LocalDate.class)
++            .single();
++    }
++
++    public void saveReturnDay(String paintingId, LocalDate returnDay) {
++        jdbcClient.sql("update loan set returned_on = ? where painting_id = ? and returned_on is null")
++            .params(returnDay, paintingId)
++            .update();
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/loan/LoanAgreementService.java b/museum/src/main/java/com/example/museum/loan/LoanAgreementService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/loan/LoanAgreementService.java
+@@ -0,0 +1,18 @@
++package com.example.museum.loan;
++
++import java.time.LocalDate;
++
++public class LoanAgreementService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanAgreementService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public LocalDate agreeLoan(String paintingId, String borrowingMuseum, LocalDate firstDay) {
++        LocalDate dueDay = firstDay.plusMonths(6);
++        loanRepository.saveLoan(paintingId, borrowingMuseum, dueDay);
++        return dueDay;
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/loan/LoanReturnService.java b/museum/src/main/java/com/example/museum/loan/LoanReturnService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/loan/LoanReturnService.java
+@@ -0,0 +1,20 @@
++package com.example.museum.loan;
++
++import java.time.LocalDate;
++
++public class LoanReturnService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanReturnService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public void returnPainting(String paintingId, LocalDate returnDay) {
++        loanRepository.saveReturnDay(paintingId, returnDay);
++    }
++
++    public boolean isReturnedLate(String paintingId, LocalDate returnDay) {
++        return returnDay.isAfter(loanRepository.getDueDay(paintingId));
++    }
++}

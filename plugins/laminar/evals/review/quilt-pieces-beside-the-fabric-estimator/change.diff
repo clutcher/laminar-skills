@@ -1,0 +1,71 @@
+diff --git a/quilt-workshop/src/quilt_workshop/quilt/backing.py b/quilt-workshop/src/quilt_workshop/quilt/backing.py
+new file mode 100644
+--- /dev/null
++++ b/quilt-workshop/src/quilt_workshop/quilt/backing.py
+@@ -0,0 +1,9 @@
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class Backing:
++    fabric_name: str
++    width_cm: float
++    height_cm: float
++    overhang_cm: float
+diff --git a/quilt-workshop/src/quilt_workshop/quilt/border.py b/quilt-workshop/src/quilt_workshop/quilt/border.py
+new file mode 100644
+--- /dev/null
++++ b/quilt-workshop/src/quilt_workshop/quilt/border.py
+@@ -0,0 +1,8 @@
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class Border:
++    fabric_name: str
++    strip_width_cm: float
++    total_length_cm: float
+diff --git a/quilt-workshop/src/quilt_workshop/quilt/fabric_estimator.py b/quilt-workshop/src/quilt_workshop/quilt/fabric_estimator.py
+new file mode 100644
+--- /dev/null
++++ b/quilt-workshop/src/quilt_workshop/quilt/fabric_estimator.py
+@@ -0,0 +1,26 @@
++from collections import defaultdict
++
++from quilt_workshop.quilt.backing import Backing
++from quilt_workshop.quilt.border import Border
++from quilt_workshop.quilt.patch import Patch
++
++
++class FabricEstimator:
++    def __init__(self, seam_allowance_cm: float) -> None:
++        self._seam_allowance_cm = seam_allowance_cm
++
++    def estimate_square_cm_by_fabric_map(self, patches: list[Patch], border: Border, backing: Backing) -> dict[str, float]:
++        square_cm_by_fabric_map: dict[str, float] = defaultdict(float)
++        for patch in patches:
++            square_cm_by_fabric_map[patch.fabric_name] += self._calculate_cut_area(patch.width_cm, patch.height_cm)
++
++        square_cm_by_fabric_map[border.fabric_name] += self._calculate_cut_area(border.strip_width_cm, border.total_length_cm)
++        square_cm_by_fabric_map[backing.fabric_name] += self._calculate_backing_area(backing)
++
++        return dict(square_cm_by_fabric_map)
++
++    def _calculate_cut_area(self, width_cm: float, height_cm: float) -> float:
++        return (width_cm + 2 * self._seam_allowance_cm) * (height_cm + 2 * self._seam_allowance_cm)
++
++    def _calculate_backing_area(self, backing: Backing) -> float:
++        return (backing.width_cm + 2 * backing.overhang_cm) * (backing.height_cm + 2 * backing.overhang_cm)
+diff --git a/quilt-workshop/src/quilt_workshop/quilt/patch.py b/quilt-workshop/src/quilt_workshop/quilt/patch.py
+new file mode 100644
+--- /dev/null
++++ b/quilt-workshop/src/quilt_workshop/quilt/patch.py
+@@ -0,0 +1,8 @@
++from dataclasses import dataclass
++
++
++@dataclass(frozen=True)
++class Patch:
++    fabric_name: str
++    width_cm: float
++    height_cm: float

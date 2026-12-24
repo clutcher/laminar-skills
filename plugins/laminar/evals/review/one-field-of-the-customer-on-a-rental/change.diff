@@ -1,0 +1,47 @@
+diff --git a/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolLendingDesk.kt b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolLendingDesk.kt
+new file mode 100644
+--- /dev/null
++++ b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolLendingDesk.kt
+@@ -0,0 +1,24 @@
++package com.example.toollibrary.rental
++
++import java.time.LocalDate
++
++class ToolLendingDesk(private val toolRentalRepository: ToolRentalRepository) {
++
++    fun lendTool(customer: Customer, toolCode: String, today: LocalDate): ToolRental {
++        val rental = ToolRental(
++            id = toolRentalRepository.getNextId(),
++            toolCode = toolCode,
++            customerId = customer.id,
++            lentOn = today,
++            dueOn = today.plusDays(LENDING_DAYS),
++            returnedOn = null,
++            birthday = customer.birthday,
++        )
++        toolRentalRepository.save(rental)
++        return rental
++    }
++
++    private companion object {
++        const val LENDING_DAYS = 14L
++    }
++}
+diff --git a/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt
+new file mode 100644
+--- /dev/null
++++ b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt
+@@ -0,0 +1,13 @@
++package com.example.toollibrary.rental
++
++import java.time.LocalDate
++
++data class ToolRental(
++    val id: Long,
++    val toolCode: String,
++    val customerId: Long,
++    val lentOn: LocalDate,
++    val dueOn: LocalDate,
++    val returnedOn: LocalDate?,
++    val birthday: LocalDate,
++)

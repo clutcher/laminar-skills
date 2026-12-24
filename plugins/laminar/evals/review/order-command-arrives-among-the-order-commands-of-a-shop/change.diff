@@ -1,0 +1,33 @@
+diff --git a/tea-shop/src/Order/Command/DeleteExpiredDraftOrdersCommand.php b/tea-shop/src/Order/Command/DeleteExpiredDraftOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Order/Command/DeleteExpiredDraftOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Order\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:delete-expired-drafts')]
++final class DeleteExpiredDraftOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $deletedCount = $this->connection->exec("DELETE FROM tea_order WHERE status = 'DRAFT' AND valid_until < CURRENT_DATE");
++        $output->writeln("Deleted draft orders: $deletedCount");
++
++        return Command::SUCCESS;
++    }
++}

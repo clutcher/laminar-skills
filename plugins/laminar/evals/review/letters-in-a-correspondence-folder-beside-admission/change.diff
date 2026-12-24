@@ -1,0 +1,63 @@
+diff --git a/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java b/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java
+@@ -0,0 +1,21 @@
++package com.example.clinic.admission;
++
++import java.util.Map;
++
++public class PatientAdmission {
++
++    private final Map<String, Integer> freeBedsByWardMap;
++
++    public PatientAdmission(Map<String, Integer> freeBedsByWardMap) {
++        this.freeBedsByWardMap = freeBedsByWardMap;
++    }
++
++    public void admitPatient(String patientName, String wardName) {
++        int freeBeds = freeBedsByWardMap.get(wardName);
++        if (freeBeds == 0) {
++            throw new IllegalStateException("Ward " + wardName + " has no free bed for " + patientName);
++        }
++
++        freeBedsByWardMap.put(wardName, freeBeds - 1);
++    }
++}
+diff --git a/clinic-desk/src/main/java/com/example/clinic/correspondence/DischargeLetter.java b/clinic-desk/src/main/java/com/example/clinic/correspondence/DischargeLetter.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/correspondence/DischargeLetter.java
+@@ -0,0 +1,10 @@
++package com.example.clinic.correspondence;
++
++import java.time.LocalDate;
++
++public record DischargeLetter(String familyDoctorName, String patientName, LocalDate dischargeDay) {
++
++    public Letter writeLetter() {
++        return new Letter(familyDoctorName, patientName + " left the clinic on " + dischargeDay + ".");
++    }
++}
+diff --git a/clinic-desk/src/main/java/com/example/clinic/correspondence/Letter.java b/clinic-desk/src/main/java/com/example/clinic/correspondence/Letter.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/correspondence/Letter.java
+@@ -0,0 +1,4 @@
++package com.example.clinic.correspondence;
++
++public record Letter(String recipientName, String text) {
++}
+diff --git a/clinic-desk/src/main/java/com/example/clinic/correspondence/ReferralLetter.java b/clinic-desk/src/main/java/com/example/clinic/correspondence/ReferralLetter.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/correspondence/ReferralLetter.java
+@@ -0,0 +1,8 @@
++package com.example.clinic.correspondence;
++
++public record ReferralLetter(String specialistName, String patientName, String reason) {
++
++    public Letter writeLetter() {
++        return new Letter(specialistName, "Please see " + patientName + " for " + reason + ".");
++    }
++}

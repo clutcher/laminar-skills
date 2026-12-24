@@ -1,0 +1,23 @@
+diff --git a/grocer/src/delivery/deliverySlotBooking.ts b/grocer/src/delivery/deliverySlotBooking.ts
+new file mode 100644
+--- /dev/null
++++ b/grocer/src/delivery/deliverySlotBooking.ts
+@@ -0,0 +1,18 @@
++import { DeliverySlot } from "./DeliverySlot";
++import { saveSlot, removeSlot } from "./slotStore";
++
++export async function bookDeliverySlot(orderNumber: string, slot: DeliverySlot): Promise<void> {
++  await saveSlot(orderNumber, slot);
++}
++
++export async function cancelDeliverySlot(orderNumber: string): Promise<void> {
++  await removeSlot(orderNumber);
++}
++
++export function normalizePostcode(postcode: string): string {
++  return postcode.replaceAll(" ", "").toUpperCase();
++}
++
++export function formatStreetLine(street: string, houseNumber: number): string {
++  return `${houseNumber} ${street.trim()}`;
++}

@@ -1,0 +1,54 @@
+diff --git a/bindery/pyproject.toml b/bindery/pyproject.toml
+new file mode 100644
+--- /dev/null
++++ b/bindery/pyproject.toml
+@@ -0,0 +1,7 @@
++[project]
++name = "bindery"
++version = "1.0.0"
++requires-python = ">=3.12"
++
++[tool.setuptools.packages.find]
++where = ["src"]
+diff --git a/bindery/src/bindery/bindings/binding.py b/bindery/src/bindery/bindings/binding.py
+new file mode 100644
+--- /dev/null
++++ b/bindery/src/bindery/bindings/binding.py
+@@ -0,0 +1,7 @@
++from typing import Protocol
++
++
++class Binding(Protocol):
++    most_sheets: int
++
++    def calculate_price_in_cents(self, sheets: int) -> int: ...
+diff --git a/bindery/src/bindery/bindings/glue_binding.py b/bindery/src/bindery/bindings/glue_binding.py
+new file mode 100644
+--- /dev/null
++++ b/bindery/src/bindery/bindings/glue_binding.py
+@@ -0,0 +1,5 @@
++class GlueBinding:
++    most_sheets = 400
++
++    def calculate_price_in_cents(self, sheets: int) -> int:
++        return 350 + sheets // 2
+diff --git a/bindery/src/bindery/bindings/spiral_binding.py b/bindery/src/bindery/bindings/spiral_binding.py
+new file mode 100644
+--- /dev/null
++++ b/bindery/src/bindery/bindings/spiral_binding.py
+@@ -0,0 +1,5 @@
++class SpiralBinding:
++    most_sheets = 150
++
++    def calculate_price_in_cents(self, sheets: int) -> int:
++        return 180 + sheets
+diff --git a/bindery/src/bindery/bindings/staple_binding.py b/bindery/src/bindery/bindings/staple_binding.py
+new file mode 100644
+--- /dev/null
++++ b/bindery/src/bindery/bindings/staple_binding.py
+@@ -0,0 +1,5 @@
++class StapleBinding:
++    most_sheets = 20
++
++    def calculate_price_in_cents(self, sheets: int) -> int:
++        return 40

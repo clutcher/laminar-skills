@@ -1,0 +1,29 @@
+diff --git a/town-library/src/main/kotlin/com/example/townlibrary/shelving/CopyCondition.kt b/town-library/src/main/kotlin/com/example/townlibrary/shelving/CopyCondition.kt
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/kotlin/com/example/townlibrary/shelving/CopyCondition.kt
+@@ -0,0 +1,3 @@
++package com.example.townlibrary.shelving
++
++enum class CopyCondition { NEW, WORN, DAMAGED }
+diff --git a/town-library/src/main/kotlin/com/example/townlibrary/shelving/LibraryCopy.kt b/town-library/src/main/kotlin/com/example/townlibrary/shelving/LibraryCopy.kt
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/kotlin/com/example/townlibrary/shelving/LibraryCopy.kt
+@@ -0,0 +1,8 @@
++package com.example.townlibrary.shelving
++
++data class LibraryCopy(
++    val barcode: String,
++    val isbn: String,
++    val condition: CopyCondition,
++    val place: ShelfPlace,
++)
+diff --git a/town-library/src/main/kotlin/com/example/townlibrary/shelving/ShelfPlace.kt b/town-library/src/main/kotlin/com/example/townlibrary/shelving/ShelfPlace.kt
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/kotlin/com/example/townlibrary/shelving/ShelfPlace.kt
+@@ -0,0 +1,3 @@
++package com.example.townlibrary.shelving
++
++data class ShelfPlace(val floor: Int, val aisle: String, val shelf: Int)

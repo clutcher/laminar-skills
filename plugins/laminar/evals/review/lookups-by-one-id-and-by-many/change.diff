@@ -1,0 +1,25 @@
+diff --git a/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java b/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java
+new file mode 100644
+--- /dev/null
++++ b/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java
+@@ -0,0 +1,20 @@
++package com.example.skischool.lesson;
++
++import java.util.List;
++
++public class LessonService {
++
++    private final LessonRepository lessonRepository;
++
++    public LessonService(LessonRepository lessonRepository) {
++        this.lessonRepository = lessonRepository;
++    }
++
++    public Lesson getLesson(long lessonId) {
++        return lessonRepository.getById(lessonId);
++    }
++
++    public List<Lesson> getLessons(List<Long> lessonIds) {
++        return lessonRepository.getAllByIds(lessonIds);
++    }
++}

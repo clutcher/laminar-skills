@@ -1,0 +1,14 @@
+diff --git a/portrait-service/build.gradle b/portrait-service/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/portrait-service/build.gradle
+@@ -0,0 +1,9 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}

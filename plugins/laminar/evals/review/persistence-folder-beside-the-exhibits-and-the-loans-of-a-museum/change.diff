@@ -1,0 +1,144 @@
+diff --git a/museum/src/main/java/com/example/museum/internal/exhibit/ExhibitPlanningService.java b/museum/src/main/java/com/example/museum/internal/exhibit/ExhibitPlanningService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/internal/exhibit/ExhibitPlanningService.java
+@@ -0,0 +1,21 @@
++package com.example.museum.internal.exhibit;
++
++import com.example.museum.internal.persistence.JdbcExhibitRepository;
++import java.time.LocalDate;
++
++public class ExhibitPlanningService {
++
++    private final JdbcExhibitRepository exhibitRepository;
++
++    public ExhibitPlanningService(JdbcExhibitRepository exhibitRepository) {
++        this.exhibitRepository = exhibitRepository;
++    }
++
++    public void planExhibit(String exhibitId, String roomId, LocalDate openingDay) {
++        if (exhibitRepository.isRoomTaken(roomId, openingDay)) {
++            throw new IllegalStateException("Room " + roomId + " is taken on " + openingDay);
++        }
++
++        exhibitRepository.saveExhibit(exhibitId, roomId, openingDay);
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/internal/loan/LoanAgreementService.java b/museum/src/main/java/com/example/museum/internal/loan/LoanAgreementService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/internal/loan/LoanAgreementService.java
+@@ -0,0 +1,19 @@
++package com.example.museum.internal.loan;
++
++import com.example.museum.internal.persistence.JdbcLoanRepository;
++import java.time.LocalDate;
++
++public class LoanAgreementService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanAgreementService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public LocalDate agreeLoan(String paintingId, String borrowingMuseum, LocalDate firstDay) {
++        LocalDate dueDay = firstDay.plusMonths(6);
++        loanRepository.saveLoan(paintingId, borrowingMuseum, dueDay);
++        return dueDay;
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/internal/loan/LoanReturnService.java b/museum/src/main/java/com/example/museum/internal/loan/LoanReturnService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/internal/loan/LoanReturnService.java
+@@ -0,0 +1,21 @@
++package com.example.museum.internal.loan;
++
++import com.example.museum.internal.persistence.JdbcLoanRepository;
++import java.time.LocalDate;
++
++public class LoanReturnService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanReturnService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public void returnPainting(String paintingId, LocalDate returnDay) {
++        loanRepository.saveReturnDay(paintingId, returnDay);
++    }
++
++    public boolean isReturnedLate(String paintingId, LocalDate returnDay) {
++        return returnDay.isAfter(loanRepository.getDueDay(paintingId));
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/internal/persistence/JdbcExhibitRepository.java b/museum/src/main/java/com/example/museum/internal/persistence/JdbcExhibitRepository.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/internal/persistence/JdbcExhibitRepository.java
+@@ -0,0 +1,26 @@
++package com.example.museum.internal.persistence;
++
++import java.time.LocalDate;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++public class JdbcExhibitRepository {
++
++    private final JdbcClient jdbcClient;
++
++    public JdbcExhibitRepository(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public boolean isRoomTaken(String roomId, LocalDate openingDay) {
++        return jdbcClient.sql("select count(*) from exhibit where room_id = ? and opening_day = ?")
++            .params(roomId, openingDay)
++            .query(Integer.class)
++            .single() > 0;
++    }
++
++    public void saveExhibit(String exhibitId, String roomId, LocalDate openingDay) {
++        jdbcClient.sql("insert into exhibit (id, room_id, opening_day) values (?, ?, ?)")
++            .params(exhibitId, roomId, openingDay)
++            .update();
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/internal/persistence/JdbcLoanRepository.java b/museum/src/main/java/com/example/museum/internal/persistence/JdbcLoanRepository.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/internal/persistence/JdbcLoanRepository.java
+@@ -0,0 +1,32 @@
++package com.example.museum.internal.persistence;
++
++import java.time.LocalDate;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++public class JdbcLoanRepository {
++
++    private final JdbcClient jdbcClient;
++
++    public JdbcLoanRepository(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public void saveLoan(String paintingId, String borrowingMuseum, LocalDate dueDay) {
++        jdbcClient.sql("insert into loan (painting_id, borrowing_museum, due_day) values (?, ?, ?)")
++            .params(paintingId, borrowingMuseum, dueDay)
++            .update();
++    }
++
++    public LocalDate getDueDay(String paintingId) {
++        return jdbcClient.sql("select due_day from loan where painting_id = ? and returned_on is null")
++            .params(paintingId)
++            .query(LocalDate.class)
++            .single();
++    }
++
++    public void saveReturnDay(String paintingId, LocalDate returnDay) {
++        jdbcClient.sql("update loan set returned_on = ? where painting_id = ? and returned_on is null")
++            .params(returnDay, paintingId)
++            .update();
++    }
++}

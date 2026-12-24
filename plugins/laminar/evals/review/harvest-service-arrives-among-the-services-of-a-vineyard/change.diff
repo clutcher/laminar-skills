@@ -1,0 +1,15 @@
+diff --git a/vineyard/src/vineyard/services/harvest_service.py b/vineyard/src/vineyard/services/harvest_service.py
+new file mode 100644
+--- /dev/null
++++ b/vineyard/src/vineyard/services/harvest_service.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class HarvestService:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def plan_harvest(self, plot_id: str, harvest_day: str) -> None:
++        with self._connection:
++            self._connection.execute("insert into harvest (plot_id, harvest_day) values (?, ?)", (plot_id, harvest_day))

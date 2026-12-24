@@ -1,0 +1,76 @@
+diff --git a/tailor-shop/src/main/java/com/example/tailor/alteration/fabric/FabricService.java b/tailor-shop/src/main/java/com/example/tailor/alteration/fabric/FabricService.java
+new file mode 100644
+--- /dev/null
++++ b/tailor-shop/src/main/java/com/example/tailor/alteration/fabric/FabricService.java
+@@ -0,0 +1,20 @@
++package com.example.tailor.alteration.fabric;
++
++import com.example.tailor.alteration.repository.FabricRepository;
++
++public class FabricService {
++
++    private final FabricRepository fabricRepository;
++
++    public FabricService(FabricRepository fabricRepository) {
++        this.fabricRepository = fabricRepository;
++    }
++
++    public void addDelivery(String fabricCode, int deliveredCentimeters) {
++        fabricRepository.increaseStock(fabricCode, deliveredCentimeters);
++    }
++
++    public boolean isFabricSufficient(String fabricCode, int neededCentimeters) {
++        return fabricRepository.getStockCentimeters(fabricCode) >= neededCentimeters;
++    }
++}
+diff --git a/tailor-shop/src/main/java/com/example/tailor/alteration/measurement/MeasurementService.java b/tailor-shop/src/main/java/com/example/tailor/alteration/measurement/MeasurementService.java
+new file mode 100644
+--- /dev/null
++++ b/tailor-shop/src/main/java/com/example/tailor/alteration/measurement/MeasurementService.java
+@@ -0,0 +1,20 @@
++package com.example.tailor.alteration.measurement;
++
++import com.example.tailor.alteration.repository.MeasurementRepository;
++
++public class MeasurementService {
++
++    private final MeasurementRepository measurementRepository;
++
++    public MeasurementService(MeasurementRepository measurementRepository) {
++        this.measurementRepository = measurementRepository;
++    }
++
++    public void recordWaist(String garmentId, int waistMillimeters) {
++        measurementRepository.saveWaist(garmentId, waistMillimeters);
++    }
++
++    public int calculateWaistReduction(String garmentId, int wantedWaistMillimeters) {
++        return measurementRepository.getWaistMillimeters(garmentId) - wantedWaistMillimeters;
++    }
++}
+diff --git a/tailor-shop/src/main/java/com/example/tailor/alteration/repository/FabricRepository.java b/tailor-shop/src/main/java/com/example/tailor/alteration/repository/FabricRepository.java
+new file mode 100644
+--- /dev/null
++++ b/tailor-shop/src/main/java/com/example/tailor/alteration/repository/FabricRepository.java
+@@ -0,0 +1,8 @@
++package com.example.tailor.alteration.repository;
++
++public interface FabricRepository {
++
++    void increaseStock(String fabricCode, int addedCentimeters);
++
++    int getStockCentimeters(String fabricCode);
++}
+diff --git a/tailor-shop/src/main/java/com/example/tailor/alteration/repository/MeasurementRepository.java b/tailor-shop/src/main/java/com/example/tailor/alteration/repository/MeasurementRepository.java
+new file mode 100644
+--- /dev/null
++++ b/tailor-shop/src/main/java/com/example/tailor/alteration/repository/MeasurementRepository.java
+@@ -0,0 +1,8 @@
++package com.example.tailor.alteration.repository;
++
++public interface MeasurementRepository {
++
++    void saveWaist(String garmentId, int waistMillimeters);
++
++    int getWaistMillimeters(String garmentId);
++}

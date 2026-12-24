@@ -1,0 +1,28 @@
+diff --git a/garden-club/src/garden_club/watering/watering_plan.py b/garden-club/src/garden_club/watering/watering_plan.py
+new file mode 100644
+--- /dev/null
++++ b/garden-club/src/garden_club/watering/watering_plan.py
+@@ -0,0 +1,23 @@
++from datetime import date, timedelta
++
++from garden_club.watering.bed import Bed
++from garden_club.watering.weather_station import WeatherStation
++
++
++class WateringPlan:
++    def __init__(self, weather_station: WeatherStation) -> None:
++        self._weather_station = weather_station
++        self._last_watered_by_bed: dict[Bed, date] = {}
++
++    def record_watering(self, bed: Bed, day: date) -> None:
++        self._last_watered_by_bed[bed] = day
++
++    def get_next_watering_day(self, bed: Bed) -> date:
++        return self._last_watered_by_bed[bed] + timedelta(days=bed.days_between_waterings)
++
++    def measure_rainfall(self, day: date) -> float:
++        return sum(self._weather_station.read_hourly_rainfall(day))
++
++    def find_hottest_hour(self, day: date) -> int:
++        temperatures = self._weather_station.read_hourly_temperatures(day)
++        return temperatures.index(max(temperatures))

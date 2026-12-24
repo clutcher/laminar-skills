@@ -1,0 +1,78 @@
+diff --git a/bowling-centre/src/screens/lanebooking/LaneBookingForm.tsx b/bowling-centre/src/screens/lanebooking/LaneBookingForm.tsx
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/src/screens/lanebooking/LaneBookingForm.tsx
+@@ -0,0 +1,20 @@
++import type { ReactElement } from "react";
++import { laneBookingTexts } from "./laneBookingTexts";
++
++interface LaneBookingFormProps {
++  playerCount: number;
++  onPlayerCountChange: (playerCount: number) => void;
++  onBook: () => void;
++}
++
++export function LaneBookingForm({ playerCount, onPlayerCountChange, onBook }: LaneBookingFormProps): ReactElement {
++  return (
++    <form action={onBook}>
++      <label>
++        {laneBookingTexts.playerCount}
++        <input type="number" value={playerCount} onChange={event => onPlayerCountChange(event.target.valueAsNumber)} />
++      </label>
++      <button type="submit">{laneBookingTexts.book}</button>
++    </form>
++  );
++}
+diff --git a/bowling-centre/src/screens/lanebooking/LaneBookingScreen.tsx b/bowling-centre/src/screens/lanebooking/LaneBookingScreen.tsx
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/src/screens/lanebooking/LaneBookingScreen.tsx
+@@ -0,0 +1,17 @@
++import type { ReactElement } from "react";
++import { LaneBookingForm } from "./LaneBookingForm";
++import { laneBookingTexts } from "./laneBookingTexts";
++import { useLaneBookingState } from "./useLaneBookingState";
++
++export function LaneBookingScreen(): ReactElement {
++  const { playerCount, isBooked, changePlayerCount, bookLane } = useLaneBookingState();
++
++  return (
++    <main>
++      <h1>{laneBookingTexts.title}</h1>
++      {isBooked
++        ? <p>{laneBookingTexts.confirmation}</p>
++        : <LaneBookingForm playerCount={playerCount} onPlayerCountChange={changePlayerCount} onBook={bookLane} />}
++    </main>
++  );
++}
+diff --git a/bowling-centre/src/screens/lanebooking/laneBookingTexts.ts b/bowling-centre/src/screens/lanebooking/laneBookingTexts.ts
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/src/screens/lanebooking/laneBookingTexts.ts
+@@ -0,0 +1,6 @@
++export const laneBookingTexts = {
++  title: "Book a lane",
++  playerCount: "Players",
++  book: "Book",
++  confirmation: "Your lane is booked",
++};
+diff --git a/bowling-centre/src/screens/lanebooking/useLaneBookingState.ts b/bowling-centre/src/screens/lanebooking/useLaneBookingState.ts
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/src/screens/lanebooking/useLaneBookingState.ts
+@@ -0,0 +1,15 @@
++import { useState } from "react";
++
++interface LaneBookingState {
++  playerCount: number;
++  isBooked: boolean;
++  changePlayerCount: (playerCount: number) => void;
++  bookLane: () => void;
++}
++
++export function useLaneBookingState(): LaneBookingState {
++  const [playerCount, setPlayerCount] = useState(2);
++  const [isBooked, setIsBooked] = useState(false);
++
++  return { playerCount, isBooked, changePlayerCount: setPlayerCount, bookLane: () => setIsBooked(true) };
++}

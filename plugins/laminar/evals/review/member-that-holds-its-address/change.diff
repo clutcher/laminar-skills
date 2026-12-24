@@ -1,0 +1,20 @@
+diff --git a/climbing-gym/src/main/java/com/example/climbinggym/member/Address.java b/climbing-gym/src/main/java/com/example/climbinggym/member/Address.java
+new file mode 100644
+--- /dev/null
++++ b/climbing-gym/src/main/java/com/example/climbinggym/member/Address.java
+@@ -0,0 +1,4 @@
++package com.example.climbinggym.member;
++
++public record Address(String street, String postalCode, String city) {
++}
+diff --git a/climbing-gym/src/main/java/com/example/climbinggym/member/Member.java b/climbing-gym/src/main/java/com/example/climbinggym/member/Member.java
+new file mode 100644
+--- /dev/null
++++ b/climbing-gym/src/main/java/com/example/climbinggym/member/Member.java
+@@ -0,0 +1,6 @@
++package com.example.climbinggym.member;
++
++import java.time.LocalDate;
++
++public record Member(String id, LocalDate memberSince, Address address) {
++}

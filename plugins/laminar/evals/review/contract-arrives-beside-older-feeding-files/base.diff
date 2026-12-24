@@ -1,0 +1,28 @@
+diff --git a/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingPlanner.java b/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingPlanner.java
+new file mode 100644
+--- /dev/null
++++ b/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingPlanner.java
+@@ -0,0 +1,8 @@
++package com.example.kennel.boarding;
++
++public class FeedingPlanner {
++
++    public int planDailyGrams(int dogKilograms, int gramsPerKilogram) {
++        return dogKilograms * gramsPerKilogram;
++    }
++}
+diff --git a/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingReminder.java b/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingReminder.java
+new file mode 100644
+--- /dev/null
++++ b/dog-kennel/src/main/java/com/example/kennel/boarding/FeedingReminder.java
+@@ -0,0 +1,10 @@
++package com.example.kennel.boarding;
++
++import java.time.LocalTime;
++
++public class FeedingReminder {
++
++    public String writeReminder(String dogName, LocalTime feedingTime) {
++        return "Feed " + dogName + " at " + feedingTime;
++    }
++}

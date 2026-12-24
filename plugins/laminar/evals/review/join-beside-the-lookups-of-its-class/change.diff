@@ -1,0 +1,38 @@
+diff --git a/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java b/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java
+new file mode 100644
+--- /dev/null
++++ b/ski-school/src/main/java/com/example/skischool/lesson/LessonService.java
+@@ -0,0 +1,33 @@
++package com.example.skischool.lesson;
++
++import java.util.ArrayList;
++import java.util.List;
++
++public class LessonService {
++
++    private final LessonRepository lessonRepository;
++    private final InstructorRepository instructorRepository;
++
++    public LessonService(LessonRepository lessonRepository, InstructorRepository instructorRepository) {
++        this.lessonRepository = lessonRepository;
++        this.instructorRepository = instructorRepository;
++    }
++
++    public Lesson getLesson(long lessonId) {
++        return lessonRepository.getById(lessonId);
++    }
++
++    public List<Lesson> getLessons(List<Long> lessonIds) {
++        return lessonRepository.getAllByIds(lessonIds);
++    }
++
++    public List<StaffedLesson> joinLessonsWithInstructors(List<Lesson> lessons) {
++        InstructorsByLesson instructorsByLesson = instructorRepository.getInstructorsOfLessons(lessons);
++
++        List<StaffedLesson> staffedLessons = new ArrayList<>();
++        for (Lesson lesson : lessons) {
++            staffedLessons.add(new StaffedLesson(lesson, instructorsByLesson.getInstructor(lesson)));
++        }
++        return staffedLessons;
++    }
++}

@@ -1,0 +1,78 @@
+diff --git a/book-shop/src/main/java/com/example/bookshop/discount/BulkDiscount.java b/book-shop/src/main/java/com/example/bookshop/discount/BulkDiscount.java
+new file mode 100644
+--- /dev/null
++++ b/book-shop/src/main/java/com/example/bookshop/discount/BulkDiscount.java
+@@ -0,0 +1,12 @@
++package com.example.bookshop.discount;
++
++public record BulkDiscount(int minimumBooks, int percent) {
++
++    public int calculateDiscountCents(int subtotalCents, int books) {
++        if (books < minimumBooks) {
++            return 0;
++        }
++
++        return subtotalCents * percent / 100;
++    }
++}
+diff --git a/book-shop/src/main/java/com/example/bookshop/discount/DiscountFacade.java b/book-shop/src/main/java/com/example/bookshop/discount/DiscountFacade.java
+new file mode 100644
+--- /dev/null
++++ b/book-shop/src/main/java/com/example/bookshop/discount/DiscountFacade.java
+@@ -0,0 +1,24 @@
++package com.example.bookshop.discount;
++
++import java.time.LocalDate;
++
++public class DiscountFacade {
++
++    private final LoyaltyDiscount loyaltyDiscount;
++    private final BulkDiscount bulkDiscount;
++    private final SeasonalDiscount seasonalDiscount;
++
++    public DiscountFacade(
++            LoyaltyDiscount loyaltyDiscount, BulkDiscount bulkDiscount, SeasonalDiscount seasonalDiscount) {
++        this.loyaltyDiscount = loyaltyDiscount;
++        this.bulkDiscount = bulkDiscount;
++        this.seasonalDiscount = seasonalDiscount;
++    }
++
++    public int calculateHighestDiscountCents(int subtotalCents, int books, int yearsAsCustomer, LocalDate purchaseDay) {
++        int loyaltyCents = loyaltyDiscount.calculateDiscountCents(subtotalCents, yearsAsCustomer);
++        int bulkCents = bulkDiscount.calculateDiscountCents(subtotalCents, books);
++        int seasonalCents = seasonalDiscount.calculateDiscountCents(subtotalCents, purchaseDay);
++        return Math.max(loyaltyCents, Math.max(bulkCents, seasonalCents));
++    }
++}
+diff --git a/book-shop/src/main/java/com/example/bookshop/discount/LoyaltyDiscount.java b/book-shop/src/main/java/com/example/bookshop/discount/LoyaltyDiscount.java
+new file mode 100644
+--- /dev/null
++++ b/book-shop/src/main/java/com/example/bookshop/discount/LoyaltyDiscount.java
+@@ -0,0 +1,8 @@
++package com.example.bookshop.discount;
++
++public record LoyaltyDiscount(int percentPerYearAsCustomer) {
++
++    public int calculateDiscountCents(int subtotalCents, int yearsAsCustomer) {
++        return subtotalCents * percentPerYearAsCustomer * yearsAsCustomer / 100;
++    }
++}
+diff --git a/book-shop/src/main/java/com/example/bookshop/discount/SeasonalDiscount.java b/book-shop/src/main/java/com/example/bookshop/discount/SeasonalDiscount.java
+new file mode 100644
+--- /dev/null
++++ b/book-shop/src/main/java/com/example/bookshop/discount/SeasonalDiscount.java
+@@ -0,0 +1,14 @@
++package com.example.bookshop.discount;
++
++import java.time.LocalDate;
++
++public record SeasonalDiscount(LocalDate firstDay, LocalDate lastDay, int percent) {
++
++    public int calculateDiscountCents(int subtotalCents, LocalDate purchaseDay) {
++        if (purchaseDay.isBefore(firstDay) || purchaseDay.isAfter(lastDay)) {
++            return 0;
++        }
++
++        return subtotalCents * percent / 100;
++    }
++}

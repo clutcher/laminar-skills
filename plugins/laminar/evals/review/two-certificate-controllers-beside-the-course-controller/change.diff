@@ -1,0 +1,43 @@
+diff --git a/swimming-school/controllers/certificate_printing_controller.py b/swimming-school/controllers/certificate_printing_controller.py
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/controllers/certificate_printing_controller.py
+@@ -0,0 +1,9 @@
++from services.certificate_service import CertificateService
++
++
++class CertificatePrintingController:
++    def __init__(self, certificate_service: CertificateService) -> None:
++        self._certificate_service = certificate_service
++
++    def get_printable_certificate(self, certificate_number: str) -> dict[str, str]:
++        return {"text": self._certificate_service.get_certificate_text(certificate_number)}
+diff --git a/swimming-school/controllers/course_controller.py b/swimming-school/controllers/course_controller.py
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/controllers/course_controller.py
+@@ -0,0 +1,9 @@
++from services.course_service import CourseService
++
++
++class CourseController:
++    def __init__(self, course_service: CourseService) -> None:
++        self._course_service = course_service
++
++    def get_courses(self, swimmer_age: int) -> dict[str, list[str]]:
++        return {"courses": self._course_service.get_course_names(swimmer_age)}
+diff --git a/swimming-school/controllers/lost_certificate_controller.py b/swimming-school/controllers/lost_certificate_controller.py
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/controllers/lost_certificate_controller.py
+@@ -0,0 +1,10 @@
++from services.certificate_service import CertificateService
++
++
++class LostCertificateController:
++    def __init__(self, certificate_service: CertificateService) -> None:
++        self._certificate_service = certificate_service
++
++    def report_lost_certificate(self, certificate_number: str) -> dict[str, str]:
++        self._certificate_service.mark_certificate_lost(certificate_number)
++        return {"lost": certificate_number}

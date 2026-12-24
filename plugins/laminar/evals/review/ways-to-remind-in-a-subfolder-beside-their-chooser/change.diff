@@ -1,0 +1,92 @@
+diff --git a/vet-clinic/ReminderChannels/IReminderChannel.cs b/vet-clinic/ReminderChannels/IReminderChannel.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/IReminderChannel.cs
+@@ -0,0 +1,8 @@
++namespace VetClinic.ReminderChannels;
++
++public interface IReminderChannel
++{
++    string ChannelCode { get; }
++
++    string WriteReminder(string petName, DateOnly visitDay);
++}
+diff --git a/vet-clinic/ReminderChannels/Implementations/Email.cs b/vet-clinic/ReminderChannels/Implementations/Email.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/Implementations/Email.cs
+@@ -0,0 +1,11 @@
++namespace VetClinic.ReminderChannels.Implementations;
++
++public class Email : IReminderChannel
++{
++    public string ChannelCode => "EMAIL";
++
++    public string WriteReminder(string petName, DateOnly visitDay)
++    {
++        return $"Subject: visit of {petName} on {visitDay:yyyy-MM-dd}";
++    }
++}
+diff --git a/vet-clinic/ReminderChannels/Implementations/Letter.cs b/vet-clinic/ReminderChannels/Implementations/Letter.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/Implementations/Letter.cs
+@@ -0,0 +1,11 @@
++namespace VetClinic.ReminderChannels.Implementations;
++
++public class Letter : IReminderChannel
++{
++    public string ChannelCode => "LETTER";
++
++    public string WriteReminder(string petName, DateOnly visitDay)
++    {
++        return $"Dear owner of {petName}, we expect you both on {visitDay:yyyy-MM-dd}.";
++    }
++}
+diff --git a/vet-clinic/ReminderChannels/Implementations/PhoneCall.cs b/vet-clinic/ReminderChannels/Implementations/PhoneCall.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/Implementations/PhoneCall.cs
+@@ -0,0 +1,11 @@
++namespace VetClinic.ReminderChannels.Implementations;
++
++public class PhoneCall : IReminderChannel
++{
++    public string ChannelCode => "PHONE";
++
++    public string WriteReminder(string petName, DateOnly visitDay)
++    {
++        return $"Say that {petName} has a visit on {visitDay:yyyy-MM-dd}";
++    }
++}
+diff --git a/vet-clinic/ReminderChannels/Implementations/TextMessage.cs b/vet-clinic/ReminderChannels/Implementations/TextMessage.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/Implementations/TextMessage.cs
+@@ -0,0 +1,11 @@
++namespace VetClinic.ReminderChannels.Implementations;
++
++public class TextMessage : IReminderChannel
++{
++    public string ChannelCode => "TEXT";
++
++    public string WriteReminder(string petName, DateOnly visitDay)
++    {
++        return $"{petName}: visit {visitDay:yyyy-MM-dd}";
++    }
++}
+diff --git a/vet-clinic/ReminderChannels/ReminderChannelChooser.cs b/vet-clinic/ReminderChannels/ReminderChannelChooser.cs
+new file mode 100644
+--- /dev/null
++++ b/vet-clinic/ReminderChannels/ReminderChannelChooser.cs
+@@ -0,0 +1,10 @@
++namespace VetClinic.ReminderChannels;
++
++public class ReminderChannelChooser(IReadOnlyList<IReminderChannel> reminderChannels)
++{
++    public IReminderChannel ChooseReminderChannel(string channelCode)
++    {
++        return reminderChannels.FirstOrDefault(reminderChannel => reminderChannel.ChannelCode == channelCode)
++            ?? throw new ArgumentException($"No reminder channel for code {channelCode}");
++    }
++}

@@ -1,0 +1,24 @@
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/Order.java b/toy-shop/src/main/java/com/example/toyshop/order/Order.java
+--- a/toy-shop/src/main/java/com/example/toyshop/order/Order.java
++++ b/toy-shop/src/main/java/com/example/toyshop/order/Order.java
+@@ -1,4 +1,10 @@
+ package com.example.toyshop.order;
+ 
+-public record Order(String orderId, String productCode, int quantity) {
++import java.util.List;
++
++public record Order(String orderId, List<OrderLine> lines) {
++
++    public Order {
++        lines = List.copyOf(lines);
++    }
+ }
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/OrderLine.java b/toy-shop/src/main/java/com/example/toyshop/order/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.toyshop.order;
++
++public record OrderLine(String productCode, int quantity) {
++}

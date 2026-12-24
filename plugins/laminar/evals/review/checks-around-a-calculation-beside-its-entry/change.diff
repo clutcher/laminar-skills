@@ -1,0 +1,133 @@
+diff --git a/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchCalculator.java b/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchCalculator.java
+@@ -0,0 +1,20 @@
++package com.example.pottery.glazebatch;
++
++import java.util.Map;
++import java.util.TreeMap;
++
++public class GlazeBatchCalculator {
++
++    private final Map<String, Map<String, Integer>> gramsPerLitreByRecipeMap;
++
++    public GlazeBatchCalculator(Map<String, Map<String, Integer>> gramsPerLitreByRecipeMap) {
++        this.gramsPerLitreByRecipeMap = gramsPerLitreByRecipeMap;
++    }
++
++    public Map<String, Integer> calculateGramsByMaterialMap(String recipeName, int litres) {
++        Map<String, Integer> gramsByMaterialMap = new TreeMap<>();
++        gramsPerLitreByRecipeMap.get(recipeName)
++                .forEach((material, gramsPerLitre) -> gramsByMaterialMap.put(material, gramsPerLitre * litres));
++        return gramsByMaterialMap;
++    }
++}
+diff --git a/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchDesk.java b/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchDesk.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/pottery/glazebatch/GlazeBatchDesk.java
+@@ -0,0 +1,16 @@
++package com.example.pottery.glazebatch;
++
++import java.util.Map;
++
++public class GlazeBatchDesk {
++
++    private final KnownRecipeGlazeBatchCalculator knownRecipeGlazeBatchCalculator;
++
++    public GlazeBatchDesk(KnownRecipeGlazeBatchCalculator knownRecipeGlazeBatchCalculator) {
++        this.knownRecipeGlazeBatchCalculator = knownRecipeGlazeBatchCalculator;
++    }
++
++    public Map<String, Integer> requestGlazeBatch(String recipeName, int litres) {
++        return knownRecipeGlazeBatchCalculator.calculateGramsByMaterialMap(recipeName, litres);
++    }
++}
+diff --git a/pottery-studio/src/main/java/com/example/pottery/glazebatch/KnownRecipeGlazeBatchCalculator.java b/pottery-studio/src/main/java/com/example/pottery/glazebatch/KnownRecipeGlazeBatchCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/pottery/glazebatch/KnownRecipeGlazeBatchCalculator.java
+@@ -0,0 +1,23 @@
++package com.example.pottery.glazebatch;
++
++import java.util.Map;
++import java.util.Set;
++
++public class KnownRecipeGlazeBatchCalculator {
++
++    private final Set<String> recipeNames;
++    private final WithinBucketGlazeBatchCalculator withinBucketGlazeBatchCalculator;
++
++    public KnownRecipeGlazeBatchCalculator(
++            Set<String> recipeNames, WithinBucketGlazeBatchCalculator withinBucketGlazeBatchCalculator) {
++        this.recipeNames = recipeNames;
++        this.withinBucketGlazeBatchCalculator = withinBucketGlazeBatchCalculator;
++    }
++
++    public Map<String, Integer> calculateGramsByMaterialMap(String recipeName, int litres) {
++        if (!recipeNames.contains(recipeName)) {
++            throw new IllegalArgumentException("The studio has no glaze recipe named " + recipeName);
++        }
++        return withinBucketGlazeBatchCalculator.calculateGramsByMaterialMap(recipeName, litres);
++    }
++}
+diff --git a/pottery-studio/src/main/java/com/example/pottery/glazebatch/UnexpiredMaterialsGlazeBatchCalculator.java b/pottery-studio/src/main/java/com/example/pottery/glazebatch/UnexpiredMaterialsGlazeBatchCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/pottery/glazebatch/UnexpiredMaterialsGlazeBatchCalculator.java
+@@ -0,0 +1,27 @@
++package com.example.pottery.glazebatch;
++
++import java.time.Clock;
++import java.time.LocalDate;
++import java.util.Map;
++
++public class UnexpiredMaterialsGlazeBatchCalculator {
++
++    private final Map<String, LocalDate> firstExpiryDateByRecipeMap;
++    private final Clock clock;
++    private final GlazeBatchCalculator glazeBatchCalculator;
++
++    public UnexpiredMaterialsGlazeBatchCalculator(
++            Map<String, LocalDate> firstExpiryDateByRecipeMap, Clock clock, GlazeBatchCalculator glazeBatchCalculator) {
++        this.firstExpiryDateByRecipeMap = firstExpiryDateByRecipeMap;
++        this.clock = clock;
++        this.glazeBatchCalculator = glazeBatchCalculator;
++    }
++
++    public Map<String, Integer> calculateGramsByMaterialMap(String recipeName, int litres) {
++        LocalDate firstExpiryDate = firstExpiryDateByRecipeMap.get(recipeName);
++        if (firstExpiryDate.isBefore(LocalDate.now(clock))) {
++            throw new IllegalStateException("A material of " + recipeName + " expired on " + firstExpiryDate);
++        }
++        return glazeBatchCalculator.calculateGramsByMaterialMap(recipeName, litres);
++    }
++}
+diff --git a/pottery-studio/src/main/java/com/example/pottery/glazebatch/WithinBucketGlazeBatchCalculator.java b/pottery-studio/src/main/java/com/example/pottery/glazebatch/WithinBucketGlazeBatchCalculator.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/pottery/glazebatch/WithinBucketGlazeBatchCalculator.java
+@@ -0,0 +1,22 @@
++package com.example.pottery.glazebatch;
++
++import java.util.Map;
++
++public class WithinBucketGlazeBatchCalculator {
++
++    private final int bucketLitres;
++    private final UnexpiredMaterialsGlazeBatchCalculator unexpiredMaterialsGlazeBatchCalculator;
++
++    public WithinBucketGlazeBatchCalculator(
++            int bucketLitres, UnexpiredMaterialsGlazeBatchCalculator unexpiredMaterialsGlazeBatchCalculator) {
++        this.bucketLitres = bucketLitres;
++        this.unexpiredMaterialsGlazeBatchCalculator = unexpiredMaterialsGlazeBatchCalculator;
++    }
++
++    public Map<String, Integer> calculateGramsByMaterialMap(String recipeName, int litres) {
++        if (litres > bucketLitres) {
++            throw new IllegalArgumentException(litres + " litres do not fit in a bucket of " + bucketLitres);
++        }
++        return unexpiredMaterialsGlazeBatchCalculator.calculateGramsByMaterialMap(recipeName, litres);
++    }
++}

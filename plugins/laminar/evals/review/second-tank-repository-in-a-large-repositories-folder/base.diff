@@ -1,0 +1,400 @@
+diff --git a/aquarium/pyproject.toml b/aquarium/pyproject.toml
+new file mode 100644
+--- /dev/null
++++ b/aquarium/pyproject.toml
+@@ -0,0 +1,7 @@
++[project]
++name = "aquarium"
++version = "1.0.0"
++requires-python = ">=3.12"
++
++[tool.setuptools.packages.find]
++where = ["src"]
+diff --git a/aquarium/src/aquarium/repositories/animal_repository.py b/aquarium/src/aquarium/repositories/animal_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/animal_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class AnimalRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_animal_names(self, tank_id: str) -> list[str]:
++        rows = self._connection.execute("select name from animal where tank_id = ? order by name", (tank_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/dive_repository.py b/aquarium/src/aquarium/repositories/dive_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/dive_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class DiveRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_dive_days(self, diver_id: str) -> list[str]:
++        rows = self._connection.execute("select dive_day from dive where diver_id = ? order by dive_day", (diver_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/donation_repository.py b/aquarium/src/aquarium/repositories/donation_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/donation_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class DonationRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_donor_names(self, year: str) -> list[str]:
++        rows = self._connection.execute("select donor_name from donation where year = ? order by donor_name", (year,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/exhibit_repository.py b/aquarium/src/aquarium/repositories/exhibit_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/exhibit_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class ExhibitRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_exhibit_titles(self, hall: str) -> list[str]:
++        rows = self._connection.execute("select title from exhibit where hall = ? order by title", (hall,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/feeding_repository.py b/aquarium/src/aquarium/repositories/feeding_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/feeding_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class FeedingRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_feeding_times(self, animal_id: str) -> list[str]:
++        rows = self._connection.execute("select feeding_time from feeding where animal_id = ? order by feeding_time", (animal_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/food_order_repository.py b/aquarium/src/aquarium/repositories/food_order_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/food_order_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class FoodOrderRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_open_order_numbers(self, supplier_id: str) -> list[str]:
++        rows = self._connection.execute("select number from food_order where supplier_id = ? and delivered_on is null", (supplier_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/gift_voucher_repository.py b/aquarium/src/aquarium/repositories/gift_voucher_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/gift_voucher_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class GiftVoucherRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_unused_voucher_codes(self, buyer_id: str) -> list[str]:
++        rows = self._connection.execute("select code from gift_voucher where buyer_id = ? and used_on is null", (buyer_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/guided_tour_repository.py b/aquarium/src/aquarium/repositories/guided_tour_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/guided_tour_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class GuidedTourRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_tour_times(self, tour_day: str) -> list[str]:
++        rows = self._connection.execute("select start_time from guided_tour where tour_day = ? order by start_time", (tour_day,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/incident_repository.py b/aquarium/src/aquarium/repositories/incident_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/incident_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class IncidentRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_incident_reports(self, incident_day: str) -> list[str]:
++        rows = self._connection.execute("select report from incident where incident_day = ?", (incident_day,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/keeper_repository.py b/aquarium/src/aquarium/repositories/keeper_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/keeper_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class KeeperRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_keeper_names(self, team: str) -> list[str]:
++        rows = self._connection.execute("select name from keeper where team = ? order by name", (team,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/locker_repository.py b/aquarium/src/aquarium/repositories/locker_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/locker_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class LockerRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_free_locker_numbers(self, hall: str) -> list[str]:
++        rows = self._connection.execute("select number from locker where hall = ? and visitor_id is null", (hall,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/medicine_repository.py b/aquarium/src/aquarium/repositories/medicine_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/medicine_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class MedicineRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_expired_medicine_names(self, today: str) -> list[str]:
++        rows = self._connection.execute("select name from medicine where expires_on < ?", (today,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/membership_repository.py b/aquarium/src/aquarium/repositories/membership_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/membership_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class MembershipRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_member_names(self, renewal_month: str) -> list[str]:
++        rows = self._connection.execute("select member_name from membership where renewal_month = ?", (renewal_month,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/opening_day_repository.py b/aquarium/src/aquarium/repositories/opening_day_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/opening_day_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class OpeningDayRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_closed_days(self, year: str) -> list[str]:
++        rows = self._connection.execute("select closed_day from opening_day where year = ? and open = 0", (year,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/parking_permit_repository.py b/aquarium/src/aquarium/repositories/parking_permit_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/parking_permit_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class ParkingPermitRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_permit_plates(self, keeper_id: str) -> list[str]:
++        rows = self._connection.execute("select plate from parking_permit where keeper_id = ?", (keeper_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/pump_repository.py b/aquarium/src/aquarium/repositories/pump_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/pump_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class PumpRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_pump_numbers(self, hall: str) -> list[str]:
++        rows = self._connection.execute("select number from pump where hall = ? order by number", (hall,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/quarantine_repository.py b/aquarium/src/aquarium/repositories/quarantine_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/quarantine_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class QuarantineRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_quarantined_animal_names(self, today: str) -> list[str]:
++        rows = self._connection.execute("select animal_name from quarantine where ends_on >= ?", (today,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/school_visit_repository.py b/aquarium/src/aquarium/repositories/school_visit_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/school_visit_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class SchoolVisitRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_school_names(self, visit_day: str) -> list[str]:
++        rows = self._connection.execute("select school_name from school_visit where visit_day = ?", (visit_day,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/shift_repository.py b/aquarium/src/aquarium/repositories/shift_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/shift_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class ShiftRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_shift_starts(self, keeper_id: str) -> list[str]:
++        rows = self._connection.execute("select start_time from shift where keeper_id = ? order by start_time", (keeper_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/supplier_repository.py b/aquarium/src/aquarium/repositories/supplier_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/supplier_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class SupplierRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_supplier_names(self, product: str) -> list[str]:
++        rows = self._connection.execute("select name from supplier where product = ? order by name", (product,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/tank_repository.py b/aquarium/src/aquarium/repositories/tank_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/tank_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class TankRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_tank_names(self, hall: str) -> list[str]:
++        rows = self._connection.execute("select name from tank where hall = ? order by name", (hall,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/ticket_repository.py b/aquarium/src/aquarium/repositories/ticket_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/ticket_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class TicketRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_ticket_codes(self, visit_day: str) -> list[str]:
++        rows = self._connection.execute("select code from ticket where visit_day = ?", (visit_day,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/visitor_survey_repository.py b/aquarium/src/aquarium/repositories/visitor_survey_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/visitor_survey_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class VisitorSurveyRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_survey_answers(self, question_id: str) -> list[str]:
++        rows = self._connection.execute("select answer from visitor_survey where question_id = ?", (question_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/repositories/water_sample_repository.py b/aquarium/src/aquarium/repositories/water_sample_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/water_sample_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class WaterSampleRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_sample_days(self, tank_id: str) -> list[str]:
++        rows = self._connection.execute("select sample_day from water_sample where tank_id = ? order by sample_day", (tank_id,))
++        return [value for (value,) in rows]
+diff --git a/aquarium/src/aquarium/services/feeding_round_service.py b/aquarium/src/aquarium/services/feeding_round_service.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/services/feeding_round_service.py
+@@ -0,0 +1,9 @@
++from aquarium.repositories.animal_repository import AnimalRepository
++
++
++class FeedingRoundService:
++    def __init__(self, animal_repository: AnimalRepository) -> None:
++        self._animal_repository = animal_repository
++
++    def write_feeding_round(self, tank_id: str) -> str:
++        return ", ".join(self._animal_repository.find_animal_names(tank_id))
+diff --git a/aquarium/src/aquarium/services/ticket_check_service.py b/aquarium/src/aquarium/services/ticket_check_service.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/services/ticket_check_service.py
+@@ -0,0 +1,9 @@
++from aquarium.repositories.ticket_repository import TicketRepository
++
++
++class TicketCheckService:
++    def __init__(self, ticket_repository: TicketRepository) -> None:
++        self._ticket_repository = ticket_repository
++
++    def is_valid(self, code: str, visit_day: str) -> bool:
++        return code in self._ticket_repository.find_ticket_codes(visit_day)

@@ -1,0 +1,33 @@
+diff --git a/tea-shop/src/Command/CheckTranslationsCommand.php b/tea-shop/src/Command/CheckTranslationsCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/CheckTranslationsCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use TeaShop\Language\TranslationCatalog;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'translations:check')]
++final class CheckTranslationsCommand extends Command
++{
++    public function __construct(private readonly TranslationCatalog $translationCatalog)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $untranslatedKeys = $this->translationCatalog->listKeysWithNoTranslation();
++        $output->writeln($untranslatedKeys);
++
++        return $untranslatedKeys === [] ? Command::SUCCESS : Command::FAILURE;
++    }
++}

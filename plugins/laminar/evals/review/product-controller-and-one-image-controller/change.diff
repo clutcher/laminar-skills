@@ -1,0 +1,56 @@
+diff --git a/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductController.java b/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductController.java
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductController.java
+@@ -0,0 +1,23 @@
++package com.example.lampshop.controllers;
++
++import com.example.lampshop.services.ProductService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class ProductController {
++
++    private final ProductService productService;
++
++    public ProductController(ProductService productService) {
++        this.productService = productService;
++    }
++
++    @GetMapping("/categories/{category}/products")
++    public List<String> searchProducts(@PathVariable String category) {
++        return productService.searchProducts(category);
++    }
++}
+diff --git a/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductImageController.java b/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductImageController.java
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/src/main/java/com/example/lampshop/controllers/ProductImageController.java
+@@ -0,0 +1,23 @@
++package com.example.lampshop.controllers;
++
++import com.example.lampshop.services.ProductImageService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class ProductImageController {
++
++    private final ProductImageService productImageService;
++
++    public ProductImageController(ProductImageService productImageService) {
++        this.productImageService = productImageService;
++    }
++
++    @GetMapping("/products/{productId}/images")
++    public List<String> getImageAddresses(@PathVariable String productId) {
++        return productImageService.getImageAddresses(productId);
++    }
++}

@@ -1,0 +1,183 @@
+diff --git a/tea-shop/composer.json b/tea-shop/composer.json
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/composer.json
+@@ -0,0 +1,12 @@
++{
++    "name": "example/tea-shop",
++    "require": {
++        "php": "8.3.*",
++        "symfony/console": "7.1.0"
++    },
++    "autoload": {
++        "psr-4": {
++            "TeaShop\\": "src/"
++        }
++    }
++}
+diff --git a/tea-shop/src/Command/ArchiveDeliveredOrdersCommand.php b/tea-shop/src/Command/ArchiveDeliveredOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/ArchiveDeliveredOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:archive-delivered')]
++final class ArchiveDeliveredOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $archivedCount = $this->connection->exec("UPDATE tea_order SET archived = TRUE WHERE status = 'DELIVERED' AND archived = FALSE");
++        $output->writeln("Archived orders: $archivedCount");
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Command/CancelUnpaidOrdersCommand.php b/tea-shop/src/Command/CancelUnpaidOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/CancelUnpaidOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:cancel-unpaid')]
++final class CancelUnpaidOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $cancelledCount = $this->connection->exec("UPDATE tea_order SET status = 'CANCELLED' WHERE status = 'UNPAID' AND placed_on < CURRENT_DATE - 7");
++        $output->writeln("Cancelled orders: $cancelledCount");
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Command/CollectTranslationsCommand.php b/tea-shop/src/Command/CollectTranslationsCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/CollectTranslationsCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use TeaShop\Language\TranslationCatalog;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'translations:collect')]
++final class CollectTranslationsCommand extends Command
++{
++    public function __construct(private readonly TranslationCatalog $translationCatalog)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $collectedKeys = $this->translationCatalog->collectKeysFromTemplates();
++        $output->writeln('Collected texts: ' . count($collectedKeys));
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Command/RebuildSearchIndexCommand.php b/tea-shop/src/Command/RebuildSearchIndexCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Command/RebuildSearchIndexCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Command;
++
++use TeaShop\Search\SearchIndex;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'search:rebuild-index')]
++final class RebuildSearchIndexCommand extends Command
++{
++    public function __construct(private readonly SearchIndex $searchIndex)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $this->searchIndex->rebuildIndex();
++        $output->writeln('The search index is rebuilt');
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Language/TranslationCatalog.php b/tea-shop/src/Language/TranslationCatalog.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Language/TranslationCatalog.php
+@@ -0,0 +1,14 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Language;
++
++interface TranslationCatalog
++{
++    /** @return list<string> */
++    public function collectKeysFromTemplates(): array;
++
++    /** @return list<string> */
++    public function listKeysWithNoTranslation(): array;
++}
+diff --git a/tea-shop/src/Search/SearchIndex.php b/tea-shop/src/Search/SearchIndex.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Search/SearchIndex.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Search;
++
++interface SearchIndex
++{
++    public function rebuildIndex(): void;
++}

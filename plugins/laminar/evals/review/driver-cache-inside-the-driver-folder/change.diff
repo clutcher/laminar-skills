@@ -1,0 +1,120 @@
+diff --git a/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java b/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java
+--- a/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java
++++ b/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java
+@@ -4,9 +4,20 @@
+ 
+ public class DriverService {
+ 
++    private final DriverZoneCache driverZoneCache;
++
++    public DriverService(DriverZoneCache driverZoneCache) {
++        this.driverZoneCache = driverZoneCache;
++    }
++
+     public List<Driver> selectDriversInZone(List<Driver> drivers, String zone) {
+         return drivers.stream()
+-                .filter(driver -> driver.homeZone().equals(zone))
++                .filter(driver -> getCurrentZone(driver).equals(zone))
+                 .toList();
+     }
++
++    private String getCurrentZone(Driver driver) {
++        String lastZone = driverZoneCache.findZone(driver.id());
++        return lastZone == null ? driver.homeZone() : lastZone;
++    }
+ }
+diff --git a/taxi-company/src/main/java/com/example/taxi/driver/DriverZoneCache.java b/taxi-company/src/main/java/com/example/taxi/driver/DriverZoneCache.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/driver/DriverZoneCache.java
+@@ -0,0 +1,19 @@
++package com.example.taxi.driver;
++
++import org.jspecify.annotations.Nullable;
++
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++
++public class DriverZoneCache {
++
++    private final Map<String, String> zonesByDriverIdMap = new ConcurrentHashMap<>();
++
++    public void saveZone(String driverId, String zone) {
++        zonesByDriverIdMap.put(driverId, zone);
++    }
++
++    public @Nullable String findZone(String driverId) {
++        return zonesByDriverIdMap.get(driverId);
++    }
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/ride/Ride.java b/taxi-company/src/main/java/com/example/taxi/ride/Ride.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/ride/Ride.java
+@@ -0,0 +1,4 @@
++package com.example.taxi.ride;
++
++public record Ride(String id, String pickupZone, int kilometers) {
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/ride/RideService.java b/taxi-company/src/main/java/com/example/taxi/ride/RideService.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/ride/RideService.java
+@@ -0,0 +1,8 @@
++package com.example.taxi.ride;
++
++public class RideService {
++
++    public int calculateFareCents(Ride ride, int baseFareCents, int centsPerKilometer) {
++        return baseFareCents + ride.kilometers() * centsPerKilometer;
++    }
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleRangeCache.java b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleRangeCache.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleRangeCache.java
+@@ -0,0 +1,19 @@
++package com.example.taxi.vehicle;
++
++import org.jspecify.annotations.Nullable;
++
++import java.util.Map;
++import java.util.concurrent.ConcurrentHashMap;
++
++public class VehicleRangeCache {
++
++    private final Map<String, Integer> rangeKilometersByPlateMap = new ConcurrentHashMap<>();
++
++    public void saveRange(String plate, int rangeKilometers) {
++        rangeKilometersByPlateMap.put(plate, rangeKilometers);
++    }
++
++    public @Nullable Integer findRange(String plate) {
++        return rangeKilometersByPlateMap.get(plate);
++    }
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java
+--- a/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java
++++ b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java
+@@ -4,9 +4,20 @@
+ 
+ public class VehicleService {
+ 
++    private final VehicleRangeCache vehicleRangeCache;
++
++    public VehicleService(VehicleRangeCache vehicleRangeCache) {
++        this.vehicleRangeCache = vehicleRangeCache;
++    }
++
+     public List<Vehicle> selectVehiclesForDistance(List<Vehicle> vehicles, int kilometers) {
+         return vehicles.stream()
+-                .filter(vehicle -> vehicle.fullRangeKilometers() >= kilometers)
++                .filter(vehicle -> getRangeKilometers(vehicle) >= kilometers)
+                 .toList();
+     }
++
++    private int getRangeKilometers(Vehicle vehicle) {
++        Integer lastRange = vehicleRangeCache.findRange(vehicle.plate());
++        return lastRange == null ? vehicle.fullRangeKilometers() : lastRange;
++    }
+ }

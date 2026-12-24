@@ -1,0 +1,45 @@
+diff --git a/fruit-orchard/src/main/java/com/example/orchard/harvest/CrateCounter.java b/fruit-orchard/src/main/java/com/example/orchard/harvest/CrateCounter.java
+new file mode 100644
+--- /dev/null
++++ b/fruit-orchard/src/main/java/com/example/orchard/harvest/CrateCounter.java
+@@ -0,0 +1,8 @@
++package com.example.orchard.harvest;
++
++public class CrateCounter {
++
++    public int countCrates(int harvestedKilograms, int kilogramsPerCrate) {
++        return Math.ceilDiv(harvestedKilograms, kilogramsPerCrate);
++    }
++}
+diff --git a/fruit-orchard/src/main/java/com/example/orchard/harvest/HarvestPlanner.java b/fruit-orchard/src/main/java/com/example/orchard/harvest/HarvestPlanner.java
+new file mode 100644
+--- /dev/null
++++ b/fruit-orchard/src/main/java/com/example/orchard/harvest/HarvestPlanner.java
+@@ -0,0 +1,10 @@
++package com.example.orchard.harvest;
++
++import java.time.LocalDate;
++
++public class HarvestPlanner {
++
++    public LocalDate planPickingDay(LocalDate blossomDay, int ripeningDays) {
++        return blossomDay.plusDays(ripeningDays);
++    }
++}
+diff --git a/fruit-orchard/src/main/java/com/example/orchard/harvest/LadderInspection.java b/fruit-orchard/src/main/java/com/example/orchard/harvest/LadderInspection.java
+new file mode 100644
+--- /dev/null
++++ b/fruit-orchard/src/main/java/com/example/orchard/harvest/LadderInspection.java
+@@ -0,0 +1,12 @@
++package com.example.orchard.harvest;
++
++import java.time.LocalDate;
++
++public class LadderInspection {
++
++    private static final int DAYS_BETWEEN_INSPECTIONS = 365;
++
++    public boolean isInspectionDue(LocalDate lastInspectionDay, LocalDate today) {
++        return !today.isBefore(lastInspectionDay.plusDays(DAYS_BETWEEN_INSPECTIONS));
++    }
++}

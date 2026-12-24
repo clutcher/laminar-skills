@@ -1,0 +1,18 @@
+diff --git a/museum/build.gradle b/museum/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/museum/build.gradle
+@@ -0,0 +1,13 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}
++
++dependencies {
++    implementation 'org.springframework:spring-jdbc:6.2.1'
++}

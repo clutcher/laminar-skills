@@ -1,9 +1,9 @@
-diff --git a/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringBed.java b/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringBed.java
+diff --git a/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringBed.java b/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringBed.java
 new file mode 100644
 --- /dev/null
-+++ b/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringBed.java
++++ b/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringBed.java
 @@ -0,0 +1,4 @@
-+package com.example.greenhouse.watering;
++package com.example.greenhouse.watering.model;
 +
 +public record WateringBed(String bedId, String plantKind, int targetMoisturePercent) {
 +}
@@ -18,12 +18,12 @@ new file mode 100644
 +
 +    int readMoisturePercent(String bedId);
 +}
-diff --git a/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringOrder.java b/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringOrder.java
+diff --git a/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringOrder.java b/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringOrder.java
 new file mode 100644
 --- /dev/null
-+++ b/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringOrder.java
++++ b/greenhouse-control/src/main/java/com/example/greenhouse/watering/model/WateringOrder.java
 @@ -0,0 +1,4 @@
-+package com.example.greenhouse.watering;
++package com.example.greenhouse.watering.model;
 +
 +public record WateringOrder(String bedId, int litres) {
 +}
@@ -31,9 +31,11 @@ diff --git a/greenhouse-control/src/main/java/com/example/greenhouse/watering/Wa
 new file mode 100644
 --- /dev/null
 +++ b/greenhouse-control/src/main/java/com/example/greenhouse/watering/WateringScheduler.java
-@@ -0,0 +1,30 @@
+@@ -0,0 +1,32 @@
 +package com.example.greenhouse.watering;
 +
++import com.example.greenhouse.watering.model.WateringBed;
++import com.example.greenhouse.watering.model.WateringOrder;
 +import java.util.List;
 +
 +public class WateringScheduler {
@@ -66,12 +68,14 @@ diff --git a/greenhouse-control/src/test/java/com/example/greenhouse/watering/Wa
 new file mode 100644
 --- /dev/null
 +++ b/greenhouse-control/src/test/java/com/example/greenhouse/watering/WateringSchedulerMixedBedsTest.java
-@@ -0,0 +1,28 @@
+@@ -0,0 +1,30 @@
 +package com.example.greenhouse.watering;
 +
 +import static com.example.greenhouse.watering.support.WateringBedBuilder.aTomatoBed;
 +import static org.assertj.core.api.Assertions.assertThat;
 +
++import com.example.greenhouse.watering.model.WateringBed;
++import com.example.greenhouse.watering.model.WateringOrder;
 +import com.example.greenhouse.watering.support.FakeMoistureSensor;
 +import java.util.List;
 +import org.junit.jupiter.api.Test;
@@ -99,12 +103,14 @@ diff --git a/greenhouse-control/src/test/java/com/example/greenhouse/watering/Wa
 new file mode 100644
 --- /dev/null
 +++ b/greenhouse-control/src/test/java/com/example/greenhouse/watering/WateringSchedulerTest.java
-@@ -0,0 +1,39 @@
+@@ -0,0 +1,41 @@
 +package com.example.greenhouse.watering;
 +
 +import static com.example.greenhouse.watering.support.WateringBedBuilder.aTomatoBed;
 +import static org.assertj.core.api.Assertions.assertThat;
 +
++import com.example.greenhouse.watering.model.WateringBed;
++import com.example.greenhouse.watering.model.WateringOrder;
 +import com.example.greenhouse.watering.support.FakeMoistureSensor;
 +import java.util.List;
 +import org.junit.jupiter.api.Test;
@@ -171,7 +177,7 @@ new file mode 100644
 @@ -0,0 +1,28 @@
 +package com.example.greenhouse.watering.support;
 +
-+import com.example.greenhouse.watering.WateringBed;
++import com.example.greenhouse.watering.model.WateringBed;
 +
 +public class WateringBedBuilder {
 +

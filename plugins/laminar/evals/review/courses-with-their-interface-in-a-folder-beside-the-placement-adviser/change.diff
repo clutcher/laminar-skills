@@ -1,0 +1,76 @@
+diff --git a/language-school/src/placement/PlacementAdviser.ts b/language-school/src/placement/PlacementAdviser.ts
+new file mode 100644
+--- /dev/null
++++ b/language-school/src/placement/PlacementAdviser.ts
+@@ -0,0 +1,13 @@
++import { Course } from "./courses/Course";
++
++export class PlacementAdviser {
++  constructor(private readonly courses: readonly Course[]) {}
++
++  adviseCourse(testScore: number): Course {
++    const course = this.courses.find((candidate) => candidate.acceptsTestScore(testScore));
++    if (course === undefined) {
++      throw new Error(`No course takes a test score of ${testScore}`);
++    }
++    return course;
++  }
++}
+diff --git a/language-school/src/placement/courses/AdvancedCourse.ts b/language-school/src/placement/courses/AdvancedCourse.ts
+new file mode 100644
+--- /dev/null
++++ b/language-school/src/placement/courses/AdvancedCourse.ts
+@@ -0,0 +1,11 @@
++import { Course } from "./Course";
++
++export class AdvancedCourse implements Course {
++  acceptsTestScore(testScore: number): boolean {
++    return testScore >= 75;
++  }
++
++  countLessonsPerWeek(): number {
++    return 2;
++  }
++}
+diff --git a/language-school/src/placement/courses/BeginnerCourse.ts b/language-school/src/placement/courses/BeginnerCourse.ts
+new file mode 100644
+--- /dev/null
++++ b/language-school/src/placement/courses/BeginnerCourse.ts
+@@ -0,0 +1,11 @@
++import { Course } from "./Course";
++
++export class BeginnerCourse implements Course {
++  acceptsTestScore(testScore: number): boolean {
++    return testScore < 40;
++  }
++
++  countLessonsPerWeek(): number {
++    return 4;
++  }
++}
+diff --git a/language-school/src/placement/courses/Course.ts b/language-school/src/placement/courses/Course.ts
+new file mode 100644
+--- /dev/null
++++ b/language-school/src/placement/courses/Course.ts
+@@ -0,0 +1,5 @@
++export interface Course {
++  acceptsTestScore(testScore: number): boolean;
++
++  countLessonsPerWeek(): number;
++}
+diff --git a/language-school/src/placement/courses/IntermediateCourse.ts b/language-school/src/placement/courses/IntermediateCourse.ts
+new file mode 100644
+--- /dev/null
++++ b/language-school/src/placement/courses/IntermediateCourse.ts
+@@ -0,0 +1,11 @@
++import { Course } from "./Course";
++
++export class IntermediateCourse implements Course {
++  acceptsTestScore(testScore: number): boolean {
++    return testScore >= 40 && testScore < 75;
++  }
++
++  countLessonsPerWeek(): number {
++    return 3;
++  }
++}
