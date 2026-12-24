@@ -19,10 +19,12 @@ const PLACE_FIELDS = Object.freeze(["abstractionPlace", "entry", "exit", "test"]
 
 const PLACE_LIST_FIELDS = Object.freeze(["takenBy", "branches"]);
 
+const stripTheClosingSlash = file => String(file).replace(/\/+$/, "");
+
 const collectNamedLines = finding => keepOnceEach(NAMED_LINE_FIELDS.flatMap(field => [].concat(finding[field] || []))
   .filter(Boolean)
-  .flatMap(named => readLineNumbers(named).map(line => ({ file: named.file, line })))
-  .filter(named => named.file));
+  .filter(named => named.file)
+  .flatMap(named => readLineNumbers(named).map(line => ({ file: stripTheClosingSlash(named.file), line }))));
 
 const findPlaceAtTheCodeUnderReviewLine = (named, codeUnderReviewId, sliceLines, codeUnderReviewPlaces) => {
   const place = codeUnderReviewPlaces.findPlace(codeUnderReviewId, named.line);
@@ -32,7 +34,7 @@ const findPlaceAtTheCodeUnderReviewLine = (named, codeUnderReviewId, sliceLines,
 };
 
 const findTheListedFile = (named, codeUnderReviewId, sliceLines) => {
-  const text = sliceLines.readListedFileText(codeUnderReviewId, named.file);
+  const text = sliceLines.readListedFileText(codeUnderReviewId, named.file, named.line);
   return text ? { file: named.file, line: LISTED_FILE_LINE_NUMBER, text, namedAs: { file: named.file, line: named.line } } : null;
 };
 

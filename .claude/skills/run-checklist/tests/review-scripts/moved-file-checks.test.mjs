@@ -94,11 +94,13 @@ const ownLinesOf = codeUnderReview => codeUnderReview.slice.sections.find(sectio
 const DESTINATION_MODULE_CHECKS = [
   `judge-correctness-prevention ${PRICING} CP1,CP3,CP4,CP7`,
   `judge-simplicity-module ${PRICING} S2,S5`,
+  `judge-simplicity-module-inner-abstractions ${PRICING} S5`,
 ];
 
 const LEFT_FOLDER_MODULE_CHECKS = [
   `judge-correctness-prevention ${INTERNAL} CP1,CP3,CP4,CP7`,
   `judge-simplicity-module ${INTERNAL} S2,S5`,
+  `judge-simplicity-module-inner-abstractions ${INTERNAL} S5`,
 ];
 
 const MODULE_CHECKS = [...DESTINATION_MODULE_CHECKS, ...LEFT_FOLDER_MODULE_CHECKS].sort();
@@ -170,6 +172,7 @@ test("should judge the class and its new method as a boundary change when a move
     "judge-performance-abstraction Tariff P2,P3,P4",
     "judge-performance-abstraction Tariff#capOf P2,P3,P4",
     "judge-simplicity-class Tariff S2,S5",
+    "judge-simplicity-class-inner-abstractions Tariff S5",
     "judge-simplicity-method Tariff#capOf S2,S5",
   ].sort());
 });

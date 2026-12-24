@@ -239,7 +239,7 @@ test("should judge the keys of a configuration file for simplicity only, with no
   const review = reviewOf(change);
 
   // then
-  assert.deepEqual([...new Set(review.prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.judgeType))].sort(), ["judge-simplicity-class", "judge-simplicity-variable"]);
+  assert.deepEqual([...new Set(review.prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.judgeType))].sort(), ["judge-simplicity-class", "judge-simplicity-class-inner-abstractions", "judge-simplicity-variable"]);
 });
 
 test("should keep a renewal limit whose value alone changed out of the judges, because neither its name nor the keys beside it changed", () => {

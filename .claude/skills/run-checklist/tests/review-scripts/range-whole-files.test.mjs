@@ -207,7 +207,7 @@ test("should judge a file moved with the same stem at module and class scale on 
   assert.equal(movedClass.changeKind, "MOVED");
   assert.equal(movedClass.judgedWhole, true);
   assert.deepEqual(listTheMembersOf(WHOLE_RANGE, MOVED_FARE_TABLE_JAVA), []);
-  assert.deepEqual(listTheTracksOf(prepared, MOVED_FARE_TABLE_JAVA, "CLASS").sort(), ["PERFORMANCE", "PREVENTION", "SIMPLICITY"]);
+  assert.deepEqual(listTheTracksOf(prepared, MOVED_FARE_TABLE_JAVA, "CLASS").sort(), ["PERFORMANCE", "PREVENTION", "SIMPLICITY", "SIMPLICITY"]);
   assert.ok(listTheTracksOf(prepared, `${TICKETING}/rates`, "MODULE").length > 0);
 });
 

@@ -69,7 +69,7 @@ const doesTheEvidenceFileMeetTheChange = (module, named, changedLines, publicCha
     || doesAnEvidenceLineOfTheFileChange(module, file, listEvidenceLines(named), changedLines);
 };
 
-const BELONGING_ANSWER_FORM = /^\s*(\S+?)\s*:\s*(.*)$/s;
+const BELONGING_ANSWER_FORM = /^\s*([^\s:(]+\(.*?\)|\S+?)\s*:\s*(.*)$/s;
 
 const YES_ANSWER = /^yes\b/i;
 
@@ -77,8 +77,16 @@ const PLACE_NAMED_BY_AN_ANSWER = /^(?:other place|detail of)\s+(\S+)/i;
 
 const stripTheMarksAroundTheName = named => named.replace(/^[("'`]+/, "").replace(/[)"'`,;:.]+$/, "").replace(/\/+$/, "");
 
+const parseTheAnswer = belongingAnswer => (typeof belongingAnswer === "string" ? BELONGING_ANSWER_FORM.exec(belongingAnswer) : null);
+
+export const listDetailsNamedByTheAnswers = finding => [].concat(finding.belongingAnswers || [])
+  .map(parseTheAnswer)
+  .filter(answered => answered && !YES_ANSWER.test(answered[2]))
+  .map(answered => stripTheMarksAroundTheName(answered[1]))
+  .filter(Boolean);
+
 const listThePathsNamedByTheAnswer = belongingAnswer => {
-  const answered = typeof belongingAnswer === "string" ? BELONGING_ANSWER_FORM.exec(belongingAnswer) : null;
+  const answered = parseTheAnswer(belongingAnswer);
   if (!answered || YES_ANSWER.test(answered[2])) return [];
   const place = PLACE_NAMED_BY_AN_ANSWER.exec(answered[2]);
   return [answered[1], ...(place ? [place[1]] : [])].map(stripTheMarksAroundTheName).filter(Boolean);

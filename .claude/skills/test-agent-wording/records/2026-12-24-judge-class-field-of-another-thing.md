@@ -1,0 +1,21 @@
+# Wording test: class judge, a field whose answer names another thing
+
+- File: plugins/laminar/agents/review/simplicity/judge-class.md
+- Old body hash: 26bf0a7cf396aa4c9b226b2efe418dd3677cf2aa7c3207d4ecea11d2312dd6a7
+- New body hash: 38767f83c71fd2104460e53ce49d06f9937f0ee1b2f722f0897d120d695bec03
+- Old behaviour hash: bd43e40112266fafdeb54baea961a15b38a1158dbe991475cb526061896df4df
+- New behaviour hash: bd43e40112266fafdeb54baea961a15b38a1158dbe991475cb526061896df4df
+- Kind: A/B, targets only; the suite of the release is the control
+- Change: the entry on whether a field belongs says when a field that names another thing is still a part: it tells who or what the whole itself is, or only which of the things the whole is tied to it is.
+- Why: D504. The judge of the inner abstractions of a class asks the same question, and the 2 judges then clear the same fields.
+- Harness: F4a. The arms are project agent types, each the agent file with only its name line changed (sonnet at high), in a start folder outside every git working tree, with headless Sonnet operators started with --strict-mcp-config. Every arm gets the same judge input, prepared by the plugin from the eval case, and the schema of the workflow. Calls of earlier rounds count where the body and the input are the same. No identity question was asked.
+- Arm body hashes (sha256, frontmatter stripped): class1-old 26bf0a7cf396aa4c9b226b2efe418dd3677cf2aa7c3207d4ecea11d2312dd6a7; class1-first-attempt 9d46130eb9ca09e86dfa1e93c1e6087117b623b5940934cefe21bf4c80f09811; class1-candidate 38767f83c71fd2104460e53ce49d06f9937f0ee1b2f722f0897d120d695bec03
+- Arms and counts: calls with an Unnamed Part Failure, of 12, old / first attempt / new. shipment-with-the-city-and-the-time-of-its-latest-scan 12 / 11 / 12; retry-fields-loose-on-a-polling-state 0 / 0 / 0. Not run again on the new text, old / first attempt: air-shipping-rule-on-the-product 5 / 5; partner-answer-copied-into-a-domain-type 12 / 12.
+- First attempt: its rules also said that what happened to the whole says something of the whole; the refuter quoted that sentence and refuted the true finding on the latest scan in 12 of 12 calls, so the sentence is out.
+- Drops: none. No arm raises the expected line of retry-fields-loose-on-a-polling-state.
+- Controls and counts: clean classes, calls with a finding, old / first attempt / new: paid-time-beside-a-status-of-three-steps 0 of 12 / 0 of 12 / 0 of 12; paid-time-beside-a-status-that-only-says-paid 0 of 12 / 0 of 12 / 0 of 12; empty-gift-message-kept-bare 4 of 12 / 0 of 12 / 0 of 6; gift-wrap-flag-on-an-order 3 of 12 / 0 of 12 / 0 of 6; order-fields-grouped-into-named-parts 0 of 12 / 0 of 12 / 0 of 6; in all 7 of 60 / 0 of 60 / 0 of 42.
+- Verify stage: closed. The refuter, Sonnet at medium, read 2 true findings from stored runs with the rules of each body, calls that refute of 12, old / first attempt / new: shipment-with-the-city-and-the-time-of-its-latest-scan 0 / 12 / 0; paid-time-beside-the-payment-transactions 0 / 0 / 0.
+- Reading: the new body keeps the true finding on the latest scan through the judge and the refuter, and reports no clean class.
+- Run folder: tmp/w260/repair/ (op/class1-candidate.*.json, op/refuter-candidate.json, scripts/read_repair.py), and tmp/w260/ for the old body and the first attempt
+- Output cost: $1.07 for the arm of the new body and $0.50 for its refuter calls, of $24.72 for the whole repair, by the operator results.
+- Date: 2026-12-24

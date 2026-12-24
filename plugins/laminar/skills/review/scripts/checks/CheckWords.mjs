@@ -1,6 +1,6 @@
 import { Scale } from "../code/index.mjs";
 import { TRACKS } from "./CheckCatalog.mjs";
-import { JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "./JudgeType.mjs";
+import { INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "./JudgeType.mjs";
 import { DESIGN_RELATION_KINDS } from "./DesignRelationKinds.mjs";
 
 export const TRACK_WORDS = Object.freeze(["Simplicity", "Design", "Correctness · Prevention", "Correctness · Detection", "Performance"]);
@@ -71,6 +71,10 @@ export const DIRECTION_BY_CHECK_MAP = Object.freeze({
   P4: createDirection(PRINCIPLES.ENCAPSULATION, "Avoid Waste", "create the client or connection once and reuse it, or take it from a pool", "Pool expensive resources instead of creating them per operation", OWNS_THE_IO),
 });
 
+const DIRECTION_OF_A_DETAIL_IN_A_CLASS = createDirection(PRINCIPLES.SINGLE_LEVEL_OF_ABSTRACTION, NO_PRACTICE, "move methods and fields of another part up to their caller or into that part, and drop copied fields", "they belong elsewhere: above as a coordinator, or below as a detail", "Methods that use a completely different set of objects to do their work belong behind different boundaries.");
+
+const DIRECTION_OF_A_DETAIL_IN_A_MODULE = createDirection(PRINCIPLES.SINGLE_LEVEL_OF_ABSTRACTION, NO_PRACTICE, "move the file into a subfolder named for its part, or into the folder it fits", "Each file at the root is a detail of one of these parts, so every class belongs inside the module named after its part.");
+
 export const DIRECTION_BY_JUDGE_TYPE_MAP = Object.freeze({
   [JUDGE_TYPE_BY_TRACK_MAP[TRACKS.COMMENT]]: Object.freeze({
     S2: createDirection(PRINCIPLES.ENCAPSULATION, "Self-Documenting Code", "drop the comment, or move its meaning into a method or variable name", "Comments earn their place only when they carry knowledge that no name or structure can express"),
@@ -85,11 +89,13 @@ export const DIRECTION_BY_JUDGE_TYPE_MAP = Object.freeze({
   }),
   [JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name]]: Object.freeze({
     S2: createDirection(PRINCIPLES.ENCAPSULATION, NO_PRACTICE, "move other work to its owner; remove a wrapper of 1 value, callers use it; else rename", "when naming an abstraction feels difficult, check what the abstraction contains before searching for a better name", "A naming problem needs a more precise name, while an abstraction problem needs the behavior redistributed across different abstractions."),
-    S5: createDirection(PRINCIPLES.SINGLE_LEVEL_OF_ABSTRACTION, NO_PRACTICE, "move methods and fields of another part up to their caller or into that part, and drop copied fields", "they belong elsewhere: above as a coordinator, or below as a detail", "Methods that use a completely different set of objects to do their work belong behind different boundaries."),
+    S5: DIRECTION_OF_A_DETAIL_IN_A_CLASS,
   }),
+  [INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.CLASS.name]]: Object.freeze({ S5: DIRECTION_OF_A_DETAIL_IN_A_CLASS }),
   [JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]]: Object.freeze({
-    S5: createDirection(PRINCIPLES.SINGLE_LEVEL_OF_ABSTRACTION, NO_PRACTICE, "move the file into a subfolder named for its part, or into the folder it fits", "Each file at the root is a detail of one of these parts, so every class belongs inside the module named after its part."),
+    S5: DIRECTION_OF_A_DETAIL_IN_A_MODULE,
   }),
+  [INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]]: Object.freeze({ S5: DIRECTION_OF_A_DETAIL_IN_A_MODULE }),
 });
 
 export const DIRECTION_BY_DESIGN_RELATION_MAP = Object.freeze({

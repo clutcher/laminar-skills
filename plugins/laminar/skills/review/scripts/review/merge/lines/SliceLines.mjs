@@ -67,14 +67,13 @@ const collectFilesWithNumberedLines = codeUnderReview => new Set(listPlacesShown
   .filter(place => place.line > LISTED_FILE_LINE_NUMBER)
   .map(place => stripLeadingDotSlash(place.file)));
 
-const findFilesListedOnly = codeUnderReview => {
+const indexListedFiles = codeUnderReview => {
   const withLines = collectFilesWithNumberedLines(codeUnderReview);
   return new Map(collectListedFiles(codeUnderReview)
-    .map(listedFile => [stripLeadingDotSlash(listedFile.file), listedFile.text])
-    .filter(([file]) => !withLines.has(file)));
+    .map(({ file, text }) => [stripLeadingDotSlash(file), { text, showsLines: withLines.has(stripLeadingDotSlash(file)) }]));
 };
 
-const buildFilesListedOnlyByCodeUnderReview = everyCodeUnderReview => new Map((everyCodeUnderReview || []).map(codeUnderReview => [codeUnderReview.id, findFilesListedOnly(codeUnderReview)]));
+const buildListedFilesByCodeUnderReview = everyCodeUnderReview => new Map((everyCodeUnderReview || []).map(codeUnderReview => [codeUnderReview.id, indexListedFiles(codeUnderReview)]));
 
 export const flattenText = given => String(given == null ? "" : given).replace(/\s+/g, " ").trim();
 
@@ -91,7 +90,7 @@ export class SliceLines {
     this.repositoryLines = new RepositoryLines(chooseRepositoryToRead(prepared.mode, prepared.target) || "");
     this.placeListFilesByIdMap = buildPlaceListFilesByCodeUnderReview(prepared.codeUnderReview);
     this.everyPlaceListFile = new Set([...this.placeListFilesByIdMap.values()].flatMap(files => [...files]));
-    this.filesListedOnlyByIdMap = buildFilesListedOnlyByCodeUnderReview(prepared.codeUnderReview);
+    this.listedFilesByIdMap = buildListedFilesByCodeUnderReview(prepared.codeUnderReview);
     this.sourceRootByIdMap = new Map((prepared.codeUnderReview || []).filter(codeUnderReview => readSourceRoot(codeUnderReview)).map(codeUnderReview => [codeUnderReview.id, readSourceRoot(codeUnderReview)]));
     const reviewed = readJsonFile(path.join(runFolder, REVIEW_ABSTRACTIONS_FILE));
     for (const abstraction of collectEveryAbstraction(reviewed.abstractions)) { this.readSlice(abstraction); this.readComments(abstraction); this.readPlaceList(abstraction); }
@@ -148,8 +147,11 @@ export class SliceLines {
     return this.lineTextByPlaceMap.get(buildKey(file, line)) || "";
   }
 
-  readListedFileText(codeUnderReviewId, file) {
-    return (this.filesListedOnlyByIdMap.get(codeUnderReviewId) || new Map()).get(stripLeadingDotSlash(file)) || "";
+  readListedFileText(codeUnderReviewId, file, line) {
+    const listedFile = (this.listedFilesByIdMap.get(codeUnderReviewId) || new Map()).get(stripLeadingDotSlash(file));
+    if (!listedFile) return "";
+    const namesALineItDoesNotShow = listedFile.showsLines && line > LISTED_FILE_LINE_NUMBER;
+    return namesALineItDoesNotShow ? "" : listedFile.text;
   }
 
   findFileFromTheSourceRoot(codeUnderReviewId, file) {

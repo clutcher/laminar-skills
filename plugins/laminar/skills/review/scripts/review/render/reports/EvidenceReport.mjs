@@ -114,6 +114,12 @@ const formatSecondReadLines = finding => {
 
 const formatCombinedChecksLine = finding => finding.combined.checks.map(check => `${check} ${readLead(check)}`).join(COMBINED_LEADS_SEPARATOR);
 
+const formatAlsoFoundAsLines = ({ summary, missingName, details }) => [
+  `Also found by the other judge of this abstraction: ${convertToText(summary)}`,
+  ...(holdsSomething(missingName) ? [formatListedLines("Its missing name", missingName)] : []),
+  ...(holdsSomething(details) ? [formatListedLines("Its details", details)] : []),
+];
+
 const formatSingleFinding = finding => {
   const lines = [`**\`${formatPlace(finding)}\`** — ${String(finding.scale || "").toLowerCase()} ${formatQuotedDisplayName(finding)} · ${convertToText(finding.summary || finding.sentence)}`];
   lines.push([`${finding.check} ${readLead(finding.check)}`, formatNaming(finding)].filter(Boolean).join(": "));
@@ -127,6 +133,7 @@ const formatSingleFinding = finding => {
   if (finding.placesLeftUnopened === true) lines.push(PLACES_LEFT_UNOPENED);
   for (const [field, label, lineOf] of PLACED_FIELDS) if (holdsAPlace(finding[field])) lines.push(formatPlacedLines(label, finding[field], lineOf));
   for (const [field, label] of LISTED_FIELDS) if (holdsSomething(finding[field])) lines.push(formatListedLines(label, finding[field]));
+  if (finding.alsoFoundAs) lines.push(...formatAlsoFoundAsLines(finding.alsoFoundAs));
   lines.push(causeLineOf(finding));
   lines.push(...formatConfidenceLines(finding));
   lines.push(...formatSecondReadLines(finding));

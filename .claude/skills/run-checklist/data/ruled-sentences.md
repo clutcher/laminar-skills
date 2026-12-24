@@ -37,7 +37,7 @@ Name every line and every place by its file and its line number from the code un
 
 ## The Output count
 
-Bodies: correctness/judge-simplicity-test-method.md; correctness/judge-validate-at-the-boundary.md; design/judge-leaked-details.md; design/judge-over-extraction.md; design/judge-scoped-parameters.md; performance/judge-abstraction.md; performance/judge-io-paths.md; simplicity/judge-class.md; simplicity/judge-module.md; simplicity/judge-variable.md
+Bodies: correctness/judge-simplicity-test-method.md; correctness/judge-validate-at-the-boundary.md; design/judge-leaked-details.md; design/judge-over-extraction.md; design/judge-scoped-parameters.md; performance/judge-abstraction.md; performance/judge-io-paths.md; simplicity/judge-class.md; simplicity/judge-class-inner-abstractions.md; simplicity/judge-module.md; simplicity/judge-module-inner-abstractions.md; simplicity/judge-variable.md
 Form: sentence
 Section: Output
 

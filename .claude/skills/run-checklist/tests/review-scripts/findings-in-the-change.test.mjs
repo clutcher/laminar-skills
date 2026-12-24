@@ -341,6 +341,28 @@ test("should mark a finding on a folder in the change when its evidence names a 
   assert.deepEqual(marked, [true]);
 });
 
+for (const { answer, isMarked } of [
+  { answer: "SowingCalendar.java: other place com/example/garden/seasons", isMarked: true },
+  { answer: "(PlotPlanner.java): other place beds", isMarked: true },
+  { answer: "`PlotPlanner.java` : other place beds", isMarked: true },
+  { answer: "(PlotPlanner.java): yes", isMarked: false },
+  { answer: "PlotPlanner.java (the planner): other place seasons", isMarked: false },
+  { answer: "the PlotPlanner.java: other place beds", isMarked: false },
+  { answer: "(shop)/PlotSize.java: other place borders", isMarked: false },
+]) {
+  test(`should ${isMarked ? "mark a finding on a folder in the change" : "leave a finding on a folder in existing code"} when its answer reads ${answer}`, () => {
+    // given
+    const { changedLines, kinds } = PLOT_PLANNER_MOVED_TO_BEDS_AND_SEASONS_CREATED;
+    const finding = aFolderFindingWithAnswers(thePlotsFolder, [{ file: `${PLOTS}/PlotSize.java`, lines: [4] }], [answer]);
+
+    // when
+    const marked = markedOnTheGardenFolders([finding], changedLines, kinds);
+
+    // then
+    assert.deepEqual(marked, [isMarked]);
+  });
+}
+
 const REVIEW = path.join(scripts, "runReview.mjs");
 
 const LEDGER = "ledger/src/main/java/com/example/ledger";
@@ -366,8 +388,12 @@ const preparedRunOf = (base, change) => {
 
 const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
 
-const moduleUnderReviewOf = (run, folder) => readJson(path.join(run, "prepare.json")).codeUnderReview
-  .find(listedCodeUnderReview => listedCodeUnderReview.judgeType === "judge-simplicity-module" && listedCodeUnderReview.path === folder);
+const findModuleUnderReview = (run, judgeType, folder) => readJson(path.join(run, "prepare.json")).codeUnderReview
+  .find(listedCodeUnderReview => listedCodeUnderReview.judgeType === judgeType && listedCodeUnderReview.path === folder);
+
+const moduleUnderReviewOf = (run, folder) => findModuleUnderReview(run, "judge-simplicity-module", folder);
+
+const innerModuleUnderReviewOf = (run, folder) => findModuleUnderReview(run, "judge-simplicity-module-inner-abstractions", folder);
 
 const folderFinding = (codeUnderReview, files) => ({
   check: "S5",
@@ -416,6 +442,50 @@ test("should leave a folder finding in existing code through the merge when the 
 
   // then
   assert.deepEqual(items.map(item => [item.displayName, item.inChange]), [[`${LEDGER}/settlement`, false]]);
+});
+
+const PAYOUTS = `${LEDGER}/payouts`;
+const WAYS_TO_PAY_OUT = [`${PAYOUTS}/CardPayout.java`, `${PAYOUTS}/SepaPayout.java`, `${PAYOUTS}/WirePayout.java`];
+const PAYOUT_CHOOSER = `${PAYOUTS}/PayoutChooser.java`;
+
+const prepareRunThatAddsAChooserBesideTheWays = () => {
+  const waysToPayOut = Object.fromEntries(WAYS_TO_PAY_OUT.map(file => [file, javaClass(path.basename(file, ".java"))]));
+  return preparedRunOf(waysToPayOut, { ...waysToPayOut, [PAYOUT_CHOOSER]: javaClass("PayoutChooser") });
+};
+
+const buildFindingOnTheWays = (run, filesInTheEvidence) => ({
+  check: "S5",
+  codeUnderReviewId: innerModuleUnderReviewOf(run, PAYOUTS).id,
+  summary: "The payouts folder holds the ways to pay out and no folder names them.",
+  confidence: "high",
+  missingName: "payout ways",
+  details: WAYS_TO_PAY_OUT.map(file => path.basename(file)),
+  evidence: filesInTheEvidence.map(file => ({ file })),
+  belongingAnswers: ["PayoutChooser.java: yes", ...WAYS_TO_PAY_OUT.map(file => `${path.basename(file)}: detail of payout ways`)],
+});
+
+test("should mark a folder finding in the change through the merge when its evidence names the added file that takes the older details as 1 thing", () => {
+  // given
+  const run = prepareRunThatAddsAChooserBesideTheWays();
+  const finding = buildFindingOnTheWays(run, [...WAYS_TO_PAY_OUT, PAYOUT_CHOOSER]);
+
+  // when
+  const items = mergedItemsOf(run, [finding]);
+
+  // then
+  assert.deepEqual(items.map(item => [item.displayName, item.inChange]), [[PAYOUTS, true]]);
+});
+
+test("should leave a folder finding in existing code through the merge when its evidence names only the older details and not the added file beside them", () => {
+  // given
+  const run = prepareRunThatAddsAChooserBesideTheWays();
+  const finding = buildFindingOnTheWays(run, WAYS_TO_PAY_OUT);
+
+  // when
+  const items = mergedItemsOf(run, [finding]);
+
+  // then
+  assert.deepEqual(items.map(item => [item.displayName, item.inChange]), [[PAYOUTS, false]]);
 });
 
 const SETTLEMENT_BEFORE_THE_SPLIT = {

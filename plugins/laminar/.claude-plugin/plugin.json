@@ -29,10 +29,12 @@
     "./agents/review/screen-io.md",
     "./agents/review/screen-presence.md",
     "./agents/review/simplicity/judge-class.md",
+    "./agents/review/simplicity/judge-class-inner-abstractions.md",
     "./agents/review/simplicity/judge-comment.md",
     "./agents/review/simplicity/judge-decision.md",
     "./agents/review/simplicity/judge-method.md",
     "./agents/review/simplicity/judge-module.md",
+    "./agents/review/simplicity/judge-module-inner-abstractions.md",
     "./agents/review/simplicity/judge-variable.md",
     "./agents/review/verifier.md",
     "./agents/review/refuter.md"

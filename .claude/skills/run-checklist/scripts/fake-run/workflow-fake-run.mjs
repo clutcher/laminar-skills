@@ -71,8 +71,8 @@ const THE_VERIFY = partsOf(VERIFY_WORKFLOW);
 
 const BANNED_RETURN_WORDS = ["report", "summary", "findings", "analysis"];
 const STALL_BAR = 180000;
-const READING_AGENTS = ["review-judge-simplicity-variable", "review-judge-simplicity-method", "review-judge-simplicity-class",
-  "review-judge-simplicity-module", "review-judge-design-over-extraction", "review-judge-design-scoped-parameters",
+const READING_AGENTS = ["review-judge-simplicity-variable", "review-judge-simplicity-method", "review-judge-simplicity-class", "review-judge-simplicity-class-inner-abstractions",
+  "review-judge-simplicity-module", "review-judge-simplicity-module-inner-abstractions", "review-judge-design-over-extraction", "review-judge-design-scoped-parameters",
   "review-judge-design-leaked-details", "review-judge-correctness-prevention",
   "review-judge-correctness-simplicity-test-method", "review-judge-correctness-test-plan",
   "review-judge-performance-abstraction", "review-judge-performance-io-paths", "review-judge-simplicity-decision",
@@ -1154,10 +1154,10 @@ const rolesTypeOfMisses = [[THE_JUDGE, rolesOf(THE_JUDGE)], [THE_VERIFY, rolesOf
   .flatMap(([parts, roles]) => roles.filter(role => !/typeOf\(role\) \{ return `\$\{PLUGIN\}:review-\$\{role\}` \}/.test(parts.source) || !listedAgentNames.has(typeOfIn(parts)(role).replace("laminar:", ""))));
 const DESIGN_AGENT_NAMES = ["design-answer-check", "design-build", "design-forecaster", "design-writer", "design-self-check"];
 const agentsNoRoleNames = [...listedAgentNames].filter(name => !DESIGN_AGENT_NAMES.includes(name) && ![...rolesOf(THE_JUDGE), ...rolesOf(THE_VERIFY)].includes(name.replace(/^review-/, "")));
-check("the manifest's agents list names every agent file and no other, 27 in all, with the 18 judges, the 2 screens, the refuter, the verifier, the design writer, the design forecaster, the answer check, the self-check helper and the build helper, and typeOf resolves every role of both workflows to a listed file's name",
-  listedAgentFiles.length === 27 && JSON.stringify(listedAgentFiles) === JSON.stringify(agentFilesOnDisk)
+check("the manifest's agents list names every agent file and no other, 29 in all, with the 20 judges, the 2 screens, the refuter, the verifier, the design writer, the design forecaster, the answer check, the self-check helper and the build helper, and typeOf resolves every role of both workflows to a listed file's name",
+  listedAgentFiles.length === 29 && JSON.stringify(listedAgentFiles) === JSON.stringify(agentFilesOnDisk)
   && listedAgentFiles.every(file => fs.existsSync(file))
-  && agentFileNames().filter(name => name.startsWith("review-judge-")).length === 18
+  && agentFileNames().filter(name => name.startsWith("review-judge-")).length === 20
   && ["review-screen-presence", "review-screen-io", "review-refuter", "review-verifier", ...DESIGN_AGENT_NAMES].every(name => listedAgentNames.has(name))
   && rolesOf(THE_VERIFY).sort().join(",") === "refuter,verifier"
   && rolesTypeOfMisses.length === 0 && agentsNoRoleNames.length === 0,
@@ -1189,7 +1189,7 @@ const bodiesMissing = () => THE_JUDGE_BODIES.filter(name => !bodyOfAgent(name).i
   || bodyOfAgent(name).includes(THE_RETIRED_DIRECTION_RESTRAINT)
   || sectionOfBody(name, "## The code under review is your only source") !== THE_ONLY_SOURCE);
 check("the 3 shared blocks are word for word the same in every judge body, and no judge body holds the retired direction restraint",
-  THE_JUDGE_BODIES.length === 18 && bodiesMissing().length === 0,
+  THE_JUDGE_BODIES.length === 20 && bodiesMissing().length === 0,
   bodiesMissing().join(", ") || `${THE_JUDGE_BODIES.length} judge bodies carry the Read step, the confidence rule under When to report and the only-source block, and none the direction restraint`);
 
 const THE_BOOK_EXAMPLES_OUTSIDE_A_QUOTE = [
@@ -1309,7 +1309,7 @@ const settingsAstray = [[THE_JUDGE, "DEFAULT_MODELS", "model"], [THE_JUDGE, "DEF
     .filter(([role, value]) => frontmatterOf(`review-${role}`, field) !== value)
     .map(([role, value]) => `${role} ${field} ${value} against ${frontmatterOf(`review-${role}`, field)}`));
 check("every default model and effort of a workflow is the model and the effort of that agent's file, and the test plan judge runs at medium",
-  settingsAstray.length === 0 && Object.keys(defaultsIn(THE_JUDGE, "DEFAULT_EFFORT")).length === 20
+  settingsAstray.length === 0 && Object.keys(defaultsIn(THE_JUDGE, "DEFAULT_EFFORT")).length === 22
   && defaultsIn(THE_JUDGE, "DEFAULT_EFFORT")["judge-correctness-test-plan"] === "medium"
   && defaultsIn(THE_JUDGE, "DEFAULT_EFFORT")["judge-correctness-simplicity-test-method"] === "low",
   settingsAstray.join(", ") || `${Object.keys(defaultsIn(THE_JUDGE, "DEFAULT_EFFORT")).length} role(s) in the judge workflow and 1 in the verify workflow`);
@@ -2501,7 +2501,8 @@ check("every judge may mark a finding in the change and never has to, because th
 
 const { listChecks, listTracks, TEST_PLAN_CHECKS: SCHEDULED_TEST_PLAN_CHECKS, IO_PATHS_CHECKS, CHAIN_GROUP_CHECKS, PARAMETER_RELATION_CHECKS, CORE_OPERATION_CHECKS, MEMBER_GROUP_CHECKS, VARIANT_TYPE_CHECKS, ENTRY_BOUNDARY_CHECKS, BOUNDARY_PATH_CHECKS } = await import(`${SKILL}/scripts/review/prepare/selection/TrackSelection.mjs`);
 const { TRACKS } = await import(`${SKILL}/scripts/checks/CheckCatalog.mjs`);
-const { readJudgeType } = await import(`${SKILL}/scripts/checks/JudgeType.mjs`);
+const { INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, readJudgeType } = await import(`${SKILL}/scripts/checks/JudgeType.mjs`);
+const THE_UNNAMED_PART_FAILURE_ID = "S5";
 const EVERY_SHAPE_OF_A_NODE = ["VARIABLE", "METHOD", "CLASS", "MODULE"].flatMap(scale => [false, true].flatMap(isTest => ["CREATED", "REFERENCE"].map(changeKind => ({
   scale, isTest, changeKind, path: LEDGER, measures: { nestingDepth: 99, phaseMarks: 99 }, facts: { hiddenDependency: true }, sameDecisionAt: [RATE], comments: [{ text: "why the fee rounds down" }],
 }))));
@@ -2511,6 +2512,7 @@ const scheduledIdsByJudgeType = new Map([
   ...[CHAIN_GROUP_CHECKS, PARAMETER_RELATION_CHECKS, CORE_OPERATION_CHECKS, MEMBER_GROUP_CHECKS, VARIANT_TYPE_CHECKS].map(checks => [readJudgeType({ track: TRACKS.DESIGN, checks }), new Set(checks.map(held => held.id))]),
   [readJudgeType({ track: TRACKS.ENTRY_BOUNDARY }), new Set(ENTRY_BOUNDARY_CHECKS.map(held => held.id))],
   [readJudgeType({ track: TRACKS.BOUNDARY }), new Set(BOUNDARY_PATH_CHECKS.map(held => held.id))],
+  ...Object.values(INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP).map(judgeType => [judgeType, new Set([THE_UNNAMED_PART_FAILURE_ID])]),
 ]);
 for (const node of EVERY_SHAPE_OF_A_NODE) {
   for (const track of listTracks(node)) {
@@ -2527,7 +2529,7 @@ const judgeCallsAskingTheirTypesEnum = judgeCalls.every(label => sortedIds(check
 const checkEnumsOffSchedule = [...scheduledIdsByJudgeType].filter(([judgeType, ids]) => sortedIds(ids) !== sortedIds(checkEnumByJudgeType.get(judgeType) || []))
   .map(([judgeType, ids]) => `${judgeType}: schema ${sortedIds(checkEnumByJudgeType.get(judgeType) || []) || "none"}, schedule ${sortedIds(ids)}`);
 check("every judge schema lets the check of a finding be only a bare id, and the ids of each judge type are the ids the schedule gives that type",
-  scheduledIdsByJudgeType.size === 18 && checkEnumByJudgeType.size === 18 && checkEnumsOffSchedule.length === 0 && judgeCallsAskingTheirTypesEnum,
+  scheduledIdsByJudgeType.size === 20 && checkEnumByJudgeType.size === 20 && checkEnumsOffSchedule.length === 0 && judgeCallsAskingTheirTypesEnum,
   checkEnumsOffSchedule.join(" | ") || [...checkEnumByJudgeType].map(([judgeType, ids]) => `${judgeType.replace("judge-", "")} ${ids.join(",")}`).join(" · "));
 
 const JUDGE_TYPES_WHOSE_BODY_ASKS_A_QUESTION = ["judge-correctness-prevention", "judge-design-entry-boundary", "judge-simplicity-decision", "judge-simplicity-method"];

@@ -1,1 +1,1 @@
-simplicity-class,simplicity-method,simplicity-module
+simplicity-class,simplicity-class-inner-abstractions,simplicity-method,simplicity-module,simplicity-module-inner-abstractions

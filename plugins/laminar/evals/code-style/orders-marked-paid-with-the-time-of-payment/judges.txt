@@ -1,1 +1,1 @@
-correctness-prevention,design-type-per-variant,simplicity-class,simplicity-method
+correctness-prevention,design-type-per-variant,simplicity-class,simplicity-class-inner-abstractions,simplicity-method

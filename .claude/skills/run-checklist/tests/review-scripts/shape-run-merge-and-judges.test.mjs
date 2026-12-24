@@ -43,11 +43,11 @@ test("should keep the mark of a review of code where no line changed", () => {
 test("should allow the module, class, variable, performance and prevention judges on a shape of folders and classes", () => {
   const filter = ReviewFilter.createForAShapeRun({}, [SHAPE_SHOWS.FOLDERS, SHAPE_SHOWS.CLASSES]);
 
-  assert.deepEqual(filter.judges, ["judge-simplicity-module", "judge-simplicity-class", "judge-simplicity-variable", "judge-performance-abstraction", "judge-correctness-prevention"]);
+  assert.deepEqual(filter.judges, ["judge-simplicity-module", "judge-simplicity-module-inner-abstractions", "judge-simplicity-class", "judge-simplicity-class-inner-abstractions", "judge-simplicity-variable", "judge-performance-abstraction", "judge-correctness-prevention"]);
 });
 
 test("should allow the method judge and the decision judge where the shape holds a body", () => {
-  assert.deepEqual(ReviewFilter.createForAShapeRun({}, [SHAPE_SHOWS.CLASSES, SHAPE_SHOWS.BODIES]).judges, ["judge-simplicity-class", "judge-simplicity-variable", "judge-performance-abstraction", "judge-correctness-prevention", "judge-simplicity-method", "judge-simplicity-decision"]);
+  assert.deepEqual(ReviewFilter.createForAShapeRun({}, [SHAPE_SHOWS.CLASSES, SHAPE_SHOWS.BODIES]).judges, ["judge-simplicity-class", "judge-simplicity-class-inner-abstractions", "judge-simplicity-variable", "judge-performance-abstraction", "judge-correctness-prevention", "judge-simplicity-method", "judge-simplicity-decision"]);
 });
 
 test("should keep the prevention judge where the caller names it on a shape of classes", () => {
