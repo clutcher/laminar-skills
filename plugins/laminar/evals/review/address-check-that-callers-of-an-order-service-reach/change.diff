@@ -1,0 +1,37 @@
+diff --git a/candle-shop/src/main/kotlin/com/example/candleshop/order/Address.kt b/candle-shop/src/main/kotlin/com/example/candleshop/order/Address.kt
+new file mode 100644
+--- /dev/null
++++ b/candle-shop/src/main/kotlin/com/example/candleshop/order/Address.kt
+@@ -0,0 +1,3 @@
++package com.example.candleshop.order
++
++data class Address(val street: String, val postalCode: String, val city: String)
+diff --git a/candle-shop/src/main/kotlin/com/example/candleshop/order/OrderPlacementService.kt b/candle-shop/src/main/kotlin/com/example/candleshop/order/OrderPlacementService.kt
+new file mode 100644
+--- /dev/null
++++ b/candle-shop/src/main/kotlin/com/example/candleshop/order/OrderPlacementService.kt
+@@ -0,0 +1,24 @@
++package com.example.candleshop.order
++
++import java.util.UUID
++
++class OrderPlacementService(
++    private val candleStock: CandleStock,
++    private val orderRepository: OrderRepository,
++) {
++
++    fun placeOrder(cart: Cart): Order {
++        if (!isAddressComplete(cart.deliveryAddress)) {
++            throw OrderRefusedException("The delivery address of cart ${cart.id} is not complete")
++        }
++
++        candleStock.reserveCandles(cart.lines)
++
++        val order = Order(UUID.randomUUID(), cart.customerId, cart.lines, cart.deliveryAddress)
++        orderRepository.save(order)
++        return order
++    }
++
++    fun isAddressComplete(address: Address): Boolean =
++        address.street.isNotBlank() && address.postalCode.isNotBlank() && address.city.isNotBlank()
++}

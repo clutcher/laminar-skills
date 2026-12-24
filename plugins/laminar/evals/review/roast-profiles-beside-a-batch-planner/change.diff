@@ -1,0 +1,113 @@
+diff --git a/coffee-roastery/app/Roasting/DarkRoast.php b/coffee-roastery/app/Roasting/DarkRoast.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/DarkRoast.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++final class DarkRoast implements RoastProfile
++{
++    public function calculateDrumCelsius(int $minute): int
++    {
++        return min(230, 95 + 9 * $minute);
++    }
++}
+diff --git a/coffee-roastery/app/Roasting/EspressoRoast.php b/coffee-roastery/app/Roasting/EspressoRoast.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/EspressoRoast.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++final class EspressoRoast implements RoastProfile
++{
++    public function calculateDrumCelsius(int $minute): int
++    {
++        return $minute < 8 ? 95 + 12 * $minute : min(224, 191 + 4 * ($minute - 8));
++    }
++}
+diff --git a/coffee-roastery/app/Roasting/LightRoast.php b/coffee-roastery/app/Roasting/LightRoast.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/LightRoast.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++final class LightRoast implements RoastProfile
++{
++    public function calculateDrumCelsius(int $minute): int
++    {
++        return min(205, 95 + 11 * $minute);
++    }
++}
+diff --git a/coffee-roastery/app/Roasting/MediumRoast.php b/coffee-roastery/app/Roasting/MediumRoast.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/MediumRoast.php
+@@ -0,0 +1,13 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++final class MediumRoast implements RoastProfile
++{
++    public function calculateDrumCelsius(int $minute): int
++    {
++        return min(218, 95 + 10 * $minute);
++    }
++}
+diff --git a/coffee-roastery/app/Roasting/RoastProfile.php b/coffee-roastery/app/Roasting/RoastProfile.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/RoastProfile.php
+@@ -0,0 +1,10 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++interface RoastProfile
++{
++    public function calculateDrumCelsius(int $minute): int;
++}
+diff --git a/coffee-roastery/app/Roasting/RoastingBatchPlanner.php b/coffee-roastery/app/Roasting/RoastingBatchPlanner.php
+new file mode 100644
+--- /dev/null
++++ b/coffee-roastery/app/Roasting/RoastingBatchPlanner.php
+@@ -0,0 +1,21 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Roasting;
++
++final class RoastingBatchPlanner
++{
++    public function __construct(private readonly int $drumCapacityInGrams)
++    {
++    }
++
++    /** @return list<int> */
++    public function planBatchWeights(int $greenBeanGrams): array
++    {
++        $fullBatches = array_fill(0, intdiv($greenBeanGrams, $this->drumCapacityInGrams), $this->drumCapacityInGrams);
++        $remainingGrams = $greenBeanGrams % $this->drumCapacityInGrams;
++
++        return $remainingGrams === 0 ? $fullBatches : [...$fullBatches, $remainingGrams];
++    }
++}

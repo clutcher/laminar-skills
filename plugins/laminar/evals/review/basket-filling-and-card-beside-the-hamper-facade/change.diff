@@ -1,0 +1,42 @@
+diff --git a/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Basket.kt b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Basket.kt
+new file mode 100644
+--- /dev/null
++++ b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Basket.kt
+@@ -0,0 +1,6 @@
++package com.example.hampershop.hamper
++
++data class Basket(val litres: Int, val priceCents: Int) {
++
++    fun canHold(filling: Filling): Boolean = filling.litres <= litres
++}
+diff --git a/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Filling.kt b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Filling.kt
+new file mode 100644
+--- /dev/null
++++ b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/Filling.kt
+@@ -0,0 +1,3 @@
++package com.example.hampershop.hamper
++
++data class Filling(val productNames: List<String>, val litres: Int, val priceCents: Int)
+diff --git a/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/GreetingCard.kt b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/GreetingCard.kt
+new file mode 100644
+--- /dev/null
++++ b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/GreetingCard.kt
+@@ -0,0 +1,3 @@
++package com.example.hampershop.hamper
++
++data class GreetingCard(val text: String, val priceCents: Int)
+diff --git a/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/HamperFacade.kt b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/HamperFacade.kt
+new file mode 100644
+--- /dev/null
++++ b/hamper-shop/src/main/kotlin/com/example/hampershop/hamper/HamperFacade.kt
+@@ -0,0 +1,10 @@
++package com.example.hampershop.hamper
++
++class HamperFacade {
++
++    fun calculateHamperPriceCents(basket: Basket, filling: Filling, greetingCard: GreetingCard): Int {
++        require(basket.canHold(filling)) { "The filling needs ${filling.litres} litres, and the basket holds ${basket.litres}" }
++
++        return basket.priceCents + filling.priceCents + greetingCard.priceCents
++    }
++}

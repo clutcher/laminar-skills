@@ -1,0 +1,63 @@
+diff --git a/flower-shop/src/main/java/com/example/flowershop/order/service/CancelOrderService.java b/flower-shop/src/main/java/com/example/flowershop/order/service/CancelOrderService.java
+new file mode 100644
+--- /dev/null
++++ b/flower-shop/src/main/java/com/example/flowershop/order/service/CancelOrderService.java
+@@ -0,0 +1,20 @@
++package com.example.flowershop.order.service;
++
++import java.util.Map;
++
++public class CancelOrderService {
++
++    private final Map<String, String> bouquetByOrderIdMap;
++
++    public CancelOrderService(Map<String, String> bouquetByOrderIdMap) {
++        this.bouquetByOrderIdMap = bouquetByOrderIdMap;
++    }
++
++    public void cancelOrder(String orderId) {
++        if (!bouquetByOrderIdMap.containsKey(orderId)) {
++            throw new IllegalArgumentException("The shop has no order " + orderId);
++        }
++
++        bouquetByOrderIdMap.remove(orderId);
++    }
++}
+diff --git a/flower-shop/src/main/java/com/example/flowershop/order/service/OrderFormatter.java b/flower-shop/src/main/java/com/example/flowershop/order/service/OrderFormatter.java
+new file mode 100644
+--- /dev/null
++++ b/flower-shop/src/main/java/com/example/flowershop/order/service/OrderFormatter.java
+@@ -0,0 +1,8 @@
++package com.example.flowershop.order.service;
++
++public class OrderFormatter {
++
++    public String formatOrder(String orderId, String bouquetName) {
++        return "Order " + orderId + ": " + bouquetName;
++    }
++}
+diff --git a/flower-shop/src/main/java/com/example/flowershop/order/service/PlaceOrderService.java b/flower-shop/src/main/java/com/example/flowershop/order/service/PlaceOrderService.java
+new file mode 100644
+--- /dev/null
++++ b/flower-shop/src/main/java/com/example/flowershop/order/service/PlaceOrderService.java
+@@ -0,0 +1,20 @@
++package com.example.flowershop.order.service;
++
++import java.util.Map;
++
++public class PlaceOrderService {
++
++    private final Map<String, String> bouquetByOrderIdMap;
++
++    public PlaceOrderService(Map<String, String> bouquetByOrderIdMap) {
++        this.bouquetByOrderIdMap = bouquetByOrderIdMap;
++    }
++
++    public void placeOrder(String orderId, String bouquetName) {
++        if (bouquetByOrderIdMap.containsKey(orderId)) {
++            throw new IllegalStateException("Order " + orderId + " is already placed");
++        }
++
++        bouquetByOrderIdMap.put(orderId, bouquetName);
++    }
++}

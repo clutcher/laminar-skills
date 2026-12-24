@@ -18,7 +18,8 @@ S5 Unnamed Part Failure
 > src/main/java/com/example/clinic/appointment/VisitFee.java: src/main/java/com/example/clinic/appointment/VisitFee.java
 Boundary: appointment
 Belonging answers:
-- Appointment.java, AppointmentBook.java, AppointmentRepository.java, BookingConfirmation.java, SlotTakenException.java and VisitType.java are parts of booking an appointment
+- AppointmentBook.java, AppointmentRepository.java and SlotTakenException.java are parts of booking an appointment
+- Appointment.java, BookingConfirmation.java and VisitType.java are for the model of an appointment, a part that no folder names; this finding does not rest on them
 - FeeSchedule.java and VisitFee.java decide what a visit costs, which is a part of billing that the name appointment does not cover; the change moved both in from billing, which still reads them
 Cause: in the change
 Confidence: high

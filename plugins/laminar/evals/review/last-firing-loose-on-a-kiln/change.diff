@@ -1,0 +1,17 @@
+diff --git a/pottery-studio/src/main/java/com/example/potterystudio/kiln/Kiln.java b/pottery-studio/src/main/java/com/example/potterystudio/kiln/Kiln.java
+new file mode 100644
+--- /dev/null
++++ b/pottery-studio/src/main/java/com/example/potterystudio/kiln/Kiln.java
+@@ -0,0 +1,12 @@
++package com.example.potterystudio.kiln;
++
++import java.time.LocalDate;
++
++public record Kiln(
++        String name,
++        int maxTemperatureInCelsius,
++        int maxLoadInKilograms,
++        LocalDate startedOn,
++        int reachedTemperatureInCelsius,
++        String potterName) {
++}

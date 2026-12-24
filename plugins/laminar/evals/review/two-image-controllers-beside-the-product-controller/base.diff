@@ -1,0 +1,100 @@
+diff --git a/lamp-shop/build.gradle b/lamp-shop/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/build.gradle
+@@ -0,0 +1,15 @@
++plugins {
++    id 'java'
++    id 'org.springframework.boot' version '3.4.1'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}
++
++dependencies {
++    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.1'
++    implementation 'org.springframework.boot:spring-boot-starter-jdbc:3.4.1'
++}
+diff --git a/lamp-shop/src/main/java/com/example/lampshop/LampShopApplication.java b/lamp-shop/src/main/java/com/example/lampshop/LampShopApplication.java
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/src/main/java/com/example/lampshop/LampShopApplication.java
+@@ -0,0 +1,12 @@
++package com.example.lampshop;
++
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++@SpringBootApplication
++public class LampShopApplication {
++
++    public static void main(String[] arguments) {
++        SpringApplication.run(LampShopApplication.class, arguments);
++    }
++}
+diff --git a/lamp-shop/src/main/java/com/example/lampshop/services/ProductImageService.java b/lamp-shop/src/main/java/com/example/lampshop/services/ProductImageService.java
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/src/main/java/com/example/lampshop/services/ProductImageService.java
+@@ -0,0 +1,30 @@
++package com.example.lampshop.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class ProductImageService {
++
++    private final JdbcClient jdbcClient;
++
++    public ProductImageService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> getImageAddresses(String productId) {
++        return jdbcClient.sql("select address from product_image where product_id = :productId order by position")
++                .param("productId", productId)
++                .query(String.class)
++                .list();
++    }
++
++    public List<String> searchImageAddresses(String caption) {
++        return jdbcClient.sql("select address from product_image where caption = :caption order by address")
++                .param("caption", caption)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/lamp-shop/src/main/java/com/example/lampshop/services/ProductService.java b/lamp-shop/src/main/java/com/example/lampshop/services/ProductService.java
+new file mode 100644
+--- /dev/null
++++ b/lamp-shop/src/main/java/com/example/lampshop/services/ProductService.java
+@@ -0,0 +1,23 @@
++package com.example.lampshop.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class ProductService {
++
++    private final JdbcClient jdbcClient;
++
++    public ProductService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchProducts(String category) {
++        return jdbcClient.sql("select name from product where category = :category order by name")
++                .param("category", category)
++                .query(String.class)
++                .list();
++    }
++}

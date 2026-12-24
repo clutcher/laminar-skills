@@ -1,0 +1,71 @@
+diff --git a/ferry-line/src/ferry_line/internal/jobs/seat_release_job.py b/ferry-line/src/ferry_line/internal/jobs/seat_release_job.py
+new file mode 100644
+--- /dev/null
++++ b/ferry-line/src/ferry_line/internal/jobs/seat_release_job.py
+@@ -0,0 +1,12 @@
++from datetime import datetime
++from sqlite3 import Connection
++
++
++class SeatReleaseJob:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def release_unpaid_seats(self, now: datetime) -> None:
++        self._connection.execute(
++            "delete from seat_hold where paid = 0 and held_until < ?", (now.isoformat(),)
++        )
+diff --git a/ferry-line/src/ferry_line/internal/jobs/timetable_export_job.py b/ferry-line/src/ferry_line/internal/jobs/timetable_export_job.py
+new file mode 100644
+--- /dev/null
++++ b/ferry-line/src/ferry_line/internal/jobs/timetable_export_job.py
+@@ -0,0 +1,13 @@
++from pathlib import Path
++from sqlite3 import Connection
++
++
++class TimetableExportJob:
++    def __init__(self, connection: Connection, timetable_file: Path) -> None:
++        self._connection = connection
++        self._timetable_file = timetable_file
++
++    def export_timetable(self) -> None:
++        crossings = self._connection.execute("select harbour, departs_at from crossing order by departs_at")
++        lines = [f"{harbour};{departs_at}" for harbour, departs_at in crossings]
++        self._timetable_file.write_text("\n".join(lines))
+diff --git a/ferry-line/src/ferry_line/internal/nightly/fare_archive_job.py b/ferry-line/src/ferry_line/internal/nightly/fare_archive_job.py
+new file mode 100644
+--- /dev/null
++++ b/ferry-line/src/ferry_line/internal/nightly/fare_archive_job.py
+@@ -0,0 +1,12 @@
++from datetime import date
++from sqlite3 import Connection
++
++
++class FareArchiveJob:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def archive_expired_fares(self, today: date) -> None:
++        self._connection.execute(
++            "update fare set archived = 1 where valid_until < ?", (today.isoformat(),)
++        )
+diff --git a/ferry-line/src/ferry_line/internal/nightly/manifest_cleanup_job.py b/ferry-line/src/ferry_line/internal/nightly/manifest_cleanup_job.py
+new file mode 100644
+--- /dev/null
++++ b/ferry-line/src/ferry_line/internal/nightly/manifest_cleanup_job.py
+@@ -0,0 +1,14 @@
++from datetime import date, timedelta
++from sqlite3 import Connection
++
++
++class ManifestCleanupJob:
++    def __init__(self, connection: Connection, days_kept: int) -> None:
++        self._connection = connection
++        self._days_kept = days_kept
++
++    def delete_old_manifests(self, today: date) -> None:
++        oldest_day_kept = today - timedelta(days=self._days_kept)
++        self._connection.execute(
++            "delete from passenger_manifest where sailed_on < ?", (oldest_day_kept.isoformat(),)
++        )

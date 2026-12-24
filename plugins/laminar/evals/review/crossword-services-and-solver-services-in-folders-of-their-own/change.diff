@@ -1,0 +1,103 @@
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordDifficultyService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordDifficultyService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordDifficultyService.java
+@@ -0,0 +1,8 @@
++package com.example.crossword.service.crossword;
++
++public class CrosswordDifficultyService {
++
++    public boolean isForExperts(int wordCount, int rareWordCount) {
++        return rareWordCount * 3 > wordCount;
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordPublicationService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordPublicationService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordPublicationService.java
+@@ -0,0 +1,12 @@
++package com.example.crossword.service.crossword;
++
++import java.time.DayOfWeek;
++import java.time.LocalDate;
++import java.time.temporal.TemporalAdjusters;
++
++public class CrosswordPublicationService {
++
++    public LocalDate getPublicationDate(LocalDate acceptedOn) {
++        return acceptedOn.with(TemporalAdjusters.next(DayOfWeek.SATURDAY));
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordRenderingService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordRenderingService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordRenderingService.java
+@@ -0,0 +1,10 @@
++package com.example.crossword.service.crossword;
++
++import java.util.List;
++
++public class CrosswordRenderingService {
++
++    public String renderGrid(List<String> rows) {
++        return String.join("\n", rows).replace('#', '\u2588');
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordSymmetryService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordSymmetryService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/crossword/CrosswordSymmetryService.java
+@@ -0,0 +1,13 @@
++package com.example.crossword.service.crossword;
++
++import java.util.List;
++
++public class CrosswordSymmetryService {
++
++    public boolean isSameAfterHalfTurn(List<String> blackSquareRows) {
++        String squares = String.join("", blackSquareRows);
++        String turnedSquares = new StringBuilder(squares).reverse().toString();
++
++        return turnedSquares.equals(squares);
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverRankingService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverRankingService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverRankingService.java
+@@ -0,0 +1,14 @@
++package com.example.crossword.service.solver;
++
++import java.util.List;
++import java.util.Map;
++
++public class SolverRankingService {
++
++    public List<String> rankSolversByTime(Map<String, Integer> minutesBySolverNameMap) {
++        return minutesBySolverNameMap.entrySet().stream()
++                .sorted(Map.Entry.comparingByValue())
++                .map(Map.Entry::getKey)
++                .toList();
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverStreakService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverStreakService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/solver/SolverStreakService.java
+@@ -0,0 +1,16 @@
++package com.example.crossword.service.solver;
++
++import java.time.LocalDate;
++import java.util.Set;
++
++public class SolverStreakService {
++
++    public int countSolvedDaysInARow(Set<LocalDate> solvedDays, LocalDate lastDay) {
++        int dayCount = 0;
++        while (solvedDays.contains(lastDay.minusDays(dayCount))) {
++            dayCount++;
++        }
++
++        return dayCount;
++    }
++}

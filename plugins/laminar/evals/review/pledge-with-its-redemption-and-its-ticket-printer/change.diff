@@ -1,0 +1,77 @@
+diff --git a/pawnshop/app/Pledge/Pledge.php b/pawnshop/app/Pledge/Pledge.php
+new file mode 100644
+--- /dev/null
++++ b/pawnshop/app/Pledge/Pledge.php
+@@ -0,0 +1,24 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Pledge;
++
++use DateTimeImmutable;
++
++final class Pledge
++{
++    public function __construct(
++        public readonly string $number,
++        public readonly string $itemDescription,
++        public readonly int $loanCents,
++        public readonly DateTimeImmutable $pledgedOn,
++    ) {
++    }
++
++    public function countMonthsHeld(DateTimeImmutable $today): int
++    {
++        $held = $this->pledgedOn->diff($today);
++        return $held->y * 12 + $held->m;
++    }
++}
+diff --git a/pawnshop/app/Pledge/PledgeRedemption.php b/pawnshop/app/Pledge/PledgeRedemption.php
+new file mode 100644
+--- /dev/null
++++ b/pawnshop/app/Pledge/PledgeRedemption.php
+@@ -0,0 +1,20 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Pledge;
++
++use DateTimeImmutable;
++
++final class PledgeRedemption
++{
++    public function __construct(private readonly float $monthlyInterestRate)
++    {
++    }
++
++    public function calculateCentsToPay(Pledge $pledge, DateTimeImmutable $today): int
++    {
++        $interestCents = $pledge->loanCents * $this->monthlyInterestRate * $pledge->countMonthsHeld($today);
++        return $pledge->loanCents + (int) round($interestCents);
++    }
++}
+diff --git a/pawnshop/app/Pledge/PledgeTicketPrinter.php b/pawnshop/app/Pledge/PledgeTicketPrinter.php
+new file mode 100644
+--- /dev/null
++++ b/pawnshop/app/Pledge/PledgeTicketPrinter.php
+@@ -0,0 +1,18 @@
++<?php
++
++declare(strict_types=1);
++
++namespace App\Pledge;
++
++final class PledgeTicketPrinter
++{
++    public function printTicket(Pledge $pledge): string
++    {
++        return sprintf(
++            "Pledge %s\n%s\nHeld since %s",
++            $pledge->number,
++            $pledge->itemDescription,
++            $pledge->pledgedOn->format('d.m.Y'),
++        );
++    }
++}

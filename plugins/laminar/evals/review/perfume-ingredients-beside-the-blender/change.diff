@@ -1,0 +1,56 @@
+diff --git a/perfumery/src/main/kotlin/com/example/perfumery/perfume/Bergamot.kt b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Bergamot.kt
+new file mode 100644
+--- /dev/null
++++ b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Bergamot.kt
+@@ -0,0 +1,9 @@
++package com.example.perfumery.perfume
++
++class Bergamot(private val pressedInYear: Int) {
++
++    fun measureDrops(bottleMillilitres: Int, year: Int): Int {
++        val dropsPerMillilitre = if (year - pressedInYear > 1) 3 else 2
++        return bottleMillilitres * dropsPerMillilitre
++    }
++}
+diff --git a/perfumery/src/main/kotlin/com/example/perfumery/perfume/Jasmine.kt b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Jasmine.kt
+new file mode 100644
+--- /dev/null
++++ b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Jasmine.kt
+@@ -0,0 +1,7 @@
++package com.example.perfumery.perfume
++
++class Jasmine(private val pickedAtNight: Boolean) {
++
++    fun measureDrops(bottleMillilitres: Int): Int =
++        if (pickedAtNight) bottleMillilitres else bottleMillilitres * 2
++}
+diff --git a/perfumery/src/main/kotlin/com/example/perfumery/perfume/PerfumeBlender.kt b/perfumery/src/main/kotlin/com/example/perfumery/perfume/PerfumeBlender.kt
+new file mode 100644
+--- /dev/null
++++ b/perfumery/src/main/kotlin/com/example/perfumery/perfume/PerfumeBlender.kt
+@@ -0,0 +1,13 @@
++package com.example.perfumery.perfume
++
++class PerfumeBlender(
++    private val bergamot: Bergamot,
++    private val jasmine: Jasmine,
++    private val sandalwood: Sandalwood,
++) {
++
++    fun countDrops(bottleMillilitres: Int, year: Int): Int =
++        bergamot.measureDrops(bottleMillilitres, year) +
++            jasmine.measureDrops(bottleMillilitres) +
++            sandalwood.measureDrops(bottleMillilitres)
++}
+diff --git a/perfumery/src/main/kotlin/com/example/perfumery/perfume/Sandalwood.kt b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Sandalwood.kt
+new file mode 100644
+--- /dev/null
++++ b/perfumery/src/main/kotlin/com/example/perfumery/perfume/Sandalwood.kt
+@@ -0,0 +1,7 @@
++package com.example.perfumery.perfume
++
++class Sandalwood(private val treeAgeInYears: Int) {
++
++    fun measureDrops(bottleMillilitres: Int): Int =
++        if (treeAgeInYears >= 30) bottleMillilitres / 2 else bottleMillilitres
++}

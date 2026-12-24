@@ -1,0 +1,28 @@
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorAbsenceController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorAbsenceController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorAbsenceController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.InstructorService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class InstructorAbsenceController {
++
++    private final InstructorService instructorService;
++
++    public InstructorAbsenceController(InstructorService instructorService) {
++        this.instructorService = instructorService;
++    }
++
++    @GetMapping("/instructors/{instructorId}/absences")
++    public List<String> searchAbsenceDays(@PathVariable String instructorId) {
++        return instructorService.searchAbsenceDays(instructorId);
++    }
++}

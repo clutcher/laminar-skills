@@ -1,0 +1,53 @@
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/model/Order.java b/toy-shop/src/main/java/com/example/toyshop/order/model/Order.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/model/Order.java
+@@ -0,0 +1,10 @@
++package com.example.toyshop.order.model;
++
++import java.util.List;
++
++public record Order(String orderId, List<OrderLine> lines, ShippingMethod shippingMethod, ShippingWindow shippingWindow) {
++
++    public Order {
++        lines = List.copyOf(lines);
++    }
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/model/OrderLine.java b/toy-shop/src/main/java/com/example/toyshop/order/model/OrderLine.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/model/OrderLine.java
+@@ -0,0 +1,4 @@
++package com.example.toyshop.order.model;
++
++public record OrderLine(String productCode, int quantity) {
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingMethod.java b/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingMethod.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingMethod.java
+@@ -0,0 +1,7 @@
++package com.example.toyshop.order.model;
++
++public enum ShippingMethod {
++    STANDARD,
++    EXPRESS,
++    OVERNIGHT
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingWindow.java b/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingWindow.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/model/ShippingWindow.java
+@@ -0,0 +1,12 @@
++package com.example.toyshop.order.model;
++
++import java.time.LocalDate;
++
++public record ShippingWindow(LocalDate earliestDay, LocalDate latestDay) {
++
++    public ShippingWindow {
++        if (latestDay.isBefore(earliestDay)) {
++            throw new IllegalArgumentException("Shipping window ends on " + latestDay + ", before it starts on " + earliestDay);
++        }
++    }
++}

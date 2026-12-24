@@ -1,0 +1,26 @@
+diff --git a/cookbook-press/src/main/kotlin/com/example/cookbookpress/printing/RecipePrinter.kt b/cookbook-press/src/main/kotlin/com/example/cookbookpress/printing/RecipePrinter.kt
+new file mode 100644
+--- /dev/null
++++ b/cookbook-press/src/main/kotlin/com/example/cookbookpress/printing/RecipePrinter.kt
+@@ -0,0 +1,21 @@
++package com.example.cookbookpress.printing
++
++class RecipePrinter(private val printer: Printer) {
++
++    fun printRecipe(recipe: Recipe) {
++        val fontSize = chooseFontSize(recipe.steps)
++        val lines = breakIntoLines(recipe.steps, fontSize)
++        printer.print(recipe.title, lines, fontSize)
++    }
++
++    fun chooseFontSize(text: String): Int =
++        if (text.length > LONGEST_TEXT_IN_LARGE_PRINT) 10 else 14
++
++    fun breakIntoLines(text: String, fontSize: Int): List<String> =
++        text.chunked(PAGE_WIDTH_IN_POINTS / fontSize)
++
++    private companion object {
++        const val LONGEST_TEXT_IN_LARGE_PRINT = 1200
++        const val PAGE_WIDTH_IN_POINTS = 840
++    }
++}

@@ -1,0 +1,65 @@
+diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/narration/NarrationRecordingService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/narration/NarrationRecordingService.java
+new file mode 100644
+--- /dev/null
++++ b/planetarium/src/main/java/com/example/planetarium/show/internal/narration/NarrationRecordingService.java
+@@ -0,0 +1,18 @@
++package com.example.planetarium.show.internal.narration;
++
++import java.io.IOException;
++import java.nio.file.Files;
++import java.nio.file.Path;
++
++public class NarrationRecordingService {
++
++    private final Path recordingFolder;
++
++    public NarrationRecordingService(Path recordingFolder) {
++        this.recordingFolder = recordingFolder;
++    }
++
++    public Path saveRecording(String showId, byte[] narration) throws IOException {
++        return Files.write(recordingFolder.resolve(showId + ".wav"), narration);
++    }
++}
+diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java
+new file mode 100644
+--- /dev/null
++++ b/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java
+@@ -0,0 +1,15 @@
++package com.example.planetarium.show.internal.projector;
++
++public class ProjectorCalibrationService {
++
++    private final double largestTiltStepInDegrees;
++
++    public ProjectorCalibrationService(double largestTiltStepInDegrees) {
++        this.largestTiltStepInDegrees = largestTiltStepInDegrees;
++    }
++
++    public double calculateTiltStep(double measuredPoleStarAltitude, double expectedPoleStarAltitude) {
++        double missingTilt = expectedPoleStarAltitude - measuredPoleStarAltitude;
++        return Math.clamp(missingTilt, -largestTiltStepInDegrees, largestTiltStepInDegrees);
++    }
++}
+diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/show/ShowSchedulingService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/show/ShowSchedulingService.java
+new file mode 100644
+--- /dev/null
++++ b/planetarium/src/main/java/com/example/planetarium/show/internal/show/ShowSchedulingService.java
+@@ -0,0 +1,17 @@
++package com.example.planetarium.show.internal.show;
++
++import java.time.Duration;
++import java.time.LocalTime;
++
++public class ShowSchedulingService {
++
++    private final Duration seatingTime;
++
++    public ShowSchedulingService(Duration seatingTime) {
++        this.seatingTime = seatingTime;
++    }
++
++    public LocalTime calculateNextStart(LocalTime previousStart, Duration previousShowLength) {
++        return previousStart.plus(previousShowLength).plus(seatingTime);
++    }
++}

@@ -1,0 +1,116 @@
+diff --git a/tea-shop/composer.json b/tea-shop/composer.json
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/composer.json
+@@ -0,0 +1,12 @@
++{
++    "name": "example/tea-shop",
++    "require": {
++        "php": "8.3.*",
++        "symfony/console": "7.1.0"
++    },
++    "autoload": {
++        "psr-4": {
++            "TeaShop\\": "src/"
++        }
++    }
++}
+diff --git a/tea-shop/src/Order/Command/ArchiveDeliveredOrdersCommand.php b/tea-shop/src/Order/Command/ArchiveDeliveredOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Order/Command/ArchiveDeliveredOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Order\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:archive-delivered')]
++final class ArchiveDeliveredOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $archivedCount = $this->connection->exec("UPDATE tea_order SET archived = TRUE WHERE status = 'DELIVERED' AND archived = FALSE");
++        $output->writeln("Archived orders: $archivedCount");
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Order/Command/CancelUnpaidOrdersCommand.php b/tea-shop/src/Order/Command/CancelUnpaidOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Order/Command/CancelUnpaidOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Order\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:cancel-unpaid')]
++final class CancelUnpaidOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $cancelledCount = $this->connection->exec("UPDATE tea_order SET status = 'CANCELLED' WHERE status = 'UNPAID' AND placed_on < CURRENT_DATE - 7");
++        $output->writeln("Cancelled orders: $cancelledCount");
++
++        return Command::SUCCESS;
++    }
++}
+diff --git a/tea-shop/src/Order/Command/FlagDelayedOrdersCommand.php b/tea-shop/src/Order/Command/FlagDelayedOrdersCommand.php
+new file mode 100644
+--- /dev/null
++++ b/tea-shop/src/Order/Command/FlagDelayedOrdersCommand.php
+@@ -0,0 +1,28 @@
++<?php
++
++declare(strict_types=1);
++
++namespace TeaShop\Order\Command;
++
++use PDO;
++use Symfony\Component\Console\Attribute\AsCommand;
++use Symfony\Component\Console\Command\Command;
++use Symfony\Component\Console\Input\InputInterface;
++use Symfony\Component\Console\Output\OutputInterface;
++
++#[AsCommand(name: 'orders:flag-delayed')]
++final class FlagDelayedOrdersCommand extends Command
++{
++    public function __construct(private readonly PDO $connection)
++    {
++        parent::__construct();
++    }
++
++    protected function execute(InputInterface $input, OutputInterface $output): int
++    {
++        $flaggedCount = $this->connection->exec("UPDATE tea_order SET delayed = TRUE WHERE status = 'PACKED' AND promised_on < CURRENT_DATE AND delayed = FALSE");
++        $output->writeln("Flagged orders: $flaggedCount");
++
++        return Command::SUCCESS;
++    }
++}

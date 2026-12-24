@@ -1,0 +1,14 @@
+diff --git a/cheese-shop/package.json b/cheese-shop/package.json
+new file mode 100644
+--- /dev/null
++++ b/cheese-shop/package.json
+@@ -0,0 +1,9 @@
++{
++  "name": "cheese-shop",
++  "version": "1.0.0",
++  "private": true,
++  "type": "module",
++  "devDependencies": {
++    "typescript": "5.6.3"
++  }
++}

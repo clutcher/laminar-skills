@@ -1,0 +1,46 @@
+diff --git a/day-clinic/src/main/java/com/example/clinic/admission/AdmissionService.java b/day-clinic/src/main/java/com/example/clinic/admission/AdmissionService.java
+new file mode 100644
+--- /dev/null
++++ b/day-clinic/src/main/java/com/example/clinic/admission/AdmissionService.java
+@@ -0,0 +1,19 @@
++package com.example.clinic.admission;
++
++import com.example.clinic.admission.model.Patient;
++import com.example.clinic.admission.model.Ward;
++import java.util.HashMap;
++import java.util.Map;
++
++public class AdmissionService {
++
++    private final Map<String, String> wardNameByPatientIdMap = new HashMap<>();
++
++    public void admitPatient(Patient patient, Ward ward) {
++        if (ward.isFull()) {
++            throw new IllegalStateException(ward.wardName() + " has no free bed for " + patient.fullName());
++        }
++
++        wardNameByPatientIdMap.put(patient.patientId(), ward.wardName());
++    }
++}
+diff --git a/day-clinic/src/main/java/com/example/clinic/admission/model/Patient.java b/day-clinic/src/main/java/com/example/clinic/admission/model/Patient.java
+new file mode 100644
+--- /dev/null
++++ b/day-clinic/src/main/java/com/example/clinic/admission/model/Patient.java
+@@ -0,0 +1,4 @@
++package com.example.clinic.admission.model;
++
++public record Patient(String patientId, String fullName) {
++}
+diff --git a/day-clinic/src/main/java/com/example/clinic/admission/model/Ward.java b/day-clinic/src/main/java/com/example/clinic/admission/model/Ward.java
+new file mode 100644
+--- /dev/null
++++ b/day-clinic/src/main/java/com/example/clinic/admission/model/Ward.java
+@@ -0,0 +1,8 @@
++package com.example.clinic.admission.model;
++
++public record Ward(String wardName, int freeBeds) {
++
++    public boolean isFull() {
++        return freeBeds == 0;
++    }
++}

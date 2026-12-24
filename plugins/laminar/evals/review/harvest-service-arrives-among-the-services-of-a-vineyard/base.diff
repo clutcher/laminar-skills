@@ -1,0 +1,42 @@
+diff --git a/vineyard/pyproject.toml b/vineyard/pyproject.toml
+new file mode 100644
+--- /dev/null
++++ b/vineyard/pyproject.toml
+@@ -0,0 +1,7 @@
++[project]
++name = "vineyard"
++version = "1.0.0"
++requires-python = ">=3.12"
++
++[tool.setuptools.packages.find]
++where = ["src"]
+diff --git a/vineyard/src/vineyard/services/cellar_service.py b/vineyard/src/vineyard/services/cellar_service.py
+new file mode 100644
+--- /dev/null
++++ b/vineyard/src/vineyard/services/cellar_service.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class CellarService:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def fill_barrel(self, barrel_id: str, litres: int) -> None:
++        with self._connection:
++            self._connection.execute("update barrel set litres = litres + ? where id = ?", (litres, barrel_id))
+diff --git a/vineyard/src/vineyard/services/tasting_service.py b/vineyard/src/vineyard/services/tasting_service.py
+new file mode 100644
+--- /dev/null
++++ b/vineyard/src/vineyard/services/tasting_service.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class TastingService:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def book_tasting(self, tasting_day: str, guests: int) -> None:
++        with self._connection:
++            self._connection.execute("insert into tasting (tasting_day, guests) values (?, ?)", (tasting_day, guests))

@@ -1,5 +1,8 @@
 # utilities-folder-holds-the-utilities-of-one-area
 
-## Must not appear
+## Simplicity
 
-Module `bakery-shop/src/util`, Unnamed Part Failure
+### Production code
+
+1. Module `bakery-shop/src/util`
+   - Unnamed Part Failure

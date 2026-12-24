@@ -1,0 +1,76 @@
+diff --git a/museum/src/main/java/com/example/museum/services/exhibit/ExhibitPlanningService.java b/museum/src/main/java/com/example/museum/services/exhibit/ExhibitPlanningService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/services/exhibit/ExhibitPlanningService.java
+@@ -0,0 +1,21 @@
++package com.example.museum.services.exhibit;
++
++import com.example.museum.repositories.JdbcExhibitRepository;
++import java.time.LocalDate;
++
++public class ExhibitPlanningService {
++
++    private final JdbcExhibitRepository exhibitRepository;
++
++    public ExhibitPlanningService(JdbcExhibitRepository exhibitRepository) {
++        this.exhibitRepository = exhibitRepository;
++    }
++
++    public void planExhibit(String exhibitId, String roomId, LocalDate openingDay) {
++        if (exhibitRepository.isRoomTaken(roomId, openingDay)) {
++            throw new IllegalStateException("Room " + roomId + " is taken on " + openingDay);
++        }
++
++        exhibitRepository.saveExhibit(exhibitId, roomId, openingDay);
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/services/loan/LoanAgreementService.java b/museum/src/main/java/com/example/museum/services/loan/LoanAgreementService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/services/loan/LoanAgreementService.java
+@@ -0,0 +1,19 @@
++package com.example.museum.services.loan;
++
++import com.example.museum.repositories.JdbcLoanRepository;
++import java.time.LocalDate;
++
++public class LoanAgreementService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanAgreementService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public LocalDate agreeLoan(String paintingId, String borrowingMuseum, LocalDate firstDay) {
++        LocalDate dueDay = firstDay.plusMonths(6);
++        loanRepository.saveLoan(paintingId, borrowingMuseum, dueDay);
++        return dueDay;
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/services/loan/LoanReturnService.java b/museum/src/main/java/com/example/museum/services/loan/LoanReturnService.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/services/loan/LoanReturnService.java
+@@ -0,0 +1,21 @@
++package com.example.museum.services.loan;
++
++import com.example.museum.repositories.JdbcLoanRepository;
++import java.time.LocalDate;
++
++public class LoanReturnService {
++
++    private final JdbcLoanRepository loanRepository;
++
++    public LoanReturnService(JdbcLoanRepository loanRepository) {
++        this.loanRepository = loanRepository;
++    }
++
++    public void returnPainting(String paintingId, LocalDate returnDay) {
++        loanRepository.saveReturnDay(paintingId, returnDay);
++    }
++
++    public boolean isReturnedLate(String paintingId, LocalDate returnDay) {
++        return returnDay.isAfter(loanRepository.getDueDay(paintingId));
++    }
++}

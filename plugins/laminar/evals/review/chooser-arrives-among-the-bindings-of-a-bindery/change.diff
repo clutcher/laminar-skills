@@ -1,0 +1,18 @@
+diff --git a/bindery/src/bindery/bindings/binding_chooser.py b/bindery/src/bindery/bindings/binding_chooser.py
+new file mode 100644
+--- /dev/null
++++ b/bindery/src/bindery/bindings/binding_chooser.py
+@@ -0,0 +1,13 @@
++from bindery.bindings.binding import Binding
++
++
++class BindingChooser:
++    def __init__(self, bindings: list[Binding]) -> None:
++        self._bindings = bindings
++
++    def choose_cheapest_binding(self, sheets: int) -> Binding:
++        fitting_bindings = [binding for binding in self._bindings if sheets <= binding.most_sheets]
++        if not fitting_bindings:
++            raise ValueError(f"No binding holds {sheets} sheets")
++
++        return min(fitting_bindings, key=lambda binding: binding.calculate_price_in_cents(sheets))

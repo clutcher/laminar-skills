@@ -1,0 +1,30 @@
+diff --git a/bowling-centre/package.json b/bowling-centre/package.json
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/package.json
+@@ -0,0 +1,11 @@
++{
++  "name": "bowling-centre",
++  "version": "1.0.0",
++  "private": true,
++  "dependencies": {
++    "react": "19.0.0"
++  },
++  "devDependencies": {
++    "typescript": "5.7.2"
++  }
++}
+diff --git a/bowling-centre/src/screens/openinghours/OpeningHoursScreen.tsx b/bowling-centre/src/screens/openinghours/OpeningHoursScreen.tsx
+new file mode 100644
+--- /dev/null
++++ b/bowling-centre/src/screens/openinghours/OpeningHoursScreen.tsx
+@@ -0,0 +1,9 @@
++import type { ReactElement } from "react";
++
++export function OpeningHoursScreen({ openingHours }: { openingHours: string[] }): ReactElement {
++  return (
++    <ul>
++      {openingHours.map(openingHour => <li key={openingHour}>{openingHour}</li>)}
++    </ul>
++  );
++}

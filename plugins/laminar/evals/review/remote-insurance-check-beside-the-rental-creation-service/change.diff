@@ -1,0 +1,65 @@
+diff --git a/camper-rental/src/main/java/com/example/rental/internal/service/RentalCreationService.java b/camper-rental/src/main/java/com/example/rental/internal/service/RentalCreationService.java
+new file mode 100644
+--- /dev/null
++++ b/camper-rental/src/main/java/com/example/rental/internal/service/RentalCreationService.java
+@@ -0,0 +1,21 @@
++package com.example.rental.internal.service;
++
++import com.example.rental.internal.service.remote.InsuranceCheckService;
++import java.time.LocalDate;
++
++public class RentalCreationService {
++
++    private final InsuranceCheckService insuranceCheckService;
++
++    public RentalCreationService(InsuranceCheckService insuranceCheckService) {
++        this.insuranceCheckService = insuranceCheckService;
++    }
++
++    public String createRental(String camperId, String driverLicenceNumber, LocalDate firstDay) {
++        if (!insuranceCheckService.isDriverInsured(driverLicenceNumber)) {
++            throw new IllegalArgumentException("The driver " + driverLicenceNumber + " has no insurance");
++        }
++
++        return camperId + "-" + firstDay;
++    }
++}
+diff --git a/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckHttpService.java b/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckHttpService.java
+new file mode 100644
+--- /dev/null
++++ b/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckHttpService.java
+@@ -0,0 +1,23 @@
++package com.example.rental.internal.service.remote;
++
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++
++public class InsuranceCheckHttpService implements InsuranceCheckService {
++
++    private final HttpClient httpClient;
++    private final URI insurerAddress;
++
++    public InsuranceCheckHttpService(HttpClient httpClient, URI insurerAddress) {
++        this.httpClient = httpClient;
++        this.insurerAddress = insurerAddress;
++    }
++
++    @Override
++    public boolean isDriverInsured(String driverLicenceNumber) {
++        HttpRequest request = HttpRequest.newBuilder(insurerAddress.resolve("/drivers/" + driverLicenceNumber)).build();
++        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding()).join().statusCode() == 200;
++    }
++}
+diff --git a/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckService.java b/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckService.java
+new file mode 100644
+--- /dev/null
++++ b/camper-rental/src/main/java/com/example/rental/internal/service/remote/InsuranceCheckService.java
+@@ -0,0 +1,6 @@
++package com.example.rental.internal.service.remote;
++
++public interface InsuranceCheckService {
++
++    boolean isDriverInsured(String driverLicenceNumber);
++}

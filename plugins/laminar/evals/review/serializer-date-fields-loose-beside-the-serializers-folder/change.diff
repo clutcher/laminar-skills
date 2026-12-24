@@ -1,0 +1,18 @@
+diff --git a/toy-store/src/toystore/api/serializer_date_fields.py b/toy-store/src/toystore/api/serializer_date_fields.py
+new file mode 100644
+--- /dev/null
++++ b/toy-store/src/toystore/api/serializer_date_fields.py
+@@ -0,0 +1,13 @@
++from datetime import date
++
++from rest_framework import serializers
++
++
++class DayMonthYearField(serializers.DateField):
++    def to_representation(self, value: date) -> str:
++        return value.strftime("%d.%m.%Y")
++
++
++class MonthYearField(serializers.DateField):
++    def to_representation(self, value: date) -> str:
++        return value.strftime("%m.%Y")

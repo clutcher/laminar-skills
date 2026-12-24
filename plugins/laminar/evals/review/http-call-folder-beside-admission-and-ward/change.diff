@@ -1,0 +1,69 @@
+diff --git a/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java b/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/admission/PatientAdmission.java
+@@ -0,0 +1,22 @@
++package com.example.clinic.admission;
++
++import com.example.clinic.httpcall.HttpCall;
++import java.net.URI;
++
++public class PatientAdmission {
++
++    private final HttpCall httpCall;
++    private final URI insurerAddress;
++
++    public PatientAdmission(HttpCall httpCall, URI insurerAddress) {
++        this.httpCall = httpCall;
++        this.insurerAddress = insurerAddress;
++    }
++
++    public void admitPatient(String patientName, String wardName) {
++        int statusCode = httpCall.postText(insurerAddress, patientName + " is admitted to " + wardName);
++        if (statusCode != 200) {
++            throw new IllegalStateException("The insurer did not accept the admission of " + patientName);
++        }
++    }
++}
+diff --git a/clinic-desk/src/main/java/com/example/clinic/httpcall/HttpCall.java b/clinic-desk/src/main/java/com/example/clinic/httpcall/HttpCall.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/httpcall/HttpCall.java
+@@ -0,0 +1,20 @@
++package com.example.clinic.httpcall;
++
++import java.net.URI;
++import java.net.http.HttpClient;
++import java.net.http.HttpRequest;
++import java.net.http.HttpResponse;
++
++public class HttpCall {
++
++    private final HttpClient httpClient;
++
++    public HttpCall(HttpClient httpClient) {
++        this.httpClient = httpClient;
++    }
++
++    public int postText(URI address, String text) {
++        HttpRequest request = HttpRequest.newBuilder(address).POST(HttpRequest.BodyPublishers.ofString(text)).build();
++        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.discarding()).join().statusCode();
++    }
++}
+diff --git a/clinic-desk/src/main/java/com/example/clinic/ward/WardCleaning.java b/clinic-desk/src/main/java/com/example/clinic/ward/WardCleaning.java
+new file mode 100644
+--- /dev/null
++++ b/clinic-desk/src/main/java/com/example/clinic/ward/WardCleaning.java
+@@ -0,0 +1,12 @@
++package com.example.clinic.ward;
++
++import java.time.LocalDate;
++
++public class WardCleaning {
++
++    private static final int DAYS_BETWEEN_CLEANINGS = 7;
++
++    public boolean isCleaningDue(LocalDate lastCleaningDay, LocalDate today) {
++        return !today.isBefore(lastCleaningDay.plusDays(DAYS_BETWEEN_CLEANINGS));
++    }
++}

@@ -1,0 +1,86 @@
+diff --git a/museum/build.gradle b/museum/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/museum/build.gradle
+@@ -0,0 +1,13 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}
++
++dependencies {
++    implementation 'org.springframework:spring-jdbc:6.2.1'
++}
+diff --git a/museum/src/main/java/com/example/museum/repositories/JdbcExhibitRepository.java b/museum/src/main/java/com/example/museum/repositories/JdbcExhibitRepository.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/repositories/JdbcExhibitRepository.java
+@@ -0,0 +1,26 @@
++package com.example.museum.repositories;
++
++import java.time.LocalDate;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++public class JdbcExhibitRepository {
++
++    private final JdbcClient jdbcClient;
++
++    public JdbcExhibitRepository(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public boolean isRoomTaken(String roomId, LocalDate openingDay) {
++        return jdbcClient.sql("select count(*) from exhibit where room_id = ? and opening_day = ?")
++            .params(roomId, openingDay)
++            .query(Integer.class)
++            .single() > 0;
++    }
++
++    public void saveExhibit(String exhibitId, String roomId, LocalDate openingDay) {
++        jdbcClient.sql("insert into exhibit (id, room_id, opening_day) values (?, ?, ?)")
++            .params(exhibitId, roomId, openingDay)
++            .update();
++    }
++}
+diff --git a/museum/src/main/java/com/example/museum/repositories/JdbcLoanRepository.java b/museum/src/main/java/com/example/museum/repositories/JdbcLoanRepository.java
+new file mode 100644
+--- /dev/null
++++ b/museum/src/main/java/com/example/museum/repositories/JdbcLoanRepository.java
+@@ -0,0 +1,32 @@
++package com.example.museum.repositories;
++
++import java.time.LocalDate;
++import org.springframework.jdbc.core.simple.JdbcClient;
++
++public class JdbcLoanRepository {
++
++    private final JdbcClient jdbcClient;
++
++    public JdbcLoanRepository(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public void saveLoan(String paintingId, String borrowingMuseum, LocalDate dueDay) {
++        jdbcClient.sql("insert into loan (painting_id, borrowing_museum, due_day) values (?, ?, ?)")
++            .params(paintingId, borrowingMuseum, dueDay)
++            .update();
++    }
++
++    public LocalDate getDueDay(String paintingId) {
++        return jdbcClient.sql("select due_day from loan where painting_id = ? and returned_on is null")
++            .params(paintingId)
++            .query(LocalDate.class)
++            .single();
++    }
++
++    public void saveReturnDay(String paintingId, LocalDate returnDay) {
++        jdbcClient.sql("update loan set returned_on = ? where painting_id = ? and returned_on is null")
++            .params(returnDay, paintingId)
++            .update();
++    }
++}

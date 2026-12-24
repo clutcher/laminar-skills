@@ -1,0 +1,50 @@
+diff --git a/regatta-office/validation/course_length_validation.go b/regatta-office/validation/course_length_validation.go
+new file mode 100644
+--- /dev/null
++++ b/regatta-office/validation/course_length_validation.go
+@@ -0,0 +1,10 @@
++package validation
++
++import "fmt"
++
++func ValidateCourseLength(courseNauticalMiles float64, longestNauticalMiles float64) error {
++	if courseNauticalMiles <= 0 || courseNauticalMiles > longestNauticalMiles {
++		return fmt.Errorf("a course of %.1f nautical miles is outside 0 to %.1f", courseNauticalMiles, longestNauticalMiles)
++	}
++	return nil
++}
+diff --git a/regatta-office/validation/crew_weight_validation.go b/regatta-office/validation/crew_weight_validation.go
+new file mode 100644
+--- /dev/null
++++ b/regatta-office/validation/crew_weight_validation.go
+@@ -0,0 +1,15 @@
++package validation
++
++import "fmt"
++
++func ValidateCrewWeight(crewKilograms []int, heaviestCrewKilograms int) error {
++	totalKilograms := 0
++	for _, kilograms := range crewKilograms {
++		totalKilograms += kilograms
++	}
++
++	if totalKilograms > heaviestCrewKilograms {
++		return fmt.Errorf("the crew weighs %d kg, and the class allows %d kg", totalKilograms, heaviestCrewKilograms)
++	}
++	return nil
++}
+diff --git a/regatta-office/validation/hull_length_validation.go b/regatta-office/validation/hull_length_validation.go
+new file mode 100644
+--- /dev/null
++++ b/regatta-office/validation/hull_length_validation.go
+@@ -0,0 +1,10 @@
++package validation
++
++import "fmt"
++
++func ValidateHullLength(hullCentimetres int, shortestCentimetres int, longestCentimetres int) error {
++	if hullCentimetres < shortestCentimetres || hullCentimetres > longestCentimetres {
++		return fmt.Errorf("a hull of %d cm is outside %d to %d cm", hullCentimetres, shortestCentimetres, longestCentimetres)
++	}
++	return nil
++}

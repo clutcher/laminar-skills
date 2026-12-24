@@ -1,0 +1,90 @@
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java b/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java
+new file mode 100644
+--- /dev/null
++++ b/brewery/src/main/java/com/example/brewery/brewing/BrewDayPlanner.java
+@@ -0,0 +1,19 @@
++package com.example.brewery.brewing;
++
++import java.time.Duration;
++import java.time.LocalTime;
++
++public class BrewDayPlanner {
++
++    private final double milledKilogramsPerMinute;
++
++    public BrewDayPlanner(double milledKilogramsPerMinute) {
++        this.milledKilogramsPerMinute = milledKilogramsPerMinute;
++    }
++
++    public LocalTime planMashStart(LocalTime brewersArriveAt, GrainBill grainBill) {
++        long millingMinutes = Math.round(grainBill.sumKilograms() / milledKilogramsPerMinute);
++
++        return brewersArriveAt.plus(Duration.ofMinutes(millingMinutes));
++    }
++}
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/FermentationMonitor.java b/brewery/src/main/java/com/example/brewery/brewing/FermentationMonitor.java
+new file mode 100644
+--- /dev/null
++++ b/brewery/src/main/java/com/example/brewery/brewing/FermentationMonitor.java
+@@ -0,0 +1,23 @@
++package com.example.brewery.brewing;
++
++import java.util.List;
++
++public class FermentationMonitor {
++
++    private final double steadyGravityDifference;
++
++    public FermentationMonitor(double steadyGravityDifference) {
++        this.steadyGravityDifference = steadyGravityDifference;
++    }
++
++    public boolean isFermentationFinished(List<Double> dailyGravities) {
++        if (dailyGravities.size() < 3) {
++            return false;
++        }
++
++        double latestGravity = dailyGravities.getLast();
++        double gravityTwoDaysEarlier = dailyGravities.get(dailyGravities.size() - 3);
++
++        return gravityTwoDaysEarlier - latestGravity <= steadyGravityDifference;
++    }
++}
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/GrainBill.java b/brewery/src/main/java/com/example/brewery/brewing/GrainBill.java
+new file mode 100644
+--- /dev/null
++++ b/brewery/src/main/java/com/example/brewery/brewing/GrainBill.java
+@@ -0,0 +1,14 @@
++package com.example.brewery.brewing;
++
++import java.util.Map;
++
++public record GrainBill(Map<String, Double> kilogramsByMaltMap) {
++
++    public GrainBill {
++        kilogramsByMaltMap = Map.copyOf(kilogramsByMaltMap);
++    }
++
++    public double sumKilograms() {
++        return kilogramsByMaltMap.values().stream().mapToDouble(Double::doubleValue).sum();
++    }
++}
+diff --git a/brewery/src/main/java/com/example/brewery/brewing/KegFiller.java b/brewery/src/main/java/com/example/brewery/brewing/KegFiller.java
+new file mode 100644
+--- /dev/null
++++ b/brewery/src/main/java/com/example/brewery/brewing/KegFiller.java
+@@ -0,0 +1,14 @@
++package com.example.brewery.brewing;
++
++public class KegFiller {
++
++    private final int kegLitres;
++
++    public KegFiller(int kegLitres) {
++        this.kegLitres = kegLitres;
++    }
++
++    public int countFullKegs(int tankLitres) {
++        return tankLitres / kegLitres;
++    }
++}

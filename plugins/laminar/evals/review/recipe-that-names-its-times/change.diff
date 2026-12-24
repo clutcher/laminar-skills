@@ -1,0 +1,33 @@
+diff --git a/cookbook/src/recipes/Ingredient.ts b/cookbook/src/recipes/Ingredient.ts
+new file mode 100644
+--- /dev/null
++++ b/cookbook/src/recipes/Ingredient.ts
+@@ -0,0 +1,4 @@
++export interface Ingredient {
++  readonly name: string;
++  readonly grams: number;
++}
+diff --git a/cookbook/src/recipes/Recipe.ts b/cookbook/src/recipes/Recipe.ts
+new file mode 100644
+--- /dev/null
++++ b/cookbook/src/recipes/Recipe.ts
+@@ -0,0 +1,9 @@
++import { Ingredient } from "./Ingredient";
++import { RecipeTimes } from "./RecipeTimes";
++
++export interface Recipe {
++  readonly title: string;
++  readonly servings: number;
++  readonly ingredients: readonly Ingredient[];
++  readonly times: RecipeTimes;
++}
+diff --git a/cookbook/src/recipes/RecipeTimes.ts b/cookbook/src/recipes/RecipeTimes.ts
+new file mode 100644
+--- /dev/null
++++ b/cookbook/src/recipes/RecipeTimes.ts
+@@ -0,0 +1,5 @@
++export interface RecipeTimes {
++  readonly preparationMinutes: number;
++  readonly restingMinutes: number;
++  readonly bakingMinutes: number;
++}

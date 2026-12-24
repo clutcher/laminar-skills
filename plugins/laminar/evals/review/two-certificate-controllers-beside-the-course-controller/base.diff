@@ -1,0 +1,46 @@
+diff --git a/swimming-school/pyproject.toml b/swimming-school/pyproject.toml
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/pyproject.toml
+@@ -0,0 +1,4 @@
++[project]
++name = "swimming-school"
++version = "1.0.0"
++requires-python = ">=3.12"
+diff --git a/swimming-school/services/certificate_service.py b/swimming-school/services/certificate_service.py
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/services/certificate_service.py
+@@ -0,0 +1,15 @@
++from sqlite3 import Connection
++
++
++class CertificateService:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def get_certificate_text(self, certificate_number: str) -> str:
++        swimmer_name, course_name = self._connection.execute(
++            "select swimmer_name, course_name from certificate where number = ?", (certificate_number,)
++        ).fetchone()
++        return f"{swimmer_name} has passed {course_name}"
++
++    def mark_certificate_lost(self, certificate_number: str) -> None:
++        self._connection.execute("update certificate set lost = 1 where number = ?", (certificate_number,))
+diff --git a/swimming-school/services/course_service.py b/swimming-school/services/course_service.py
+new file mode 100644
+--- /dev/null
++++ b/swimming-school/services/course_service.py
+@@ -0,0 +1,12 @@
++from sqlite3 import Connection
++
++
++class CourseService:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def get_course_names(self, swimmer_age: int) -> list[str]:
++        rows = self._connection.execute(
++            "select name from course where youngest_age <= ? order by name", (swimmer_age,)
++        )
++        return [name for (name,) in rows]

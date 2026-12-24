@@ -1,0 +1,16 @@
+diff --git a/furniture-workshop/src/main/java/com/example/furnitureworkshop/billing/Invoice.java b/furniture-workshop/src/main/java/com/example/furnitureworkshop/billing/Invoice.java
+new file mode 100644
+--- /dev/null
++++ b/furniture-workshop/src/main/java/com/example/furnitureworkshop/billing/Invoice.java
+@@ -0,0 +1,11 @@
++package com.example.furnitureworkshop.billing;
++
++import java.math.BigDecimal;
++import java.time.LocalDate;
++
++public record Invoice(String number, BigDecimal total, LocalDate dueOn, String accountHolder, String iban, String bankName) {
++
++    public boolean isOverdue(LocalDate today) {
++        return today.isAfter(dueOn);
++    }
++}

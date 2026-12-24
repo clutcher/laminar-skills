@@ -1,0 +1,15 @@
+diff --git a/aquarium/src/aquarium/repositories/tank_cleaning_repository.py b/aquarium/src/aquarium/repositories/tank_cleaning_repository.py
+new file mode 100644
+--- /dev/null
++++ b/aquarium/src/aquarium/repositories/tank_cleaning_repository.py
+@@ -0,0 +1,10 @@
++from sqlite3 import Connection
++
++
++class TankCleaningRepository:
++    def __init__(self, connection: Connection) -> None:
++        self._connection = connection
++
++    def find_cleaning_days(self, tank_id: str) -> list[str]:
++        rows = self._connection.execute("select cleaning_day from tank_cleaning where tank_id = ? order by cleaning_day", (tank_id,))
++        return [value for (value,) in rows]

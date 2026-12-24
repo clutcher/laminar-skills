@@ -1,0 +1,17 @@
+diff --git a/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt
+new file mode 100644
+--- /dev/null
++++ b/tool-library/src/main/kotlin/com/example/toollibrary/rental/ToolRental.kt
+@@ -0,0 +1,12 @@
++package com.example.toollibrary.rental
++
++import java.time.LocalDate
++
++data class ToolRental(
++    val id: Long,
++    val toolCode: String,
++    val customerId: Long,
++    val lentOn: LocalDate,
++    val dueOn: LocalDate,
++    val returnedOn: LocalDate?,
++)

@@ -1,0 +1,76 @@
+diff --git a/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationRepository.java b/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationRepository.java
+new file mode 100644
+--- /dev/null
++++ b/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationRepository.java
+@@ -0,0 +1,10 @@
++package com.example.bloodbank.internal.donation;
++
++import java.time.LocalDate;
++
++public interface DonationRepository {
++
++    void saveDonation(String donorNumber, LocalDate donatedOn, int millilitres);
++
++    int sumMillilitres(LocalDate donatedOn);
++}
+diff --git a/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationService.java b/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationService.java
+new file mode 100644
+--- /dev/null
++++ b/blood-bank/src/main/java/com/example/bloodbank/internal/donation/DonationService.java
+@@ -0,0 +1,20 @@
++package com.example.bloodbank.internal.donation;
++
++import java.time.LocalDate;
++
++public class DonationService {
++
++    private final DonationRepository donationRepository;
++
++    public DonationService(DonationRepository donationRepository) {
++        this.donationRepository = donationRepository;
++    }
++
++    public void recordDonation(String donorNumber, LocalDate donatedOn, int millilitres) {
++        donationRepository.saveDonation(donorNumber, donatedOn, millilitres);
++    }
++
++    public int sumMillilitres(LocalDate donatedOn) {
++        return donationRepository.sumMillilitres(donatedOn);
++    }
++}
+diff --git a/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorRepository.java b/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorRepository.java
+new file mode 100644
+--- /dev/null
++++ b/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorRepository.java
+@@ -0,0 +1,8 @@
++package com.example.bloodbank.internal.donor;
++
++public interface DonorRepository {
++
++    void saveBloodGroup(String donorNumber, String bloodGroup);
++
++    String getBloodGroup(String donorNumber);
++}
+diff --git a/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorService.java b/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorService.java
+new file mode 100644
+--- /dev/null
++++ b/blood-bank/src/main/java/com/example/bloodbank/internal/donor/DonorService.java
+@@ -0,0 +1,18 @@
++package com.example.bloodbank.internal.donor;
++
++public class DonorService {
++
++    private final DonorRepository donorRepository;
++
++    public DonorService(DonorRepository donorRepository) {
++        this.donorRepository = donorRepository;
++    }
++
++    public void registerDonor(String donorNumber, String bloodGroup) {
++        donorRepository.saveBloodGroup(donorNumber, bloodGroup);
++    }
++
++    public String getBloodGroup(String donorNumber) {
++        return donorRepository.getBloodGroup(donorNumber);
++    }
++}

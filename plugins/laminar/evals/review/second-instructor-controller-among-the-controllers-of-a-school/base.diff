@@ -1,0 +1,436 @@
+diff --git a/driving-school/build.gradle b/driving-school/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/driving-school/build.gradle
+@@ -0,0 +1,15 @@
++plugins {
++    id 'java'
++    id 'org.springframework.boot' version '3.4.1'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}
++
++dependencies {
++    implementation 'org.springframework.boot:spring-boot-starter-web:3.4.1'
++    implementation 'org.springframework.boot:spring-boot-starter-jdbc:3.4.1'
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/DrivingSchoolApplication.java b/driving-school/src/main/java/com/example/drivingschool/DrivingSchoolApplication.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/DrivingSchoolApplication.java
+@@ -0,0 +1,12 @@
++package com.example.drivingschool;
++
++import org.springframework.boot.SpringApplication;
++import org.springframework.boot.autoconfigure.SpringBootApplication;
++
++@SpringBootApplication
++public class DrivingSchoolApplication {
++
++    public static void main(String[] arguments) {
++        SpringApplication.run(DrivingSchoolApplication.class, arguments);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/BranchController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/BranchController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/BranchController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.BranchService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class BranchController {
++
++    private final BranchService branchService;
++
++    public BranchController(BranchService branchService) {
++        this.branchService = branchService;
++    }
++
++    @GetMapping("/cities/{city}/branches")
++    public List<String> searchBranches(@PathVariable String city) {
++        return branchService.searchBranches(city);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/ExamBookingController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/ExamBookingController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/ExamBookingController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.ExamBookingService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class ExamBookingController {
++
++    private final ExamBookingService examBookingService;
++
++    public ExamBookingController(ExamBookingService examBookingService) {
++        this.examBookingService = examBookingService;
++    }
++
++    @GetMapping("/students/{studentId}/exam-bookings")
++    public List<String> searchExamDays(@PathVariable String studentId) {
++        return examBookingService.searchExamDays(studentId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/InstructorController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.InstructorService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class InstructorController {
++
++    private final InstructorService instructorService;
++
++    public InstructorController(InstructorService instructorService) {
++        this.instructorService = instructorService;
++    }
++
++    @GetMapping("/branches/{branchId}/instructors")
++    public List<String> searchInstructors(@PathVariable String branchId) {
++        return instructorService.searchInstructors(branchId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/InvoiceController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/InvoiceController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/InvoiceController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.InvoiceService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class InvoiceController {
++
++    private final InvoiceService invoiceService;
++
++    public InvoiceController(InvoiceService invoiceService) {
++        this.invoiceService = invoiceService;
++    }
++
++    @GetMapping("/students/{studentId}/invoices")
++    public List<String> searchUnpaidInvoices(@PathVariable String studentId) {
++        return invoiceService.searchUnpaidInvoices(studentId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/LessonController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/LessonController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/LessonController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.LessonService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class LessonController {
++
++    private final LessonService lessonService;
++
++    public LessonController(LessonService lessonService) {
++        this.lessonService = lessonService;
++    }
++
++    @GetMapping("/students/{studentId}/lessons")
++    public List<String> searchLessonDays(@PathVariable String studentId) {
++        return lessonService.searchLessonDays(studentId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/StudentController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/StudentController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/StudentController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.StudentService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class StudentController {
++
++    private final StudentService studentService;
++
++    public StudentController(StudentService studentService) {
++        this.studentService = studentService;
++    }
++
++    @GetMapping("/instructors/{instructorId}/students")
++    public List<String> searchStudents(@PathVariable String instructorId) {
++        return studentService.searchStudents(instructorId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/controllers/VehicleController.java b/driving-school/src/main/java/com/example/drivingschool/controllers/VehicleController.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/controllers/VehicleController.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.controllers;
++
++import com.example.drivingschool.services.VehicleService;
++import org.springframework.web.bind.annotation.GetMapping;
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.RestController;
++
++import java.util.List;
++
++@RestController
++public class VehicleController {
++
++    private final VehicleService vehicleService;
++
++    public VehicleController(VehicleService vehicleService) {
++        this.vehicleService = vehicleService;
++    }
++
++    @GetMapping("/branches/{branchId}/vehicles")
++    public List<String> searchVehicles(@PathVariable String branchId) {
++        return vehicleService.searchVehicles(branchId);
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/BranchService.java b/driving-school/src/main/java/com/example/drivingschool/services/BranchService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/BranchService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class BranchService {
++
++    private final JdbcClient jdbcClient;
++
++    public BranchService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchBranches(String city) {
++        return jdbcClient.sql("select name from branch where city = :city order by name")
++                .param("city", city)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/ExamBookingService.java b/driving-school/src/main/java/com/example/drivingschool/services/ExamBookingService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/ExamBookingService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class ExamBookingService {
++
++    private final JdbcClient jdbcClient;
++
++    public ExamBookingService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchExamDays(String studentId) {
++        return jdbcClient.sql("select exam_day from exam_booking where student_id = :studentId order by exam_day")
++                .param("studentId", studentId)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/InstructorService.java b/driving-school/src/main/java/com/example/drivingschool/services/InstructorService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/InstructorService.java
+@@ -0,0 +1,30 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class InstructorService {
++
++    private final JdbcClient jdbcClient;
++
++    public InstructorService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchInstructors(String branchId) {
++        return jdbcClient.sql("select name from instructor where branch_id = :branchId order by name")
++                .param("branchId", branchId)
++                .query(String.class)
++                .list();
++    }
++
++    public List<String> searchAbsenceDays(String instructorId) {
++        return jdbcClient.sql("select absence_day from instructor_absence where instructor_id = :instructorId order by absence_day")
++                .param("instructorId", instructorId)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/InvoiceService.java b/driving-school/src/main/java/com/example/drivingschool/services/InvoiceService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/InvoiceService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class InvoiceService {
++
++    private final JdbcClient jdbcClient;
++
++    public InvoiceService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchUnpaidInvoices(String studentId) {
++        return jdbcClient.sql("select number from invoice where student_id = :studentId and paid_on is null")
++                .param("studentId", studentId)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/LessonService.java b/driving-school/src/main/java/com/example/drivingschool/services/LessonService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/LessonService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class LessonService {
++
++    private final JdbcClient jdbcClient;
++
++    public LessonService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchLessonDays(String studentId) {
++        return jdbcClient.sql("select lesson_day from lesson where student_id = :studentId order by lesson_day")
++                .param("studentId", studentId)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/StudentService.java b/driving-school/src/main/java/com/example/drivingschool/services/StudentService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/StudentService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class StudentService {
++
++    private final JdbcClient jdbcClient;
++
++    public StudentService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchStudents(String instructorId) {
++        return jdbcClient.sql("select name from student where instructor_id = :instructorId order by name")
++                .param("instructorId", instructorId)
++                .query(String.class)
++                .list();
++    }
++}
+diff --git a/driving-school/src/main/java/com/example/drivingschool/services/VehicleService.java b/driving-school/src/main/java/com/example/drivingschool/services/VehicleService.java
+new file mode 100644
+--- /dev/null
++++ b/driving-school/src/main/java/com/example/drivingschool/services/VehicleService.java
+@@ -0,0 +1,23 @@
++package com.example.drivingschool.services;
++
++import org.springframework.jdbc.core.simple.JdbcClient;
++import org.springframework.stereotype.Service;
++
++import java.util.List;
++
++@Service
++public class VehicleService {
++
++    private final JdbcClient jdbcClient;
++
++    public VehicleService(JdbcClient jdbcClient) {
++        this.jdbcClient = jdbcClient;
++    }
++
++    public List<String> searchVehicles(String branchId) {
++        return jdbcClient.sql("select plate from vehicle where branch_id = :branchId order by plate")
++                .param("branchId", branchId)
++                .query(String.class)
++                .list();
++    }
++}

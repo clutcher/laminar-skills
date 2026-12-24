@@ -1,0 +1,82 @@
+diff --git a/radio-station/src/broadcast/BroadcastAnnouncer.ts b/radio-station/src/broadcast/BroadcastAnnouncer.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/BroadcastAnnouncer.ts
+@@ -0,0 +1,7 @@
++export class BroadcastAnnouncer {
++  constructor(private readonly stationName: string) {}
++
++  announceBroadcast(title: string, startHour: number): string {
++    return `You are listening to ${this.stationName}. At ${startHour}:00: ${title}.`;
++  }
++}
+diff --git a/radio-station/src/broadcast/BroadcastRecorder.ts b/radio-station/src/broadcast/BroadcastRecorder.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/BroadcastRecorder.ts
+@@ -0,0 +1,11 @@
++export class BroadcastRecorder {
++  private readonly recordedSamples: number[] = [];
++
++  recordSamples(samples: readonly number[]): void {
++    this.recordedSamples.push(...samples);
++  }
++
++  countRecordedSeconds(samplesPerSecond: number): number {
++    return Math.floor(this.recordedSamples.length / samplesPerSecond);
++  }
++}
+diff --git a/radio-station/src/broadcast/BroadcastScheduler.ts b/radio-station/src/broadcast/BroadcastScheduler.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/BroadcastScheduler.ts
+@@ -0,0 +1,10 @@
++export class BroadcastScheduler {
++  private readonly titleByStartHourMap = new Map<number, string>();
++
++  scheduleBroadcast(title: string, startHour: number): void {
++    const scheduledTitle = this.titleByStartHourMap.get(startHour);
++    if (scheduledTitle) throw new Error(`${scheduledTitle} is already on air at ${startHour}:00`);
++
++    this.titleByStartHourMap.set(startHour, title);
++  }
++}
+diff --git a/radio-station/src/broadcast/jingle/JingleLoudnessLeveller.ts b/radio-station/src/broadcast/jingle/JingleLoudnessLeveller.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/jingle/JingleLoudnessLeveller.ts
+@@ -0,0 +1,10 @@
++export class JingleLoudnessLeveller {
++  constructor(private readonly targetPeak: number) {}
++
++  levelLoudness(samples: readonly number[]): number[] {
++    const peak = samples.reduce((highest, sample) => Math.max(highest, Math.abs(sample)), 0);
++    if (peak === 0) return [...samples];
++
++    return samples.map((sample) => (sample / peak) * this.targetPeak);
++  }
++}
+diff --git a/radio-station/src/broadcast/jingle/JingleMixer.ts b/radio-station/src/broadcast/jingle/JingleMixer.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/jingle/JingleMixer.ts
+@@ -0,0 +1,7 @@
++export class JingleMixer {
++  constructor(private readonly musicVolume: number) {}
++
++  mixVoiceOverMusic(voiceSamples: readonly number[], musicSamples: readonly number[]): number[] {
++    return musicSamples.map((musicSample, index) => musicSample * this.musicVolume + (voiceSamples[index] ?? 0));
++  }
++}
+diff --git a/radio-station/src/broadcast/jingle/JingleTrimmer.ts b/radio-station/src/broadcast/jingle/JingleTrimmer.ts
+new file mode 100644
+--- /dev/null
++++ b/radio-station/src/broadcast/jingle/JingleTrimmer.ts
+@@ -0,0 +1,7 @@
++export class JingleTrimmer {
++  constructor(private readonly longestJingleInSamples: number) {}
++
++  trimJingle(samples: readonly number[]): number[] {
++    return samples.slice(0, this.longestJingleInSamples);
++  }
++}

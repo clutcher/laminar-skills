@@ -1,0 +1,91 @@
+diff --git a/climbing-hall/RouteGrading/FrenchScale.cs b/climbing-hall/RouteGrading/FrenchScale.cs
+new file mode 100644
+--- /dev/null
++++ b/climbing-hall/RouteGrading/FrenchScale.cs
+@@ -0,0 +1,19 @@
++namespace ClimbingHall.RouteGrading;
++
++public class FrenchScale
++{
++    private static readonly string[] GradesFromEasyToHard = ["5a", "5b", "5c", "6a"];
++
++    public int GetDifficulty(string grade)
++    {
++        int difficulty = Array.IndexOf(GradesFromEasyToHard, grade);
++        if (difficulty < 0) throw new ArgumentException($"{grade} is no grade of this scale");
++
++        return difficulty;
++    }
++
++    public string GetGrade(int difficulty)
++    {
++        return GradesFromEasyToHard[difficulty];
++    }
++}
+diff --git a/climbing-hall/RouteGrading/GradeConverter.cs b/climbing-hall/RouteGrading/GradeConverter.cs
+new file mode 100644
+--- /dev/null
++++ b/climbing-hall/RouteGrading/GradeConverter.cs
+@@ -0,0 +1,14 @@
++namespace ClimbingHall.RouteGrading;
++
++public class GradeConverter(FrenchScale frenchScale, UiaaScale uiaaScale, YosemiteScale yosemiteScale)
++{
++    public string ConvertFrenchToUiaa(string frenchGrade)
++    {
++        return uiaaScale.GetGrade(frenchScale.GetDifficulty(frenchGrade));
++    }
++
++    public string ConvertFrenchToYosemite(string frenchGrade)
++    {
++        return yosemiteScale.GetGrade(frenchScale.GetDifficulty(frenchGrade));
++    }
++}
+diff --git a/climbing-hall/RouteGrading/UiaaScale.cs b/climbing-hall/RouteGrading/UiaaScale.cs
+new file mode 100644
+--- /dev/null
++++ b/climbing-hall/RouteGrading/UiaaScale.cs
+@@ -0,0 +1,19 @@
++namespace ClimbingHall.RouteGrading;
++
++public class UiaaScale
++{
++    private static readonly string[] GradesFromEasyToHard = ["5+", "6-", "6", "6+"];
++
++    public int GetDifficulty(string grade)
++    {
++        int difficulty = Array.IndexOf(GradesFromEasyToHard, grade);
++        if (difficulty < 0) throw new ArgumentException($"{grade} is no grade of this scale");
++
++        return difficulty;
++    }
++
++    public string GetGrade(int difficulty)
++    {
++        return GradesFromEasyToHard[difficulty];
++    }
++}
+diff --git a/climbing-hall/RouteGrading/YosemiteScale.cs b/climbing-hall/RouteGrading/YosemiteScale.cs
+new file mode 100644
+--- /dev/null
++++ b/climbing-hall/RouteGrading/YosemiteScale.cs
+@@ -0,0 +1,19 @@
++namespace ClimbingHall.RouteGrading;
++
++public class YosemiteScale
++{
++    private static readonly string[] GradesFromEasyToHard = ["5.7", "5.8", "5.9", "5.10a"];
++
++    public int GetDifficulty(string grade)
++    {
++        int difficulty = Array.IndexOf(GradesFromEasyToHard, grade);
++        if (difficulty < 0) throw new ArgumentException($"{grade} is no grade of this scale");
++
++        return difficulty;
++    }
++
++    public string GetGrade(int difficulty)
++    {
++        return GradesFromEasyToHard[difficulty];
++    }
++}

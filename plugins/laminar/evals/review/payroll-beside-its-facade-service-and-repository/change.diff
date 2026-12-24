@@ -1,0 +1,75 @@
+diff --git a/payroll-office/src/main/java/com/example/payroll/Payroll.java b/payroll-office/src/main/java/com/example/payroll/Payroll.java
+new file mode 100644
+--- /dev/null
++++ b/payroll-office/src/main/java/com/example/payroll/Payroll.java
+@@ -0,0 +1,10 @@
++package com.example.payroll;
++
++import java.time.YearMonth;
++
++public record Payroll(String employeeId, YearMonth month, int grossCents) {
++
++    public int calculateNetCents(int taxPercent) {
++        return grossCents - grossCents * taxPercent / 100;
++    }
++}
+diff --git a/payroll-office/src/main/java/com/example/payroll/PayrollFacade.java b/payroll-office/src/main/java/com/example/payroll/PayrollFacade.java
+new file mode 100644
+--- /dev/null
++++ b/payroll-office/src/main/java/com/example/payroll/PayrollFacade.java
+@@ -0,0 +1,17 @@
++package com.example.payroll;
++
++public class PayrollFacade {
++
++    private final PayrollService payrollService;
++    private final int taxPercent;
++
++    public PayrollFacade(PayrollService payrollService, int taxPercent) {
++        this.payrollService = payrollService;
++        this.taxPercent = taxPercent;
++    }
++
++    public String recordPayroll(Payroll payroll) {
++        payrollService.recordPayroll(payroll);
++        return payroll.employeeId() + " receives " + payroll.calculateNetCents(taxPercent) + " cents";
++    }
++}
+diff --git a/payroll-office/src/main/java/com/example/payroll/PayrollRepository.java b/payroll-office/src/main/java/com/example/payroll/PayrollRepository.java
+new file mode 100644
+--- /dev/null
++++ b/payroll-office/src/main/java/com/example/payroll/PayrollRepository.java
+@@ -0,0 +1,10 @@
++package com.example.payroll;
++
++import java.time.YearMonth;
++
++public interface PayrollRepository {
++
++    void savePayroll(Payroll payroll);
++
++    boolean isPayrollStored(String employeeId, YearMonth month);
++}
+diff --git a/payroll-office/src/main/java/com/example/payroll/PayrollService.java b/payroll-office/src/main/java/com/example/payroll/PayrollService.java
+new file mode 100644
+--- /dev/null
++++ b/payroll-office/src/main/java/com/example/payroll/PayrollService.java
+@@ -0,0 +1,18 @@
++package com.example.payroll;
++
++public class PayrollService {
++
++    private final PayrollRepository payrollRepository;
++
++    public PayrollService(PayrollRepository payrollRepository) {
++        this.payrollRepository = payrollRepository;
++    }
++
++    public void recordPayroll(Payroll payroll) {
++        if (payrollRepository.isPayrollStored(payroll.employeeId(), payroll.month())) {
++            throw new IllegalStateException("The payroll of " + payroll.month() + " is already recorded");
++        }
++
++        payrollRepository.savePayroll(payroll);
++    }
++}

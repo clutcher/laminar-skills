@@ -1,0 +1,82 @@
+diff --git a/chess-tournament/src/chess_tournament/round/pairing/closed_registration_round_pairer.py b/chess-tournament/src/chess_tournament/round/pairing/closed_registration_round_pairer.py
+new file mode 100644
+--- /dev/null
++++ b/chess-tournament/src/chess_tournament/round/pairing/closed_registration_round_pairer.py
+@@ -0,0 +1,15 @@
++from datetime import datetime
++
++from chess_tournament.round.pairing.finished_games_round_pairer import FinishedGamesRoundPairer
++
++
++class ClosedRegistrationRoundPairer:
++    def __init__(self, registration_closes_at: datetime, finished_games_round_pairer: FinishedGamesRoundPairer) -> None:
++        self._registration_closes_at = registration_closes_at
++        self._finished_games_round_pairer = finished_games_round_pairer
++
++    def pair_players(self, points_by_player_map: dict[str, float]) -> list[tuple[str, str]]:
++        if datetime.now(self._registration_closes_at.tzinfo) < self._registration_closes_at:
++            raise RuntimeError(f"Registration is open until {self._registration_closes_at}")
++
++        return self._finished_games_round_pairer.pair_players(points_by_player_map)
+diff --git a/chess-tournament/src/chess_tournament/round/pairing/enough_players_round_pairer.py b/chess-tournament/src/chess_tournament/round/pairing/enough_players_round_pairer.py
+new file mode 100644
+--- /dev/null
++++ b/chess-tournament/src/chess_tournament/round/pairing/enough_players_round_pairer.py
+@@ -0,0 +1,13 @@
++from chess_tournament.round.pairing.round_pairer import RoundPairer
++
++
++class EnoughPlayersRoundPairer:
++    def __init__(self, minimum_players: int, round_pairer: RoundPairer) -> None:
++        self._minimum_players = minimum_players
++        self._round_pairer = round_pairer
++
++    def pair_players(self, points_by_player_map: dict[str, float]) -> list[tuple[str, str]]:
++        if len(points_by_player_map) < self._minimum_players:
++            raise ValueError(f"A round needs at least {self._minimum_players} players")
++
++        return self._round_pairer.pair_players(points_by_player_map)
+diff --git a/chess-tournament/src/chess_tournament/round/pairing/finished_games_round_pairer.py b/chess-tournament/src/chess_tournament/round/pairing/finished_games_round_pairer.py
+new file mode 100644
+--- /dev/null
++++ b/chess-tournament/src/chess_tournament/round/pairing/finished_games_round_pairer.py
+@@ -0,0 +1,13 @@
++from chess_tournament.round.pairing.enough_players_round_pairer import EnoughPlayersRoundPairer
++
++
++class FinishedGamesRoundPairer:
++    def __init__(self, boards_in_play: set[int], enough_players_round_pairer: EnoughPlayersRoundPairer) -> None:
++        self._boards_in_play = boards_in_play
++        self._enough_players_round_pairer = enough_players_round_pairer
++
++    def pair_players(self, points_by_player_map: dict[str, float]) -> list[tuple[str, str]]:
++        if self._boards_in_play:
++            raise RuntimeError(f"Games are still in play on boards {sorted(self._boards_in_play)}")
++
++        return self._enough_players_round_pairer.pair_players(points_by_player_map)
+diff --git a/chess-tournament/src/chess_tournament/round/pairing/round_pairer.py b/chess-tournament/src/chess_tournament/round/pairing/round_pairer.py
+new file mode 100644
+--- /dev/null
++++ b/chess-tournament/src/chess_tournament/round/pairing/round_pairer.py
+@@ -0,0 +1,7 @@
++class RoundPairer:
++    def pair_players(self, points_by_player_map: dict[str, float]) -> list[tuple[str, str]]:
++        ranked_players = sorted(points_by_player_map, key=points_by_player_map.__getitem__, reverse=True)
++        if len(ranked_players) % 2 == 1:
++            ranked_players.append("bye")
++
++        return list(zip(ranked_players[::2], ranked_players[1::2]))
+diff --git a/chess-tournament/src/chess_tournament/round/round_desk.py b/chess-tournament/src/chess_tournament/round/round_desk.py
+new file mode 100644
+--- /dev/null
++++ b/chess-tournament/src/chess_tournament/round/round_desk.py
+@@ -0,0 +1,9 @@
++from chess_tournament.round.pairing.closed_registration_round_pairer import ClosedRegistrationRoundPairer
++
++
++class RoundDesk:
++    def __init__(self, closed_registration_round_pairer: ClosedRegistrationRoundPairer) -> None:
++        self._closed_registration_round_pairer = closed_registration_round_pairer
++
++    def open_round(self, points_by_player_map: dict[str, float]) -> list[tuple[str, str]]:
++        return self._closed_registration_round_pairer.pair_players(points_by_player_map)

@@ -1,0 +1,118 @@
+diff --git a/bikeshop-app/build.gradle.kts b/bikeshop-app/build.gradle.kts
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/build.gradle.kts
+@@ -0,0 +1,7 @@
++plugins {
++    kotlin("jvm") version "2.0.21"
++}
++
++kotlin {
++    jvmToolchain(21)
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistAdapter.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistAdapter.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistAdapter.kt
+@@ -0,0 +1,9 @@
++package com.example.bikeshop.screens.wishlist
++
++class WishlistAdapter(private val showsPrices: Boolean) {
++
++    fun listRows(wishlist: WishlistViewModel): List<String> = wishlist.bikes.map { bike -> formatRow(bike) }
++
++    private fun formatRow(bike: WishlistViewModel.Bike): String =
++        if (showsPrices) "${bike.name} - ${bike.price}" else bike.name
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistLoader.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistLoader.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistLoader.kt
+@@ -0,0 +1,15 @@
++package com.example.bikeshop.screens.wishlist
++
++import java.net.URI
++import java.net.http.HttpClient
++import java.net.http.HttpRequest
++import java.net.http.HttpResponse
++
++class WishlistLoader(private val httpClient: HttpClient, private val shopAddress: URI) {
++
++    fun loadWishlistLines(customerId: String): List<String> {
++        val request = HttpRequest.newBuilder(shopAddress.resolve("/customers/$customerId/wishlist")).build()
++
++        return httpClient.send(request, HttpResponse.BodyHandlers.ofString()).body().lines()
++    }
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistMapper.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistMapper.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistMapper.kt
+@@ -0,0 +1,12 @@
++package com.example.bikeshop.screens.wishlist
++
++class WishlistMapper {
++
++    fun mapToViewModel(wishlistLines: List<String>): WishlistViewModel =
++        WishlistViewModel(wishlistLines.map { line -> mapToBike(line) })
++
++    private fun mapToBike(line: String): WishlistViewModel.Bike {
++        val (name, price) = line.split(";")
++        return WishlistViewModel.Bike(name, price)
++    }
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistView.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistView.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistView.kt
+@@ -0,0 +1,15 @@
++package com.example.bikeshop.screens.wishlist
++
++class WishlistView(private val adapter: WishlistAdapter, private val heading: String) : WishlistViewContract {
++
++    var text: String = heading
++        private set
++
++    override fun showWishlist(wishlist: WishlistViewModel) {
++        text = (listOf(heading) + adapter.listRows(wishlist)).joinToString("\n")
++    }
++
++    override fun showLoadingFailure() {
++        text = "Your wishlist cannot be shown right now"
++    }
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewContract.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewContract.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewContract.kt
+@@ -0,0 +1,8 @@
++package com.example.bikeshop.screens.wishlist
++
++interface WishlistViewContract {
++
++    fun showWishlist(wishlist: WishlistViewModel)
++
++    fun showLoadingFailure()
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewFactory.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewFactory.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewFactory.kt
+@@ -0,0 +1,6 @@
++package com.example.bikeshop.screens.wishlist
++
++class WishlistViewFactory {
++
++    fun createWishlistView(): WishlistViewContract = WishlistView(WishlistAdapter(showsPrices = true), "Your wishlist")
++}
+diff --git a/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewModel.kt b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewModel.kt
+new file mode 100644
+--- /dev/null
++++ b/bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist/WishlistViewModel.kt
+@@ -0,0 +1,6 @@
++package com.example.bikeshop.screens.wishlist
++
++data class WishlistViewModel(val bikes: List<Bike>) {
++
++    data class Bike(val name: String, val price: String)
++}

@@ -1,0 +1,103 @@
+diff --git a/town-library/src/main/java/com/example/library/loan/LoanController.java b/town-library/src/main/java/com/example/library/loan/LoanController.java
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/java/com/example/library/loan/LoanController.java
+@@ -0,0 +1,26 @@
++package com.example.library.loan;
++
++import org.springframework.web.bind.annotation.PathVariable;
++import org.springframework.web.bind.annotation.PostMapping;
++import org.springframework.web.bind.annotation.RestController;
++import java.time.LocalDate;
++
++@RestController
++public class LoanController {
++
++    private final LoanService loanService;
++
++    public LoanController(LoanService loanService) {
++        this.loanService = loanService;
++    }
++
++    @PostMapping("/readers/{readerId}/loans/{bookCopyId}")
++    public LocalDate lendBookCopy(@PathVariable String readerId, @PathVariable String bookCopyId) {
++        return loanService.lendBookCopy(readerId, bookCopyId, LocalDate.now());
++    }
++
++    @PostMapping("/readers/{readerId}/loans/{bookCopyId}/extensions")
++    public LocalDate extendLoan(@PathVariable String readerId, @PathVariable String bookCopyId) {
++        return loanService.extendLoan(readerId, bookCopyId, LocalDate.now());
++    }
++}
+diff --git a/town-library/src/main/java/com/example/library/loan/LoanService.java b/town-library/src/main/java/com/example/library/loan/LoanService.java
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/java/com/example/library/loan/LoanService.java
+@@ -0,0 +1,37 @@
++package com.example.library.loan;
++
++import com.example.library.loan.repositories.LoanExtensionRepository;
++import com.example.library.loan.repositories.LoanRepository;
++import java.time.LocalDate;
++
++public class LoanService {
++
++    private static final int LOAN_DAYS = 21;
++    private static final int EXTENSION_DAYS = 14;
++    private static final int MAX_EXTENSIONS = 2;
++
++    private final LoanRepository loanRepository;
++    private final LoanExtensionRepository loanExtensionRepository;
++
++    public LoanService(LoanRepository loanRepository, LoanExtensionRepository loanExtensionRepository) {
++        this.loanRepository = loanRepository;
++        this.loanExtensionRepository = loanExtensionRepository;
++    }
++
++    public LocalDate lendBookCopy(String readerId, String bookCopyId, LocalDate loanDay) {
++        LocalDate dueDay = loanDay.plusDays(LOAN_DAYS);
++        loanRepository.saveLoan(readerId, bookCopyId, dueDay);
++        return dueDay;
++    }
++
++    public LocalDate extendLoan(String readerId, String bookCopyId, LocalDate extensionDay) {
++        if (loanExtensionRepository.countExtensionsOfOpenLoan(readerId, bookCopyId) >= MAX_EXTENSIONS) {
++            throw new IllegalStateException("The loan of book copy " + bookCopyId + " has no extension left");
++        }
++
++        LocalDate extendedDueDay = loanRepository.getDueDay(readerId, bookCopyId).plusDays(EXTENSION_DAYS);
++        loanRepository.saveLoan(readerId, bookCopyId, extendedDueDay);
++        loanExtensionRepository.saveExtension(readerId, bookCopyId, extensionDay);
++        return extendedDueDay;
++    }
++}
+diff --git a/town-library/src/main/java/com/example/library/loan/repositories/LoanExtensionRepository.java b/town-library/src/main/java/com/example/library/loan/repositories/LoanExtensionRepository.java
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/java/com/example/library/loan/repositories/LoanExtensionRepository.java
+@@ -0,0 +1,10 @@
++package com.example.library.loan.repositories;
++
++import java.time.LocalDate;
++
++public interface LoanExtensionRepository {
++
++    void saveExtension(String readerId, String bookCopyId, LocalDate extensionDay);
++
++    int countExtensionsOfOpenLoan(String readerId, String bookCopyId);
++}
+diff --git a/town-library/src/main/java/com/example/library/loan/repositories/LoanRepository.java b/town-library/src/main/java/com/example/library/loan/repositories/LoanRepository.java
+new file mode 100644
+--- /dev/null
++++ b/town-library/src/main/java/com/example/library/loan/repositories/LoanRepository.java
+@@ -0,0 +1,10 @@
++package com.example.library.loan.repositories;
++
++import java.time.LocalDate;
++
++public interface LoanRepository {
++
++    void saveLoan(String readerId, String bookCopyId, LocalDate dueDay);
++
++    LocalDate getDueDay(String readerId, String bookCopyId);
++}

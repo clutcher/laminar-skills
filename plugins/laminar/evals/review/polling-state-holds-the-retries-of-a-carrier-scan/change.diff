@@ -2,17 +2,14 @@ diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
 new file mode 100644
 --- /dev/null
 +++ b/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,8 @@
 +package com.example.shop.carrier;
-+
-+import java.time.Instant;
 +
 +public record CarrierScanPollingState(
 +        String shipmentId,
 +        String scanKey,
 +        String pageToken,
-+        int retryCount,
-+        Instant nextRetryAt) {
++        CarrierScanRetry retry) {
 +}
 diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java b/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java
 new file mode 100644
@@ -58,4 +55,15 @@ new file mode 100644
 +    private ShipmentStatus mapToShipmentStatus(ScanPage page) {
 +        return page.hasDeliveryScan() ? ShipmentStatus.DELIVERED : ShipmentStatus.HANDED_OVER;
 +    }
++}
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanRetry.java b/src/main/java/com/example/shop/carrier/CarrierScanRetry.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanRetry.java
+@@ -0,0 +1,6 @@
++package com.example.shop.carrier;
++
++import java.time.Instant;
++
++public record CarrierScanRetry(int count, Instant nextAt) {
 +}

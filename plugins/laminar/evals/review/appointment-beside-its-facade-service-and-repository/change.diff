@@ -1,0 +1,87 @@
+diff --git a/barber-shop/src/Appointment/Appointment.php b/barber-shop/src/Appointment/Appointment.php
+new file mode 100644
+--- /dev/null
++++ b/barber-shop/src/Appointment/Appointment.php
+@@ -0,0 +1,15 @@
++<?php
++
++declare(strict_types=1);
++
++namespace BarberShop\Appointment;
++
++final readonly class Appointment
++{
++    public function __construct(
++        public string $customerName,
++        public string $barberName,
++        public \DateTimeImmutable $startTime,
++    ) {
++    }
++}
+diff --git a/barber-shop/src/Appointment/AppointmentFacade.php b/barber-shop/src/Appointment/AppointmentFacade.php
+new file mode 100644
+--- /dev/null
++++ b/barber-shop/src/Appointment/AppointmentFacade.php
+@@ -0,0 +1,19 @@
++<?php
++
++declare(strict_types=1);
++
++namespace BarberShop\Appointment;
++
++final readonly class AppointmentFacade
++{
++    public function __construct(private AppointmentService $appointmentService)
++    {
++    }
++
++    public function bookAppointment(Appointment $appointment): string
++    {
++        $this->appointmentService->bookAppointment($appointment);
++
++        return "{$appointment->barberName} expects {$appointment->customerName}";
++    }
++}
+diff --git a/barber-shop/src/Appointment/AppointmentRepository.php b/barber-shop/src/Appointment/AppointmentRepository.php
+new file mode 100644
+--- /dev/null
++++ b/barber-shop/src/Appointment/AppointmentRepository.php
+@@ -0,0 +1,12 @@
++<?php
++
++declare(strict_types=1);
++
++namespace BarberShop\Appointment;
++
++interface AppointmentRepository
++{
++    public function saveAppointment(Appointment $appointment): void;
++
++    public function isBarberBooked(string $barberName, \DateTimeImmutable $startTime): bool;
++}
+diff --git a/barber-shop/src/Appointment/AppointmentService.php b/barber-shop/src/Appointment/AppointmentService.php
+new file mode 100644
+--- /dev/null
++++ b/barber-shop/src/Appointment/AppointmentService.php
+@@ -0,0 +1,21 @@
++<?php
++
++declare(strict_types=1);
++
++namespace BarberShop\Appointment;
++
++final readonly class AppointmentService
++{
++    public function __construct(private AppointmentRepository $appointmentRepository)
++    {
++    }
++
++    public function bookAppointment(Appointment $appointment): void
++    {
++        if ($this->appointmentRepository->isBarberBooked($appointment->barberName, $appointment->startTime)) {
++            throw new \DomainException("{$appointment->barberName} is already booked at that time");
++        }
++
++        $this->appointmentRepository->saveAppointment($appointment);
++    }
++}

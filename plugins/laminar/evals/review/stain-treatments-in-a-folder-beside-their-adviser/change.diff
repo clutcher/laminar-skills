@@ -1,0 +1,93 @@
+diff --git a/launderette/src/stain-removal/StainAdviser.ts b/launderette/src/stain-removal/StainAdviser.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/StainAdviser.ts
+@@ -0,0 +1,12 @@
++import { Fabric, StainTreatment } from './StainTreatment';
++
++export class StainAdviser {
++  constructor(private readonly treatmentsFromMildToStrong: readonly StainTreatment[]) {}
++
++  adviseTreatment(fabric: Fabric, stainAgeInHours: number): StainTreatment {
++    const treatment = this.treatmentsFromMildToStrong.find((candidate) => candidate.canTreat(fabric, stainAgeInHours));
++    if (!treatment) throw new Error(`No treatment for a stain of ${stainAgeInHours} hours on ${fabric}`);
++
++    return treatment;
++  }
++}
+diff --git a/launderette/src/stain-removal/StainTreatment.ts b/launderette/src/stain-removal/StainTreatment.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/StainTreatment.ts
+@@ -0,0 +1,7 @@
++export type Fabric = 'cotton' | 'linen' | 'silk' | 'wool';
++
++export interface StainTreatment {
++  canTreat(fabric: Fabric, stainAgeInHours: number): boolean;
++
++  describeSteps(): string[];
++}
+diff --git a/launderette/src/stain-removal/treatments/ColdSoak.ts b/launderette/src/stain-removal/treatments/ColdSoak.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/treatments/ColdSoak.ts
+@@ -0,0 +1,11 @@
++import { Fabric, StainTreatment } from '../StainTreatment';
++
++export class ColdSoak implements StainTreatment {
++  canTreat(fabric: Fabric, stainAgeInHours: number): boolean {
++    return stainAgeInHours <= 2;
++  }
++
++  describeSteps(): string[] {
++    return ['Lay the garment in cold water for 30 minutes', 'Press the water out, never wring'];
++  }
++}
+diff --git a/launderette/src/stain-removal/treatments/EnzymePaste.ts b/launderette/src/stain-removal/treatments/EnzymePaste.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/treatments/EnzymePaste.ts
+@@ -0,0 +1,11 @@
++import { Fabric, StainTreatment } from '../StainTreatment';
++
++export class EnzymePaste implements StainTreatment {
++  canTreat(fabric: Fabric, stainAgeInHours: number): boolean {
++    return fabric === 'cotton' && stainAgeInHours <= 72;
++  }
++
++  describeSteps(): string[] {
++    return ['Spread the paste over the stain', 'Leave it for 1 hour', 'Wash at 40 degrees'];
++  }
++}
+diff --git a/launderette/src/stain-removal/treatments/OxygenBath.ts b/launderette/src/stain-removal/treatments/OxygenBath.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/treatments/OxygenBath.ts
+@@ -0,0 +1,11 @@
++import { Fabric, StainTreatment } from '../StainTreatment';
++
++export class OxygenBath implements StainTreatment {
++  canTreat(fabric: Fabric, stainAgeInHours: number): boolean {
++    return fabric === 'cotton' || fabric === 'linen';
++  }
++
++  describeSteps(): string[] {
++    return ['Dissolve the oxygen powder in warm water', 'Leave the garment in it overnight', 'Wash as usual'];
++  }
++}
+diff --git a/launderette/src/stain-removal/treatments/VinegarRinse.ts b/launderette/src/stain-removal/treatments/VinegarRinse.ts
+new file mode 100644
+--- /dev/null
++++ b/launderette/src/stain-removal/treatments/VinegarRinse.ts
+@@ -0,0 +1,11 @@
++import { Fabric, StainTreatment } from '../StainTreatment';
++
++export class VinegarRinse implements StainTreatment {
++  canTreat(fabric: Fabric, stainAgeInHours: number): boolean {
++    return fabric === 'wool' && stainAgeInHours <= 48;
++  }
++
++  describeSteps(): string[] {
++    return ['Mix 1 part of white vinegar with 4 parts of water', 'Pour it through the stain', 'Rinse with cool water'];
++  }
++}

@@ -1,0 +1,65 @@
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/Order.java b/toy-shop/src/main/java/com/example/toyshop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/Order.java
+@@ -0,0 +1,4 @@
++package com.example.toyshop.order;
++
++public record Order(String orderId, String productCode, int quantity) {
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/OrderFacade.java b/toy-shop/src/main/java/com/example/toyshop/order/OrderFacade.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/OrderFacade.java
+@@ -0,0 +1,15 @@
++package com.example.toyshop.order;
++
++public class OrderFacade {
++
++    private final OrderService orderService;
++
++    public OrderFacade(OrderService orderService) {
++        this.orderService = orderService;
++    }
++
++    public String placeOrder(Order order) {
++        orderService.placeOrder(order);
++        return "Order " + order.orderId() + " is placed";
++    }
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/OrderRepository.java b/toy-shop/src/main/java/com/example/toyshop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.toyshop.order;
++
++public interface OrderRepository {
++
++    void saveOrder(Order order);
++
++    boolean isOrderStored(String orderId);
++}
+diff --git a/toy-shop/src/main/java/com/example/toyshop/order/OrderService.java b/toy-shop/src/main/java/com/example/toyshop/order/OrderService.java
+new file mode 100644
+--- /dev/null
++++ b/toy-shop/src/main/java/com/example/toyshop/order/OrderService.java
+@@ -0,0 +1,18 @@
++package com.example.toyshop.order;
++
++public class OrderService {
++
++    private final OrderRepository orderRepository;
++
++    public OrderService(OrderRepository orderRepository) {
++        this.orderRepository = orderRepository;
++    }
++
++    public void placeOrder(Order order) {
++        if (orderRepository.isOrderStored(order.orderId())) {
++            throw new IllegalStateException("Order " + order.orderId() + " is already placed");
++        }
++
++        orderRepository.saveOrder(order);
++    }
++}

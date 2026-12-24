@@ -1,0 +1,70 @@
+diff --git a/taxi-company/build.gradle b/taxi-company/build.gradle
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/build.gradle
+@@ -0,0 +1,13 @@
++plugins {
++    id 'java'
++}
++
++java {
++    toolchain {
++        languageVersion = JavaLanguageVersion.of(21)
++    }
++}
++
++dependencies {
++    implementation 'org.jspecify:jspecify:1.0.0'
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/driver/Driver.java b/taxi-company/src/main/java/com/example/taxi/driver/Driver.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/driver/Driver.java
+@@ -0,0 +1,4 @@
++package com.example.taxi.driver;
++
++public record Driver(String id, String name, String homeZone) {
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java b/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/driver/DriverService.java
+@@ -0,0 +1,12 @@
++package com.example.taxi.driver;
++
++import java.util.List;
++
++public class DriverService {
++
++    public List<Driver> selectDriversInZone(List<Driver> drivers, String zone) {
++        return drivers.stream()
++                .filter(driver -> driver.homeZone().equals(zone))
++                .toList();
++    }
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/vehicle/Vehicle.java b/taxi-company/src/main/java/com/example/taxi/vehicle/Vehicle.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/vehicle/Vehicle.java
+@@ -0,0 +1,4 @@
++package com.example.taxi.vehicle;
++
++public record Vehicle(String plate, int seats, int fullRangeKilometers) {
++}
+diff --git a/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java
+new file mode 100644
+--- /dev/null
++++ b/taxi-company/src/main/java/com/example/taxi/vehicle/VehicleService.java
+@@ -0,0 +1,12 @@
++package com.example.taxi.vehicle;
++
++import java.util.List;
++
++public class VehicleService {
++
++    public List<Vehicle> selectVehiclesForDistance(List<Vehicle> vehicles, int kilometers) {
++        return vehicles.stream()
++                .filter(vehicle -> vehicle.fullRangeKilometers() >= kilometers)
++                .toList();
++    }
++}

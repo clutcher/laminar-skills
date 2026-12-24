@@ -1,0 +1,74 @@
+diff --git a/harbour-office/src/signals/FogHorn.ts b/harbour-office/src/signals/FogHorn.ts
+new file mode 100644
+--- /dev/null
++++ b/harbour-office/src/signals/FogHorn.ts
+@@ -0,0 +1,11 @@
++export class FogHorn {
++  private isSounding = false;
++
++  adjustToVisibility(visibilityMetres: number): void {
++    this.isSounding = visibilityMetres < 1000;
++  }
++
++  describeState(): string {
++    return this.isSounding ? "2 long blasts every 2 minutes" : "silent";
++  }
++}
+diff --git a/harbour-office/src/signals/LeadingLight.ts b/harbour-office/src/signals/LeadingLight.ts
+new file mode 100644
+--- /dev/null
++++ b/harbour-office/src/signals/LeadingLight.ts
+@@ -0,0 +1,11 @@
++export class LeadingLight {
++  private isLit = false;
++
++  adjustToDaylight(isDaylight: boolean): void {
++    this.isLit = !isDaylight;
++  }
++
++  describeState(): string {
++    return this.isLit ? "white light over the channel" : "dark";
++  }
++}
+diff --git a/harbour-office/src/signals/SignalSwitchboard.ts b/harbour-office/src/signals/SignalSwitchboard.ts
+new file mode 100644
+--- /dev/null
++++ b/harbour-office/src/signals/SignalSwitchboard.ts
+@@ -0,0 +1,21 @@
++import { FogHorn } from "./FogHorn";
++import { LeadingLight } from "./LeadingLight";
++import { StormSiren } from "./StormSiren";
++
++export class SignalSwitchboard {
++  constructor(
++    private readonly fogHorn: FogHorn,
++    private readonly leadingLight: LeadingLight,
++    private readonly stormSiren: StormSiren,
++  ) {}
++
++  setSignals(visibilityMetres: number, windKnots: number, isDaylight: boolean): void {
++    this.fogHorn.adjustToVisibility(visibilityMetres);
++    this.stormSiren.adjustToWind(windKnots);
++    this.leadingLight.adjustToDaylight(isDaylight);
++  }
++
++  listSignalStates(): string[] {
++    return [this.fogHorn.describeState(), this.stormSiren.describeState(), this.leadingLight.describeState()];
++  }
++}
+diff --git a/harbour-office/src/signals/StormSiren.ts b/harbour-office/src/signals/StormSiren.ts
+new file mode 100644
+--- /dev/null
++++ b/harbour-office/src/signals/StormSiren.ts
+@@ -0,0 +1,11 @@
++export class StormSiren {
++  private isWailing = false;
++
++  adjustToWind(windKnots: number): void {
++    this.isWailing = windKnots >= 48;
++  }
++
++  describeState(): string {
++    return this.isWailing ? "1 rising tone every 30 seconds" : "silent";
++  }
++}

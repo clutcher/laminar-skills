@@ -1,0 +1,32 @@
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java b/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanPollingState.java
+@@ -0,0 +1,11 @@
++package com.example.shop.carrier;
++
++import java.time.Instant;
++
++public record CarrierScanPollingState(
++        String shipmentId,
++        String scanKey,
++        String pageToken,
++        int retryCount,
++        Instant nextRetryAt) {
++}
+diff --git a/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java b/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java
+new file mode 100644
+--- /dev/null
++++ b/src/main/java/com/example/shop/carrier/CarrierScanPollingStateRepository.java
+@@ -0,0 +1,11 @@
++package com.example.shop.carrier;
++
++import java.time.Instant;
++import java.util.List;
++
++public interface CarrierScanPollingStateRepository {
++
++    List<CarrierScanPollingState> findPollingStatesToRetry(Instant now);
++
++    void save(CarrierScanPollingState pollingState);
++}

@@ -1,0 +1,103 @@
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordDifficultyService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordDifficultyService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordDifficultyService.java
+@@ -0,0 +1,8 @@
++package com.example.crossword.service;
++
++public class CrosswordDifficultyService {
++
++    public boolean isForExperts(int wordCount, int rareWordCount) {
++        return rareWordCount * 3 > wordCount;
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordPublicationService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordPublicationService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordPublicationService.java
+@@ -0,0 +1,12 @@
++package com.example.crossword.service;
++
++import java.time.DayOfWeek;
++import java.time.LocalDate;
++import java.time.temporal.TemporalAdjusters;
++
++public class CrosswordPublicationService {
++
++    public LocalDate getPublicationDate(LocalDate acceptedOn) {
++        return acceptedOn.with(TemporalAdjusters.next(DayOfWeek.SATURDAY));
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordRenderingService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordRenderingService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordRenderingService.java
+@@ -0,0 +1,10 @@
++package com.example.crossword.service;
++
++import java.util.List;
++
++public class CrosswordRenderingService {
++
++    public String renderGrid(List<String> rows) {
++        return String.join("\n", rows).replace('#', '\u2588');
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordSymmetryService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordSymmetryService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/CrosswordSymmetryService.java
+@@ -0,0 +1,13 @@
++package com.example.crossword.service;
++
++import java.util.List;
++
++public class CrosswordSymmetryService {
++
++    public boolean isSameAfterHalfTurn(List<String> blackSquareRows) {
++        String squares = String.join("", blackSquareRows);
++        String turnedSquares = new StringBuilder(squares).reverse().toString();
++
++        return turnedSquares.equals(squares);
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/SolverRankingService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/SolverRankingService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/SolverRankingService.java
+@@ -0,0 +1,14 @@
++package com.example.crossword.service;
++
++import java.util.List;
++import java.util.Map;
++
++public class SolverRankingService {
++
++    public List<String> rankSolversByTime(Map<String, Integer> minutesBySolverNameMap) {
++        return minutesBySolverNameMap.entrySet().stream()
++                .sorted(Map.Entry.comparingByValue())
++                .map(Map.Entry::getKey)
++                .toList();
++    }
++}
+diff --git a/puzzle-magazine/src/main/java/com/example/crossword/service/SolverStreakService.java b/puzzle-magazine/src/main/java/com/example/crossword/service/SolverStreakService.java
+new file mode 100644
+--- /dev/null
++++ b/puzzle-magazine/src/main/java/com/example/crossword/service/SolverStreakService.java
+@@ -0,0 +1,16 @@
++package com.example.crossword.service;
++
++import java.time.LocalDate;
++import java.util.Set;
++
++public class SolverStreakService {
++
++    public int countSolvedDaysInARow(Set<LocalDate> solvedDays, LocalDate lastDay) {
++        int dayCount = 0;
++        while (solvedDays.contains(lastDay.minusDays(dayCount))) {
++            dayCount++;
++        }
++
++        return dayCount;
++    }
++}

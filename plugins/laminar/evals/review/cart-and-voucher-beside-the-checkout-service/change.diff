@@ -1,0 +1,54 @@
+diff --git a/garden-centre/src/main/java/com/example/gardencentre/checkout/Cart.java b/garden-centre/src/main/java/com/example/gardencentre/checkout/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/garden-centre/src/main/java/com/example/gardencentre/checkout/Cart.java
+@@ -0,0 +1,14 @@
++package com.example.gardencentre.checkout;
++
++import java.util.List;
++
++public record Cart(List<Integer> itemPricesInCents) {
++
++    public Cart {
++        itemPricesInCents = List.copyOf(itemPricesInCents);
++    }
++
++    public int calculateSubtotalCents() {
++        return itemPricesInCents.stream().mapToInt(Integer::intValue).sum();
++    }
++}
+diff --git a/garden-centre/src/main/java/com/example/gardencentre/checkout/CheckoutService.java b/garden-centre/src/main/java/com/example/gardencentre/checkout/CheckoutService.java
+new file mode 100644
+--- /dev/null
++++ b/garden-centre/src/main/java/com/example/gardencentre/checkout/CheckoutService.java
+@@ -0,0 +1,15 @@
++package com.example.gardencentre.checkout;
++
++import java.time.LocalDate;
++
++public class CheckoutService {
++
++    public int calculateTotalCents(Cart cart, Voucher voucher, LocalDate checkoutDay) {
++        int subtotalCents = cart.calculateSubtotalCents();
++        if (!voucher.isValid(checkoutDay)) {
++            return subtotalCents;
++        }
++
++        return subtotalCents - subtotalCents * voucher.discountPercent() / 100;
++    }
++}
+diff --git a/garden-centre/src/main/java/com/example/gardencentre/checkout/Voucher.java b/garden-centre/src/main/java/com/example/gardencentre/checkout/Voucher.java
+new file mode 100644
+--- /dev/null
++++ b/garden-centre/src/main/java/com/example/gardencentre/checkout/Voucher.java
+@@ -0,0 +1,10 @@
++package com.example.gardencentre.checkout;
++
++import java.time.LocalDate;
++
++public record Voucher(String code, int discountPercent, LocalDate lastValidDay) {
++
++    public boolean isValid(LocalDate day) {
++        return !day.isAfter(lastValidDay);
++    }
++}
