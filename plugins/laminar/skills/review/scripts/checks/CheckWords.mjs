@@ -1,4 +1,4 @@
-import { Scale } from "../code/index.mjs";
+import { ABSTRACTION_KINDS, Scale } from "../code/index.mjs";
 import { TRACKS } from "./CheckCatalog.mjs";
 import { INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_SCALE_MAP, JUDGE_TYPE_BY_TRACK_MAP } from "./JudgeType.mjs";
 import { DESIGN_RELATION_KINDS } from "./DesignRelationKinds.mjs";
@@ -98,6 +98,17 @@ export const DIRECTION_BY_JUDGE_TYPE_MAP = Object.freeze({
   [INNER_ABSTRACTIONS_JUDGE_TYPE_BY_SCALE_MAP[Scale.MODULE.name]]: Object.freeze({ S5: DIRECTION_OF_A_DETAIL_IN_A_MODULE }),
 });
 
+export const DIRECTION_BY_KIND_MAP = Object.freeze({
+  [ABSTRACTION_KINDS.DOCUMENT_SECTION]: Object.freeze({
+    S2: createDirection(PRINCIPLES.ENCAPSULATION, NO_PRACTICE, "rename the heading for what its text holds, or move that text to the section that its name fits", "A naming problem needs a more precise name, while an abstraction problem needs the behavior redistributed across different abstractions."),
+    S5: createDirection(PRINCIPLES.SINGLE_LEVEL_OF_ABSTRACTION, NO_PRACTICE, "give the details a heading of their own, or move them to the section they belong to", "a missing boundary needs a new abstraction named after a part", "they belong elsewhere: above as a coordinator, or below as a detail"),
+    CP1: createDirection(PRINCIPLES.ENCAPSULATION, "Exclude Illegal States", "state each case by a name of its own, with what may stand beside it", "You define the types so the compiler rejects the invalid mix before the code runs."),
+    CP3: createDirection(PRINCIPLES.ENCAPSULATION, "Protect the State", "name the 1 part that may change this state, and the changes it refuses", "Prevention comes from an abstraction that protects its state and controls every transition into it."),
+    CP4: createDirection(PRINCIPLES.ENCAPSULATION, "Remove Edge Cases", "say what this input gives, so the caller needs no special case", "In each case the practitioner defined the operation so that the edge case became normal behavior."),
+    CP7: createDirection(PRINCIPLES.ENCAPSULATION, "Fail Fast", "say what stops here and who is told", "This means the code stops at the first sign of a bad state, rather than running past it."),
+  }),
+});
+
 export const DIRECTION_BY_DESIGN_RELATION_MAP = Object.freeze({
   [DESIGN_RELATION_KINDS.REBUILT_VALUE]: Object.freeze({
     D3: createDirection(PRINCIPLES.ENCAPSULATION, NO_PRACTICE, "move this method onto the value type", "belong on the new class and tend to move there"),
@@ -137,10 +148,11 @@ export const readScaleRank = scale => { const at = SCALE_ORDER.indexOf(String(sc
 
 const NO_OVERRIDES = Object.freeze({});
 
-export const findDirection = (check, { judgeType = "", scale = "", relation = "" } = {}) => {
+export const findDirection = (check, { judgeType = "", scale = "", relation = "", kind = "" } = {}) => {
   const checkWords = findCheckWords(check);
   if (!checkWords) return NO_DIRECTION;
-  return (DIRECTION_BY_DESIGN_RELATION_MAP[relation] || NO_OVERRIDES)[checkWords.id]
+  return (DIRECTION_BY_KIND_MAP[kind] || NO_OVERRIDES)[checkWords.id]
+    || (DIRECTION_BY_DESIGN_RELATION_MAP[relation] || NO_OVERRIDES)[checkWords.id]
     || (DIRECTION_BY_JUDGE_TYPE_MAP[judgeType] || NO_OVERRIDES)[checkWords.id]
     || (DIRECTION_BY_SCALE_MAP[scale] || NO_OVERRIDES)[checkWords.id]
     || DIRECTION_BY_CHECK_MAP[checkWords.id]

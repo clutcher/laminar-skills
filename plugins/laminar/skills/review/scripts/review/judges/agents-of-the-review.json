@@ -1,0 +1,2726 @@
+[
+ {
+  "role": "screen-presence",
+  "question": "CR1-screen-presence",
+  "agent": "review-screen-presence",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [],
+  "markers": [],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "answers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "abstractionId": {
+        "type": "string"
+       },
+       "repeatsWork": {
+        "type": "boolean"
+       },
+       "callsOutsideProcess": {
+        "type": "boolean"
+       },
+       "createsReusableResource": {
+        "type": "boolean"
+       },
+       "changesStateBeyondTheCall": {
+        "type": "boolean"
+       },
+       "encodesCaseAsPrimitiveOrFallback": {
+        "type": "boolean"
+       },
+       "signalsFailureAsValueOrError": {
+        "type": "boolean"
+       },
+       "recoversFromFailureInPlace": {
+        "type": "boolean"
+       },
+       "namesMechanism": {
+        "type": "boolean"
+       },
+       "decidesBusinessRule": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "abstractionId",
+       "repeatsWork",
+       "callsOutsideProcess",
+       "createsReusableResource",
+       "changesStateBeyondTheCall",
+       "encodesCaseAsPrimitiveOrFallback",
+       "signalsFailureAsValueOrError",
+       "recoversFromFailureInPlace"
+      ]
+     }
+    }
+   },
+   "required": [
+    "answers"
+   ]
+  }
+ },
+ {
+  "role": "screen-io",
+  "question": "CR2-screen-io",
+  "agent": "review-screen-io",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [],
+  "markers": [],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "on": {
+        "type": "string"
+       },
+       "callee": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "answer": {
+        "type": "string",
+        "enum": [
+         "io",
+         "not_io"
+        ]
+       }
+      },
+      "required": [
+       "on",
+       "callee",
+       "answer"
+      ]
+     }
+    }
+   },
+   "required": [
+    "rules"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-variable",
+  "question": "CR3-judge-simplicity-variable",
+  "agent": "review-judge-simplicity-variable",
+  "model": "sonnet",
+  "effort": "medium",
+  "checkIds": [
+   "S2"
+  ],
+  "markers": [
+   "PF"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       },
+       "established": {
+        "type": "string"
+       },
+       "field": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "prediction",
+       "found"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-method",
+  "question": "CR4-judge-simplicity-method",
+  "agent": "review-judge-simplicity-method",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S2",
+   "S5",
+   "S6"
+  ],
+  "markers": [
+   "PF",
+   "UP",
+   "OC"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2",
+         "S5",
+         "S6"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "consider": {
+        "type": "string"
+       },
+       "established": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-class",
+  "question": "CR5-judge-simplicity-class",
+  "agent": "review-judge-simplicity-class",
+  "model": "sonnet",
+  "effort": "high",
+  "checkIds": [
+   "S2",
+   "S5"
+  ],
+  "markers": [
+   "PF",
+   "UP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2",
+         "S5"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "established": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-class-inner-abstractions",
+  "question": "CR6-judge-simplicity-class-inner-abstractions",
+  "agent": "review-judge-simplicity-class-inner-abstractions",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S5"
+  ],
+  "markers": [
+   "UP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "whole": {
+     "type": "string"
+    },
+    "innerAnswers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "innerAbstraction": {
+        "type": "string"
+       },
+       "isFor": {
+        "type": "string"
+       },
+       "standsAs": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "innerAbstraction",
+       "isFor",
+       "standsAs"
+      ]
+     },
+     "minItems": 1
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S5"
+        ]
+       },
+       "missingName": {
+        "type": "string"
+       },
+       "details": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "check",
+       "missingName",
+       "details",
+       "belongingAnswers",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "whole",
+    "innerAnswers",
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-module",
+  "question": "CR7-judge-simplicity-module",
+  "agent": "review-judge-simplicity-module",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S2",
+   "S5"
+  ],
+  "markers": [
+   "PF",
+   "UP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "whole": {
+     "type": "string"
+    },
+    "predictedParts": {
+     "type": "string"
+    },
+    "choice": {
+     "type": "string",
+     "enum": [
+      "what they do",
+      "what code they contain"
+     ]
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "part": {
+        "type": "string"
+       },
+       "innerAbstractions": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "part",
+       "innerAbstractions"
+      ]
+     }
+    },
+    "innerAbstractionAnswers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "innerAbstraction": {
+        "type": "string"
+       },
+       "whatItIsFor": {
+        "type": "string"
+       },
+       "answer": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "innerAbstraction",
+       "whatItIsFor",
+       "answer"
+      ]
+     }
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2",
+         "S5"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "boundary": {
+        "type": "string"
+       },
+       "established": {
+        "type": "string"
+       },
+       "count": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "whole",
+    "predictedParts",
+    "choice",
+    "parts",
+    "innerAbstractionAnswers",
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-module-inner-abstractions",
+  "question": "CR8-judge-simplicity-module-inner-abstractions",
+  "agent": "review-judge-simplicity-module-inner-abstractions",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S5"
+  ],
+  "markers": [
+   "UP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "madeByPath": {
+     "type": "string"
+    },
+    "nextChoice": {
+     "type": "string",
+     "enum": [
+      "what they do",
+      "what code they contain"
+     ]
+    },
+    "innerAnswers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "innerAbstraction": {
+        "type": "string"
+       },
+       "answersBy": {
+        "type": "string",
+        "enum": [
+         "the next choice",
+         "only the other choice"
+        ]
+       },
+       "answer": {
+        "type": "string"
+       },
+       "standsAs": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "innerAbstraction",
+       "answersBy",
+       "answer",
+       "standsAs"
+      ]
+     },
+     "minItems": 1
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S5"
+        ]
+       },
+       "missingName": {
+        "type": "string"
+       },
+       "details": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        },
+        "minItems": 1
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "check",
+       "missingName",
+       "details",
+       "belongingAnswers",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "madeByPath",
+    "nextChoice",
+    "innerAnswers",
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-over-extraction",
+  "question": "CR9-judge-design-over-extraction",
+  "agent": "review-judge-design-over-extraction",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "D1"
+  ],
+  "markers": [
+   "OE"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "D1"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-scoped-parameters",
+  "question": "CR10-judge-design-scoped-parameters",
+  "agent": "review-judge-design-scoped-parameters",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "D2"
+  ],
+  "markers": [
+   "SP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "D2"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-leaked-details",
+  "question": "CR11-judge-design-leaked-details",
+  "agent": "review-judge-design-leaked-details",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "D3"
+  ],
+  "markers": [
+   "LD"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "D3"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-entry-boundary",
+  "question": "CR12-judge-design-entry-boundary",
+  "agent": "review-judge-design-entry-boundary",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S1",
+   "CP1",
+   "D3"
+  ],
+  "markers": [
+   "IM",
+   "IS",
+   "LD"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S1",
+         "CP1",
+         "D3"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       },
+       "consider": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-missing-boundary",
+  "question": "CR13-judge-design-missing-boundary",
+  "agent": "review-judge-design-missing-boundary",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "D4"
+  ],
+  "markers": [
+   "MB"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "D4"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-design-type-per-variant",
+  "question": "CR14-judge-design-type-per-variant",
+  "agent": "review-judge-design-type-per-variant",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "D5"
+  ],
+  "markers": [
+   "TV"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "D5"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-correctness-prevention",
+  "question": "CR15-judge-correctness-prevention",
+  "agent": "review-judge-correctness-prevention",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "CP1",
+   "CP3",
+   "CP4",
+   "CP5",
+   "CP7"
+  ],
+  "markers": [
+   "IS",
+   "PS",
+   "EC",
+   "HD",
+   "FF"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "CP1",
+         "CP3",
+         "CP4",
+         "CP5",
+         "CP7"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "decision": {
+        "type": "string"
+       },
+       "established": {
+        "type": "string"
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       },
+       "consider": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "decision"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-correctness-validate-at-the-boundary",
+  "question": "CR16-judge-correctness-validate-at-the-boundary",
+  "agent": "review-judge-correctness-validate-at-the-boundary",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "CP6"
+  ],
+  "markers": [
+   "VB"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "CP6"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "alsoAt": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "displayName": {
+           "type": "string"
+          },
+          "quote": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "displayName"
+         ]
+        }
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "alsoAt"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-correctness-simplicity-test-method",
+  "question": "CR17-judge-correctness-simplicity-test-method",
+  "agent": "review-judge-correctness-simplicity-test-method",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S2",
+   "S4",
+   "S5",
+   "CD2"
+  ],
+  "markers": [
+   "PF",
+   "CF",
+   "UP",
+   "TB"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2",
+         "S4",
+         "S5",
+         "CD2"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       },
+       "belongingAnswers": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "established": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-correctness-test-plan",
+  "question": "CR18-judge-correctness-test-plan",
+  "agent": "review-judge-correctness-test-plan",
+  "model": "sonnet",
+  "effort": "medium",
+  "checkIds": [
+   "CD4",
+   "CD5",
+   "CD6",
+   "CD7"
+  ],
+  "markers": [
+   "IT",
+   "UT",
+   "RT",
+   "PT"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "CD4",
+         "CD5",
+         "CD6",
+         "CD7"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "entry": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "exit": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "outcome": {
+        "type": "string"
+       },
+       "branches": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          },
+          "outcome": {
+           "type": "string"
+          }
+         },
+         "required": [
+          "file",
+          "line",
+          "outcome"
+         ]
+        }
+       },
+       "input": {
+        "type": "string"
+       },
+       "takenBy": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "line": {
+           "type": "integer"
+          }
+         },
+         "required": [
+          "file",
+          "line"
+         ]
+        }
+       },
+       "unverified": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "abstractionPlace"
+      ]
+     }
+    },
+    "covered": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "test": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "outcome": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "abstractionPlace",
+       "test",
+       "outcome"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings",
+    "covered"
+   ]
+  }
+ },
+ {
+  "role": "judge-performance-abstraction",
+  "question": "CR19-judge-performance-abstraction",
+  "agent": "review-judge-performance-abstraction",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "P2",
+   "P3",
+   "P4"
+  ],
+  "markers": [
+   "RR",
+   "ER",
+   "RC"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "P2",
+         "P3",
+         "P4"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "alternative": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "alternative"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-performance-io-paths",
+  "question": "CR20-judge-performance-io-paths",
+  "agent": "review-judge-performance-io-paths",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "P1",
+   "P2"
+  ],
+  "markers": [
+   "LI",
+   "RR"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "P1",
+         "P2"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "abstractionPlace": {
+        "type": "object",
+        "properties": {
+         "file": {
+          "type": "string"
+         },
+         "line": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "file",
+         "line"
+        ]
+       },
+       "alternative": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "alternative"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-decision",
+  "question": "CR21-judge-simplicity-decision",
+  "agent": "review-judge-simplicity-decision",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S1"
+  ],
+  "markers": [
+   "IM"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S1"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "places": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          },
+          "sameDecision": {
+           "type": "boolean"
+          }
+         },
+         "required": [
+          "file",
+          "sameDecision"
+         ]
+        }
+       },
+       "placesLeftUnopened": {
+        "type": "boolean"
+       },
+       "fact": {
+        "type": "string"
+       },
+       "failure": {
+        "type": "string"
+       },
+       "consider": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence",
+       "places",
+       "fact"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "judge-simplicity-comment",
+  "question": "CR22-judge-simplicity-comment",
+  "agent": "review-judge-simplicity-comment",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [
+   "S2",
+   "S5"
+  ],
+  "markers": [
+   "PF",
+   "UP"
+  ],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "findings": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "check": {
+        "type": "string",
+        "enum": [
+         "S2",
+         "S5"
+        ]
+       },
+       "evidence": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "properties": {
+          "file": {
+           "type": "string"
+          },
+          "lines": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         },
+         "required": [
+          "file",
+          "lines"
+         ]
+        }
+       },
+       "summary": {
+        "type": "string"
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "prediction": {
+        "type": "string"
+       },
+       "found": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "check",
+       "evidence",
+       "summary",
+       "confidence"
+      ]
+     }
+    }
+   },
+   "required": [
+    "findings"
+   ]
+  }
+ },
+ {
+  "role": "answer-finder",
+  "question": "CR23-answer-finder",
+  "agent": "review-answer-finder",
+  "model": "sonnet",
+  "effort": "low",
+  "checkIds": [],
+  "markers": [],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "answers": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "question": {
+        "type": "integer"
+       },
+       "cases": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "object",
+         "properties": {
+          "case": {
+           "type": "string"
+          },
+          "asks": {
+           "type": "string",
+           "enum": [
+            "what enforces it",
+            "what holds"
+           ]
+          },
+          "line": {
+           "type": "object",
+           "properties": {
+            "file": {
+             "type": "string"
+            },
+            "line": {
+             "type": "integer"
+            },
+            "text": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "file",
+            "line",
+            "text"
+           ]
+          },
+          "proof": {
+           "type": "string",
+           "enum": [
+            "refusal",
+            "constraint",
+            "other owner",
+            "stated rule",
+            "none"
+           ]
+          },
+          "result": {
+           "type": "string",
+           "enum": [
+            "ruled out",
+            "proved",
+            "open"
+           ]
+          }
+         },
+         "required": [
+          "case",
+          "asks",
+          "line",
+          "proof",
+          "result"
+         ]
+        }
+       },
+       "openQuestion": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "question",
+       "cases",
+       "openQuestion"
+      ]
+     }
+    }
+   },
+   "required": [
+    "answers"
+   ]
+  }
+ },
+ {
+  "role": "refuter",
+  "question": "CR24-refuter",
+  "agent": "review-refuter",
+  "model": "sonnet",
+  "effort": "medium",
+  "checkIds": [],
+  "markers": [],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "answer": {
+     "type": "string",
+     "enum": [
+      "refuted",
+      "not refuted"
+     ]
+    },
+    "line": {
+     "type": "string"
+    },
+    "rule": {
+     "type": "string"
+    },
+    "reason": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "answer",
+    "line",
+    "rule",
+    "reason"
+   ]
+  }
+ },
+ {
+  "role": "verifier",
+  "question": "CR25-verifier",
+  "agent": "review-verifier",
+  "model": "opus",
+  "effort": "medium",
+  "checkIds": [],
+  "markers": [],
+  "answerSchema": {
+   "type": "object",
+   "properties": {
+    "verdicts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "possibleFinding": {
+        "type": "integer"
+       },
+       "decision": {
+        "type": "string",
+        "enum": [
+         "keep",
+         "lower",
+         "combine",
+         "reject"
+        ]
+       },
+       "confidence": {
+        "type": "string",
+        "enum": [
+         "high",
+         "moderate",
+         "low"
+        ]
+       },
+       "fact": {
+        "type": "string"
+       },
+       "whatWouldConfirm": {
+        "type": "string"
+       },
+       "inChange": {
+        "type": "boolean"
+       },
+       "checks": {
+        "type": "array",
+        "items": {
+         "type": "string"
+        }
+       },
+       "summary": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "possibleFinding",
+       "decision",
+       "fact"
+      ]
+     }
+    }
+   },
+   "required": [
+    "verdicts"
+   ]
+  }
+ }
+]
