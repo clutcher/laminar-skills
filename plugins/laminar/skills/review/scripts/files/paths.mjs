@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 
 export const resolveAbsolutePath = given => path.resolve(given).split(path.sep).join("/");
@@ -40,4 +41,22 @@ const convertToComparablePath = given => {
 
 export const isSamePath = (left, right) => convertToComparablePath(left) === convertToComparablePath(right);
 
+const findNearestExistingPath = givenPath => {
+  let current = path.resolve(givenPath);
+  while (!fs.existsSync(current)) current = path.dirname(current);
+  return current;
+};
+
+const resolveTheRealPath = givenPath => {
+  const existingPath = findNearestExistingPath(givenPath);
+  return path.join(fs.realpathSync(existingPath), path.relative(existingPath, path.resolve(givenPath)));
+};
+
 export const readFileStem = given => path.posix.parse(readFileName(given)).name;
+
+export const liesInsideTheFolder = (given, folder) => {
+  const relative = path.relative(folder, given);
+  return isSamePath(given, folder) || (!relative.startsWith("..") && !path.isAbsolute(relative));
+};
+
+export const liesInsideTheFolderByItsRealPath = (given, folder) => liesInsideTheFolder(resolveTheRealPath(given), resolveTheRealPath(folder));

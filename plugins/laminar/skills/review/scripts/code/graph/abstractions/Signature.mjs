@@ -1,9 +1,3 @@
-const areSameLists = (left, right) => left.length === right.length && left.every((item, index) => item === right[index]);
-
-const formatParameterText = parameter => `${parameter.name}:${parameter.type}`;
-
-const sortList = list => [...list].sort();
-
 export class Signature {
   constructor({ text = "", parameters = [], returnType = "", returnTypes = [], errors = [], supertypes = [], declaredType = "", typeParameters = [] } = {}) {
     this.text = text;
@@ -20,18 +14,6 @@ export class Signature {
   isEmpty() {
     return !this.text && !this.parameters.length && !this.returnType && !this.returnTypes.length && !this.errors.length
       && !this.supertypes.length && !this.declaredType && !this.typeParameters.length;
-  }
-
-  equals(other) {
-    return Boolean(other)
-      && this.text === other.text
-      && areSameLists(this.parameters.map(formatParameterText), other.parameters.map(formatParameterText))
-      && this.returnType === other.returnType
-      && areSameLists(this.returnTypes, other.returnTypes)
-      && areSameLists(sortList(this.errors), sortList(other.errors))
-      && areSameLists(sortList(this.supertypes), sortList(other.supertypes))
-      && this.declaredType === other.declaredType
-      && areSameLists(this.typeParameters, other.typeParameters);
   }
 
   toJSON() {

@@ -53,9 +53,9 @@ export class CodeGraph {
     this.callGraphAbstractions = new CallGraphAbstractions();
   }
 
-  add(abstraction, parent = this.system) {
+  add(abstraction, enclosingAbstraction = this.system) {
     if (this.abstractionsByIdMap.has(abstraction.id)) throw new DuplicateAbstraction(`the graph already holds ${abstraction.id}`);
-    parent.add(abstraction);
+    enclosingAbstraction.add(abstraction);
     this.abstractionsByIdMap.set(abstraction.id, abstraction);
     this.abstractionsByScaleMap.get(abstraction.scale).push(abstraction);
     this.#liftedIndexByScaleMap.clear();
@@ -90,8 +90,8 @@ export class CodeGraph {
     return [...new Set(this.abstractionsByScaleMap.get(Scale.CLASS).filter(isTheClassOfAFile).map(type => type.place.file))];
   }
 
-  listChildren(abstraction) {
-    return [...abstraction.children];
+  listInnerAbstractions(abstraction) {
+    return [...abstraction.innerAbstractions];
   }
 
   recordReference(reference) {
@@ -236,10 +236,6 @@ export class CodeGraph {
     return [...(this.#unresolvedFromByAbstractionMap.get(abstraction) || [])];
   }
 
-  listLifted(scale) {
-    return [...this.#readLiftedIndexAt(scale).relations];
-  }
-
   findLiftedFrom(abstraction, scale = abstraction.scale) {
     return [...(this.#readLiftedIndexAt(scale).from.get(abstraction) || [])];
   }
@@ -273,7 +269,7 @@ export class CodeGraph {
     const findAbstractionAt = id => graph.findAbstractionAt(id);
     for (const abstraction of saved.abstractions) {
       if (abstraction.id === graph.system.id) continue;
-      graph.add(Abstraction.createFromJSON(abstraction), abstraction.parent ? findAbstractionAt(abstraction.parent) : graph.system);
+      graph.add(Abstraction.createFromJSON(abstraction), abstraction.enclosingAbstractionId ? findAbstractionAt(abstraction.enclosingAbstractionId) : graph.system);
     }
     const referencesByIdMap = new Map();
     for (const reference of saved.references) referencesByIdMap.set(reference.id, graph.recordReference(Reference.createFromJSON(reference, findAbstractionAt)));
@@ -356,6 +352,6 @@ export class CodeGraph {
       appendTo(relationsFromByAbstractionMap, relation.from, relation);
       appendTo(relationsToByAbstractionMap, relation.to, relation);
     }
-    return { relations, from: relationsFromByAbstractionMap, to: relationsToByAbstractionMap };
+    return { from: relationsFromByAbstractionMap, to: relationsToByAbstractionMap };
   }
 }

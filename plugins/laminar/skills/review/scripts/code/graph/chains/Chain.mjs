@@ -50,8 +50,4 @@ export class Chain {
     this.direction = direction;
     Object.freeze(this);
   }
-
-  listAbstractions() {
-    return [this.start, ...this.relations.map(relation => readNextAlong(relation, this.direction))];
-  }
 }
