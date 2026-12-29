@@ -35,10 +35,10 @@ const readCallRelations = (model, theClass) => {
 const readImplementsRelations = (model, theClass) => {
   const relations = [];
   for (const listKey of ["implements", "extends"]) {
-    readList(theClass[listKey]).forEach((parentName, at) => {
-      const parentClass = model.findClassOfTheType(readHeadTypeName(parentName), theClass);
-      if (!parentClass || parentClass === theClass) return;
-      relations.push(createRelation(theClass, parentClass, RELATION_SOURCES.IMPLEMENTS, `${model.getClassPath(theClass)}.${listKey}[${at}]`));
+    readList(theClass[listKey]).forEach((supertypeName, at) => {
+      const supertype = model.findClassOfTheType(readHeadTypeName(supertypeName), theClass);
+      if (!supertype || supertype === theClass) return;
+      relations.push(createRelation(theClass, supertype, RELATION_SOURCES.IMPLEMENTS, `${model.getClassPath(theClass)}.${listKey}[${at}]`));
     });
   }
   return relations;
@@ -212,9 +212,30 @@ const listFolderPairsOfTheCycle = (cyclePath, relations) => cyclePath.slice(1).m
   relations: relations.filter(relation => isARelationBetween(relation, cyclePath[at], toFolder)),
 }));
 
+const listRelationsBetweenFiles = relations => relations.filter(relation => isAText(relation.from.file) && isAText(relation.to.file));
+
+const buildTargetsOfFolderMap = folderRelations => buildTargetsOfAbstractionMap(folderRelations, theClass => readFolderOfTheFile(theClass.file));
+
+export const listFoldersReachedAfterTheMove = (model, { oldFile, newFile }, currentTree) => {
+  const startFolder = readFolderOfTheFile(newFile);
+  const stoodBeforeTheMove = relation => relation.from.file === newFile && currentTree.holdsTheWord(oldFile, readLastNamePiece(relation.to.name));
+  const relations = listRelationsBetweenFiles([...readClassRelations(model), ...readPublicSignatureRelations(model)]);
+  const targetsOfFolderMap = buildTargetsOfFolderMap(relations.filter(relation => !stoodBeforeTheMove(relation)));
+  const reachedFolders = new Set();
+  const foldersToVisit = [startFolder];
+  while (foldersToVisit.length) {
+    for (const target of targetsOfFolderMap.get(foldersToVisit.pop()) || []) {
+      if (reachedFolders.has(target)) continue;
+      reachedFolders.add(target);
+      foldersToVisit.push(target);
+    }
+  }
+  return reachedFolders;
+};
+
 const findFolderCycleDefects = (model, relations) => {
-  const folderRelations = relations.filter(relation => isAText(relation.from.file) && isAText(relation.to.file));
-  const targetsOfFolderMap = buildTargetsOfAbstractionMap(folderRelations, theClass => readFolderOfTheFile(theClass.file));
+  const folderRelations = listRelationsBetweenFiles(relations);
+  const targetsOfFolderMap = buildTargetsOfFolderMap(folderRelations);
   return findStronglyConnectedGroups(targetsOfFolderMap).map(group => {
     const cyclePath = findCyclePath(group, targetsOfFolderMap);
     const defect = createRecheckDefect(DEFECT_CODES.FOLDER_CYCLE, findFolderPathOfTheDefect(model, cyclePath[0]), `the folders reach each other in a cycle through their classes: ${cyclePath.join(" -> ")}`);

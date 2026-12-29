@@ -8,9 +8,8 @@ import { findDecidedNotGivenDefects } from "./check/DecidedNotGiven.mjs";
 import { findDecisionStepWithoutBodyDefects } from "./check/DecisionStepsWithoutBody.mjs";
 import { findNameOfThePath } from "./check/DefectNames.mjs";
 import { findTakenCodeDefects } from "./check/TakenCode.mjs";
-import { listClassesOfTheAbstractions } from "./check/TriedNames.mjs";
 import { CHANGES_TRIED, findItemsThatDoNotCloseDefects, findProvenItemDefects, findUnjudgedChangeDefects, holdsAnItemThatDoesNotClose } from "./check/ItemsThatDoNotClose.mjs";
-import { readBaseCommit, readDesignModelOrExit, readOptionsOrExit, readTreeCommit, readWholeNumberOrExit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
+import { readBaseCommit, readDesignModelOrExit, readOptionsOrExit, readTreeCommit, readWholeNumberOrExit, runOrExitOnRunFileStop, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
 import { DecidedListStop, checkDecidedListForm, findReachDefects, readDecidedEntries, resolveDecidedList, resolveDecidedListOnShapeRuns } from "./plan/DecidedList.mjs";
 import { buildDecidedReview, listMethodsThatTakeCode } from "./plan/DecidedReview.mjs";
 import { listFindingEntries } from "./plan/FindingList.mjs";
@@ -28,8 +27,6 @@ const SHAPE_REVIEW_OPTION = "shape-review";
 const AUTONOMOUS_SWITCH = "autonomous";
 
 const RUN_FOLDER_NAME = /^[1-9]\d*$/;
-
-const REVIEW_ABSTRACTIONS_FILE = "review-abstractions.json";
 
 const ROUNDS_FOLDER = "rounds";
 
@@ -65,28 +62,20 @@ const readTextOrExit = (label, textPath) => {
   }
 };
 
-// The classes of a shape run come from review-abstractions.json beside its review.md; a run folder without that file gives no class.
-const readShapeClassesOrExit = reviewPath => {
-  const abstractionsPath = path.join(path.dirname(path.resolve(reviewPath)), REVIEW_ABSTRACTIONS_FILE);
-  if (!fs.existsSync(abstractionsPath)) return [];
-  try {
-    return listClassesOfTheAbstractions(JSON.parse(readTextOrExit("shape abstractions", abstractionsPath)));
-  } catch (error) {
-    return exitWith(`shape abstractions: cannot read ${abstractionsPath}: ${error.message}`);
-  }
-};
-
-// The shape model that the prepare command saved beside review.md; a run folder of an older version holds none.
+// The shape model that the plan command saved beside review.md; a run folder of an older version can hold none, and then it gives no class.
 const readSavedShapeModelOrExit = reviewPath => {
-  const shapeModelPath = path.join(path.dirname(path.resolve(reviewPath)), SHAPE_MODEL_FILE);
-  return fs.existsSync(shapeModelPath) ? readDesignModelOrExit(shapeModelPath) : null;
+  const runFolder = path.dirname(path.resolve(reviewPath));
+  const shapeModelPath = path.join(runFolder, SHAPE_MODEL_FILE);
+  if (fs.existsSync(shapeModelPath)) return readDesignModelOrExit(shapeModelPath);
+  console.log(`no class read: ${runFolder} holds the run of an earlier version of the review`);
+  return null;
 };
 
 const readShapeReviewOrExit = reviewPath => {
   const runFolderName = path.basename(path.dirname(path.resolve(reviewPath)));
   if (!RUN_FOLDER_NAME.test(runFolderName)) exitWith(`shape review: ${reviewPath} stands in the folder ${runFolderName}, and the folder of a shape run is its number, as shape-runs/<n>/review.md`);
   const shapeModel = readSavedShapeModelOrExit(reviewPath);
-  return { run: Number(runFolderName), text: readTextOrExit("shape review", reviewPath), classes: shapeModel ? shapeModel.classes : readShapeClassesOrExit(reviewPath), shapeModel };
+  return { run: Number(runFolderName), text: readTextOrExit("shape review", reviewPath), classes: shapeModel ? shapeModel.classes : [], shapeModel };
 };
 
 // The decided list as the input gives it; its form is checked with the findings it decides.
@@ -160,7 +149,8 @@ const findDecidedDefectsOrExit = (model, options) => {
     const roundOfTheRun = findTheRoundOfTheRun(path.join(path.dirname(path.resolve(options.model)), ROUNDS_FOLDER), run.runFolder);
     const decidedList = checkDecidedListForm(readJsonOrStop(path.resolve(options.decided), "decided"));
     const { decisionOfFindingCheckMap, decidedShapeItems, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(run.runFolder), roundOfTheRun, readShapeRunFolders(options[SHAPE_REVIEW_OPTION]));
-    return [...defects, ...findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(run.runFolder), { run, decisionOfFindingCheckMap, model }), ...findDecidedDefects(model, run, decisionOfFindingCheckMap), ...findShapeDecidedDefects(model, decidedShapeItems)].map(asAnOpenDefect);
+    const reachDefects = findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(run.runFolder), { run, decisionOfFindingCheckMap, model });
+    return [...defects, ...reachDefects, ...findDecidedDefects(model, run, decisionOfFindingCheckMap), ...findShapeDecidedDefects(model, decidedShapeItems)].map(asAnOpenDefect);
   } catch (error) {
     if (error instanceof DecidedListStop) return stopOnTheMalformedList(error.defects);
     if (!(error instanceof RoundStop)) throw error;
@@ -211,8 +201,9 @@ const readTheDecisionsOfThePlans = resultsFolder => {
 
 // A shape run that cannot be read gives no decision.
 const readShapeRunIfPresent = (resultsFolder, run) => {
+  const runFolder = getShapeRunFolder(resultsFolder, run);
   try {
-    return readRunFolder(getShapeRunFolder(resultsFolder, run), false);
+    return readRunFolder(runFolder, false);
   } catch (error) {
     if (!(error instanceof RoundStop)) throw error;
     return null;
@@ -293,4 +284,4 @@ function checkDesign() {
   process.exit(openCount ? 1 : 0);
 }
 
-checkDesign();
+runOrExitOnRunFileStop(checkDesign);

@@ -64,5 +64,5 @@ export const findClassLeftOutDefects = (model, steps, classesToWrite) => {
   const filesOfTheSteps = new Set(steps.flatMap(step => step.files));
   return classesToWrite
     .filter(theClass => !filesOfTheSteps.has(theClass.file))
-    .map(theClass => ({ code: CLASS_LEFT_OUT, sentence: `${model.getClassDisplayName(theClass)} of ${theClass.file} changes in this plan, and no step of the migration writes it; list its file as a child of its folder with its kind, or take its change out of the model` }));
+    .map(theClass => ({ code: CLASS_LEFT_OUT, sentence: `${model.getClassDisplayName(theClass)} of ${theClass.file} changes in this plan, and no step of the migration writes it; list its file as an inner abstraction of its folder with its kind, or take its change out of the model` }));
 };

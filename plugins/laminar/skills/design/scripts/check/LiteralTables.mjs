@@ -1,4 +1,4 @@
-import { KINDS, getFileOfTheChild, isAText, isATestFileOfTheModel, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, isATestFileOfTheModel, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { isATableExtension } from "../model/SourceLanguages.mjs";
 import { TOKEN_KINDS, isClosingMark, isOpeningMark, isTheMark, isTheName, readCodeTokens } from "./CodeText.mjs";
 
@@ -286,42 +286,42 @@ export const readLiteralTables = (codeText, file) => {
 
 const KINDS_OF_A_TREE_FILE = new Set([KINDS.UNCHANGED, KINDS.MODIFIED, KINDS.MOVED]);
 
-const readTreeFileOfTheChild = (folder, child) => (child.kind === KINDS.MOVED && isAText(child.oldPath) ? child.oldPath : getFileOfTheChild(folder, child));
+const readTreeFileOfTheInnerAbstraction = (folder, innerAbstraction) => (innerAbstraction.kind === KINDS.MOVED && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : getFileOfTheInnerAbstraction(folder, innerAbstraction));
 
-// The names of the tables that the model moves or removes out of each tree file, by removed of a class of that file and removedClasses of its child.
-const listRemovedNamesOfTheFile = (model, file, child) => new Set([
+// The names of the tables that the model moves or removes out of each tree file, by removed of a class of that file and removedClasses of its inner abstraction.
+const listRemovedNamesOfTheFile = (model, file, innerAbstraction) => new Set([
   ...model.classes.filter(theClass => theClass.file === file || readTreeFileOfTheClass(model, theClass) === file).flatMap(theClass => readList(theClass.removed)),
-  ...readList(child?.removedClasses),
+  ...readList(innerAbstraction?.removedClasses),
 ]);
 
 export const readTreeFileOfTheClass = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : theClass.file;
 };
 
 const listTreeFilesOfTheModel = model => {
-  const childOfFileMap = new Map();
+  const innerAbstractionOfFileMap = new Map();
   for (const folder of model.folders) {
-    for (const child of readList(folder.children)) {
-      if (KINDS_OF_A_TREE_FILE.has(child.kind)) childOfFileMap.set(readTreeFileOfTheChild(folder, child), child);
+    for (const innerAbstraction of readList(folder.innerAbstractions)) {
+      if (KINDS_OF_A_TREE_FILE.has(innerAbstraction.kind)) innerAbstractionOfFileMap.set(readTreeFileOfTheInnerAbstraction(folder, innerAbstraction), innerAbstraction);
     }
   }
   for (const theClass of model.classes) {
     if (KINDS_OF_A_TREE_FILE.has(model.getKindOfClass(theClass)) && isAText(theClass.file)) {
       const file = readTreeFileOfTheClass(model, theClass);
-      if (!childOfFileMap.has(file)) childOfFileMap.set(file, model.findChildOfTheFile(theClass.file));
+      if (!innerAbstractionOfFileMap.has(file)) innerAbstractionOfFileMap.set(file, model.findInnerAbstractionOfTheFile(theClass.file));
     }
   }
-  return childOfFileMap;
+  return innerAbstractionOfFileMap;
 };
 
-// The tables of each file of the current tree that the model names, by a child of a folder or by a class, that is unchanged, modified or moved; a test file and a table that the model removes from its class are left out.
+// The tables of each file of the current tree that the model names, by an inner abstraction of a folder or by a class, that is unchanged, modified or moved; a test file and a table that the model removes from its class are left out.
 export const listTreeTables = (model, currentTree) => {
   const treeTables = [];
-  for (const [file, child] of listTreeFilesOfTheModel(model)) {
+  for (const [file, innerAbstraction] of listTreeFilesOfTheModel(model)) {
     if (!isATableExtension(file) || isATestFileOfTheModel(model, file) || !currentTree.holdsTheFile(file)) continue;
 
-    const removedNames = listRemovedNamesOfTheFile(model, file, child);
+    const removedNames = listRemovedNamesOfTheFile(model, file, innerAbstraction);
     const tables = readLiteralTables(currentTree.readFileText(file), file).filter(table => !removedNames.has(table.declaredName));
     if (tables.length) treeTables.push({ file, tables });
   }

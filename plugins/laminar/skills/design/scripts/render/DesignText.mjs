@@ -1,4 +1,4 @@
-import { ANSWER_GIVERS, DOES, KINDS, OVERRIDE_KINDS, getFileOfTheChild, getFolderPath, holdsADecidedReason, isAText, isAnInterface, isLeftUnfixed, readHeadTypeName, readList, readTypeNames } from "../model/DesignModel.mjs";
+import { ANSWER_GIVERS, DOES, KINDS, OVERRIDE_KINDS, getFileOfTheInnerAbstraction, getFolderPath, holdsADecidedReason, isAText, isAnInterface, isLeftUnfixed, readHeadTypeName, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { isAnAnswerOfACommittedGroup } from "../plan/StopList.mjs";
 
 const GUESS_EVIDENCE = new Set(["churn", "none"]);
@@ -111,9 +111,9 @@ const buildUserNamesOfClassMap = model => {
 const writeUsedByLine = (model, theClass, userNamesOfClassMap, indent) => {
   if (model.getKindOfClass(theClass) !== KINDS.CREATED) return [];
   const userNames = [...userNamesOfClassMap.get(theClass)];
-  const parentNames = [...readList(theClass.implements), ...readList(theClass.extends)].filter(parentName => model.findClassOfTheType(readHeadTypeName(parentName), theClass));
-  const throughParents = parentNames.length ? `, and through ${parentNames.join(", ")} by its users` : "";
-  return [`${indent}  used by ${userNames.length ? userNames.join(", ") : "no class of the model"}${throughParents}`];
+  const supertypeNames = [...readList(theClass.implements), ...readList(theClass.extends)].filter(supertypeName => model.findClassOfTheType(readHeadTypeName(supertypeName), theClass));
+  const throughSupertypes = supertypeNames.length ? `, and through ${supertypeNames.join(", ")} by its users` : "";
+  return [`${indent}  used by ${userNames.length ? userNames.join(", ") : "no class of the model"}${throughSupertypes}`];
 };
 
 // The kind of a class, with the classes a support serves or the event or the whole of a domain object, so the reader sees what the class stands for.
@@ -135,7 +135,7 @@ const writeAddedForFindingsLine = (theClass, indent) => {
 // With the current tree, the tree is the whole end tree, so an interface names the classes of the model that implement it.
 const writeImplementedByLine = (model, theClass, indent, currentTree) => {
   if (!currentTree || !isAnInterface(theClass)) return [];
-  const implementationNames = model.classes.filter(other => readList(other.implements).some(parentName => readHeadTypeName(parentName) === theClass.name)).map(other => other.name);
+  const implementationNames = model.classes.filter(other => readList(other.implements).some(supertypeName => readHeadTypeName(supertypeName) === theClass.name)).map(other => other.name);
   return [`${indent}  implemented by ${implementationNames.length ? implementationNames.join(", ") : "no class of the model"}`];
 };
 
@@ -147,28 +147,27 @@ const writeClassLines = (model, theClass, userNamesOfClassMap, indent, currentTr
   return lines;
 };
 
-const writeChildLine = child => {
-  const moved = isAText(child.oldPath) ? ` from ${child.oldPath}` : "";
-  const removedClasses = readList(child.removedClasses).length ? ` · removes ${readList(child.removedClasses).join(", ")}` : "";
-  return `  ${child.name} [${child.kind}]${moved}${removedClasses}`;
+const writeInnerAbstractionLine = innerAbstraction => {
+  const moved = isAText(innerAbstraction.oldPath) ? ` from ${innerAbstraction.oldPath}` : "";
+  const removedClasses = readList(innerAbstraction.removedClasses).length ? ` · removes ${readList(innerAbstraction.removedClasses).join(", ")}` : "";
+  return `  ${innerAbstraction.name} [${innerAbstraction.kind}]${moved}${removedClasses}`;
 };
 
 const listFilesOfNoFolder = model => {
-  const listedFiles = new Set(model.folders.flatMap(folder => readList(folder.children).map(child => getFileOfTheChild(folder, child))));
+  const listedFiles = new Set(model.folders.flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))));
   return [...new Set(model.classes.map(theClass => theClass.file).filter(file => isAText(file) && !listedFiles.has(file)))];
 };
 
 const UNLISTED_MARK = "[unchanged, not in the model]";
 
-// The files of the current tree right inside a modified folder that the model does not list, so the tree shows the whole folder after the change.
-const writeUnlistedFileLines = (folder, currentTree) => {
+const writeUnlistedFileCountLines = (folder, currentTree) => {
   if (!currentTree || folder.kind !== KINDS.MODIFIED) return [];
   const folderPath = getFolderPath(folder);
-  const listedNames = new Set(readList(folder.children).map(child => child.name));
-  return currentTree.listFilesUnder(folderPath)
+  const listedNames = new Set(readList(folder.innerAbstractions).map(innerAbstraction => innerAbstraction.name));
+  const unlistedCount = currentTree.listFilesUnder(folderPath)
     .filter(file => file.slice(0, file.lastIndexOf("/")) === folderPath && !listedNames.has(file.slice(file.lastIndexOf("/") + 1)))
-    .sort()
-    .map(file => `  ${file.slice(file.lastIndexOf("/") + 1)} ${UNLISTED_MARK}`);
+    .length;
+  return unlistedCount ? [`  ${unlistedCount} more ${unlistedCount === 1 ? "file" : "files"} ${UNLISTED_MARK}`] : [];
 };
 
 const writeTreeBlock = (model, currentTree) => {
@@ -176,11 +175,11 @@ const writeTreeBlock = (model, currentTree) => {
   const lines = [];
   for (const folder of model.folders) {
     lines.push(`${getFolderPath(folder)}/ [${folder.kind}]`);
-    for (const child of readList(folder.children)) {
-      lines.push(writeChildLine(child));
-      for (const theClass of model.classes.filter(other => other.file === getFileOfTheChild(folder, child))) lines.push(...writeClassLines(model, theClass, userNamesOfClassMap, "    ", currentTree));
+    for (const innerAbstraction of readList(folder.innerAbstractions)) {
+      lines.push(writeInnerAbstractionLine(innerAbstraction));
+      for (const theClass of model.classes.filter(other => other.file === getFileOfTheInnerAbstraction(folder, innerAbstraction))) lines.push(...writeClassLines(model, theClass, userNamesOfClassMap, "    ", currentTree));
     }
-    lines.push(...writeUnlistedFileLines(folder, currentTree));
+    lines.push(...writeUnlistedFileCountLines(folder, currentTree));
   }
   for (const file of listFilesOfNoFolder(model)) {
     lines.push(`${file} [listed in no folder]`);
@@ -417,7 +416,7 @@ const writeRoundSection = (roundCounts, selfChecksOfThePlans = []) => {
   return [...lines, ...roundCounts.map(writeRoundTableLine), "", ...writeSelfCheckLines(selfChecksOfThePlans)];
 };
 
-// With the current tree, the tree also shows each unlisted file of a modified folder and the implementations of each interface.
+// With the current tree, the tree also shows the count of the unlisted files of a modified folder and the implementations of each interface.
 export const writeDesignText = (model, roundCounts = null, findingsToConsider = new Set(), selfChecksOfThePlans = [], currentTree = null) => {
   const { decisions } = model;
   const tests = decisions.tests || {};

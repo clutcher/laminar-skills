@@ -7,7 +7,7 @@ const NOUN_OF_OBJECT_FORM_MAP = new Map([
   ["classes[].methods[]", "a method"],
   ["classes[].methods[].parameters[]", "a parameter"],
   ["folders[]", "a folder"],
-  ["folders[].children[]", "a child of a folder"],
+  ["folders[].innerAbstractions[]", "an inner abstraction of a folder"],
 ]);
 
 const describeTheObject = objectPath => {

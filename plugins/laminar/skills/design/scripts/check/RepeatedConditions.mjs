@@ -178,7 +178,7 @@ const isTheSameConditionSet = (conditions, otherConditions) => conditions.length
 
 const holdsEveryCondition = (conditions, otherConditions) => conditions.every(condition => otherConditions.some(other => other.key === condition.key));
 
-// 2 bodies share 1 owner of the conditions where 1 calls the other, or where both call 1 named part of the class whose own conditions hold them all.
+// 2 bodies share 1 owner of the conditions where 1 calls the other, or where both call 1 method of the class whose own conditions hold them all.
 const shareAnOwner = (first, second, bodies) => first.calledNames.has(second.method.name)
   || second.calledNames.has(first.method.name)
   || bodies.some(part => part !== first && part !== second && first.calledNames.has(part.method.name) && second.calledNames.has(part.method.name) && holdsEveryCondition(first.conditions, part.conditions));
@@ -193,7 +193,7 @@ export const namesTwoBusinessRules = scriptCase => {
   return readBusinessRuleKey(rules[0]) !== readBusinessRuleKey(rules[1]);
 };
 
-const describeTheRepeat = (model, theClass, first, second) => `${model.getMethodDisplayName(theClass, first.method)} and ${model.getMethodDisplayName(theClass, second.method)} test the same ${first.conditions.length} conditions, ${first.conditions.map(condition => `\`${condition.text}\``).join(", ")}, and neither calls the other, so 1 business rule can stand in 2 bodies: let 1 body call the other, or move the conditions into 1 named part that both call, or answer under scriptCases with businessRules, the 2 business rules, and a reason that says why the 2 bodies only look alike`;
+const describeTheRepeat = (model, theClass, first, second) => `${model.getMethodDisplayName(theClass, first.method)} and ${model.getMethodDisplayName(theClass, second.method)} test the same ${first.conditions.length} conditions, ${first.conditions.map(condition => `\`${condition.text}\``).join(", ")}, and neither calls the other, so 1 business rule can stand in 2 bodies: let 1 body call the other, or move the conditions into 1 method that both call, or answer under scriptCases with businessRules, the 2 business rules, and a reason that says why the 2 bodies only look alike`;
 
 const createTheRepeatDefect = (model, theClass, first, second) => ({
   ...createRecheckDefect(DEFECT_CODES.REPEATED_CONDITIONS, model.getMethodPath(theClass, first.method), describeTheRepeat(model, theClass, first, second)),

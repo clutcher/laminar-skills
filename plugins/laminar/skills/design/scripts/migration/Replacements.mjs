@@ -1,5 +1,5 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, isAText, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, readList } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { splitAtTopLevelCommas } from "../model/TypeArguments.mjs";
 import { readClassDeclaration } from "../check/ClassDeclaration.mjs";
@@ -16,9 +16,9 @@ const readGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theCl
 
 const readNameOfTheFile = file => path.posix.basename(file).replace(/\.[^.]*$/, "");
 
-const listChildFiles = (model, kind) => model.folders.flatMap(folder => readList(folder.children)
-  .filter(child => child.kind === kind)
-  .map(child => ({ child, file: getFileOfTheChild(folder, child) })));
+const listInnerAbstractionFiles = (model, kind) => model.folders.flatMap(folder => readList(folder.innerAbstractions)
+  .filter(innerAbstraction => innerAbstraction.kind === kind)
+  .map(innerAbstraction => ({ innerAbstraction, file: getFileOfTheInnerAbstraction(folder, innerAbstraction) })));
 
 // The interfaces that the class of a file of the current tree implements, the class named as its file.
 const listImplementedNames = (currentTree, file) => {
@@ -43,10 +43,10 @@ const listFactoryRemovals = (model, currentTree, removedClassName) => model.clas
 export const listReplacements = (model, currentTree) => {
   if (!currentTree) return [];
 
-  const placedFiles = new Set([...listChildFiles(model, KINDS.CREATED), ...listChildFiles(model, KINDS.MOVED)].map(({ file }) => file));
-  const movedFromFiles = new Set(listChildFiles(model, KINDS.CREATED).map(({ child }) => child.oldPath).filter(isAText));
+  const placedFiles = new Set([...listInnerAbstractionFiles(model, KINDS.CREATED), ...listInnerAbstractionFiles(model, KINDS.MOVED)].map(({ file }) => file));
+  const movedFromFiles = new Set(listInnerAbstractionFiles(model, KINDS.CREATED).map(({ innerAbstraction }) => innerAbstraction.oldPath).filter(isAText));
   const replacingClasses = model.classes.filter(theClass => placedFiles.has(theClass.file) && !isATestFile(theClass.file));
-  return listChildFiles(model, KINDS.REMOVED)
+  return listInnerAbstractionFiles(model, KINDS.REMOVED)
     .map(({ file }) => file)
     .filter(file => !movedFromFiles.has(file) && isAReadExtension(file) && !isATestFile(file))
     .flatMap(removedFile => {

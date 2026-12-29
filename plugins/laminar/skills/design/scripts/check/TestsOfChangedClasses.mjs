@@ -1,5 +1,5 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, isAMethodName, isAText, isATestFileOfTheModel, isAnInterface, isMarkedUnchanged, readList, readTypeNames } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAMethodName, isAText, isATestFileOfTheModel, isAnInterface, isMarkedUnchanged, readList, readTypeNames } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { readPackageFolder } from "../migration/CurrentTree.mjs";
 import { TOKEN_KINDS, isTheMark, readCodeTokens } from "./CodeText.mjs";
@@ -53,9 +53,9 @@ export const findTestedFileOfTheTest = (testFile, filesOfNameMap) => {
   return [...filesOfNameMap.get(testedName)].sort((first, second) => countSharedFolders(second, testFile) - countSharedFolders(first, testFile))[0];
 };
 
-// A test file has a place in the model where a folder lists it as a child, a class of the model stands in it, an object of decisions.tests names it, or a removed folder holds it.
+// A test file has a place in the model where a folder lists it as an inner abstraction, a class of the model stands in it, an object of decisions.tests names it, or a removed folder holds it.
 const listPlacedTestFiles = model => new Set([
-  ...model.folders.flatMap(folder => readList(folder.children).map(child => getFileOfTheChild(folder, child))),
+  ...model.folders.flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))),
   ...model.classes.map(theClass => theClass.file),
   ...["integration", "unit", "removed"].flatMap(list => readList(model.decisions.tests?.[list]).map(testObject => testObject.file)),
 ].filter(isAText));
@@ -75,7 +75,7 @@ const listChangedClasses = model => model.classes.flatMap((theClass, at) => {
   return changedMemberNames.length ? [{ theClass, at, changedMemberNames }] : [];
 });
 
-const describeTheTest = (testFile, typeName, changedMemberNames) => `${testFile} tests ${typeName}, whose ${changedMemberNames.join(", ")} change, and the model gives the file no place; list it as an \`unchanged\` child of its folder where every test in it still holds, or give it a class with its changed tests, or name its broken tests under \`tests.removed\``;
+const describeTheTest = (testFile, typeName, changedMemberNames) => `${testFile} tests ${typeName}, whose ${changedMemberNames.join(", ")} change, and the model gives the file no place; list it as an \`unchanged\` inner abstraction of its folder where every test in it still holds, or give it a class with its changed tests, or name its broken tests under \`tests.removed\``;
 
 // The words that open a branch: if and elif of every read language, which hold else if and a guard that returns early, switch of the brace languages, when of Kotlin, match of Python, and catch and except, which pick the path of a failure.
 const BRANCH_WORDS = new Set(["if", "elif", "switch", "when", "match", "catch", "except"]);

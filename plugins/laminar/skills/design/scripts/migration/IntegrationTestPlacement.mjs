@@ -25,8 +25,8 @@ export class IntegrationTestPlacement {
 
   // The old file of a class created from an old file, whose code the tree holds until the group of the class.
   findOldFileOf(theClass) {
-    const child = this.model.findChildOfTheFile(theClass.file);
-    return child && child.kind === KINDS.CREATED && isAText(child.oldPath) ? child.oldPath : null;
+    const innerAbstraction = this.model.findInnerAbstractionOfTheFile(theClass.file);
+    return innerAbstraction && innerAbstraction.kind === KINDS.CREATED && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : null;
   }
 
   isInItsOldFileAtTheEndOf(theClass, group) {

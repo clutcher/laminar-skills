@@ -102,7 +102,7 @@ function planMigration() {
   const modelBefore = isCut ? readModelBeforeOrExit(options, repositoryRoot) : null;
   const { steps, cutLine, classDefects, addedClasses } = isCut ? cutThePlan(model, allSteps, findingSteps, options, { modelBefore, currentTree }) : { steps: sortAndNumberTheSteps([...allSteps, ...findingSteps]), cutLine: "", classDefects: [], addedClasses: [] };
   const orderDefects = findGroupOrderDefects(model, steps, currentTree);
-  const planDefects = [...classDefects, ...findingDefects, ...findStepFileKindDefects(model, steps, modelBefore)];
+  const planDefects = [...classDefects, ...findingDefects, ...findStepFileKindDefects(model, steps, modelBefore, currentTree)];
   const defects = [...planDefects, ...orderDefects];
   const outPath = path.resolve(options.out);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });

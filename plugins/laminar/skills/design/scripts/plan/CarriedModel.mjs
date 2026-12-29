@@ -1,26 +1,26 @@
-import { KINDS, getFileOfTheChild, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
 
 // A kind that names a file the plan before brought into the tree; once the plan commit holds the file, the file stays and the later plan changes it.
 const KINDS_THAT_BRING_A_FILE = new Set([KINDS.CREATED, KINDS.MOVED]);
 
 const createCounts = () => ({ filesNowModified: 0, filesDropped: 0, methodsMarkedUnchanged: 0, renamesApplied: 0, removalsApplied: 0, findingsOfTheRunDropped: 0, groupsCleared: 0 });
 
-const carryTheChild = (folder, child, currentTree, counts) => {
-  const file = getFileOfTheChild(folder, child);
+const carryTheInnerAbstraction = (folder, innerAbstraction, currentTree, counts) => {
+  const file = getFileOfTheInnerAbstraction(folder, innerAbstraction);
   const isInTheTree = currentTree.holdsThePath(file);
-  if (child.kind === KINDS.REMOVED) {
+  if (innerAbstraction.kind === KINDS.REMOVED) {
     if (!isInTheTree) counts.filesDropped += 1;
-    return isInTheTree ? child : null;
+    return isInTheTree ? innerAbstraction : null;
   }
-  if (!isInTheTree) return child;
+  if (!isInTheTree) return innerAbstraction;
 
-  const carried = { ...child };
-  if (KINDS_THAT_BRING_A_FILE.has(child.kind)) {
+  const carried = { ...innerAbstraction };
+  if (KINDS_THAT_BRING_A_FILE.has(innerAbstraction.kind)) {
     carried.kind = KINDS.MODIFIED;
     delete carried.oldPath;
     counts.filesNowModified += 1;
   }
-  const removedClasses = readList(child.removedClasses).filter(className => currentTree.holdsTheWord(file, className));
+  const removedClasses = readList(innerAbstraction.removedClasses).filter(className => currentTree.holdsTheWord(file, className));
   if (removedClasses.length) carried.removedClasses = removedClasses;
   else delete carried.removedClasses;
   return carried;
@@ -31,8 +31,8 @@ const carryTheFolder = (folder, currentTree, counts) => {
   if (folder.kind === KINDS.REMOVED && !currentTree.holdsThePath(folderPath)) return null;
 
   const kind = KINDS_THAT_BRING_A_FILE.has(folder.kind) && currentTree.holdsThePath(folderPath) ? KINDS.MODIFIED : folder.kind;
-  const children = readList(folder.children).map(child => carryTheChild(folder, child, currentTree, counts)).filter(Boolean);
-  return { ...folder, kind, children };
+  const innerAbstractions = readList(folder.innerAbstractions).map(innerAbstraction => carryTheInnerAbstraction(folder, innerAbstraction, currentTree, counts)).filter(Boolean);
+  return { ...folder, kind, innerAbstractions };
 };
 
 // A method that the plan commit holds with the signature of the model is written, so the later plan keeps it as it is until the designer changes it again.
@@ -76,17 +76,17 @@ const carryTheClass = (theClass, currentTree, counts, isANewChange) => {
 export const carryTheModel = (given, currentTree, unfinishedGroups = new Set(), isANewChange = false) => {
   const counts = createCounts();
   const folders = readList(given.folders).map(folder => carryTheFolder(folder, currentTree, counts)).filter(Boolean);
-  const droppedFiles = new Set(readList(given.folders).flatMap(folder => readList(folder.children)
-    .filter(child => child.kind === KINDS.REMOVED && !currentTree.holdsThePath(getFileOfTheChild(folder, child)))
-    .map(child => getFileOfTheChild(folder, child))));
-  const keptChildOfFileMap = new Map(folders.flatMap(folder => folder.children.map(child => [getFileOfTheChild(folder, child), child])));
+  const droppedFiles = new Set(readList(given.folders).flatMap(folder => readList(folder.innerAbstractions)
+    .filter(innerAbstraction => innerAbstraction.kind === KINDS.REMOVED && !currentTree.holdsThePath(getFileOfTheInnerAbstraction(folder, innerAbstraction)))
+    .map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))));
+  const keptInnerAbstractionOfFileMap = new Map(folders.flatMap(folder => folder.innerAbstractions.map(innerAbstraction => [getFileOfTheInnerAbstraction(folder, innerAbstraction), innerAbstraction])));
   const classes = readList(given.classes)
     .filter(theClass => !droppedFiles.has(theClass.file))
     .map(theClass => {
-      const child = keptChildOfFileMap.get(theClass.file);
+      const innerAbstraction = keptInnerAbstractionOfFileMap.get(theClass.file);
       // A class of a group no writer finished keeps its change, because the plan commit does not hold it, also where the class stood before the change.
       const isOfAnUnfinishedGroup = unfinishedGroups.has(Number.isFinite(theClass.group) ? theClass.group : 1);
-      const isWritten = !isOfAnUnfinishedGroup && currentTree.holdsTheFile(theClass.file) && (!child || child.kind === KINDS.MODIFIED);
+      const isWritten = !isOfAnUnfinishedGroup && currentTree.holdsTheFile(theClass.file) && (!innerAbstraction || innerAbstraction.kind === KINDS.MODIFIED);
       return isWritten ? carryTheClass(theClass, currentTree, counts, isANewChange) : theClass;
     });
   const decisions = given.decisions || {};

@@ -188,9 +188,9 @@ export class ChangedCode {
   }
 
   listFilesWithNoClass() {
-    return [...this.model.childOfFileMap].filter(([file, child]) => [KINDS.REMOVED, KINDS.MODIFIED].includes(child.kind) && isReadAsProduction(this.model, file) && this.currentTree.holdsTheFile(file) && !this.model.classes.some(theClass => theClass.file === file))
-      .filter(([file]) => !this.isTheOldPathOfAChild(file))
-      .map(([file, child]) => ({ file, isRemoved: child.kind === KINDS.REMOVED }))
+    return [...this.model.innerAbstractionOfFileMap].filter(([file, innerAbstraction]) => [KINDS.REMOVED, KINDS.MODIFIED].includes(innerAbstraction.kind) && isReadAsProduction(this.model, file) && this.currentTree.holdsTheFile(file) && !this.model.classes.some(theClass => theClass.file === file))
+      .filter(([file]) => !this.isTheOldPathOfAnInnerAbstraction(file))
+      .map(([file, innerAbstraction]) => ({ file, isRemoved: innerAbstraction.kind === KINDS.REMOVED }))
       .map(({ file, isRemoved }) => ({
         kind: isRemoved ? BEHAVIOR_KINDS.REMOVED_FILE : BEHAVIOR_KINDS.CHANGED_FILE,
         about: file,
@@ -202,8 +202,8 @@ export class ChangedCode {
       }));
   }
 
-  isTheOldPathOfAChild(file) {
-    return [...this.model.childOfFileMap.values()].some(child => child.oldPath === file);
+  isTheOldPathOfAnInnerAbstraction(file) {
+    return [...this.model.innerAbstractionOfFileMap.values()].some(innerAbstraction => innerAbstraction.oldPath === file);
   }
 
   listUnchangedCallers() {

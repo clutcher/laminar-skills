@@ -72,16 +72,16 @@ const readSupertypes = (model, theClass) => {
   const classesToVisit = [theClass];
   while (classesToVisit.length) {
     const visitedClass = classesToVisit.pop();
-    for (const parentName of [...readList(visitedClass.implements), ...readList(visitedClass.extends)]) {
-      const parentClass = model.findClassOfTheType(readHeadTypeName(parentName), visitedClass);
-      if (!parentClass) {
+    for (const supertypeName of [...readList(visitedClass.implements), ...readList(visitedClass.extends)]) {
+      const supertype = model.findClassOfTheType(readHeadTypeName(supertypeName), visitedClass);
+      if (!supertype) {
         reachesAnOutsideType = true;
         continue;
       }
-      if (parentClass === theClass || modelSupertypes.includes(parentClass)) continue;
+      if (supertype === theClass || modelSupertypes.includes(supertype)) continue;
 
-      modelSupertypes.push(parentClass);
-      classesToVisit.push(parentClass);
+      modelSupertypes.push(supertype);
+      classesToVisit.push(supertype);
     }
   }
   return { modelSupertypes, reachesAnOutsideType };

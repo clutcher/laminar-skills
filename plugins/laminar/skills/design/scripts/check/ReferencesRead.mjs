@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { KINDS, getFileOfTheChild, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { readParsedLanguage } from "../model/SourceLanguages.mjs";
 import { DEFECT_CODES, createDefect } from "./DesignDefect.mjs";
 
@@ -67,13 +67,13 @@ const writesTheClass = (model, theClass) => {
 };
 
 // A plan writes where it creates or moves a file or a class, renames a class, a field or a method, or holds a method not marked unchanged in a modified class; a carried model whose plan changes none of them writes nothing.
-export const writesABodyANameOrASignature = model => model.folders.some(folder => readList(folder.children).some(child => KINDS_THAT_WRITE_A_FILE.has(child.kind)))
+export const writesABodyANameOrASignature = model => model.folders.some(folder => readList(folder.innerAbstractions).some(innerAbstraction => KINDS_THAT_WRITE_A_FILE.has(innerAbstraction.kind)))
   || model.classes.some(theClass => writesTheClass(model, theClass));
 
 const readLanguageOfTheFile = file => readParsedLanguage(file) || (path.extname(file) === PYTHON_EXTENSION ? PYTHON : null);
 
 const listWrittenFiles = model => [
-  ...model.folders.flatMap(folder => readList(folder.children).filter(child => KINDS_OF_A_WRITTEN_LANGUAGE.has(child.kind)).map(child => getFileOfTheChild(folder, child))),
+  ...model.folders.flatMap(folder => readList(folder.innerAbstractions).filter(innerAbstraction => KINDS_OF_A_WRITTEN_LANGUAGE.has(innerAbstraction.kind)).map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))),
   ...model.classes.filter(theClass => isAText(theClass.file) && KINDS_OF_A_WRITTEN_LANGUAGE.has(model.getKindOfClass(theClass))).map(theClass => theClass.file),
 ];
 

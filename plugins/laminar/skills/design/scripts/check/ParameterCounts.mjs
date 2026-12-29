@@ -80,15 +80,15 @@ const isOnlyARename = (model, currentTree, theClass, method) => isAText(method.o
   && currentTree !== null
   && currentTree.holdsTheTypesOfTheSignature(readTreeFileOfTheClass(model, theClass), { ...method, name: method.oldName });
 
-const listParents = (model, theClass) => [...readList(theClass.implements), ...readList(theClass.extends)]
+const listSupertypes = (model, theClass) => [...readList(theClass.implements), ...readList(theClass.extends)]
   .map(readHeadTypeName)
   .filter(isAText)
-  .map(typeName => ({ typeName, parentClass: model.findClassOfTheType(typeName, theClass) }));
+  .map(typeName => ({ typeName, supertypeClass: model.findClassOfTheType(typeName, theClass) }));
 
-const isReadOnAParentOfTheModel = (parents, method) => parents.some(({ parentClass }) => readList(parentClass?.methods)
+const isReadOnASupertypeOfTheModel = (supertypes, method) => supertypes.some(({ supertypeClass }) => readList(supertypeClass?.methods)
   .some(declared => declared.name === method.name && readList(declared.parameters).length === readList(method.parameters).length));
 
-const listLibraryParentNames = parents => parents.filter(({ parentClass }) => parentClass === null).map(({ typeName }) => typeName);
+const listLibrarySupertypeNames = supertypes => supertypes.filter(({ supertypeClass }) => supertypeClass === null).map(({ typeName }) => typeName);
 
 const isWrittenByAFramework = (model, theClass, method) => isAnInterface(theClass)
   && method.static !== true
@@ -163,18 +163,18 @@ const describeTheUnrelatedInputs = inputsOfOneObject => (inputsOfOneObject
   ? `; ${inputsOfOneObject.callerName} reads ${inputsOfOneObject.names.join(" and ")} from ${inputsOfOneObject.objectName}, so the inputs are related and no answer clears this line`
   : "; no reason alone clears this line: where the inputs are unrelated and no grouping can name them, the object under scriptCases holds unrelatedInputs, which names for each parameter another thing of the business it belongs to");
 
-const createTheCaseOfALibrary = (code, path, lead, libraryParentNames) => ({
-  ...createRecheckDefect(code, path, `${lead}; or answer under scriptCases with the type of the library that dictates this signature, 1 of ${libraryParentNames.join(", ")}`),
-  answerTest: (_model, _theClass, reason) => libraryParentNames.some(typeName => String(reason || "").includes(typeName)),
+const createTheCaseOfALibrary = (code, path, lead, librarySupertypeNames) => ({
+  ...createRecheckDefect(code, path, `${lead}; or answer under scriptCases with the type of the library that dictates this signature, 1 of ${librarySupertypeNames.join(", ")}`),
+  answerTest: (_model, _theClass, reason) => librarySupertypeNames.some(typeName => String(reason || "").includes(typeName)),
 });
 
-const createTheDefect = (model, theClass, method, { write, libraryParentNames }) => {
+const createTheDefect = (model, theClass, method, { write, librarySupertypeNames }) => {
   const displayName = model.getMethodDisplayName(theClass, method);
   const path = `${model.getMethodPath(theClass, method)}.parameters`;
   const code = DEFECT_CODES.METHOD_TAKES_MORE_THAN_4_PARAMETERS;
   const lead = `${describeTheLimit(displayName, method)}; ${WAYS_OUT}`;
   if (write === MEMBER_WRITES.UNKNOWN) return createRecheckDefect(code, path, `${lead}; the signature may stand in the current code, which the check did not read`);
-  if (libraryParentNames.length) return createTheCaseOfALibrary(code, path, lead, libraryParentNames);
+  if (librarySupertypeNames.length) return createTheCaseOfALibrary(code, path, lead, librarySupertypeNames);
   if (isWrittenByAFramework(model, theClass, method)) return createRecheckDefect(code, path, `${lead}; or answer under scriptCases with the framework that writes this method from its signature and needs each parameter apart`);
 
   const inputsOfOneObject = findInputsOfOneObject(model, theClass, method);
@@ -190,13 +190,13 @@ export const findParameterCountDefects = (model, currentTree) => {
   for (const theClass of model.classes) {
     if (!model.isChangedClass(theClass) || !isAText(theClass.file) || isATestFileOfTheModel(model, theClass.file) || standsInConfig(theClass)) continue;
 
-    const parents = listParents(model, theClass);
+    const supertypes = listSupertypes(model, theClass);
     for (const method of readList(theClass.methods)) {
       if (readList(method.parameters).length <= PARAMETER_LIMIT || isMarkedUnchanged(method) || !isAText(method.name) || isAConstructorThatStores(theClass, method)) continue;
-      if (isOnlyARename(model, currentTree, theClass, method) || isReadOnAParentOfTheModel(parents, method)) continue;
+      if (isOnlyARename(model, currentTree, theClass, method) || isReadOnASupertypeOfTheModel(supertypes, method)) continue;
 
       const write = findTheMemberWrite(model, currentTree, theClass, method.name);
-      if (write !== MEMBER_WRITES.KEPT) defects.push(createTheDefect(model, theClass, method, { write, libraryParentNames: listLibraryParentNames(parents) }));
+      if (write !== MEMBER_WRITES.KEPT) defects.push(createTheDefect(model, theClass, method, { write, librarySupertypeNames: listLibrarySupertypeNames(supertypes) }));
     }
   }
   return defects;

@@ -1,4 +1,4 @@
-import { KINDS, getFileOfTheChild, getFolderPath, isAMethodName, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, getFolderPath, isAMethodName, readList } from "../model/DesignModel.mjs";
 
 // How the design model holds the abstraction of a still-open finding key, which decides whether the key stays open.
 export const STANDINGS = Object.freeze({ STANDS: "stands", UNCHANGED: "unchanged", REMOVED: "removed", RENAMED: "renamed", ABSENT: "absent" });
@@ -18,10 +18,10 @@ const readStandingOfTheKind = kind => {
 
 const listFolderPlaces = model => [
   ...model.folders.map(folder => ({ path: getFolderPath(folder), kind: folder.kind, oldPath: "" })),
-  ...model.folders.flatMap(folder => readList(folder.children).map(child => ({ path: getFileOfTheChild(folder, child), kind: child.kind, oldPath: child.oldPath || "" }))),
+  ...model.folders.flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => ({ path: getFileOfTheInnerAbstraction(folder, innerAbstraction), kind: innerAbstraction.kind, oldPath: innerAbstraction.oldPath || "" }))),
 ];
 
-// A folder the model lists stands by its kind, so a folder of kind removed is removed; a folder that the oldPath of a child names is renamed to that child; a folder the model holds nowhere is absent, because only an explicit removal closes a key.
+// A folder the model lists stands by its kind, so a folder of kind removed is removed; a folder that the oldPath of an inner abstraction names is renamed to that inner abstraction; a folder the model holds nowhere is absent, because only an explicit removal closes a key.
 const findStandingOfTheFolder = (model, folderPath) => {
   const places = listFolderPlaces(model);
   const samePath = places.filter(place => place.path === folderPath);
@@ -37,9 +37,9 @@ const readClassName = classDisplayName => classDisplayName.split(METHOD_MARK).po
 const findClassOfTheOldName = (model, classDisplayName) => model.classes.find(theClass => theClass.oldName === readClassName(classDisplayName)) || null;
 
 const isAListedRemovedClass = (model, classDisplayName) => model.folders
-  .some(folder => readList(folder.children).some(child => readList(child.removedClasses).includes(readClassName(classDisplayName))));
+  .some(folder => readList(folder.innerAbstractions).some(innerAbstraction => readList(innerAbstraction.removedClasses).includes(readClassName(classDisplayName))));
 
-// A class the model holds nowhere is removed only where the removedClasses of a file child lists it.
+// A class the model holds nowhere is removed only where the removedClasses of the inner abstraction of a file lists it.
 const findStandingOfAMissingClass = (model, classDisplayName) => createStanding(isAListedRemovedClass(model, classDisplayName) ? STANDINGS.REMOVED : STANDINGS.ABSENT);
 
 const findStandingOfTheClass = (model, classDisplayName) => {

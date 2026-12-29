@@ -1,7 +1,8 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, getFolderPath, isAText, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readList, readOldTypeName, readTypeNames } from "../model/DesignModel.mjs";
-import { isADocumentFile, isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, getFolderPath, isAText, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readList, readOldTypeName, readTypeNames } from "../model/DesignModel.mjs";
+import { isADocumentFile, isAReadExtension, isATestFile, statesTheTypesOfItsFields } from "../model/SourceLanguages.mjs";
 import { OldNames, listOldNameDocumentSteps } from "./OldNameDocuments.mjs";
+import { NewImports } from "./NewImports.mjs";
 import { IntegrationTestPlacement } from "./IntegrationTestPlacement.mjs";
 import { listRenamedKeySteps } from "./RenamedKeySteps.mjs";
 import { listReplacements } from "./Replacements.mjs";
@@ -46,7 +47,9 @@ const readsTheMember = (method, memberName) => isAText(method.body) && new RegEx
 
 const getGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theClass.group : FIRST_GROUP);
 
-const readPathOfTheChild = file => file.replace(/\/+$/, "");
+const readPathOfTheInnerAbstraction = file => file.replace(/\/+$/, "");
+
+const isAFileOfFunctions = theClass => theClass.kindWord === "file";
 
 const readNameOfTheFile = file => path.posix.basename(file).replace(/\.[^.]*$/, "");
 
@@ -56,24 +59,25 @@ class MigrationPlan {
   constructor(model, currentTree) {
     this.model = model;
     this.currentTree = currentTree;
-    const allChildren = model.folders.flatMap(folder => readList(folder.children).map(child => ({ folder, child, file: getFileOfTheChild(folder, child) })));
-    this.children = allChildren.filter(({ file }) => !model.isAFolderChild(readPathOfTheChild(file)));
-    // A folder child that no folder of the model lists takes its step from its own kind, because no folder step names it.
+    const allInnerAbstractions = model.folders.flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => ({ folder, innerAbstraction, file: getFileOfTheInnerAbstraction(folder, innerAbstraction) })));
+    this.innerAbstractions = allInnerAbstractions.filter(({ file }) => !model.isAFolderInnerAbstraction(readPathOfTheInnerAbstraction(file)));
+    // An inner abstraction that names a folder, which no folder of the model lists, takes its step from its own kind, because no folder step names it.
     const listedFolderPaths = new Set(model.folders.map(getFolderPath));
-    this.unlistedFolderChildren = allChildren
-      .filter(({ file }) => model.isAFolderChild(readPathOfTheChild(file)) && !listedFolderPaths.has(readPathOfTheChild(file)))
-      .map(folderChild => ({ ...folderChild, folderPath: `${readPathOfTheChild(folderChild.file)}/` }));
-    this.createdFiles = new Set(this.children.filter(({ child }) => child.kind === KINDS.CREATED).map(({ file }) => file));
-    this.newFileOfOldPathMap = new Map(this.children.filter(({ child }) => child.kind === KINDS.MOVED && isAText(child.oldPath)).map(({ child, file }) => [child.oldPath, file]));
-    this.removedFiles = new Set(this.children.filter(({ child }) => child.kind === KINDS.REMOVED).map(({ file }) => file));
-    this.createdFileOfRemovedFileMap = new Map(this.children
-      .filter(({ child }) => child.kind === KINDS.CREATED && isAText(child.oldPath) && this.removedFiles.has(child.oldPath))
-      .map(({ child, file }) => [child.oldPath, file]));
+    this.unlistedFolderInnerAbstractions = allInnerAbstractions
+      .filter(({ file }) => model.isAFolderInnerAbstraction(readPathOfTheInnerAbstraction(file)) && !listedFolderPaths.has(readPathOfTheInnerAbstraction(file)))
+      .map(folderInnerAbstraction => ({ ...folderInnerAbstraction, folderPath: `${readPathOfTheInnerAbstraction(folderInnerAbstraction.file)}/` }));
+    this.createdFiles = new Set(this.innerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED).map(({ file }) => file));
+    this.newFileOfOldPathMap = new Map(this.innerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.MOVED && isAText(innerAbstraction.oldPath)).map(({ innerAbstraction, file }) => [innerAbstraction.oldPath, file]));
+    this.removedFiles = new Set(this.innerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.REMOVED).map(({ file }) => file));
+    this.createdFileOfRemovedFileMap = new Map(this.innerAbstractions
+      .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED && isAText(innerAbstraction.oldPath) && this.removedFiles.has(innerAbstraction.oldPath))
+      .map(({ innerAbstraction, file }) => [innerAbstraction.oldPath, file]));
     this.lastGroup = Math.max(FIRST_GROUP, ...model.classes.map(getGroupOfTheClass));
     this.replacements = listReplacements(model, currentTree);
     this.replacementOfRemovedFileMap = new Map(this.replacements.map(replacement => [replacement.removedFile, replacement]));
     this.lastCallerGroupOfRemovedFileMap = new Map();
     this.existingDefects = readList(model.decisions.existingDefects).filter(existingDefect => Number.isFinite(existingDefect.group) && !isLeftUnfixed(existingDefect));
+    this.newImports = new NewImports(model, currentTree, file => this.readCurrentFileOf(file));
     this.integrationTestPlacement = new IntegrationTestPlacement(model, currentTree, removedFile => this.getGroupOfTheRemoval(removedFile), (theClass, method) => this.changesTheMethodSignature(this.readCurrentFileOf(theClass.file), method));
   }
 
@@ -122,6 +126,7 @@ class MigrationPlan {
     const leavesItsFolder = oldFolder !== null && oldFolder !== path.posix.dirname(newFile);
     const sameFolderFiles = leavesItsFolder ? this.currentTree.listFilesThatHoldEveryWord([className]).filter(file => path.posix.dirname(file) === oldFolder) : [];
     const importingFiles = [...this.currentTree.listFilesThatImportTheClass(className, oldFile), ...sameFolderFiles]
+      .filter(file => !isADocumentFile(file))
       .map(file => this.newFileOfOldPathMap.get(file) || file)
       .filter(file => file !== oldFile && file !== newFile && !this.createdFiles.has(file) && (!this.removedFiles.has(file) || this.getGroupOfTheRemoval(file) > groupOfTheChange));
     return [...new Set(importingFiles)];
@@ -136,7 +141,7 @@ class MigrationPlan {
   }
 
   listCallerFiles(words, isTheCallerInTheModel, className, classFile) {
-    const treeFiles = this.currentTree ? this.currentTree.listFilesThatReferToTheClass(words, className, classFile).map(file => this.newFileOfOldPathMap.get(file) || file) : [];
+    const treeFiles = this.currentTree ? this.currentTree.listFilesThatReferToTheClass(words, className, classFile).filter(file => !isADocumentFile(file)).map(file => this.newFileOfOldPathMap.get(file) || file) : [];
     return [...treeFiles, ...this.listFilesOfTheModelThat(isTheCallerInTheModel)].filter(file => !this.createdFiles.has(file));
   }
 
@@ -149,7 +154,7 @@ class MigrationPlan {
       || this.callsAny(other, (calledClass, called) => calledClass === theClass && called.endsWith(`#${memberName}`));
   }
 
-  // A body names a member by its word alone, so where a parent of theClass declares the member too, the body reads it on theClass only where its class also refers to theClass; otherwise it reads the member of the parent.
+  // A body names a member by its word alone, so where a supertype of theClass declares the member too, the body reads it on theClass only where its class also refers to theClass; otherwise it reads the member of the supertype.
   readsTheMemberInABody(other, theClass, memberName) {
     if (!readList(other.methods).some(method => readsTheMember(method, memberName))) return false;
 
@@ -158,11 +163,11 @@ class MigrationPlan {
 
   inheritsTheMember(theClass, memberName) {
     return this.model.classes
-      .filter(parent => parent !== theClass && this.model.implementsOrExtends(theClass, parent))
-      .some(parent => [...readList(parent.methods), ...readList(parent.fields)].some(member => member.name === memberName || member.oldName === memberName));
+      .filter(supertype => supertype !== theClass && this.model.implementsOrExtends(theClass, supertype))
+      .some(supertype => [...readList(supertype.methods), ...readList(supertype.fields)].some(member => member.name === memberName || member.oldName === memberName));
   }
 
-  // A class refers to theClass where its calls or field types name it, as a construction or a member the parent lacks, or where a parameter type or a body of its methods names it.
+  // A class refers to theClass where its calls or field types name it, as a construction or a member the supertype lacks, or where a parameter type or a body of its methods names it.
   refersToTheClass(other, theClass) {
     const namesTheType = typeText => readTypeNames(typeText).some(typeName => this.model.findClassOfTheType(typeName, other) === theClass);
     const classWord = new RegExp(`(^|[^\\w$])${theClass.name.replace(/[$]/g, "\\$")}([^\\w$]|$)`);
@@ -274,31 +279,34 @@ class MigrationPlan {
   listFolderSteps() {
     const createdFolderPaths = [
       ...this.model.folders.filter(folder => FOLDER_KINDS_THAT_CREATE.has(folder.kind)).map(folder => `${getFolderPath(folder)}/`),
-      ...this.unlistedFolderChildren.filter(({ child }) => child.kind === KINDS.CREATED).map(({ folderPath }) => folderPath),
+      ...this.unlistedFolderInnerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED).map(({ folderPath }) => folderPath),
     ];
     return createdFolderPaths.map(folderPath => this.createStep(MIGRATION_STAGES.FOLDERS, this.getGroupOfTheFolder(folderPath), `creates the folder ${folderPath}`, [folderPath]));
   }
 
   listMoveSteps() {
-    return [...this.listFileMoveSteps(), ...this.listFolderChildMoveSteps()];
+    return [...this.listFileMoveSteps(), ...this.listFolderInnerAbstractionMoveSteps()];
   }
 
-  listFolderChildMoveSteps() {
-    return this.unlistedFolderChildren.filter(({ child }) => child.kind === KINDS.MOVED && isAText(child.oldPath)).map(({ child, folderPath }) => {
-      const oldFolderPath = `${readPathOfTheChild(child.oldPath)}/`;
+  listFolderInnerAbstractionMoveSteps() {
+    return this.unlistedFolderInnerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.MOVED && isAText(innerAbstraction.oldPath)).map(({ innerAbstraction, folderPath }) => {
+      const oldFolderPath = `${readPathOfTheInnerAbstraction(innerAbstraction.oldPath)}/`;
       return this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, this.getGroupOfTheFolder(folderPath), `moves the folder ${oldFolderPath} to ${folderPath}`, [oldFolderPath, folderPath]);
     });
   }
 
   listFileMoveSteps() {
-    return this.children.filter(({ child }) => child.kind === KINDS.MOVED && isAText(child.oldPath)).map(({ child, file }) => {
+    return this.innerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.MOVED && isAText(innerAbstraction.oldPath)).map(({ innerAbstraction, file }) => {
       const classes = this.listClassesOfTheFile(file);
       const group = this.getGroupOfClasses(classes);
-      const verb = path.posix.basename(child.oldPath) === child.name ? "moves" : "renames and moves";
-      const callerFiles = classes.flatMap(movedClass => this.listCallerFiles([movedClass.name], theClass => theClass !== movedClass && this.namesTheClass(theClass, movedClass), movedClass.oldName || movedClass.name, child.oldPath));
-      const importingFiles = [...new Set(classes.flatMap(movedClass => this.listImportingFiles(movedClass.oldName || movedClass.name, child.oldPath, file, group)))];
-      const says = `${verb} ${child.oldPath} to ${file}, with no change of behavior${this.describeImportUpdate(importingFiles)}`;
-      return this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, group, says, [child.oldPath, file, ...callerFiles.filter(callerFile => callerFile !== file), ...importingFiles]);
+      const verb = path.posix.basename(innerAbstraction.oldPath) === innerAbstraction.name ? "moves" : "renames and moves";
+      const callerFiles = classes.flatMap(movedClass => this.listCallerFiles([movedClass.name], theClass => theClass !== movedClass && this.namesTheClass(theClass, movedClass), movedClass.oldName || movedClass.name, innerAbstraction.oldPath));
+      const importingFiles = [...new Set(classes.flatMap(movedClass => this.listImportingFiles(movedClass.oldName || movedClass.name, innerAbstraction.oldPath, file, group)))];
+      const says = `${verb} ${innerAbstraction.oldPath} to ${file}, with no change of behavior${this.describeImportUpdate(importingFiles)}`;
+      const importedByCode = callerFiles.filter(callerFile => callerFile !== file && isAReadExtension(callerFile));
+      const filesOfANewImport = this.newImports.listFilesOfANewImport([...importedByCode, ...importingFiles], classes);
+      const step = this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, group, says, [innerAbstraction.oldPath, file, ...callerFiles.filter(callerFile => callerFile !== file), ...importingFiles]);
+      return { ...step, newImport: { oldFile: innerAbstraction.oldPath, newFile: file, files: filesOfANewImport } };
     });
   }
 
@@ -311,7 +319,8 @@ class MigrationPlan {
         const oldTypeName = readOldTypeName(theClass);
         const callerFiles = this.listCallerFiles(words, other => other !== theClass && this.namesTheClass(other, theClass), referredName, this.readCurrentFileOf(theClass.file));
         const importingFiles = oldTypeName.includes(".") ? [] : this.listImportingFiles(theClass.oldName, theClass.file, theClass.file, group);
-        steps.push(this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, group, `renames the class ${oldTypeName} to ${theClass.name}, with no change of behavior${this.describeImportUpdate(importingFiles)}`, [theClass.file, ...callerFiles, ...importingFiles]));
+        const step = this.createStep(MIGRATION_STAGES.MOVES_AND_RENAMES, group, `renames the class ${oldTypeName} to ${theClass.name}, with no change of behavior${this.describeImportUpdate(importingFiles)}`, [theClass.file, ...callerFiles, ...importingFiles]);
+        steps.push({ ...step, newImport: { oldFile: this.readCurrentFileOf(theClass.file), newFile: theClass.file, files: this.newImports.listFilesOfANewImport(importingFiles, [theClass]) } });
       }
       for (const method of readList(theClass.methods)) {
         if (isAText(method.oldName)) steps.push(this.createMethodRenameStep(theClass, method, this.getGroupOfTheMemberRename(theClass, method)));
@@ -340,8 +349,8 @@ class MigrationPlan {
   findGroupThatCarriedTheRename(theClass, method) {
     const groupOfTheClass = getGroupOfTheClass(theClass);
     const carryingGroups = this.model.classes
-      .filter(parent => getGroupOfTheClass(parent) < groupOfTheClass && this.model.implementsOrExtends(theClass, parent))
-      .filter(parent => readList(parent.methods).some(parentMethod => parentMethod.oldName === method.oldName && parentMethod.name === method.name && this.changesTheSignatureOfTheRename(parent, parentMethod)))
+      .filter(supertype => getGroupOfTheClass(supertype) < groupOfTheClass && this.model.implementsOrExtends(theClass, supertype))
+      .filter(supertype => readList(supertype.methods).some(supertypeMethod => supertypeMethod.oldName === method.oldName && supertypeMethod.name === method.name && this.changesTheSignatureOfTheRename(supertype, supertypeMethod)))
       .map(getGroupOfTheClass);
     return carryingGroups.length ? Math.min(...carryingGroups) : null;
   }
@@ -377,28 +386,41 @@ class MigrationPlan {
   }
 
   listCreatedClassSteps() {
-    const createdChildOfFileMap = new Map(this.children.filter(({ child }) => child.kind === KINDS.CREATED).map(({ child, file }) => [file, child]));
-    return this.orderFilesCalledFirst([...createdChildOfFileMap.keys()]).flatMap(file => {
-      const child = createdChildOfFileMap.get(file);
+    const createdInnerAbstractionOfFileMap = new Map(this.innerAbstractions.filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED).map(({ innerAbstraction, file }) => [file, innerAbstraction]));
+    return this.orderFilesCalledFirst([...createdInnerAbstractionOfFileMap.keys()]).flatMap(file => {
+      const innerAbstraction = createdInnerAbstractionOfFileMap.get(file);
       const group = this.getGroupOfTheFile(file);
-      const takesFrom = isAText(child.oldPath) ? `, taking its code from ${child.oldPath}` : "";
-      const importingFiles = isAText(child.oldPath) ? [...new Set(this.listClassesOfTheFile(file).flatMap(theClass => this.listImportingFiles(theClass.oldName || theClass.name, child.oldPath, file, group)))] : [];
+      const takesFrom = isAText(innerAbstraction.oldPath) ? `, taking its code from ${innerAbstraction.oldPath}` : "";
+      const classes = this.listClassesOfTheFile(file);
+      const importingFiles = isAText(innerAbstraction.oldPath) ? [...new Set([...classes.flatMap(theClass => this.listImportingFiles(theClass.oldName || theClass.name, innerAbstraction.oldPath, file, group)), ...this.listFilesThatUseAMovedFunction(classes, innerAbstraction.oldPath, file, group)])] : [];
       const says = `creates ${file}${this.describeCreatedFile(file)}${takesFrom}${this.describeImportUpdate(importingFiles)}`;
-      const createStep = this.createStep(MIGRATION_STAGES.CREATED_CLASSES, group, says, isAText(child.oldPath) ? [file, child.oldPath, ...importingFiles] : [file]);
-      if (this.createdFileOfRemovedFileMap.get(child.oldPath) !== file) return [createStep];
+      const step = this.createStep(MIGRATION_STAGES.CREATED_CLASSES, group, says, isAText(innerAbstraction.oldPath) ? [file, innerAbstraction.oldPath, ...importingFiles] : [file]);
+      const createStep = isAText(innerAbstraction.oldPath) ? { ...step, newImport: { oldFile: innerAbstraction.oldPath, newFile: file, files: this.newImports.listFilesOfANewImport(importingFiles, classes) } } : step;
+      if (this.createdFileOfRemovedFileMap.get(innerAbstraction.oldPath) !== file) return [createStep];
 
-      const removalStep = { ...this.createStep(MIGRATION_STAGES.REMOVALS, group, `removes the file ${child.oldPath}, whose code ${file} now holds`, [child.oldPath]), rank: MIGRATION_STAGES.CREATED_CLASSES };
+      const removalStep = { ...this.createStep(MIGRATION_STAGES.REMOVALS, group, `removes the file ${innerAbstraction.oldPath}, whose code ${file} now holds`, [innerAbstraction.oldPath]), rank: MIGRATION_STAGES.CREATED_CLASSES };
       return [createStep, removalStep];
     });
   }
 
-  listChangedMemberSteps() {
-    return this.children
-      .filter(({ child }) => child.kind === KINDS.MODIFIED)
+  listFilesThatUseAMovedFunction(classes, oldFile, newFile, groupOfTheChange) {
+    if (!this.currentTree) return [];
+
+    const movedNames = this.listNamesOfTheFunctions(classes);
+    return this.listImportingFiles(readNameOfTheFile(oldFile), oldFile, newFile, groupOfTheChange)
+      .filter(file => movedNames.some(name => this.currentTree.holdsTheWord(this.readCurrentFileOf(file), name)));
+  }
+
+  listChangedMemberSteps(filesOfANewName) {
+    return this.innerAbstractions
+      .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.MODIFIED)
       .map(({ file }) => ({ file, classes: this.listClassesOfTheFile(file) }))
       .filter(({ classes }) => classes.length)
+      .filter(({ file, classes }) => !filesOfANewName.has(file) || !this.newImports.keepsEveryMember(file, classes))
       .map(({ file, classes }) => {
         const group = this.getGroupOfClasses(classes);
+        if (filesOfANewName.size > 0 && this.newImports.keepsEveryMember(file, classes)) return this.createStep(MIGRATION_STAGES.CHANGED_MEMBERS, group, `changes no field and no method signature of ${joinNames(classes.map(theClass => theClass.name))}, only an import of ${file} where a file it imports moves`, [file]);
+
         const callerFiles = [...new Set(classes.flatMap(theClass => this.listCallersOfChangedSignatures(theClass, group)))];
         const callers = callerFiles.length ? `; updates the callers of the changed signatures in ${this.describeSignatureReaderFiles(callerFiles, group)}` : "";
         const fieldUserFiles = [...new Set(classes.flatMap(theClass => this.listProductionUsersOfRetypedFields(theClass, group)))].filter(fieldUserFile => !callerFiles.includes(fieldUserFile));
@@ -418,8 +440,9 @@ class MigrationPlan {
 
   // A field that keeps its name and changes its type, with no rename: the current file holds its name, but no line of it holds the type of the model beside the name.
   listRetypedFields(theClass) {
-    if (!this.currentTree) return [];
     const currentFile = this.readCurrentFileOf(theClass.file);
+    if (!this.currentTree || !statesTheTypesOfItsFields(currentFile)) return [];
+
     return readList(theClass.fields)
       .filter(field => !isAText(field.oldName) && isAText(field.type) && this.currentTree.holdsTheWord(currentFile, field.name) && !this.currentTree.holdsTheTypeBesideTheName(currentFile, field));
   }
@@ -447,8 +470,8 @@ class MigrationPlan {
   }
 
   readCurrentFileOf(file) {
-    const child = this.model.findChildOfTheFile(file);
-    return child && isAText(child.oldPath) ? child.oldPath : file;
+    const innerAbstraction = this.model.findInnerAbstractionOfTheFile(file);
+    return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : file;
   }
 
   isASignatureChange(file, method) {
@@ -521,18 +544,37 @@ class MigrationPlan {
     return removedNamesByGroupMap;
   }
 
+  listReadersOfMovedFunctions(theClass, removedNames, readerFiles) {
+    if (!this.currentTree || !isAFileOfFunctions(theClass)) return [];
+
+    const movedNames = this.listNamesOfTheFunctionsTakenFrom(theClass.file);
+    const lostNames = removedNames.filter(removedName => !movedNames.has(removedName));
+    return readerFiles.filter(file => !lostNames.some(lostName => this.currentTree.holdsTheWord(this.readCurrentFileOf(file), lostName)));
+  }
+
+  listNamesOfTheFunctionsTakenFrom(oldFile) {
+    return new Set(this.innerAbstractions
+      .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED && innerAbstraction.oldPath === oldFile)
+      .flatMap(({ file }) => this.listNamesOfTheFunctions(this.listClassesOfTheFile(file))));
+  }
+
+  listNamesOfTheFunctions(classes) {
+    return classes.filter(isAFileOfFunctions).flatMap(theClass => [...readList(theClass.methods), ...readList(theClass.fields)].map(member => member.name));
+  }
+
   listRemovalSteps() {
     const steps = [];
     for (const theClass of this.model.classes) {
       for (const [group, removedNames] of this.readRemovedNamesByGroupMap(theClass)) {
         // A removed public member breaks each reader file, so the step of the removal updates them in its own group.
         const readerFiles = [...new Set(removedNames.flatMap(removedName => this.listReaderFiles(theClass, removedName, group)))];
-        steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, group, `removes ${removedNames.join(", ")} from ${theClass.name}, once no caller uses them${this.describeReaderUpdate(readerFiles)}`, [theClass.file, ...readerFiles]));
+        const step = this.createStep(MIGRATION_STAGES.REMOVALS, group, `removes ${removedNames.join(", ")} from ${theClass.name}, once no caller uses them${this.describeReaderUpdate(readerFiles)}`, [theClass.file, ...readerFiles]);
+        steps.push({ ...step, newImport: { oldFile: theClass.file, newFile: theClass.file, files: this.listReadersOfMovedFunctions(theClass, removedNames, readerFiles) } });
       }
     }
-    for (const { child, file } of this.children) {
-      if (readList(child.removedClasses).length) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheFile(file), `removes the classes ${readList(child.removedClasses).join(", ")} from ${file}`, [file]));
-      if (child.kind === KINDS.REMOVED && !this.createdFileOfRemovedFileMap.has(file)) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheRemoval(file), `removes the file ${file}`, [file]));
+    for (const { innerAbstraction, file } of this.innerAbstractions) {
+      if (readList(innerAbstraction.removedClasses).length) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheFile(file), `removes the classes ${readList(innerAbstraction.removedClasses).join(", ")} from ${file}`, [file]));
+      if (innerAbstraction.kind === KINDS.REMOVED && !this.createdFileOfRemovedFileMap.has(file)) steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.getGroupOfTheRemoval(file), `removes the file ${file}`, [file]));
     }
     for (const folderPath of this.model.listRemovedFolderPaths()) {
       steps.push(this.createStep(MIGRATION_STAGES.REMOVALS, this.lastGroup, `removes the folder ${folderPath}`, [folderPath, ...this.listFilesThatReadTheFolder(folderPath)]));
@@ -630,11 +672,11 @@ class MigrationPlan {
 
   // A removed class breaks each existing test that names it, so the group of the removal updates or removes those tests, also where a later group writes new tests into the same file.
   listRemovedClassTestSteps() {
-    const removedFileClasses = this.children
-      .filter(({ child }) => child.kind === KINDS.REMOVED)
+    const removedFileClasses = this.innerAbstractions
+      .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.REMOVED)
       .flatMap(({ file }) => this.listClassesOfTheFile(file).map(theClass => ({ theClass, group: this.getGroupOfTheRemoval(file) })));
-    const removedNestedClasses = this.children
-      .flatMap(({ child, file }) => readList(child.removedClasses).map(className => ({ theClass: this.model.findClass(className), group: this.getGroupOfTheFile(file) })))
+    const removedNestedClasses = this.innerAbstractions
+      .flatMap(({ innerAbstraction, file }) => readList(innerAbstraction.removedClasses).map(className => ({ theClass: this.model.findClass(className), group: this.getGroupOfTheFile(file) })))
       .filter(({ theClass }) => theClass);
     return [...removedFileClasses, ...removedNestedClasses]
       .filter(({ theClass }) => !isATestFile(theClass.file))
@@ -745,18 +787,18 @@ class MigrationPlan {
     return [...this.listTestUpdateSteps(), ...this.listRemovedClassTestSteps(), ...this.listNewOutsideCallTestSteps(), ...removedTestSteps, ...unitTestSteps, ...integrationSteps];
   }
 
-  // A file with no class of the model takes the group its child gives, such as the group of the class that reads a key of a config file, and else the lowest group of the classes under its folder.
-  getGroupOfTheNotModelledFile(folder, child) {
-    return Number.isFinite(child.group) ? child.group : this.getGroupOfTheFolder(`${getFolderPath(folder)}/`);
+  // A file with no class of the model takes the group its inner abstraction gives, such as the group of the class that reads a key of a config file, and else the lowest group of the classes under its folder.
+  getGroupOfTheNotModelledFile(folder, innerAbstraction) {
+    return Number.isFinite(innerAbstraction.group) ? innerAbstraction.group : this.getGroupOfTheFolder(`${getFolderPath(folder)}/`);
   }
 
-  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step that the writer does by hand, and so does a modified folder child that no folder lists and that holds a class file.
+  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step that the writer does by hand, and so does a modified inner abstraction that names a folder, which no folder lists and which holds a class file.
   listNotModelledSteps() {
-    const notModelledFileSteps = this.children
+    const notModelledFileSteps = this.innerAbstractions
       .filter(({ file }) => this.model.isANotModelledFile(file))
-      .map(({ folder, child, file }) => this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheNotModelledFile(folder, child), `not modelled: edit ${file} by hand (no class of the model)`, [file]));
-    const notModelledFolderSteps = this.unlistedFolderChildren
-      .filter(({ child, folderPath }) => child.kind === KINDS.MODIFIED && this.model.classes.some(theClass => isAText(theClass.file) && theClass.file.startsWith(folderPath)))
+      .map(({ folder, innerAbstraction, file }) => this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheNotModelledFile(folder, innerAbstraction), `not modelled: edit ${file} by hand (no class of the model)`, [file]));
+    const notModelledFolderSteps = this.unlistedFolderInnerAbstractions
+      .filter(({ innerAbstraction, folderPath }) => innerAbstraction.kind === KINDS.MODIFIED && this.model.classes.some(theClass => isAText(theClass.file) && theClass.file.startsWith(folderPath)))
       .map(({ folder, file }) => this.createStep(MIGRATION_STAGES.BODIES, this.getGroupOfTheFolder(`${getFolderPath(folder)}/`), `not modelled: edit ${file} by hand (framework wiring)`, [file]));
     return [...notModelledFileSteps, ...notModelledFolderSteps];
   }
@@ -770,17 +812,18 @@ class MigrationPlan {
       }
       for (const [group, removedNames] of this.readRemovedNamesByGroupMap(theClass)) removedNames.forEach(removedName => oldNames.addMember(group, theClass, removedName));
     }
-    for (const { child, file } of this.children) {
-      readList(child.removedClasses).forEach(className => oldNames.addClass(this.getGroupOfTheFile(file), className, file));
-      if (child.kind === KINDS.REMOVED && isAReadExtension(file)) oldNames.addClass(this.getGroupOfTheRemoval(file), readNameOfTheFile(file), file);
+    for (const [oldFile, newFile] of this.newFileOfOldPathMap) oldNames.addFile(this.getGroupOfTheFile(newFile), oldFile, newFile);
+    for (const { innerAbstraction, file } of this.innerAbstractions) {
+      readList(innerAbstraction.removedClasses).forEach(className => oldNames.addClass(this.getGroupOfTheFile(file), className, file));
+      if (innerAbstraction.kind === KINDS.REMOVED && isAReadExtension(file)) oldNames.addClass(this.getGroupOfTheRemoval(file), readNameOfTheFile(file), file);
     }
     return oldNames;
   }
 
   getGroupOfTheConfigurationFiles(files) {
-    const groups = this.children
-      .filter(({ child, file }) => child.kind === KINDS.MODIFIED && files.includes(file))
-      .map(({ folder, child }) => this.getGroupOfTheNotModelledFile(folder, child));
+    const groups = this.innerAbstractions
+      .filter(({ innerAbstraction, file }) => innerAbstraction.kind === KINDS.MODIFIED && files.includes(file))
+      .map(({ folder, innerAbstraction }) => this.getGroupOfTheNotModelledFile(folder, innerAbstraction));
     return groups.length ? Math.min(...groups) : FIRST_GROUP;
   }
 
@@ -809,13 +852,12 @@ class MigrationPlan {
   }
 
   listSteps() {
+    const stepsOfTheNewNames = [...this.listMoveSteps(), ...this.listRenameSteps(), ...this.listRenamedKeySteps(), ...this.listCreatedClassSteps()];
+    const filesOfANewName = new Set(stepsOfTheNewNames.filter(step => step.newImport).flatMap(step => step.files));
     const steps = [
       ...this.listFolderSteps(),
-      ...this.listMoveSteps(),
-      ...this.listRenameSteps(),
-      ...this.listRenamedKeySteps(),
-      ...this.listCreatedClassSteps(),
-      ...this.listChangedMemberSteps(),
+      ...stepsOfTheNewNames,
+      ...this.listChangedMemberSteps(filesOfANewName),
       ...this.listExistingDefectSteps(),
       ...this.listBodySteps(),
       ...this.listNotModelledSteps(),

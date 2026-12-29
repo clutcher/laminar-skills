@@ -59,7 +59,7 @@ export const isAConstant = field => CONSTANT_NAME.test(String(field.name || ""))
 
 const readLastNamePiece = name => String(name || "").split(".").pop();
 
-const listParentNames = theClass => [...readList(theClass.extends), ...readList(theClass.implements)].map(readHeadTypeName);
+const listSupertypeNames = theClass => [...readList(theClass.extends), ...readList(theClass.implements)].map(readHeadTypeName);
 
 const listFailureTypeNamesOfTheExits = model => new Set(readList(model.decisions.exits).flatMap(exit => readTypeNames(exit.failure?.failed)));
 
@@ -80,7 +80,7 @@ const standsInTheFolderOrBelow = (theClass, otherClass) => {
   return ownFolder === folder || ownFolder.startsWith(`${folder}/`);
 };
 
-const isACaseOf = (model, theClass, rootClass) => listParentNames(theClass).some(name => model.findClassOfTheType(name, theClass) === rootClass);
+const isACaseOf = (model, theClass, rootClass) => listSupertypeNames(theClass).some(name => model.findClassOfTheType(name, theClass) === rootClass);
 
 // A root whose constants are all instances of its own cases, such as a sealed interface of 2 cases in a language that has no sealed word.
 const holdsOnlyConstantsOfItsCases = (model, theClass) => {
@@ -94,13 +94,13 @@ const holdsOnlyConstantsOfItsCases = (model, theClass) => {
 };
 
 const isAClosedSetRoot = (model, theClass) => CLOSED_SET_KIND_WORD.test(String(theClass.kindWord || ""))
-  || listParentNames(theClass).some(name => LANGUAGE_ENUM_TYPE.test(name))
+  || listSupertypeNames(theClass).some(name => LANGUAGE_ENUM_TYPE.test(name))
   || holdsOnlyConstantsOfItsCases(model, theClass);
 
 export const isAClosedSetOrACase = (model, theClass) => isAClosedSetRoot(model, theClass)
-  || listParentNames(theClass).some(name => {
-    const parentClass = model.findClassOfTheType(name, theClass);
-    return parentClass !== null && isAClosedSetRoot(model, parentClass);
+  || listSupertypeNames(theClass).some(name => {
+    const supertype = model.findClassOfTheType(name, theClass);
+    return supertype !== null && isAClosedSetRoot(model, supertype);
   });
 
 // The element of a list or the value of a map is the last type name of the collection type, as in List<Loan>, Map<String, Loan> and Loan[].

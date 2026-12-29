@@ -17,6 +17,8 @@ const TEST_FILE_NAME = /(?:Test|Tests|Spec)\.\w+$|\.(?:test|spec)\.\w+$|^test_\w
 
 export const readParsedLanguage = file => PARSED_LANGUAGE_OF_EXTENSION_MAP.get(path.extname(file)) || null;
 
+export const statesTheTypesOfItsFields = file => readParsedLanguage(file) !== "JavaScript";
+
 export const isAReadExtension = file => READ_EXTENSIONS.has(path.extname(file));
 
 // The languages whose literal tables and sets the design check reads: the read ones, and Python.

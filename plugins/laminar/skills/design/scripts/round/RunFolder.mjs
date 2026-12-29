@@ -2,6 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { readNamedReviewItems } from "../check/ReviewItems.mjs";
 import { CHECK_WORDS, readLead } from "../../../review/scripts/checks/CheckWords.mjs";
+import { RunFileStop } from "../../../review/scripts/files/runFile.mjs";
+import { readPlannedItems } from "../../../review/scripts/review/judges/PlannedItems.mjs";
 import { COMBINED_LEADS_SEPARATOR } from "../../../review/scripts/review/render/sections/ItemText.mjs";
 import { DesignModel } from "../model/DesignModel.mjs";
 
@@ -11,8 +13,6 @@ export const SARIF_FILE = "review.sarif";
 
 // The shape model that the prepare command of a shape run saves beside its review.md.
 export const SHAPE_MODEL_FILE = "shape-model.json";
-
-export const PREPARE_FILE = "prepare.json";
 
 const SCALE_ORDER = Object.freeze(["application", "module", "class", "method", "variable"]);
 
@@ -43,9 +43,9 @@ export const readJsonOrStop = (filePath, label) => {
 
 const orderTheScales = scales => SCALE_ORDER.filter(scale => scales.has(scale));
 
-const listJudgedAbstractions = prepare => (Array.isArray(prepare.codeUnderReview) ? prepare.codeUnderReview : [])
-  .map(code => ({ displayName: String(code.displayName || ""), scale: String(code.scale || "").toLowerCase(), checks: (code.checks || []).map(check => String(check.id)) }))
-  .filter(code => code.displayName);
+const listJudgedAbstractions = runFolder => readPlannedItems(runFolder).items
+  .filter(item => item.displayName)
+  .map(({ displayName, scale, checkIds }) => ({ displayName, scale, checks: checkIds }));
 
 // SARIF names the places of a result under these keys: a list, then the file and the region of each.
 const SARIF_PLACE_KEYS = Object.freeze({ LIST: "locations", PHYSICAL: "physicalLocation", FILE: "artifactLocation" });
@@ -273,9 +273,17 @@ export const readShapeRunFolders = reviewPaths => reviewPaths.map(reviewPath => 
   return { number: Number(path.basename(runFolder)), run: readRunFolder(runFolder, !fs.existsSync(path.join(runFolder, SARIF_FILE))), shapeModel: readSavedShapeModel(runFolder) };
 });
 
+const listJudgedAbstractionsOrStop = runFolder => {
+  try {
+    return listJudgedAbstractions(runFolder);
+  } catch (error) {
+    if (!(error instanceof RunFileStop)) throw error;
+    throw new RoundStop(`run folder: ${error.message}`);
+  }
+};
+
 export const readRunFolder = (runFolder, hasNoFindings) => {
-  const prepare = readJsonOrStop(path.join(runFolder, PREPARE_FILE), "run folder");
-  const judgedAbstractions = listJudgedAbstractions(prepare);
+  const judgedAbstractions = listJudgedAbstractionsOrStop(runFolder);
   const judgedKeys = new Set(judgedAbstractions.flatMap(code => code.checks.map(check => createFindingKey(code.displayName, check))));
   const scales = orderTheScales(new Set(judgedAbstractions.map(code => code.scale)));
 

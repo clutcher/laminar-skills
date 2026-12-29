@@ -1,8 +1,8 @@
-import { getFileOfTheChild, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
+import { getFileOfTheInnerAbstraction, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
 
 const CLASS_PATH = /^classes\[(\d+)\](?:\.methods\[(\d+)\])?/;
 
-const FOLDER_PATH = /^folders\[(\d+)\](?:\.children\[(\d+)\])?/;
+const FOLDER_PATH = /^folders\[(\d+)\](?:\.innerAbstractions\[(\d+)\])?/;
 
 const DECISION_PATH = /^decisions\.([\w.]+)\[(\d+)\]/;
 
@@ -37,14 +37,14 @@ const findNameOfTheClassPath = (model, match) => {
 const findNameOfTheFolderPath = (model, match) => {
   const folder = model.folders[Number(match[1])];
   if (!folder) return "";
-  const child = match[2] === undefined ? null : readList(folder.children)[Number(match[2])];
-  return child ? getFileOfTheChild(folder, child) : getFolderPath(folder);
+  const innerAbstraction = match[2] === undefined ? null : readList(folder.innerAbstractions)[Number(match[2])];
+  return innerAbstraction ? getFileOfTheInnerAbstraction(folder, innerAbstraction) : getFolderPath(folder);
 };
 
 const findNameOfTheDecisionPath = (model, match) => {
   const readName = NAME_OF_DECISION_MAP.get(match[1]);
   const listKeys = match[1].split(".");
-  const items = listKeys.reduce((parent, key) => (parent ? parent[key] : undefined), model.decisions);
+  const items = listKeys.reduce((value, key) => (value ? value[key] : undefined), model.decisions);
   const item = readList(items)[Number(match[2])];
   return readName && item ? String(readName(item) ?? "") : "";
 };

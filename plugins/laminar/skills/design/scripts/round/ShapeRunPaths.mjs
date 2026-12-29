@@ -1,5 +1,5 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, getFolderPath, isAText, readList } from "../model/DesignModel.mjs";
 
 // The line of a shape run that judges the whole change, and the line of a round that changed no file and left no item open.
 export const WHOLE_CHANGE = "whole";
@@ -8,10 +8,10 @@ export const NO_PATHS = "none";
 
 const PATHS_SEPARATOR = ",";
 
-// A created or moved file or folder adds a path that no shape run judged, and its parent folder gains a child.
+// A created or moved file or folder adds a path that no shape run judged, and the folder that is its enclosing abstraction gains an inner abstraction.
 const KINDS_THAT_ADD_A_PATH = new Set([KINDS.CREATED, KINDS.MOVED]);
 
-// The migration group of a class or a child is written in pass 2 and changes no shape, so it never makes a file changed.
+// The migration group of a class or an inner abstraction is written in pass 2 and changes no shape, so it never makes a file changed.
 const KEYS_OF_NO_SHAPE = new Set(["group"]);
 
 const MEMBER_MARK = "#";
@@ -22,12 +22,12 @@ const readFolderOfTheFile = file => path.posix.dirname(file);
 
 const formatClassesOfTheFile = classes => JSON.stringify([...classes].map(omitTheKeysOfNoShape).sort((first, second) => String(first.name).localeCompare(String(second.name))));
 
-// Each file the model names, by the child of its folder and by its classes: its kind, its old path, the classes its child removes and the text of its classes.
+// Each file the model names, by the inner abstraction of its folder and by its classes: its kind, its old path, the classes its inner abstraction removes and the text of its classes.
 const readFileStatesOfTheModel = model => {
   const stateOfFileMap = new Map();
   for (const folder of readList(model.folders)) {
-    for (const child of readList(folder.children)) {
-      stateOfFileMap.set(getFileOfTheChild(folder, child), { kind: child.kind || KINDS.MODIFIED, oldPath: child.oldPath || "", removedClasses: JSON.stringify(readList(child.removedClasses)), classes: [] });
+    for (const innerAbstraction of readList(folder.innerAbstractions)) {
+      stateOfFileMap.set(getFileOfTheInnerAbstraction(folder, innerAbstraction), { kind: innerAbstraction.kind || KINDS.MODIFIED, oldPath: innerAbstraction.oldPath || "", removedClasses: JSON.stringify(readList(innerAbstraction.removedClasses)), classes: [] });
     }
   }
   for (const theClass of readList(model.classes).filter(theClass => isAText(theClass.file))) {
@@ -39,7 +39,7 @@ const readFileStatesOfTheModel = model => {
 
 const readFolderKindsOfTheModel = model => new Map(readList(model.folders).map(folder => [getFolderPath(folder), folder.kind || KINDS.MODIFIED]));
 
-// The old path of a moved file or folder, whose folder loses a child; a created file with an old path was split from that file, which stays.
+// The old path of a moved file or folder, whose folder loses an inner abstraction; a created file with an old path was split from that file, which stays.
 const readOldPathOfAMove = state => (state.kind === KINDS.MOVED ? state.oldPath : "");
 
 class ChangedPaths {
@@ -69,18 +69,18 @@ class ChangedPaths {
     return [...(this.methodsByFileMap.get(file) || [])].sort();
   }
 
-  addFolderThatGainedOrLostAChild(childPath) {
-    this.paths.add(readFolderOfTheFile(childPath));
+  addFolderThatGainedOrLostAnInnerAbstraction(innerAbstractionPath) {
+    this.paths.add(readFolderOfTheFile(innerAbstractionPath));
   }
 
   addFolderOfTheOldPath(oldPath) {
-    if (isAText(oldPath)) this.addFolderThatGainedOrLostAChild(oldPath);
+    if (isAText(oldPath)) this.addFolderThatGainedOrLostAnInnerAbstraction(oldPath);
   }
 
-  // A created or moved file or folder is judged whole with its parent folder, which gains a child, and a moved one with the folder of its old path, which loses one.
+  // A created or moved file or folder is judged whole with the folder that is its enclosing abstraction, which gains an inner abstraction, and a moved one with the folder of its old path, which loses one.
   addAddedPath(addedPath, oldPathOfAMove) {
     this.addFile(addedPath);
-    this.addFolderThatGainedOrLostAChild(addedPath);
+    this.addFolderThatGainedOrLostAnInnerAbstraction(addedPath);
     this.addFolderOfTheOldPath(oldPathOfAMove);
   }
 }
@@ -91,10 +91,10 @@ const compareTheFolders = (folderKindsBefore, folderKindsNow, changedPaths) => {
     if (kindBefore === kind) continue;
 
     if (KINDS_THAT_ADD_A_PATH.has(kind)) changedPaths.addAddedPath(folder, "");
-    else if (kind === KINDS.REMOVED || kindBefore === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(folder);
+    else if (kind === KINDS.REMOVED || kindBefore === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAnInnerAbstraction(folder);
   }
   for (const [folder, kindBefore] of folderKindsBefore) {
-    if (!folderKindsNow.has(folder) && KINDS_THAT_ADD_A_PATH.has(kindBefore)) changedPaths.addFolderThatGainedOrLostAChild(folder);
+    if (!folderKindsNow.has(folder) && KINDS_THAT_ADD_A_PATH.has(kindBefore)) changedPaths.addFolderThatGainedOrLostAnInnerAbstraction(folder);
   }
 };
 
@@ -133,7 +133,7 @@ const compareTheFileOfBothModels = (file, stateBefore, stateNow, changedPaths, s
     changedPaths.addAddedPath(file, readOldPathOfAMove(stateNow));
     return;
   }
-  if (stateNow.kind === KINDS.REMOVED || stateBefore.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(file);
+  if (stateNow.kind === KINDS.REMOVED || stateBefore.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAnInnerAbstraction(file);
   if (stateNow.kind !== KINDS.REMOVED) changedPaths.addFile(file);
 };
 
@@ -145,13 +145,13 @@ const compareTheFiles = (fileStatesBefore, fileStatesNow, changedPaths, scopesTo
       continue;
     }
     if (KINDS_THAT_ADD_A_PATH.has(stateNow.kind)) changedPaths.addAddedPath(file, readOldPathOfAMove(stateNow));
-    else if (stateNow.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAChild(file);
+    else if (stateNow.kind === KINDS.REMOVED) changedPaths.addFolderThatGainedOrLostAnInnerAbstraction(file);
     else changedPaths.addFile(file);
   }
   for (const [file, stateBefore] of fileStatesBefore) {
     if (fileStatesNow.has(file) || !KINDS_THAT_ADD_A_PATH.has(stateBefore.kind)) continue;
 
-    changedPaths.addFolderThatGainedOrLostAChild(file);
+    changedPaths.addFolderThatGainedOrLostAnInnerAbstraction(file);
     changedPaths.addFolderOfTheOldPath(readOldPathOfAMove(stateBefore));
   }
 };
@@ -229,7 +229,7 @@ const listPathsOf = (changedPaths, scopesToMembers) => {
 };
 
 /**
- * The paths that a shape run after the first of its plan judges: the files that the round changed between the model of the last shape run and the model now, each created or moved file or folder with its parent folder, the files that call a member the round renamed, split or removed, the folders that gained or lost a child, and the files of the open items. With scopesToMembers, a file whose classes the round changed only by adding or changing methods comes as `file#method#method`, so the shape check after the ceiling reads those methods and not the whole file.
+ * The paths that a shape run after the first of its plan judges: the files that the round changed between the model of the last shape run and the model now, each created or moved file or folder with the folder that is its enclosing abstraction, the files that call a member the round renamed, split or removed, the folders that gained or lost an inner abstraction, and the files of the open items. With scopesToMembers, a file whose classes the round changed only by adding or changing methods comes as `file#method#method`, so the shape check after the ceiling reads those methods and not the whole file.
  * @param {{ modelBefore: object, modelNow: object, openItemFiles: string[], readRepositoryFile: (file: string) => string | null, scopesToMembers?: boolean }} given
  * @returns {string[]} the paths, sorted, with no path under a folder of the list
  */

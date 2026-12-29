@@ -7,20 +7,11 @@ const PREDICTION_FAILURE = "Prediction Failure";
 
 const CLASS_SCALE = "class";
 
-const SCALES = Object.freeze({ CLASS: "CLASS", METHOD: "METHOD" });
-
 const METHOD_MARK = "#";
 
 const NAMES_OF_A_RENAMED_CLASS = 2;
 
 const createRenamePair = (oldName, newName) => ({ oldName, newName });
-
-const listAbstractionsOfTheTree = abstractions => readList(abstractions).flatMap(abstraction => [abstraction, ...listAbstractionsOfTheTree(abstraction.children)]);
-
-// The classes of 1 shape run, as the rename pairing reads them, from review-abstractions.json of its run folder; a method with no body is no abstraction there, so the pairing by method names sees only the methods with a body.
-export const listClassesOfTheAbstractions = reviewAbstractions => listAbstractionsOfTheTree(reviewAbstractions && reviewAbstractions.abstractions)
-  .filter(abstraction => abstraction.scale === SCALES.CLASS)
-  .map(abstraction => ({ name: abstraction.name, file: abstraction.path, methods: readList(abstraction.children).filter(child => child.scale === SCALES.METHOD).map(child => ({ name: child.name })) }));
 
 const orderTheShapeRuns = shapeRuns => [...shapeRuns].sort((first, second) => first.run - second.run);
 

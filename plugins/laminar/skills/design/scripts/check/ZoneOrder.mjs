@@ -57,6 +57,10 @@ class ZoneOrder {
     return this.zones.has(zone);
   }
 
+  findZoneOfTheFolder(folderPath) {
+    return folderPath.split("/").findLast(folderName => this.namesTheZone(folderName)) ?? null;
+  }
+
   allowsTheImplements(fromZone, toZone) {
     return fromZone === toZone || this.relations.has(joinRelation(fromZone, RELATIONS.IMPLEMENTS, toZone));
   }

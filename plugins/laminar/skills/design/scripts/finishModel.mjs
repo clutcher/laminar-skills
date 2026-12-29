@@ -7,7 +7,7 @@ import { DEFECT_CODES } from "./check/DesignDefect.mjs";
 import { holdsAnItemThatDoesNotClose, listItemsThatDoNotClose } from "./check/ItemsThatDoNotClose.mjs";
 import { readNamedReviewItems } from "./check/ReviewItems.mjs";
 import { isAText, readDesignModel, readList } from "./model/DesignModel.mjs";
-import { readDesignModelOrExit, readOptionsOrExit, readTreeCommit, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
+import { readDesignModelOrExit, readOptionsOrExit, readTreeCommit, runOrExitOnRunFileStop, runOrExitOnTreeStop } from "./command/CommandLine.mjs";
 import { ANSWER_CHECK_STOP, checkTheAnswers } from "./answer/AnswerCheckStop.mjs";
 import { carryTheFixedFindings, listUnfinishedGroupsOfThePlanBefore } from "./plan/FixedFindings.mjs";
 import { DecidedListStop, checkDecidedListForm, findReachDefects, formatDecidedKeyNotRaisedLine, formatDecidedThroughInterfaceMethodLine, resolveDecidedList, resolveDecidedListOnShapeRuns } from "./plan/DecidedList.mjs";
@@ -15,6 +15,7 @@ import { listFindingEntries } from "./plan/FindingList.mjs";
 import { findDecidedListNotTheInputDefects } from "./plan/InputDecidedList.mjs";
 import { buildDecidedReview, readCommitOfThePlan } from "./plan/DecidedReview.mjs";
 import { LinesFingerprintsOfTheRun } from "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs";
+import { formatStaysDecidedLine, staysDecidedWhenTheCodeChanges } from "../../review/scripts/review/render/verdicts/DecidedResults.mjs";
 import { BASE_COMMIT_FILE, DECIDED_REVIEW_FILE, DISPOSITIONS_FILE, FINDINGS_FILE, MODEL_FILE, PLAN_COMMIT_FILE, PLAN_OUTCOMES, copyFileIfPresent, findLastPlan, SHAPE_RUN_CUT, SHAPE_RUN_NOT_JUDGED, createShapeRunReader, describeTheShapeRunCut, describeTheShapeRunNotJudged, formatPlanLine, getPlanFolder, holdsAModelOfAPlanBefore, isAReplanOfThePlanBefore, listFindingsThatStopThePlan, listQuestionsThatStopThePlan, listShapeQuestionsThatStopThePlan, listShapeRunsCut, listShapeRunsNotJudged, writeJson, writeOutcome } from "./plan/PlanFolder.mjs";
 import { listRoundDispositions } from "./plan/RoundDispositions.mjs";
 import { RoundStop, createFinderOfTheRunHoldingTheKey, findTheRoundOfTheRun, readJsonOrStop, readRunFolder, readShapeRunFolders } from "./round/RunFolder.mjs";
@@ -124,7 +125,8 @@ const readTheRunOrExit = (options, model) => {
     const decidedList = options.decided ? checkDecidedListForm(readJsonOrStop(path.resolve(options.decided), "decided")) : NO_DECIDED_LIST;
     const roundOfTheRun = findTheRoundOfTheRun(path.join(path.resolve(options.results), ROUNDS_FOLDER), runFolder);
     const { decisionOfFindingMap, decisionOfFindingCheckMap, refreshed, notRefreshedLines, defects } = resolveDecidedList(decidedList, run, createFinderOfTheRunHoldingTheKey(runFolder), roundOfTheRun, readShapeRunFolders(options[SHAPE_REVIEW_OPTION]));
-    const allDefects = [...defects, ...findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(runFolder), { run, decisionOfFindingCheckMap, model })];
+    const reachDefects = findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(runFolder), { run, decisionOfFindingCheckMap, model });
+    const allDefects = [...defects, ...reachDefects];
     if (allDefects.length) stopOnTheDecidedDefects(allDefects);
     return { run, decisionOfFindingMap, decisionOfFindingCheckMap, refreshed, notRefreshedLines };
   } catch (error) {
@@ -191,7 +193,7 @@ const writeTheDecidedReview = (resultsFolder, plan, model, roundInput) => {
     decisionOfFindingCheckMap: roundInput ? roundInput.decisionOfFindingCheckMap : new Map(),
   });
   writeJson(path.join(planFolder, DECIDED_REVIEW_FILE), decidedReview);
-  for (const line of droppedLines) console.log(line);
+  for (const line of [...droppedLines, ...decidedReview.decided.filter(staysDecidedWhenTheCodeChanges).map(formatStaysDecidedLine)]) console.log(line);
 };
 
 // The items that 2 changes of the tree did not close, read from the shape runs only where the model holds one; the design check already refused each one without its proof.
@@ -222,7 +224,7 @@ const stopTheReadyPlan = (resultsFolder, plan, { at, says, lines }) => {
   process.exit(DEFECT_EXIT_CODE);
 };
 
-// A ready plan goes to the writers, so the finish refuses it, after its 3 steps and before it writes the outcome, while a shape run of the results folder was prepared and never judged or was cut, with failed checks in its merge return; a plan that ends with a question or a stop goes to no writer and passes.
+// A ready plan goes to the writers, so the finish refuses it, after its 3 steps and before it writes the outcome, while a shape run of the results folder was planned and never judged or was cut, with checks that no answer judged; a plan that ends with a question or a stop goes to no writer and passes.
 const stopOnTheShapeRunsNotJudgedOrCut = (resultsFolder, plan) => {
   const notJudged = listShapeRunsNotJudged(resultsFolder);
   const cut = listShapeRunsCut(resultsFolder);
@@ -305,4 +307,4 @@ function finishModel() {
   console.log(formatPlanLine(plan, outcome.word, resultsFolder));
 }
 
-finishModel();
+runOrExitOnRunFileStop(finishModel);
