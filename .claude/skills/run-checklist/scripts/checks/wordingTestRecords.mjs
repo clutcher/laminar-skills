@@ -2,7 +2,7 @@ import { DEFECT } from "../report/CheckReport.mjs";
 import { matchesAnyPattern } from "../files/PathPatterns.mjs";
 import { agentFileHashesOf } from "../records/AgentFileHashes.mjs";
 import { AGENT_FILE_RECORD_LINES, lineProblemsOf, readWordingTestRecords, recordsNaming, roleRecordLinesOf } from "../records/WordingTestRecords.mjs";
-import { changedRoleSettings, roleSettingsOf } from "../records/WorkflowDefaults.mjs";
+import { changedRoleSettings, roleSettingsOf } from "../records/RoleSettings.mjs";
 
 const DELETED_STATUS = "D";
 
@@ -19,10 +19,11 @@ export const wordingTestRecordsCheck = {
     const settings = config.wordingTests;
     const stagedPaths = files.stagedChanges.filter((change) => change.status !== DELETED_STATUS).map((change) => change.path);
     const agentFilePaths = stagedPaths.filter((stagedPath) => matchesAnyPattern(stagedPath, settings.agentFiles));
-    const workflowPaths = stagedPaths.filter((stagedPath) => settings.workflows.includes(stagedPath));
-    recorder.countFilesRead(agentFilePaths.length + workflowPaths.length);
+    const changesTheRoles = stagedPaths.includes(settings.agentsOfTheReview);
+    const filesRead = agentFilePaths.length + (changesTheRoles ? 1 : 0);
+    recorder.countFilesRead(filesRead);
 
-    if (agentFilePaths.length + workflowPaths.length === 0) {
+    if (filesRead === 0) {
       return;
     }
 
@@ -32,8 +33,8 @@ export const wordingTestRecordsCheck = {
       checkAgentFileRecord(agentFilePath, { settings, files, records, recorder });
     }
 
-    for (const workflowPath of workflowPaths) {
-      checkRoleRecords(workflowPath, { settings, files, records, recorder });
+    if (changesTheRoles) {
+      checkRoleRecords({ settings, files, records, recorder });
     }
   },
 };
@@ -57,18 +58,25 @@ function checkAgentFileRecord(agentFilePath, { settings, files, records, recorde
   });
 }
 
-function checkRoleRecords(workflowPath, { settings, files, records, recorder }) {
-  const settingNames = Object.keys(settings.roleConstants);
-  const headSettingsByRole = roleSettingsOf(files.headTextOf(workflowPath), settings.roleConstants);
-  const stagedSettingsByRole = roleSettingsOf(files.textOf(workflowPath), settings.roleConstants);
+function checkRoleRecords({ settings, files, records, recorder }) {
+  const { agentsOfTheReview, roleSettings } = settings;
+  const headText = files.headTextOf(agentsOfTheReview);
 
-  for (const change of changedRoleSettings(headSettingsByRole, stagedSettingsByRole, settingNames)) {
+  // The first version of the file holds the values that stood elsewhere before, so it changes no role.
+  if (headText === null) {
+    return;
+  }
+
+  const headSettingsByRole = roleSettingsOf(headText, roleSettings);
+  const stagedSettingsByRole = roleSettingsOf(files.textOf(agentsOfTheReview), roleSettings);
+
+  for (const change of changedRoleSettings(headSettingsByRole, stagedSettingsByRole, roleSettings)) {
     checkRecord({
       recorder,
-      stagedPath: `${workflowPath} role ${change.role}`,
-      recordsOfTheChange: recordsNaming(records, { File: workflowPath, Role: change.role }),
-      expectedValuesByLine: Object.fromEntries(settingNames.map((setting) => [`New ${setting}`, change.after[setting]])),
-      requiredLines: roleRecordLinesOf(settingNames),
+      stagedPath: `${agentsOfTheReview} role ${change.role}`,
+      recordsOfTheChange: recordsNaming(records, { File: agentsOfTheReview, Role: change.role }),
+      expectedValuesByLine: Object.fromEntries(roleSettings.map((setting) => [`New ${setting}`, change.after[setting]])),
+      requiredLines: roleRecordLinesOf(roleSettings),
       stagedBodyHash: null,
       recordsFolder: settings.folders[0],
     });

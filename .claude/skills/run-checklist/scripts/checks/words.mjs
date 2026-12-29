@@ -22,6 +22,8 @@ export const wordsCheck = {
   classes: {
     "retired-word": DEFECT,
     "bare-compound-word": DEFECT,
+    "bare-whole-word": DEFECT,
+    "retired-word-in-whole-scope": DEFECT,
     "glossary-retired-wording": DEFECT,
     "bare-level": DEFECT,
     "level-of-detail": DEFECT,
@@ -36,7 +38,11 @@ export const wordsCheck = {
   modes: ["file", "staged", "all"],
 
   run({ config, files }, recorder) {
-    const proseFiles = files.textFilesIn([...config.shipped.prose, ...config.scopes.evalReadmes], config.shipped.notShipped).filter((file) => file.path.endsWith(".md"));
+    const shippedProseFiles = markdownFilesIn(files, [...config.shipped.prose, ...config.scopes.evalReadmes], config.shipped.notShipped);
+    const wholeScopeFiles = markdownFilesIn(files, config.words.wholeScopes, config.words.wholeScopesLeftOut);
+    const shippedProsePaths = new Set(shippedProseFiles.map((file) => file.path));
+    const wholeScopePaths = new Set(wholeScopeFiles.map((file) => file.path));
+    const proseFiles = [...shippedProseFiles, ...wholeScopeFiles.filter((file) => !shippedProsePaths.has(file.path))];
 
     if (proseFiles.length === 0) {
       return;
@@ -46,20 +52,32 @@ export const wordsCheck = {
       recorder.skip(`${BOOK_NOT_FOUND}: ${config.book.reason}; the classes word-sense and coined-compound did not run, every quoted span was left out, and the glossary rulings came from the book slice`);
     }
 
-    const { lineFinders, compoundWords } = findersOf(config);
+    const { lineFinders, wholeScopeRetiredWords, compoundWords } = findersOf(config);
     const isBookQuote = bookQuoteTestOf(config);
     const prohibitionExpression = new RegExp(config.words.prohibitionPatterns.join("|"), "gi");
     const longSentences = files.mode === "file" ? new LongSentences({ wordLimit: config.words.sentenceWordLimit, isBookQuote }) : null;
     recorder.countFilesRead(proseFiles.length);
 
     for (const file of proseFiles) {
-      const fileCodeWords = codeWordsOf(codeSpanTextsOf(file.text));
       const proseLines = proseLinesOf(file.text, isBookQuote);
       const linesByNumber = new Map(proseLines.map((proseLine) => [proseLine.lineNumber, proseLine]));
-      const lineHits = proseLines.flatMap(({ lineNumber, line, prose }) => withoutDoubleRetiredHits(lineFinders.flatMap((finder) => finder.hitsIn(prose, { fileCodeWords, line })))
-        .map((hit) => ({ ...hit, lineNumber })));
-      const longSentenceHits = longSentences === null ? [] : longSentences.hitsInNewSentences(file.text, files.headTextOf(file.path));
-      const fileHits = [...lineHits, ...compoundWords.hitsInFile(proseLines), ...longSentenceHits].sort((first, second) => first.lineNumber - second.lineNumber);
+      const shippedProseHits = [];
+      const wholeScopeHits = [];
+
+      if (shippedProsePaths.has(file.path)) {
+        const fileCodeWords = codeWordsOf(codeSpanTextsOf(file.text));
+        const lineHits = proseLines.flatMap(({ lineNumber, line, prose }) => withoutDoubleRetiredHits(lineFinders.flatMap((finder) => finder.hitsIn(prose, { fileCodeWords, line })))
+          .map((hit) => ({ ...hit, lineNumber })));
+        const longSentenceHits = longSentences === null ? [] : longSentences.hitsInNewSentences(file.text, files.headTextOf(file.path));
+        shippedProseHits.push(...lineHits, ...compoundWords.hitsInFile(proseLines), ...longSentenceHits);
+      }
+
+      if (wholeScopePaths.has(file.path)) {
+        const retiredHits = proseLines.flatMap(({ lineNumber, prose }) => wholeScopeRetiredWords.hitsIn(prose).map((hit) => ({ ...hit, lineNumber })));
+        wholeScopeHits.push(...retiredHits, ...compoundWords.wholeWordHitsInFile(proseLines));
+      }
+
+      const fileHits = [...shippedProseHits, ...wholeScopeHits].sort((first, second) => first.lineNumber - second.lineNumber);
 
       for (const hit of fileHits.filter((fileHit) => !isNamedByAProhibition(fileHit, linesByNumber.get(fileHit.lineNumber).line, prohibitionExpression))) {
         recorder.add(placeOf(file.path, hit.lineNumber), hit.className, hit.message);
@@ -67,6 +85,10 @@ export const wordsCheck = {
     }
   },
 };
+
+function markdownFilesIn(files, includedPatterns, excludedPatterns) {
+  return files.textFilesIn(includedPatterns, excludedPatterns).filter((file) => file.path.endsWith(".md"));
+}
 
 function isNamedByAProhibition(hit, line, prohibitionExpression) {
   if (wordsCheck.classes[hit.className] !== DEFECT) {
@@ -97,11 +119,12 @@ function findersOf(config) {
 
   return {
     lineFinders: [
-      new RetiredVocabularyWords(vocabularyRows),
+      RetiredVocabularyWords.forEveryProseFile(vocabularyRows),
       new GlossaryDiscipline({ glossaryRulings: glossaryRulingsOf(glossaryText), wordSettings: config.words }),
       new BookTermWords({ bookTerms, wordSettings: config.words }),
       new PlainWords({ wordSettings: config.words, glossaryHeadwords }),
     ],
+    wholeScopeRetiredWords: RetiredVocabularyWords.forWholeScopes(vocabularyRows),
     compoundWords: new CompoundWords(vocabularyRows),
   };
 }

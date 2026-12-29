@@ -6,7 +6,7 @@ export function skippedChecksOf(commandOutput) {
   return [...commandOutput.matchAll(SKIPPED_LINE)].map((match) => ({ check: match[1].trim(), reason: (match[2] ?? "").trim() }));
 }
 
-export function stampRefusalOf({ commandResults, fingerprintBeforeTheRun, fingerprintAfterTheRun }) {
+export function stampRefusalOf({ commandResults, pathsChangedDuringTheRun }) {
   if (!commandResults.every((result) => result.verdict.clean)) {
     return "STAMP not written: a command is not clean";
   }
@@ -17,13 +17,13 @@ export function stampRefusalOf({ commandResults, fingerprintBeforeTheRun, finger
     return `STAMP not written: SKIPPED ${skippedChecksThatNeedMoreThanTheBook.map((skippedCheck) => skippedCheck.check).join(", ")}, so a check did not run`;
   }
 
-  if (fingerprintBeforeTheRun !== fingerprintAfterTheRun) {
-    return "STAMP not written: a shipped file changed during the run, so run the checklist again";
+  if (pathsChangedDuringTheRun.length > 0) {
+    return `STAMP not written: ${pathsChangedDuringTheRun.join(", ")} changed during the run, so run the checklist again`;
   }
 
   return null;
 }
 
-function isSkippedForTheBook(skippedCheck) {
+export function isSkippedForTheBook(skippedCheck) {
   return skippedCheck.reason.startsWith(BOOK_NOT_FOUND);
 }

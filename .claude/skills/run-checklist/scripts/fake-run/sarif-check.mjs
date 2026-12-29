@@ -31,8 +31,10 @@ async function schemaAt(file) {
     const response = await fetch(SCHEMA_URL);
     if (!response.ok) { console.error(`could not download the schema: ${response.status} ${SCHEMA_URL}`); process.exit(2); }
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, await response.text());
-    console.log(`downloaded the schema once into ${file}`);
+    const partFile = `${file}.${process.pid}`;
+    fs.writeFileSync(partFile, await response.text());
+    fs.renameSync(partFile, file);
+    console.error(`downloaded the schema once into ${file}`);
   }
   return JSON.parse(fs.readFileSync(file, "utf8"));
 }

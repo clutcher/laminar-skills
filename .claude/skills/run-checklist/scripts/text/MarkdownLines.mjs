@@ -1,5 +1,7 @@
 const FENCE_PATTERN = /^\s*(```|~~~)/;
 const FRONTMATTER_FENCE = "---";
+const EXAMPLES_START = "<examples>";
+const EXAMPLES_END = "</examples>";
 
 export const LineKind = Object.freeze({
   BLANK: "blank",
@@ -11,6 +13,7 @@ export const LineKind = Object.freeze({
   TABLE_ROW: "table row",
   BLOCK_QUOTE: "block quote",
   HTML: "html",
+  EXAMPLES: "examples",
   THEMATIC_BREAK: "thematic break",
   PROSE: "prose",
 });
@@ -35,7 +38,19 @@ export function textWithoutFrontmatter(text) {
   return lines.slice(frontmatterLineCount(lines)).join("\n");
 }
 
+export function examplesLineIndexesOf(lines) {
+  const startIndex = lines.indexOf(EXAMPLES_START);
+  const endIndex = lines.indexOf(EXAMPLES_END, startIndex);
+
+  if (startIndex === -1 || endIndex === -1) {
+    return new Set();
+  }
+
+  return new Set(Array.from({ length: endIndex - startIndex + 1 }, (_, offset) => startIndex + offset));
+}
+
 export function lineKindsOf(lines) {
+  const examplesLineIndexes = examplesLineIndexesOf(lines);
   const frontmatterEnd = frontmatterLineCount(lines);
   const kinds = [];
   let insideFence = false;
@@ -43,6 +58,8 @@ export function lineKindsOf(lines) {
   lines.forEach((line, index) => {
     if (index < frontmatterEnd) {
       kinds.push(LineKind.FRONTMATTER);
+    } else if (examplesLineIndexes.has(index)) {
+      kinds.push(LineKind.EXAMPLES);
     } else if (FENCE_PATTERN.test(line)) {
       kinds.push(LineKind.FENCED_CODE);
       insideFence = !insideFence;

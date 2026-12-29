@@ -7,6 +7,7 @@ export const OWN_SOURCE = "the review's own";
 export const SCOPE_SCRIPTS = "scripts";
 export const SCOPE_PROSE = "prose";
 export const TAG_OUTSIDE_THE_BOOK_SENSE = "outside the book's sense";
+export const TAG_IN_WHOLE_SCOPES = "in whole scopes";
 export const NAME_TAG_BOOK_SENSE = "book sense";
 export const NAME_TAG_JAVASCRIPT = "JavaScript";
 
@@ -17,12 +18,13 @@ const RENAME_RELEASE = /^(?:reword in the rename release|rename release)(?:: (.+
 const RETIRED = /^retired \d{4}-\d{2}-\d{2}: .+$/;
 const COMPOUNDS_TAG = /^compounds (.+)$/;
 const COMPOUND_SEPARATOR = " and ";
+const WHOLE_TAG = /^whole (.+)$/;
 const NONE = "—";
 const LIST_SEPARATOR = "; ";
 const TAGGED_ITEM = /^(.*?)\s*\[([^\]]+)\]$/;
 const SENSE_QUALIFIED_ITEM = /^(.*?)\s*\(for [^)]+\)$/;
 const IDENTIFIER_ITEM = /^`[^`]+`$/;
-const KNOWN_TAGS = new Set([SCOPE_SCRIPTS, SCOPE_PROSE, TAG_OUTSIDE_THE_BOOK_SENSE]);
+const KNOWN_TAGS = new Set([SCOPE_SCRIPTS, SCOPE_PROSE, TAG_OUTSIDE_THE_BOOK_SENSE, TAG_IN_WHOLE_SCOPES]);
 const KNOWN_NAME_TAGS = new Set([NAME_TAG_BOOK_SENSE, NAME_TAG_JAVASCRIPT]);
 
 export function readVocabulary(vocabularyFile) {
@@ -48,7 +50,8 @@ export function retiredItemsOf(rows) {
 }
 
 export function retiredScriptListsOf(rows) {
-  const scriptItems = retiredItemsOf(rows).filter((item) => item.scopes.includes(SCOPE_SCRIPTS) && !item.senseQualified && !item.identifier);
+  const everyScriptItem = retiredItemsOf(rows).filter((item) => item.scopes.includes(SCOPE_SCRIPTS) && !item.senseQualified && !item.identifier);
+  const scriptItems = everyScriptItem.filter((item) => !item.inWholeScopes);
   const singleWords = scriptItems.filter((item) => !item.phrase.includes(" "));
 
   const allowedNames = rows.flatMap((row) => row.allowedSenses.filter((sense) => sense.isName));
@@ -60,6 +63,7 @@ export function retiredScriptListsOf(rows) {
     everywhere: singleWords.filter((item) => !item.outsideTheBookSense).map((item) => item.phrase),
     outsideTheBookSense: singleWords.filter((item) => item.outsideTheBookSense).map((item) => item.phrase),
     wordPairs: scriptItems.filter((item) => item.phrase.includes(" ")).map((item) => item.phrase),
+    inWholeScopes: everyScriptItem.filter((item) => item.inWholeScopes).map((item) => item.phrase),
   };
 }
 
@@ -164,7 +168,7 @@ function statusOf(statusCell, problems) {
 function retiredOf(retiresCell, problems) {
   return listOf(retiresCell, LIST_SEPARATOR).map((itemText) => {
     if (IDENTIFIER_ITEM.test(itemText)) {
-      return { phrase: itemText.slice(1, -1), identifier: true, senseQualified: false, scopes: [SCOPE_SCRIPTS], outsideTheBookSense: false, compounds: [] };
+      return { phrase: itemText.slice(1, -1), identifier: true, senseQualified: false, scopes: [SCOPE_SCRIPTS], outsideTheBookSense: false, inWholeScopes: false, compounds: [], wholeCompound: null };
     }
 
     const tagged = itemText.match(TAGGED_ITEM);
@@ -172,7 +176,8 @@ function retiredOf(retiresCell, problems) {
     const untagged = tagged ? tagged[1] : itemText;
     const senseQualified = untagged.match(SENSE_QUALIFIED_ITEM);
     const compoundsTag = tags.map((tag) => tag.match(COMPOUNDS_TAG)).find(Boolean);
-    const unknownTags = tags.filter((tag) => !KNOWN_TAGS.has(tag) && !COMPOUNDS_TAG.test(tag));
+    const wholeTag = tags.map((tag) => tag.match(WHOLE_TAG)).find(Boolean);
+    const unknownTags = tags.filter((tag) => !KNOWN_TAGS.has(tag) && !COMPOUNDS_TAG.test(tag) && !WHOLE_TAG.test(tag));
 
     if (unknownTags.length > 0) {
       problems.push(`the retired item "${itemText}" holds the unknown tag ${unknownTags.join(", ")}`);
@@ -186,7 +191,9 @@ function retiredOf(retiresCell, problems) {
       senseQualified: Boolean(senseQualified),
       scopes: scopes.length > 0 ? scopes : [SCOPE_SCRIPTS, SCOPE_PROSE],
       outsideTheBookSense: tags.includes(TAG_OUTSIDE_THE_BOOK_SENSE),
+      inWholeScopes: tags.includes(TAG_IN_WHOLE_SCOPES),
       compounds: compoundsTag ? compoundsTag[1].split(COMPOUND_SEPARATOR).map((compound) => compound.trim()) : [],
+      wholeCompound: wholeTag ? wholeTag[1].trim() : null,
     };
   });
 }

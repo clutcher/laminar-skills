@@ -2,6 +2,7 @@ import { ADVISORY, DEFECT } from "../report/CheckReport.mjs";
 import { agentFilePathsOf, skillFilesPatternOf, skillFolderNameOf } from "../files/PluginFiles.mjs";
 import { characterCountOf, readFrontmatter } from "../text/Frontmatter.mjs";
 import { placeOf } from "../text/LineSearch.mjs";
+import { getBrokenSkillNameRules } from "../text/SkillNameRules.mjs";
 
 const SKILL_DESCRIPTION_CLASSES = {
   empty: "skill-description-empty",
@@ -142,16 +143,8 @@ function reportSkillFields(skillPath, skillsFolder, fields, hostSpec, recorder) 
 function reportSkillName(skillPath, skillsFolder, name, hostSpec, recorder) {
   const folderName = skillFolderNameOf(skillPath, skillsFolder);
 
-  if (name !== folderName) {
-    recorder.add(skillPath, "skill-name-differs-from-folder", `the name ${JSON.stringify(name) ?? "is missing and"} differs from the folder name "${folderName}"; the host drops the skill`);
-  }
-
-  if (!new RegExp(hostSpec.namePattern).test(String(name))) {
-    recorder.add(skillPath, "skill-name-out-of-pattern", `the name ${JSON.stringify(name) ?? "is missing and"} does not match ${hostSpec.namePattern}; the host drops the skill`);
-  }
-
-  if (characterCountOf(String(name)) > hostSpec.nameCharacters) {
-    recorder.add(skillPath, "skill-name-too-long", `the name holds ${characterCountOf(String(name))} characters, over ${hostSpec.nameCharacters}; the host drops the skill`);
+  for (const brokenRule of getBrokenSkillNameRules(name, folderName, hostSpec)) {
+    recorder.add(skillPath, brokenRule.ruleClass, brokenRule.message);
   }
 }
 

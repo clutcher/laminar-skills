@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRepositoryRoot, readMaintainerSettings } from "./settings/MaintainerSettings.mjs";
-import { readShippedChanges } from "./files/ShippedFiles.mjs";
+import { listPathsThatDiffer, readWorkingTreeContent } from "./files/TreeContent.mjs";
 import { skippedChecksOf, stampRefusalOf } from "./report/ChecklistStampDecision.mjs";
 import { writeCleanCheckStamp } from "./report/CleanCheckStamp.mjs";
 
@@ -47,15 +47,14 @@ const CHECKLIST_COMMANDS = [
 ];
 
 const config = readMaintainerSettings({ repositoryRoot });
-const shippedChangesBeforeTheRun = readShippedChanges(repositoryRoot, config.shipped, config.checklist.gatedPaths);
+const contentBeforeTheRun = readWorkingTreeContent(repositoryRoot);
 const commandResults = [];
 
 for (const command of CHECKLIST_COMMANDS) {
   commandResults.push(await runChecklistCommand(command));
 }
 
-const shippedChangesAfterTheRun = readShippedChanges(repositoryRoot, config.shipped, config.checklist.gatedPaths);
-const stampLine = writeStampWhenClean(commandResults, shippedChangesBeforeTheRun, shippedChangesAfterTheRun);
+const stampLine = writeStampWhenClean(commandResults, contentBeforeTheRun, readWorkingTreeContent(repositoryRoot));
 
 printSummary(commandResults, stampLine.text);
 process.exitCode = stampLine.written ? EXIT_CLEAN : EXIT_NOT_CLEAN;
@@ -66,17 +65,17 @@ function runChecklistCommand(command) {
   const outputChunks = [];
 
   return new Promise((resolve) => {
-    const child = spawn(command.executable ?? process.execPath, command.argumentsOf(), { cwd: repositoryRoot, stdio: ["ignore", "pipe", "pipe"] });
+    const childProcess = spawn(command.executable ?? process.execPath, command.argumentsOf(), { cwd: repositoryRoot, stdio: ["ignore", "pipe", "pipe"] });
 
-    child.stdout.on("data", (chunk) => {
+    childProcess.stdout.on("data", (chunk) => {
       process.stdout.write(chunk);
       outputChunks.push(chunk);
     });
-    child.stderr.on("data", (chunk) => {
+    childProcess.stderr.on("data", (chunk) => {
       process.stderr.write(chunk);
       outputChunks.push(chunk);
     });
-    child.on("close", (exitCode) => {
+    childProcess.on("close", (exitCode) => {
       const output = Buffer.concat(outputChunks).toString("utf8");
       const seconds = (Date.now() - startedAt) / 1000;
 
@@ -165,21 +164,17 @@ function getTestFilesUnder(folder) {
   });
 }
 
-function writeStampWhenClean(commandResults, shippedChangesBeforeTheRun, shippedChangesAfterTheRun) {
-  const refusal = stampRefusalOf({
-    commandResults,
-    fingerprintBeforeTheRun: shippedChangesBeforeTheRun.fingerprint,
-    fingerprintAfterTheRun: shippedChangesAfterTheRun.fingerprint,
-  });
+function writeStampWhenClean(commandResults, contentBeforeTheRun, contentAfterTheRun) {
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: listPathsThatDiffer(contentBeforeTheRun, contentAfterTheRun) });
 
   if (refusal) {
     return { written: false, text: refusal };
   }
 
   const skippedChecks = commandResults.flatMap((result) => result.skippedChecks);
-  writeCleanCheckStamp(path.join(repositoryRoot, config.checklist.stampFile), shippedChangesAfterTheRun, skippedChecks);
+  writeCleanCheckStamp(path.join(repositoryRoot, config.checklist.stampFile), contentAfterTheRun, skippedChecks);
 
-  return { written: true, text: `STAMP written to ${config.checklist.stampFile} for ${shippedChangesAfterTheRun.changedPaths.length} changed shipped file(s)${bookSkipNoteOf(skippedChecks)}` };
+  return { written: true, text: `STAMP written to ${config.checklist.stampFile} for the ${Object.keys(contentAfterTheRun).length} file(s) of this working tree${bookSkipNoteOf(skippedChecks)}` };
 }
 
 function printSummary(commandResults, stampText) {

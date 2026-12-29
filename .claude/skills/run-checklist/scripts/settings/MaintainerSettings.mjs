@@ -73,6 +73,7 @@ export function readMaintainerSettings({ repositoryRoot, sharedSettingsFile = pa
     words: shared.words,
     bodyForm: shared.bodyForm,
     hostSpec: shared.hostSpec,
+    skillInputs: shared.skillInputs ?? { rowsBySkill: {}, settingOptions: [] },
     hostConstructs: shared.hostConstructs ?? { defect: [], advisory: [] },
     allowances: checkedAllowances(shared.allowances ?? [], sharedSettingsFile),
     hooks: shared.hooks,
@@ -192,14 +193,14 @@ function findRepositoriesBelow(folder) {
     .filter((entry) => entry.isDirectory() && !entry.name.startsWith(".") && !FOLDERS_NEVER_SEARCHED.includes(entry.name))
     .map((entry) => path.join(folder, entry.name))
     .sort()
-    .flatMap((childFolder) => {
-      const gitEntryPath = path.join(childFolder, GIT_ENTRY_NAME);
+    .flatMap((subfolder) => {
+      const gitEntryPath = path.join(subfolder, GIT_ENTRY_NAME);
 
       if (!fs.existsSync(gitEntryPath)) {
-        return findRepositoriesBelow(childFolder);
+        return findRepositoriesBelow(subfolder);
       }
 
-      return fs.statSync(gitEntryPath).isDirectory() ? [childFolder] : [];
+      return fs.statSync(gitEntryPath).isDirectory() ? [subfolder] : [];
     });
 }
 
