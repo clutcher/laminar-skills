@@ -294,10 +294,6 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 **Canonical definition:** The two paths compression takes. The fast path is schema matching: when recognition matches a stored schema, the brain retrieves the whole structure as one item automatically, without effort.
 **Retired:** "researchers call this", "deliberate analysis"
 
-### repeated shapes (regularity)
-**Canonical definition:** One of the two bases the slow path groups by: repeated shapes, which are parallel arrangements running across several operations.
-**Retired:** "related lines sitting together"
-
 ### shared purpose
 **Canonical definition:** The second basis the slow path groups by: elements that look nothing alike still form one item when the reader can name one job they do together.
 
@@ -330,6 +326,7 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 - self-documenting code
 - Whole Value
 - Given-When-Then
+- driving principle
 - leading principle
 - in/ (folder)
 - out/ (folder)
@@ -363,4 +360,4 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 - contract
 
 ## Retired wordings of entries outside the slice
-**Retired:** "system 1", "system 2"
+**Retired:** "system 1", "system 2", "related lines sitting together"
