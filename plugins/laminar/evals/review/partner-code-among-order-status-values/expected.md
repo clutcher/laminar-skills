@@ -6,3 +6,4 @@
 
 1. Class `OrderStatus`
    - Unnamed Part Failure
+   - Details: `HLD7`

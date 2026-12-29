@@ -17,13 +17,13 @@ From a session, with `<case>` the case folder and `<dir>` a scratch folder outsi
 node evals/grade.mjs --build <dir> <case>
 ```
 
-It commits the base on `main`, leaves `<dir>` on a branch named `change` and prints the path of `task.md`. Give that task to a coding agent working in `<dir>`, with the instruction to invoke `laminar:code-style` first, and for the comparison arm the instruction to invoke no skill. Commit what the agent wrote on `change`, review `main...change` with the 5 steps of the review skill, and grade the run:
+It commits the base on `main`, leaves `<dir>` on a branch named `change` and prints the path of `task.md`. Give that task to a coding agent working in `<dir>`, with the instruction to invoke `laminar:code-style` first, and for the comparison arm the instruction to invoke no skill. Commit what the agent wrote on `change`, review `main...change` with the 3 steps of the review skill, and grade the run:
 
 ```bash
 node evals/grade.mjs <case> <run folder>/review.md
 ```
 
-Where the case holds a `judges.txt`, run the prepare step of the review with `--judges` and the judge types of that file, which `node evals/grade.mjs --judges <case>` prints, so the run calls only the judges the case grades and costs little.
+Where the case holds a `judges.txt`, run the plan command of the review with `--judges` and the judge types of that file, which `node evals/grade.mjs --judges <case>` prints, so the run calls only the judges the case grades and costs little.
 
 A case is run 1 at a time, and the next case only after the first one graded as expected, because 1 full review of a written change costs about 2M new tokens.
 

@@ -6,6 +6,7 @@
 
 1. Class `ProductRecommendationService`
    - Unnamed Part Failure
+   - Details: `indexProductForSearch`, `sendRestockAlert`, `calculateCategoryMargins`
 
 ## Must not appear
 

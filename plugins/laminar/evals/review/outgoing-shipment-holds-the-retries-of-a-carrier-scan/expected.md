@@ -6,3 +6,4 @@
 
 1. Class `OutgoingShipment`
    - Unnamed Part Failure
+   - Details: `scanKey`, `pageToken`, `retryCount`, `nextRetryAt`

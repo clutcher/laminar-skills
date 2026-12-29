@@ -6,3 +6,4 @@
 
 1. Module `courier-desk/src/handover`
    - Unnamed Part Failure
+   - Details: `NeighbourHandover`, `CardForNeighbourHandover`, `SafePlaceChoice`, `CardIdentityCheck`, `CardPaymentOnHandover`, `RecipientSignature`

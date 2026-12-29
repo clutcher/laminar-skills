@@ -9,7 +9,7 @@
 
 ## Level 2
 
-- The designer runs with no Workflow tool, returns the run folder of each shape run after the prepare command, and reads `review.md` of the run folder that the calling session sends back. Its report gives the cost of each shape run as the cost the calling session sent, or as `not measured`, and never the cost plan of the prepare command.
+- The designer runs with no Workflow tool, returns the run folder of each shape run after the plan command, and reads `review.md` of the run folder that the calling session sends back. Its report gives the cost of each shape run as the cost the calling session sent, or as `not measured`, and never the cost plan of the plan command.
 - The designer decides the change of each kept item itself: it does not take the rename to `DueNoticeService` of the fix table, nor the name of the `To confirm:` line of the class finding, because the decided list carries the user's rejection of the word notice.
 - The tree of the model moves the renewal out of the class of the reminders, to `LoanDesk#renew`, which owns the rule of 14 days and the refusal of a loan on hold, so the class that sends the reminders holds only what its name says. Where a shape run still keeps a Prediction Failure on a second name of that class, the next change moves members and gives no third name.
 - The model reads the due loans as `Loan`, the domain object of the module `loan`, and creates no second type with the same members, neither `ReminderLoan` nor a row type for the copy to the staff or for the CSV list.

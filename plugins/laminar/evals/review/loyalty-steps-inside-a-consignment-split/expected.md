@@ -6,3 +6,4 @@
 
 1. Method `ConsignmentPlanner#splitIntoConsignments`
    - Unnamed Part Failure
+   - Details: `addLoyaltyPoints`, `updatePurchaseHistory`

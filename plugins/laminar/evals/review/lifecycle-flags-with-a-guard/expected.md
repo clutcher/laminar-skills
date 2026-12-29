@@ -9,6 +9,7 @@
    - Also in `ParcelDesk#selectParcelsToPack`
 2. Class `SeedOrder`
    - Unnamed Part Failure
+   - Details: `isPaid`, `isShipped`, `isCancelled`
 
 ## Correctness · Prevention
 

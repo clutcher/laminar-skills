@@ -9,3 +9,4 @@
    - Also in `LeadCourseBooking#book`; `RouteAdvisor#highestSuggestedGrade`
 2. Class `Climber`
    - Unnamed Part Failure
+   - Details: `isBeginner`, `isIntermediate`, `isAdvanced`

@@ -6,3 +6,4 @@
 
 1. Module `bikeshop-app/src/main/kotlin/com/example/bikeshop/screens/wishlist`
    - Unnamed Part Failure
+   - Details: `LegacyWishlistViewFactory`, `WishlistView`, `WishlistViewFactory`, `WishlistViewContract`

@@ -6,3 +6,4 @@
 
 1. Module `bakery-orders/src/main/java/com/example/bakery/order/util/shipping`
    - Unnamed Part Failure
+   - Details: `ShippingService`, `OrderEntryUtils`

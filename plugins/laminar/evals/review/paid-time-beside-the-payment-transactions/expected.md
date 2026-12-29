@@ -6,3 +6,4 @@
 
 1. Class `Order`
    - Unnamed Part Failure
+   - Details: `paidAt`

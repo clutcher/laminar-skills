@@ -9,3 +9,4 @@
 
 2. Class `Shipment`
    - Unnamed Part Failure
+   - Details: `reservePickup`

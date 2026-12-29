@@ -6,3 +6,4 @@
 
 1. Class `PaymentStatus`
    - Unnamed Part Failure
+   - Details: `ORDER_CANCELLED`

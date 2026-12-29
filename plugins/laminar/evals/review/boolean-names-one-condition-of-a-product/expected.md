@@ -6,6 +6,7 @@
 
 1. Class `Product`
    - Unnamed Part Failure
+   - Details: `hazardous`
 
 ## Must not appear
 

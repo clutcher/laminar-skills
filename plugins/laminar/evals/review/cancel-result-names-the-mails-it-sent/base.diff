@@ -1,0 +1,66 @@
+diff --git a/shop/src/main/java/com/example/shop/order/MailSender.java b/shop/src/main/java/com/example/shop/order/MailSender.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/MailSender.java
+@@ -0,0 +1,6 @@
++package com.example.shop.order;
++
++public interface MailSender {
++
++    boolean sendMail(String recipient, String text);
++}
+diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/main/java/com/example/shop/order/Order.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/Order.java
+@@ -0,0 +1,28 @@
++package com.example.shop.order;
++
++public class Order {
++    private final OrderId id;
++    private final String customerEmail;
++    private boolean cancelled;
++
++    public Order(OrderId id, String customerEmail) {
++        this.id = id;
++        this.customerEmail = customerEmail;
++    }
++
++    public OrderId id() {
++        return id;
++    }
++
++    public String customerEmail() {
++        return customerEmail;
++    }
++
++    public boolean isCancelled() {
++        return cancelled;
++    }
++
++    public void cancel() {
++        cancelled = true;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderId.java b/shop/src/main/java/com/example/shop/order/OrderId.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderId.java
+@@ -0,0 +1,4 @@
++package com.example.shop.order;
++
++public record OrderId(String value) {
++}
+diff --git a/shop/src/main/java/com/example/shop/order/OrderRepository.java b/shop/src/main/java/com/example/shop/order/OrderRepository.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/OrderRepository.java
+@@ -0,0 +1,8 @@
++package com.example.shop.order;
++
++public interface OrderRepository {
++
++    Order getOrder(OrderId id);
++
++    void saveOrder(Order order);
++}

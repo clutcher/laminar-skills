@@ -6,3 +6,4 @@
 
 1. Method `OrderPlacementService#placeOrder`
    - Unnamed Part Failure
+   - Details: `for (LineItem item : cart.getLineItems())`

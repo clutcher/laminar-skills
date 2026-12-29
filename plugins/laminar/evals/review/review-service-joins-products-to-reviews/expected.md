@@ -6,6 +6,7 @@
 
 1. Class `ReviewService`
    - Unnamed Part Failure
+   - Details: `loadProductsWithReviews`
 
 ## Must not appear
 

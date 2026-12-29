@@ -6,3 +6,4 @@
 
 1. Class `ShelfStock`
    - Unnamed Part Failure
+   - Details: `warehouseKind`

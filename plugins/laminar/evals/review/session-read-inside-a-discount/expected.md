@@ -6,6 +6,7 @@
 
 1. Method `DiscountCalculator#calculateDiscount`
    - Unnamed Part Failure
+   - Details: `getAttribute`
 
 ## Must not appear
 

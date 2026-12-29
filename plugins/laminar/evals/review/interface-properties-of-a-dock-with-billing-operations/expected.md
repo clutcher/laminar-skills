@@ -6,3 +6,4 @@
 
 1. Class `BikeDock`
    - Unnamed Part Failure
+   - Details: `chargeMember`, `sendOverdueNotice`

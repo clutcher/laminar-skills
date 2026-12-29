@@ -4,7 +4,7 @@
     {
       "path": "src/main/java/com/example/library/lending",
       "kind": "created",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "LoanDesk.java",
           "kind": "created"

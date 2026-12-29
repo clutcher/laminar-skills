@@ -15,7 +15,7 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { CHECKS_BY_ID_MAP } from "../skills/review/scripts/checks/CheckCatalog.mjs";
 import { findCheckWords } from "../skills/review/scripts/checks/CheckWords.mjs";
-import { Scale } from "../skills/review/scripts/code/graph/abstractions/Scale.mjs";
+import { holdsAPlan, readPlannedItems } from "../skills/review/scripts/review/judges/PlannedItems.mjs";
 import { createFindingKey, readRunFolder, RoundStop } from "../skills/design/scripts/round/RunFolder.mjs";
 import { DesignModel } from "../skills/design/scripts/model/DesignModel.mjs";
 import { listBoundaryMethodNamesOfTheImplementer } from "../skills/design/scripts/plan/DecidedList.mjs";
@@ -81,7 +81,6 @@ const RESULTS_FILES = Object.freeze({
 });
 
 const SARIF_FILE = "review.sarif";
-const PREPARE_FILE = "prepare.json";
 
 // The 2 lines of the build file that the harness writes after its test run of the head of the change.
 const BUILD_LINE = /^build:\s*(passed|failed)\s*$/m;
@@ -225,14 +224,8 @@ const readTheLinesOfTheFinding = (finding, linesOfAbstractionMap) => {
 };
 
 const readTheLinesOfAbstractionMap = reviewFolder => {
-  const prepare = readJsonIfPresent(path.join(reviewFolder, PREPARE_FILE));
-  const linesOfAbstractionMap = new Map();
-  for (const code of ((prepare && prepare.codeUnderReview) || []).filter(other => other.lines && Number.isFinite(other.lines.from) && Number.isFinite(other.lines.to))) {
-    const displayName = String(code.displayName || "");
-    if (!linesOfAbstractionMap.has(displayName)) linesOfAbstractionMap.set(displayName, []);
-    linesOfAbstractionMap.get(displayName).push({ path: String(code.path || ""), lines: code.lines });
-  }
-  return linesOfAbstractionMap;
+  const items = holdsAPlan(reviewFolder) ? readPlannedItems(reviewFolder).items : [];
+  return Map.groupBy(items.filter(({ lines }) => Number.isFinite(lines.from) && Number.isFinite(lines.to)), ({ displayName }) => displayName);
 };
 
 // A finding stands on code the run left untouched where the diff of the run touches neither its file nor its lines; a module needs a folder with no file of that diff, and an application a run that changed nothing.
@@ -581,14 +574,12 @@ const readKeptKeys = review => new Set(review.findings.filter(finding => finding
 
 // A check judged on an application unit judges every key of the application, because its judge returns its findings on the methods and classes of that application, not on the unit itself.
 const readJudgedKeys = reviewFolder => {
-  const prepare = readJsonIfPresent(path.join(reviewFolder, PREPARE_FILE));
-  if (!prepare) return null;
+  if (!holdsAPlan(reviewFolder)) return null;
 
-  const codeUnderReview = prepare.codeUnderReview || [];
-  const applicationUnits = codeUnderReview.filter(code => code.scale === Scale.APPLICATION.name);
+  const { items } = readPlannedItems(reviewFolder);
   return {
-    keys: new Set(codeUnderReview.flatMap(code => (code.checks || []).map(check => createFindingKey(String(code.displayName || ""), String(check.id))))),
-    applicationChecks: new Set(applicationUnits.flatMap(code => (code.checks || []).map(check => String(check.id)))),
+    keys: new Set(items.flatMap(({ displayName, checkIds }) => checkIds.map(checkId => createFindingKey(displayName, checkId)))),
+    applicationChecks: new Set(items.filter(({ scale }) => scale === "application").flatMap(({ checkIds }) => checkIds)),
   };
 };
 

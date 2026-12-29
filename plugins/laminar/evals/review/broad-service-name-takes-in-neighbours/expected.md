@@ -6,3 +6,4 @@
 
 1. Class `ProductService`
    - Unnamed Part Failure
+   - Details: `getReview`, `loadProductsWithReviews`, `calculatePriceHistory`, `schedulePriceChange`

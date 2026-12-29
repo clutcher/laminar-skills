@@ -6,3 +6,4 @@
 
 1. Class `Shipment`
    - Unnamed Part Failure
+   - Details: `latestScanCity`, `latestScannedAt`
