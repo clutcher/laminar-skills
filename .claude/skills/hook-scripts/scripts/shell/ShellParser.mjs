@@ -162,7 +162,7 @@ class ShellParser {
 
   #readWord() {
     const startIndex = this.#index;
-    const word = { text: "", expands: false, expandsHome: this.#text[this.#index] === HOME_CHARACTER, holdsGlob: false, endIndex: this.#index };
+    const word = { text: "", expands: false, expandsHome: this.#text[this.#index] === HOME_CHARACTER, holdsGlob: false, startIndex, endIndex: this.#index };
 
     while (this.#index < this.#text.length && !WORD_END_CHARACTERS.has(this.#text[this.#index])) {
       this.#readWordPiece(word);
@@ -215,7 +215,7 @@ class ShellParser {
 
     if (character === "`") {
       const closingIndex = this.#closingIndexOf("`", this.#index + 1);
-      this.commands.push(...parseShellCommands(this.#text.slice(this.#index + 1, closingIndex)));
+      this.#addCommandsOfBackticks(this.#index + 1, closingIndex);
       this.#markExpansion(word, "`...`", closingIndex + 1);
       return true;
     }
@@ -241,6 +241,15 @@ class ShellParser {
     }
 
     return true;
+  }
+
+  #addCommandsOfBackticks(startIndex, closingIndex) {
+    for (const command of parseShellCommands(this.#text.slice(startIndex, closingIndex))) {
+      command.words.forEach((word) => {
+        word.startIndex += startIndex;
+      });
+      this.commands.push(command);
+    }
   }
 
   #markExpansion(word, shownText, nextIndex) {

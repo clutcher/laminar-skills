@@ -2,6 +2,7 @@ import { commandNameOf } from "../shell/ExecutedCommands.mjs";
 
 const GIT_OPTIONS_WITH_A_VALUE = new Set(["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env", "--super-prefix", "--list-cmds"]);
 const WORKING_FOLDER_OPTION = "-C";
+const CONFIG_OPTION = /^(?:-c$|--config-env(?:=|$))/;
 
 export function gitInvocationOf(words) {
   if (commandNameOf(words) !== "git") {
@@ -10,6 +11,7 @@ export function gitInvocationOf(words) {
 
   let index = 1;
   let workingFolder = null;
+  let setsConfig = false;
 
   while (index < words.length && words[index].text.startsWith("-")) {
     const option = words[index].text;
@@ -19,6 +21,7 @@ export function gitInvocationOf(words) {
       workingFolder = words[index + 1]?.text ?? null;
     }
 
+    setsConfig ||= CONFIG_OPTION.test(option);
     index += takesAValue ? 2 : 1;
   }
 
@@ -26,5 +29,5 @@ export function gitInvocationOf(words) {
     return null;
   }
 
-  return { subcommand: words[index].text, argumentWords: words.slice(index + 1).map((word) => word.text), arguments: words.slice(index + 1), workingFolder };
+  return { subcommand: words[index].text, argumentWords: words.slice(index + 1).map((word) => word.text), arguments: words.slice(index + 1), workingFolder, setsConfig };
 }

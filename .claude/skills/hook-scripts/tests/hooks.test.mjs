@@ -647,7 +647,7 @@ test("should not ask when the file already exists or stands outside plugins", ()
 });
 
 function gatedRepository(context) {
-  const repository = new FixtureRepository().writeExcludedFiles(["review-prompt.md"]).writeClientWords(["Northwind"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
+  const repository = new FixtureRepository().writeConfigWithoutChecksOfAbsentFiles().writeExcludedFiles(["review-prompt.md"]).writeClientWords(["Northwind"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
   repository.writeSettingsIntoTheRepository();
   context.after(() => repository.remove());
   return repository;
@@ -814,7 +814,7 @@ test("should deny the commit when the gate fails after it found the commit", (co
 const LONG_TITLE = `docs: ${"the readme names every cache folder of the review ".repeat(2).trim()} once more`.padEnd(101, "x").slice(0, 101);
 
 function stagedReadmeRepository(context) {
-  return gatedRepository(context).writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]).writeChecklistStamp();
+  return gatedRepository(context).writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]);
 }
 
 const MESSAGES_THAT_EXPAND = [
@@ -932,10 +932,10 @@ test("should read the message of -F - from its heredoc and check its title", (co
 
 test("should deny the commit and name the missing folder when the excluded-name check was skipped", (context) => {
   // given
-  const repository = new FixtureRepository().writeClientWords(["Northwind"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
+  const repository = new FixtureRepository().writeConfigWithoutChecksOfAbsentFiles().writeClientWords(["Northwind"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
   repository.writeSettingsIntoTheRepository();
   context.after(() => repository.remove());
-  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]).writeChecklistStamp();
+  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]);
 
   // when
   const { decision, reason } = runHook(COMMIT_GATE, commitInput(repository), repository.environment);
@@ -947,10 +947,10 @@ test("should deny the commit and name the missing folder when the excluded-name 
 
 test("should allow the commit when the local settings name no project folder exists", (context) => {
   // given
-  const repository = new FixtureRepository().writeExcludedFiles(["review-prompt.md"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
+  const repository = new FixtureRepository().writeConfigWithoutChecksOfAbsentFiles().writeExcludedFiles(["review-prompt.md"]).writeFile("README.md", "# Laminar\n").stage(["README.md"]).commit();
   repository.writeSettingsIntoTheRepository();
   context.after(() => repository.remove());
-  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]).writeChecklistStamp();
+  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]);
 
   // when
   const { decision } = runHook(COMMIT_GATE, commitInput(repository), repository.environment);
@@ -961,14 +961,14 @@ test("should allow the commit when the local settings name no project folder exi
 
 test("should allow the commit when the local settings hold no excluded block", (context) => {
   // given
-  const repository = new FixtureRepository()
+  const repository = new FixtureRepository().writeConfigWithoutChecksOfAbsentFiles()
     .writeLocalSettings(({ excluded, ...localSettings }) => localSettings)
     .writeFile("README.md", "# Laminar\n")
     .stage(["README.md"])
     .commit();
   repository.writeSettingsIntoTheRepository();
   context.after(() => repository.remove());
-  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]).writeChecklistStamp();
+  repository.writeFile("README.md", "# Laminar\n\nThe review runs in 5 steps.\n").stage(["README.md"]);
 
   // when
   const { decision } = runHook(COMMIT_GATE, commitInput(repository), repository.environment);

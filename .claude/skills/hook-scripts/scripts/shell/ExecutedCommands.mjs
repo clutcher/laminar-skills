@@ -1,5 +1,6 @@
 import path from "node:path";
 import { parseShellCommands } from "./ShellParser.mjs";
+import { findCommandsInWaitLoops } from "./WaitLoops.mjs";
 
 const SHELL_NAMES = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const RESERVED_WORDS = new Set(["if", "then", "else", "elif", "do", "while", "until", "!", "{", "time"]);
@@ -25,13 +26,16 @@ export function executedCommandsOf(scriptText, nestingDepth = 0) {
     return [];
   }
 
-  return parseShellCommands(scriptText).flatMap((command) => {
+  const parsedCommands = parseShellCommands(scriptText);
+  const commandsInWaitLoops = findCommandsInWaitLoops(parsedCommands);
+
+  return parsedCommands.flatMap((command) => {
     const commandStart = commandStartOf(command.words);
     const words = command.words.slice(commandStart);
     const appendsInputWords = command.words.slice(0, commandStart).some((word) => path.posix.basename(word.text) === INPUT_APPENDING_WRAPPER);
     const nestedScripts = nestedScriptsOf(words, command);
 
-    return [{ words, appendsInputWords, heredocs: command.heredocs, hereStrings: command.hereStrings }, ...nestedScripts.flatMap((nestedScript) => executedCommandsOf(nestedScript, nestingDepth + 1))];
+    return [{ words, appendsInputWords, isInWaitLoop: commandsInWaitLoops.has(command), heredocs: command.heredocs, hereStrings: command.hereStrings }, ...nestedScripts.flatMap((nestedScript) => executedCommandsOf(nestedScript, nestingDepth + 1))];
   });
 }
 
