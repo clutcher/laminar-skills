@@ -8,13 +8,13 @@ import { NO_SIGNATURE, Signature } from "./Signature.mjs";
 import { readFileName, readFileStem } from "../../../files/paths.mjs";
 import { FILE_NAMES_SET_BY_THE_LANGUAGE, isTheSameNameAcrossConventions } from "../../inputs/source/names/NamingConventions.mjs";
 
-export const ABSTRACTION_KINDS = Object.freeze({ FILE: "FILE", FOLDER: "FOLDER", LOCAL: "LOCAL" });
+export const ABSTRACTION_KINDS = Object.freeze({ FILE: "FILE", FOLDER: "FOLDER", LOCAL: "LOCAL", DOCUMENT_SECTION: "DOCUMENT_SECTION" });
 
 export const isPlacedInSource = abstraction => Boolean(abstraction.place) && abstraction.place.hasASourceLine;
 
 export const isADeclaredType = abstraction => abstraction.scale === Scale.CLASS && abstraction.kind !== ABSTRACTION_KINDS.FILE;
 
-export const isTheClassOfAFile = abstraction => Boolean(abstraction.parent) && abstraction.parent.scale === Scale.MODULE;
+export const isTheClassOfAFile = abstraction => Boolean(abstraction.enclosingAbstraction) && abstraction.enclosingAbstraction.scale === Scale.MODULE;
 
 export const findTheOnlyTopType = topTypes => (topTypes.length === 1 ? topTypes[0] : null);
 
@@ -31,7 +31,7 @@ export const readFileClassName = (filePath, topTypeNames) => (topTypeNames.inclu
 
 export const formatAbstractionId = (scale, file, qualifiedName) => [scale.name, file, qualifiedName].filter(piece => piece !== null && piece !== undefined).join(":");
 
-const isOnTheParentBoundary = abstraction => abstraction.onParentBoundary === true;
+const isOnTheEnclosingAbstractionBoundary = abstraction => abstraction.onEnclosingAbstractionBoundary === true;
 
 const createFramework = ({ name, evidence }) => Object.freeze({ name, evidence: Evidence.createFrom(evidence) });
 
@@ -49,14 +49,14 @@ const requireAKnownKind = kind => {
 export class Abstraction {
   #roles = [];
 
-  constructor({ id, reviewId = null, scale, kind = null, name, qualifiedName = name, place = null, signature = NO_SIGNATURE, visibility = null, onParentBoundary = null, frameworks = [], complete = true, enclosingTypeName = null, abstract = false, declaredMembers = [], members = [], measures = {} }) {
-    Object.assign(this, { id, reviewId, scale, kind: requireAKnownKind(kind), name, qualifiedName, place, signature, visibility, onParentBoundary, complete, enclosingTypeName, abstract });
+  constructor({ id, reviewId = null, scale, kind = null, name, qualifiedName = name, place = null, signature = NO_SIGNATURE, visibility = null, onEnclosingAbstractionBoundary = null, frameworks = [], complete = true, enclosingTypeName = null, abstract = false, declaredMembers = [], members = [], measures = {} }) {
+    Object.assign(this, { id, reviewId, scale, kind: requireAKnownKind(kind), name, qualifiedName, place, signature, visibility, onEnclosingAbstractionBoundary, complete, enclosingTypeName, abstract });
     this.frameworks = frameworks.map(createFramework);
     this.declaredMembers = freezeMembers(declaredMembers);
     this.members = freezeMembers(members);
     this.measures = Object.freeze({ ...measures });
-    this.parent = null;
-    this.children = [];
+    this.enclosingAbstraction = null;
+    this.innerAbstractions = [];
     this.change = null;
   }
 
@@ -80,10 +80,10 @@ export class Abstraction {
     return this;
   }
 
-  add(child) {
-    child.parent = this;
-    this.children.push(child);
-    return child;
+  add(innerAbstraction) {
+    innerAbstraction.enclosingAbstraction = this;
+    this.innerAbstractions.push(innerAbstraction);
+    return innerAbstraction;
   }
 
   addRole(role) {
@@ -96,7 +96,7 @@ export class Abstraction {
   }
 
   findAncestorAt(scale) {
-    for (let at = this; at; at = at.parent) if (at.scale === scale) return at;
+    for (let at = this; at; at = at.enclosingAbstraction) if (at.scale === scale) return at;
     return null;
   }
 
@@ -105,7 +105,7 @@ export class Abstraction {
   }
 
   collectDescendants() {
-    return this.children.flatMap(child => [child, ...child.collectDescendants()]);
+    return this.innerAbstractions.flatMap(innerAbstraction => [innerAbstraction, ...innerAbstraction.collectDescendants()]);
   }
 
   findRolesBelow(kind) {
@@ -118,23 +118,14 @@ export class Abstraction {
       abstraction: this,
       name: this.name,
       signature: this.signature,
-      exposed: this.children.filter(isOnTheParentBoundary).map(child => child.boundary),
+      exposed: this.innerAbstractions.filter(isOnTheEnclosingAbstractionBoundary).map(innerAbstraction => innerAbstraction.boundary),
       entryBoundaries: isTheApplication ? this.findRolesBelow(ROLE_KINDS.ENTRY_BOUNDARY) : [],
       exits: isTheApplication ? this.findRolesBelow(ROLE_KINDS.EXIT_BOUNDARY) : [],
     });
   }
 
   get hidden() {
-    return this.children.filter(child => !isOnTheParentBoundary(child));
-  }
-
-  get exposedUpTo() {
-    let at = this;
-    while (true) {
-      if (at.hasRole(ROLE_KINDS.ENTRY_BOUNDARY)) return this.findAncestorAt(Scale.APPLICATION) || at;
-      if (!at.parent || !isOnTheParentBoundary(at)) return at;
-      at = at.parent;
-    }
+    return this.innerAbstractions.filter(innerAbstraction => !isOnTheEnclosingAbstractionBoundary(innerAbstraction));
   }
 
   toJSON() {
@@ -145,11 +136,11 @@ export class Abstraction {
       ...(this.kind ? { kind: this.kind } : {}),
       name: this.name,
       qualifiedName: this.qualifiedName,
-      ...(this.parent ? { parent: this.parent.id } : {}),
+      ...(this.enclosingAbstraction ? { enclosingAbstractionId: this.enclosingAbstraction.id } : {}),
       ...(this.place ? { place: this.place.toJSON() } : {}),
       ...(this.signature.isEmpty() ? {} : { signature: this.signature.toJSON() }),
       ...(this.visibility ? { visibility: this.visibility } : {}),
-      ...(this.onParentBoundary === null ? {} : { onParentBoundary: this.onParentBoundary }),
+      ...(this.onEnclosingAbstractionBoundary === null ? {} : { onEnclosingAbstractionBoundary: this.onEnclosingAbstractionBoundary }),
       ...(this.roles.length ? { roles: this.roles.map(role => role.toJSON()) } : {}),
       ...(this.scale === Scale.APPLICATION || this.frameworks.length ? { frameworks: this.frameworks.map(mapFrameworkToJson) } : {}),
       ...(this.complete ? {} : { complete: false }),

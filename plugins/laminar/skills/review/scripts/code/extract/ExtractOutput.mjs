@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createPropertyWhenNotEmpty, writeJsonFile } from "../../files/jsonFile.mjs";
+import { makeFilePrivate } from "../../files/privateFile.mjs";
 import { readChangedLinesOfTheChange } from "../inputs/change/ChangedLines.mjs";
 import { ReviewedChange } from "../inputs/change/ReviewedChange.mjs";
 import { readDependencies } from "./abstractions/application/generic/dependencies/RepositoryDependencies.mjs";
@@ -37,7 +38,9 @@ export class ExtractOutput {
 
   writeCodeGraphFile(runFolder) {
     fs.mkdirSync(runFolder, { recursive: true });
-    writeJsonFile(path.join(runFolder, CODE_GRAPH_FILE), this.buildCodeGraphFile());
+    const codeGraphFile = path.join(runFolder, CODE_GRAPH_FILE);
+    makeFilePrivate(codeGraphFile);
+    writeJsonFile(codeGraphFile, this.buildCodeGraphFile());
   }
 
   summarize() {

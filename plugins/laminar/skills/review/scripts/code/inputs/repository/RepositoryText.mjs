@@ -11,7 +11,8 @@ export class RepositoryText {
     this.mode = mode;
     this.changedFiles = changedFiles;
     this.cachedSourceIndex = cachedSourceIndex;
-    this.patchLines = this.mode === CHANGE_MODES.PATCH ? this.readPatchLines() : null;
+    this.patchLinesByPathMap = this.mode === CHANGE_MODES.PATCH ? Map.groupBy(this.readPatchLines(), ({ path }) => path) : null;
+    this.fileLinesByPathMap = new Map();
   }
 
   readPatchLines() {
@@ -58,18 +59,22 @@ export class RepositoryText {
 
   buildPatchText(given) {
     const lines = [];
-    for (const patchLine of this.patchLines.filter(line => line.path === given)) lines[patchLine.line - 1] = patchLine.text;
+    for (const patchLine of this.patchLinesByPathMap.get(given) ?? []) lines[patchLine.line - 1] = patchLine.text;
     return lines.length ? Array.from(lines, line => line || "").join("\n") : null;
   }
 
-  readFileLines(given) {
-    if (this.mode === CHANGE_MODES.PATCH) {
-      const text = this.buildPatchText(given);
-      return text === null ? null : splitTextIntoLines(text);
+  // The walks read a file for each place in it, so its text is read 1 time.
+  readFileLinesOnce(given, readText) {
+    if (!this.fileLinesByPathMap.has(given)) {
+      const text = readText();
+      this.fileLinesByPathMap.set(given, text === null ? null : splitTextIntoLines(text));
     }
+    return this.fileLinesByPathMap.get(given);
+  }
+
+  readFileLines(given) {
+    if (this.mode === CHANGE_MODES.PATCH) return this.readFileLinesOnce(given, () => this.buildPatchText(given));
     const indexed = this.mode === CHANGE_MODES.REPOSITORY ? this.readSourceIndex().readFileLines(given) : null;
-    if (indexed) return indexed;
-    const text = readTextOf(this.repository, given);
-    return text === null ? null : splitTextIntoLines(text);
+    return indexed || this.readFileLinesOnce(given, () => readTextOf(this.repository, given));
   }
 }

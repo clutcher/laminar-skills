@@ -1,12 +1,16 @@
+import { constants } from "node:buffer";
 import fs from "node:fs";
 import { readRunFileText, RunFileStop } from "./runFile.mjs";
 
 const INDENT = " ";
 const FLUSH_LENGTH = 1 << 20;
 
+class FileTooLongStop extends RunFileStop {}
+
 class BufferedFileWriter {
-  constructor(descriptor) {
+  constructor(descriptor, mostCharacters = Number.POSITIVE_INFINITY) {
     this.descriptor = descriptor;
+    this.charactersLeft = mostCharacters;
     this.pending = [];
     this.length = 0;
   }
@@ -14,6 +18,8 @@ class BufferedFileWriter {
   push(text) {
     this.pending.push(text);
     this.length += text.length;
+    this.charactersLeft -= text.length;
+    if (this.charactersLeft < 0) throw new FileTooLongStop();
     if (this.length >= FLUSH_LENGTH) this.flush();
   }
 
@@ -76,13 +82,24 @@ export const createPropertyWhenNotEmpty = (key, list) => (list.length ? { [key]:
 
 export const readJsonFileIfPresent = (filePath, absent) => (fs.existsSync(filePath) ? readJsonFile(filePath) : absent);
 
-export function writeJsonFile(filePath, value) {
+export function writeJsonFile(filePath, value, mostCharacters) {
   const descriptor = fs.openSync(filePath, "w");
   try {
-    const chunks = new BufferedFileWriter(descriptor);
+    const chunks = new BufferedFileWriter(descriptor, mostCharacters);
     pushValue(chunks, convertToJsonValue(value, ""), 0);
     chunks.flush();
   } finally {
     fs.closeSync(descriptor);
+  }
+}
+
+// Node reads a file as 1 text of a limited length. A longer file would stop the first reader, after the user paid for answers, so the writer stops first and leaves the file empty.
+export function writeJsonFileThatCanBeRead(filePath, value, wordsOfTheStop, mostCharacters = constants.MAX_STRING_LENGTH) {
+  try {
+    writeJsonFile(filePath, value, mostCharacters);
+  } catch (error) {
+    if (!(error instanceof FileTooLongStop)) throw error;
+    fs.writeFileSync(filePath, "");
+    throw new RunFileStop(wordsOfTheStop);
   }
 }

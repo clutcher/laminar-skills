@@ -86,20 +86,11 @@ const ABSTRACTION_CHANGE_BY_CHANGE_KIND_MAP = Object.freeze({
 });
 
 export class AbstractionChange {
-  constructor({ kind, before = null, after = null, changedLines = null, detail = "" }) {
+  constructor({ kind, changedLines = null, detail = "" }) {
     this.kind = kind;
-    this.before = before;
-    this.after = after;
     this.changedLines = changedLines;
     this.detail = detail;
     Object.freeze(this);
-  }
-
-  static createBetween(before, after, changedLines = null) {
-    if (!before) return new AbstractionChange({ kind: ABSTRACTION_CHANGE_KINDS.ADDED, after, changedLines });
-    if (!after) return new AbstractionChange({ kind: ABSTRACTION_CHANGE_KINDS.REMOVED, before, changedLines });
-    const kind = before.equals(after) ? ABSTRACTION_CHANGE_KINDS.BODY_CHANGED : ABSTRACTION_CHANGE_KINDS.BOUNDARY_MOVED;
-    return new AbstractionChange({ kind, before, after, changedLines });
   }
 
   static createFromChangeKind(changeKind, changedLines = null) {
