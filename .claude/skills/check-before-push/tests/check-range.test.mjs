@@ -225,6 +225,22 @@ test("should pass the user name in docs/CODEOWNERS and report it in README.md", 
   assert.match(output, /^#2 \w{8} DEFECT \(user-name=1\)/m);
 });
 
+test("should pass the user name as the domain of a website and report it in the path of another one", (context) => {
+  const userName = os.userInfo().username;
+  const repository = createRepositoryWithAFirstCommit();
+  context.after(() => repository.remove());
+  commitPaths(repository, "chore: start the fixture", "README.md", "plugins", ".claude-plugin");
+  repository.writeFile("README.md", `The [book](https://${userName}.dev/book/) tells more.\n`);
+  commitPaths(repository, "docs: link the book", "README.md");
+  repository.writeFile("README.md", `See https://pages.example/${userName}/notes too.\n`);
+  commitPaths(repository, "docs: link a page of a person", "README.md");
+
+  const { output } = runCheckRange(repository);
+
+  assert.match(output, /^#1 \w{8} PASS/m);
+  assert.match(output, /^#2 \w{8} DEFECT \(user-name=1\)/m);
+});
+
 test("should not report the user name inside a longer word and should report it as a whole word", (context) => {
   const userName = os.userInfo().username;
   const repository = createRepositoryWithAFirstCommit();

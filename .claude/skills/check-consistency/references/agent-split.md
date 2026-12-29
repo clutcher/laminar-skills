@@ -14,8 +14,8 @@ Each agent writes the rows of its source and every conflict inside it, such as 1
 | B2 | the book, second half | the rest of the manuscript files |
 | CS | code-style | `plugins/laminar/skills/code-style/` whole |
 | DS | design | `plugins/laminar/skills/design/SKILL.md` and `references/` |
-| RV-A | review, part A | `plugins/laminar/skills/review/SKILL.md`, `reference.md` and the bodies under `plugins/laminar/agents/review/simplicity/` |
-| RV-B | review, part B | the bodies under `plugins/laminar/agents/review/design/`, `correctness/` and `performance/`, with `refuter.md`, `verifier.md` and the 2 screens |
+| RV-A | review, part A | `plugins/laminar/skills/review/SKILL.md`, `reference.md`, `by-failure.md`, `document-source.md` and the bodies under `plugins/laminar/agents/review/simplicity/` |
+| RV-B | review, part B | the bodies under `plugins/laminar/agents/review/design/`, `correctness/` and `performance/`, with `refuter.md`, `verifier.md`, `answer-finder.md` and the 2 screens, and the question agents under `plugins/laminar/agents/abstraction-review/` |
 | CC | check-conventions | `plugins/laminar/skills/check-conventions/` whole |
 | WD | writer and design bodies | `plugins/laminar/agents/design/` |
 | PR | a registered project, 1 agent per project, which reads each repository of the project | its `CLAUDE.md`, `.claude/rules/` and `.claude/rules/conventions/`, in place; its rows are written into its project folder |
@@ -26,6 +26,7 @@ Each agent reads the 2 row tables of its pair and the sections their rows cite, 
 
 - With the book (7): B×CS, B×DS, B×RV (the rows of RV-A and RV-B), B×CC, B×WD, B×PR, and B1×B2, where the book may say 2 things.
 - Inside the plugin (8): CS×RV, CS×DS, DS×RV, WD×CS, WD×RV, CC×CS, CC×RV, and RV-A×RV-B, which covers judge against judge across the 2 parts.
+- With the guide (1): AG×CS, DS and RV, 1 agent that reads `plugins/laminar/skills/abstraction-guide/` whole, in place of a row table, against the rows of CS, DS, RV-A and RV-B.
 - With a project (3 per project): PR×CS, PR×RV, PR×DS. Their output is written into its project folder.
 
 The book rows of a pair B×X are the rows of B1 and B2 together.
@@ -36,7 +37,7 @@ The book rows of a pair B×X are the rows of B1 and B2 together.
 
 ## 4. The count
 
-With 1 project, stage 1 has 9 agents, stage 2 has 18 and stage 3 has 1, so a whole run starts 28 agents; each further project adds 1 agent to stage 1 and 4 to stage 2. With no project, a run starts 23 agents. Stage 2 starts only after every agent of stage 1 has returned, and stage 3 only after stage 2. A run limited to 1 area, such as the directions on method extraction only, keeps the same split and gives each agent the area in its prompt.
+With 1 project, stage 1 has 9 agents, stage 2 has 19 and stage 3 has 1, so a whole run starts 29 agents; each further project adds 1 agent to stage 1 and 4 to stage 2. With no project, a run starts 24 agents. Stage 2 starts only after every agent of stage 1 has returned, and stage 3 only after stage 2. A run limited to 1 area, such as the directions on method extraction only, keeps the same split and gives each agent the area in its prompt.
 
 ## 5. Part 4, the maintainer rules
 

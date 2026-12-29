@@ -83,7 +83,7 @@ The instruction files load into every session, so each line costs its tokens in 
 2. For each line that says a hook, a gate or a check blocks, asks or reports (`rg -n 'hook|gate|block|asks|check ' AGENTS.md .claude/rules/session-work.md .claude/rules/decider.md`), find the branch of step 1 that does it. A claim with no branch is false, and a claim that differs from its branch is a drift.
 3. Read the `description` and `disable-model-invocation` of each `.claude/skills/*/SKILL.md`. A line *load X before Y* whose Y the description of X already names is a duplicate, and a line that tells the model to run a skill that only a person may start cannot be followed.
 4. For each item, grep 3 or 4 of its distinctive words across `.claude/rules/` and `.claude/skills/*/SKILL.md`; 2 places that state 1 rule are a duplicate.
-5. Compare every list in the prose, such as the git reading forms of a subagent, the gated paths or the denied subcommands, with its key in the maintainer settings; a difference is a drift.
+5. Compare every list in the prose, such as the git reading forms of a subagent or the denied subcommands, with its key in the maintainer settings; a difference is a drift.
 6. For each key of `.claude/maintainer-settings.json`, `rg -uu -l <key> .claude/skills --glob '*.mjs' --glob '*.py'`; a key that no script reads is dead.
 
 Rule each item:
