@@ -68,7 +68,8 @@ export class MatchingKeyWalk {
       if (!fromTheCallers.length) return [];
       const resultNames = new Set(copies.map(copy => copy.resultName));
       const places = keepEachPlaceOnce([...fromTheCallers, ...carried, ...this.findPositionsMatchedInside(operations, type, resultNames)]);
-      return [{ key: `${type.name}.${member}`, places: places.sort(compareByRoleAndPlace).slice(0, MAX_MATCHING_KEY_PLACES) }];
+      const cutPlaceCount = places.length - MAX_MATCHING_KEY_PLACES;
+      return [{ key: `${type.name}.${member}`, places: places.sort(compareByRoleAndPlace).slice(0, MAX_MATCHING_KEY_PLACES), ...(cutPlaceCount > 0 ? { cutPlaceCount } : {}) }];
     });
   }
 

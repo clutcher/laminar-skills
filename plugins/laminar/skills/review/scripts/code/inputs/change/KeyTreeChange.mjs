@@ -14,13 +14,13 @@ const isACreatedKeyOrAChangedLeaf = reviewedKey => reviewedKey.changeKind === CH
 
 const compareByPlace = (left, right) => left.key.line - right.key.line || left.key.segments.length - right.key.segments.length;
 
-function groupByParent(leaves) {
-  const leavesByParentMap = new Map();
+function groupByEnclosingAbstraction(leaves) {
+  const leavesByEnclosingAbstractionMap = new Map();
   for (const leaf of leaves) {
-    if (!leavesByParentMap.has(leaf.key.parent)) leavesByParentMap.set(leaf.key.parent, []);
-    leavesByParentMap.get(leaf.key.parent).push(leaf);
+    if (!leavesByEnclosingAbstractionMap.has(leaf.key.enclosingAbstraction)) leavesByEnclosingAbstractionMap.set(leaf.key.enclosingAbstraction, []);
+    leavesByEnclosingAbstractionMap.get(leaf.key.enclosingAbstraction).push(leaf);
   }
-  return [...leavesByParentMap.values()];
+  return [...leavesByEnclosingAbstractionMap.values()];
 }
 
 export class KeyTreeChange {
@@ -38,8 +38,8 @@ export class KeyTreeChange {
   readKeyChangeKind(key) {
     const keyBefore = this.before.findKey(key.path);
     if (!keyBefore) return CHANGE_KINDS.CREATED;
-    if (key.holdsChildren !== keyBefore.holdsChildren) return CHANGE_KINDS.BOUNDARY_CHANGED;
-    if (key.holdsChildren) return holdsTheSameNames(key.childNames, keyBefore.childNames) ? null : CHANGE_KINDS.BOUNDARY_CHANGED;
+    if (key.holdsInnerAbstractions !== keyBefore.holdsInnerAbstractions) return CHANGE_KINDS.BOUNDARY_CHANGED;
+    if (key.holdsInnerAbstractions) return holdsTheSameNames(key.innerAbstractionNames, keyBefore.innerAbstractionNames) ? null : CHANGE_KINDS.BOUNDARY_CHANGED;
     return key.value === keyBefore.value ? null : CHANGE_KINDS.INTERNALS_CHANGED;
   }
 
@@ -53,17 +53,17 @@ export class KeyTreeChange {
     const keys = this.readTheKeysOfTheChange();
     const changedLeaves = keys.filter(declaresA(Scale.VARIABLE)).filter(reviewedKey => reviewedKey.changeKind);
     const changedPaths = new Set(keys.filter(isACreatedKeyOrAChangedLeaf).map(reviewedKey => reviewedKey.key.path));
-    const holdsAChangedChild = reviewedKey => reviewedKey.key.children.some(child => changedPaths.has(child.path));
+    const holdsAChangedInnerAbstraction = reviewedKey => reviewedKey.key.innerAbstractions.some(innerAbstraction => changedPaths.has(innerAbstraction.path));
     const classes = keys.filter(declaresA(Scale.CLASS))
-      .filter(reviewedKey => reviewedKey.changeKind || holdsAChangedChild(reviewedKey))
+      .filter(reviewedKey => reviewedKey.changeKind || holdsAChangedInnerAbstraction(reviewedKey))
       .map(reviewedKey => ({
         ...reviewedKey,
         changeKind: reviewedKey.changeKind || CHANGE_KINDS.INTERNALS_CHANGED,
-        changedLeaves: changedLeaves.filter(leaf => leaf.key.parent === reviewedKey.key),
+        changedLeaves: changedLeaves.filter(leaf => leaf.key.enclosingAbstraction === reviewedKey.key),
       }));
     const kept = [...classes.filter(holdsChangedLeaves), ...classes.filter(reviewedClass => !holdsChangedLeaves(reviewedClass))].slice(0, MAX_KEY_CLASSES_PER_FILE);
     const classKeys = new Set(classes.map(reviewedClass => reviewedClass.key));
-    const leafGroups = groupByParent(changedLeaves.filter(leaf => !classKeys.has(leaf.key.parent)));
+    const leafGroups = groupByEnclosingAbstraction(changedLeaves.filter(leaf => !classKeys.has(leaf.key.enclosingAbstraction)));
     return {
       classes: kept.sort(compareByPlace),
       leafGroupsOutsideAClass: leafGroups.slice(0, MAX_KEY_CLASSES_PER_FILE),

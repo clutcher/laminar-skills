@@ -1,10 +1,10 @@
 import { FILE_STATUS } from "./Hunk.mjs";
 import { findRepositoryToRead } from "./ChangeReader.mjs";
 import { readFolderPath } from "../../../files/paths.mjs";
-import { formatChildPath, THE_REPOSITORY_ROOT, Tree } from "../repository/FileTree.mjs";
+import { formatInnerAbstractionPath, THE_REPOSITORY_ROOT, Tree } from "../repository/FileTree.mjs";
 import { readTrackedPaths } from "../repository/TrackedFiles.mjs";
 
-const MAX_LISTED_CHILDREN = 40;
+const MAX_LISTED_INNER_ABSTRACTIONS = 40;
 
 const ADDING_STATUSES = new Set([FILE_STATUS.CREATED, FILE_STATUS.RENAMED]);
 
@@ -54,8 +54,8 @@ export class CreatedFolders {
 
   listFoldersARemovedFolderLeft(changedFolders) {
     const removedTops = new Set([...changedFolders].filter(folder => this.isRemoved(folder)).map(folder => this.findTopRemoved(folder)));
-    const parents = [...removedTops].map(readFolderPath).filter(parent => parent !== THE_REPOSITORY_ROOT);
-    return [...new Set(parents)];
+    const enclosingFolders = [...removedTops].map(readFolderPath).filter(enclosingFolder => enclosingFolder !== THE_REPOSITORY_ROOT);
+    return [...new Set(enclosingFolders)];
   }
 
   findTopCreated(folder) {
@@ -66,8 +66,8 @@ export class CreatedFolders {
 
   findPathEnd(top) {
     let end = top;
-    for (let children = this.after.listChildren(end); children.length === 1 && children[0].isFolder; children = this.after.listChildren(end)) {
-      end = `${end}/${children[0].name}`;
+    for (let innerAbstractions = this.after.listInnerAbstractions(end); innerAbstractions.length === 1 && innerAbstractions[0].isFolder; innerAbstractions = this.after.listInnerAbstractions(end)) {
+      end = `${end}/${innerAbstractions[0].name}`;
     }
     return end;
   }
@@ -91,9 +91,9 @@ export class CreatedFolders {
 
   buildCreatedSubfolder(top) {
     const end = this.findPathEnd(top);
-    const children = this.after.listChildren(end);
-    const holds = children.slice(0, MAX_LISTED_CHILDREN).map(child => formatChildPath(end, child));
-    return { subfolder: top, holds, ...(children.length > MAX_LISTED_CHILDREN ? { stopped: true } : {}) };
+    const innerAbstractions = this.after.listInnerAbstractions(end);
+    const holds = innerAbstractions.slice(0, MAX_LISTED_INNER_ABSTRACTIONS).map(innerAbstraction => formatInnerAbstractionPath(end, innerAbstraction));
+    return { subfolder: top, holds, ...(innerAbstractions.length > MAX_LISTED_INNER_ABSTRACTIONS ? { stopped: true } : {}) };
   }
 
   findPathEndsReadAlone(changedFolders) {

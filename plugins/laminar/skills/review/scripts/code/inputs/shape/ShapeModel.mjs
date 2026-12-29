@@ -18,6 +18,8 @@ const stopAt = (where, message) => { throw new ShapeModelStop(`shape model: ${wh
 
 const PATH_STEP_PATTERN = /^(\.\.?)?$/;
 
+const RETIRED_INNER_ABSTRACTIONS_KEY = "children";
+
 const readRepositoryPath = (given, where) => {
   if (!isAText(given)) stopAt(where, "must be a path text");
   const trimmed = given.trim().replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/+$/, "");
@@ -53,19 +55,20 @@ const readName = (given, where) => {
   return given.trim();
 };
 
-function readChild(given, where) {
+function readInnerAbstraction(given, where) {
   const name = readName(given.name, `${where}.name`);
-  if (name.includes("/")) stopAt(`${where}.name`, `must name 1 child with no /, not ${name}`);
+  if (name.includes("/")) stopAt(`${where}.name`, `must name 1 file or folder with no /, not ${name}`);
   const kind = readKind(given.kind, `${where}.kind`);
   if (kind !== SHAPE_KINDS.MOVED) return { name, kind };
   return { name, kind, oldPath: readRepositoryPath(given.oldPath, `${where}.oldPath`) };
 }
 
 function readFolder(given, where) {
+  if (Object.hasOwn(given, RETIRED_INNER_ABSTRACTIONS_KEY)) stopAt(`${where}.${RETIRED_INNER_ABSTRACTIONS_KEY}`, `is a retired key, as a model of 0.80.2 or earlier writes it; write it as innerAbstractions`);
   return {
     path: readRepositoryPath(given.path, `${where}.path`),
     kind: readKind(given.kind, `${where}.kind`),
-    children: readOptionalList(given.children, `${where}.children`).map((child, at) => readChild(child, `${where}.children[${at}]`)),
+    innerAbstractions: readOptionalList(given.innerAbstractions, `${where}.innerAbstractions`).map((innerAbstraction, at) => readInnerAbstraction(innerAbstraction, `${where}.innerAbstractions[${at}]`)),
   };
 }
 

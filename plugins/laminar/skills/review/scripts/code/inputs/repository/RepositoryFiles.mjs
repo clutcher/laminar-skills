@@ -14,7 +14,7 @@ export function readRepositoryFileLines(repository, given) {
   return text === null ? [] : text.split(/\r?\n/);
 }
 
-export function listFolderChildPaths(repository, folder) {
+export function listFolderInnerAbstractionPaths(repository, folder) {
   try {
     return fs.readdirSync(joinFilesystemPath(repository, folder || "."))
       .filter(name => !name.startsWith(".")).sort().map(name => `${folder ? folder + "/" : ""}${name}`);
@@ -24,13 +24,13 @@ export function listFolderChildPaths(repository, folder) {
 export function listFolderFileNames(repository, folder) {
   try {
     return fs.readdirSync(joinFilesystemPath(repository, folder || "."), { withFileTypes: true })
-      .filter(child => child.isFile() && !child.name.startsWith(".")).map(child => child.name).sort();
+      .filter(dirent => dirent.isFile() && !dirent.name.startsWith(".")).map(dirent => dirent.name).sort();
   } catch { return []; }
 }
 
 export function listFolderSubfolderNames(repository, folder) {
   try {
     return fs.readdirSync(joinFilesystemPath(repository, folder || "."), { withFileTypes: true })
-      .filter(child => child.isDirectory() && !child.name.startsWith(".")).map(child => child.name).sort();
+      .filter(dirent => dirent.isDirectory() && !dirent.name.startsWith(".")).map(dirent => dirent.name).sort();
   } catch { return []; }
 }

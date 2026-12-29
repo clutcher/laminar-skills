@@ -103,6 +103,7 @@ export class EntryBoundaryFills {
     const resolvers = families.flatMap(family => this.findResolvers(family, field, applicationFolder));
     const found = resolvers.length ? resolvers : families.flatMap(family => this.findTheSetters(family, field, typeName, applicationFolder).map(setter => this.fillOfTheSetter(setter)));
     const once = [...new Map(found.map(fill => [`${fill.path}:${fill.from}`, fill])).values()];
-    return once.sort(compareByTheTypeNameFirst(typeName)).slice(0, MAX_FILL_PLACES).map(({ method, ...kept }) => this.addTheConditionCalls(kept));
+    const shown = once.sort(compareByTheTypeNameFirst(typeName)).slice(0, MAX_FILL_PLACES).map(({ method, ...kept }) => this.addTheConditionCalls(kept));
+    return once.length > shown.length ? Object.assign(shown, { leftOutCount: once.length - shown.length }) : shown;
   }
 }

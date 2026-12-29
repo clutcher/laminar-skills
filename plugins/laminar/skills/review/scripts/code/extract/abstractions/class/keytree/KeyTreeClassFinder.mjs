@@ -6,7 +6,7 @@ export class KeyTreeClassFinder extends GenericClassFinder {
   family = KEY_TREE_FAMILY;
 
   findDeclaration(key) {
-    if (!key || !key.holdsChildren || isAnIndexSegment(key.name)) return null;
-    return { scale: Scale.CLASS.name, name: key.name, scope: key.isAtTheRoot ? null : key.parent.path, displayName: key.path };
+    if (!key || !key.holdsInnerAbstractions || isAnIndexSegment(key.name)) return null;
+    return { scale: Scale.CLASS.name, name: key.name, scope: key.isAtTheRoot ? null : key.enclosingAbstraction.path, displayName: key.path };
   }
 }

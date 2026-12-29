@@ -6,21 +6,21 @@ import { isAFolderNeverWalked } from "../../../inputs/repository/RepositoryFileK
 
 const rootsByRepositoryMap = new Map();
 
-const NO_CHILDREN = Object.freeze([]);
+const NO_DIRENTS = Object.freeze([]);
 
-const readChildrenOrNone = directory => {
-  try { return fs.readdirSync(directory, { withFileTypes: true }); } catch { return NO_CHILDREN; }
+const readDirentsOrNone = directory => {
+  try { return fs.readdirSync(directory, { withFileTypes: true }); } catch { return NO_DIRENTS; }
 };
 
-const isAFolderToWalk = child => !isAFolderNeverWalked(child.name);
+const isAFolderToWalk = dirent => !isAFolderNeverWalked(dirent.name);
 
 function walkRepositoryFiles(repository) {
   const files = [];
   const walk = directory => {
-    for (const child of readChildrenOrNone(directory)) {
-      const childPath = path.join(directory, child.name);
-      if (!child.isDirectory()) files.push(convertToRepositoryPath(path.relative(repository, childPath)));
-      else if (isAFolderToWalk(child)) walk(childPath);
+    for (const dirent of readDirentsOrNone(directory)) {
+      const direntPath = path.join(directory, dirent.name);
+      if (!dirent.isDirectory()) files.push(convertToRepositoryPath(path.relative(repository, direntPath)));
+      else if (isAFolderToWalk(dirent)) walk(direntPath);
     }
   };
   walk(repository);

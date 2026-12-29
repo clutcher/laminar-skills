@@ -23,8 +23,12 @@ const holdsCode = text => isACodeLine(text, COMMENT_LINE_FORMS.C_STYLE_AND_HASH)
 
 const buildFrictionLine = (kind, filePath, line, text) => ({ kind, path: filePath, line, text: text.trim() });
 
-export const selectMethodFriction = classFriction => classFriction
-  .filter(frictionLine => METHOD_FRICTION_KINDS.includes(frictionLine.kind));
+const isAMethodFriction = frictionLine => METHOD_FRICTION_KINDS.includes(frictionLine.kind);
+
+// A list of friction lines holds the lines that were cut from it only where lines were cut.
+const holdingTheLeftOut = (kept, leftOut) => (leftOut.length ? Object.assign(kept, { leftOut }) : kept);
+
+export const selectMethodFriction = classFriction => holdingTheLeftOut(classFriction.filter(isAMethodFriction), (classFriction.leftOut ?? []).filter(isAMethodFriction));
 
 function capFairly(found) {
   const byKind = FRICTION_ORDER.map(kind => found.filter(frictionLine => frictionLine.kind === kind).sort(compareByPathAndLine));
@@ -34,7 +38,8 @@ function capFairly(found) {
       if (frictionLinesOfAKind[round] && taken.length < MAX_FRICTION_LINES) taken.push(frictionLinesOfAKind[round]);
     }
   }
-  return FRICTION_ORDER.flatMap(kind => taken.filter(frictionLine => frictionLine.kind === kind));
+  const kept = FRICTION_ORDER.flatMap(kind => taken.filter(frictionLine => frictionLine.kind === kind));
+  return holdingTheLeftOut(kept, found.filter(frictionLine => !taken.includes(frictionLine)));
 }
 
 export class TestFrictionWalk {

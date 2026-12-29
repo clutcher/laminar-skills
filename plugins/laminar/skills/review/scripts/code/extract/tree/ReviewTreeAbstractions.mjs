@@ -12,10 +12,10 @@ export class ReviewTreeAbstractions {
     this.graph = walker.graph;
   }
 
-  getOrAddAbstractionsOf(abstraction, parent) {
+  getOrAddAbstractionsOf(abstraction, matchedEnclosingAbstraction) {
     if (abstraction.scale === Scale.APPLICATION.name) return [this.walker.findOrAddTheApplication(abstraction.path)];
     if (abstraction.scale === Scale.MODULE.name) return [this.walker.findOrAddTheModule(abstraction.path)];
-    const enclosingAbstraction = parent || this.walker.findOrAddTheModule(readFolderPath(abstraction.path));
+    const enclosingAbstraction = matchedEnclosingAbstraction || this.walker.findOrAddTheModule(readFolderPath(abstraction.path));
     if (abstraction.scale === Scale.CLASS.name) return abstraction.changeKind === CHANGE_KINDS.REFERENCE ? [] : [this.getOrAddClass(abstraction, enclosingAbstraction)];
     if (abstraction.scale === Scale.METHOD.name) return [this.getOrAddMethod(abstraction, enclosingAbstraction)];
     if (abstraction.fields) return abstraction.fields.map(field => this.getOrAddVariable(abstraction.path, enclosingAbstraction, field.name, field.displayName, field.lines));

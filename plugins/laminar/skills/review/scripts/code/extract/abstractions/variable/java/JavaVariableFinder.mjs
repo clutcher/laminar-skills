@@ -22,7 +22,7 @@ export class JavaVariableFinder extends GenericVariableFinder {
     return nameOfJavaField(text);
   }
 
-  findIn(parent, source) {
-    return readFieldHeadsIn(parent, source, text => this.findFieldNameIn(text));
+  findIn(enclosingAbstraction, source) {
+    return readFieldHeadsIn(enclosingAbstraction, source, text => this.findFieldNameIn(text));
   }
 }

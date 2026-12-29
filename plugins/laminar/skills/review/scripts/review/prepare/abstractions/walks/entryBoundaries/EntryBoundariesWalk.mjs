@@ -182,14 +182,18 @@ export class EntryBoundariesWalk {
     if (!texts.length) return [];
     return this.schemaTypes.listSchemaTypesOfTheApplication(applicationFolder)
       .flatMap(type => type.fields.filter(field => comparesTheField(texts, field.name)).map(field => this.buildComparedField(type, field, applicationFolder)))
-      .filter(comparedField => comparedField.declaredType || comparedField.displayName !== boundaryField.displayName)
-      .slice(0, MAX_COMPARED_FIELDS);
+      .filter(comparedField => comparedField.declaredType || comparedField.displayName !== boundaryField.displayName);
   }
 
   buildGraphQlField({ type, field, changeKind, fills }) {
     const applicationFolder = this.findApplicationFolder(type.path);
     const found = this.findCallersOfField(type, field, applicationFolder);
     const everyFill = fills || this.fills.fillsOf(field, type.name, applicationFolder);
+    const comparedFields = this.findComparedFields(field, applicationFolder, everyFill, found.callers);
+    const leftOut = [
+      ...(everyFill.leftOutCount ? [{ name: "fill places", value: everyFill.leftOutCount }] : []),
+      ...(comparedFields.length > MAX_COMPARED_FIELDS ? [{ name: "compared fields", value: comparedFields.length - MAX_COMPARED_FIELDS }] : []),
+    ];
     return {
       kind: ENTRY_BOUNDARY_KINDS.GRAPHQL_FIELD,
       application: readApplicationName(type.path, this.roots),
@@ -204,7 +208,8 @@ export class EntryBoundariesWalk {
       sameNameOnOtherTypes: this.findOtherTypesNaming(field, type, applicationFolder),
       fills: everyFill,
       ...found,
-      comparedFields: this.findComparedFields(field, applicationFolder, everyFill, found.callers),
+      comparedFields: comparedFields.slice(0, MAX_COMPARED_FIELDS),
+      ...(leftOut.length ? { leftOut } : {}),
     };
   }
 

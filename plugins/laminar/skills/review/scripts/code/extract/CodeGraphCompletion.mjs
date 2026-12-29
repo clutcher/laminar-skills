@@ -26,6 +26,6 @@ export class CodeGraphCompletion {
 
   matchTheReviewTree() {
     const treeAbstractions = new ReviewTreeAbstractions({ walker: this.step.walker });
-    return new ReviewTreeGraphAbstractions({ tree: this.tree, findOrAddAbstractions: (abstraction, parent) => treeAbstractions.getOrAddAbstractionsOf(abstraction, parent) }).matchTheTree();
+    return new ReviewTreeGraphAbstractions({ tree: this.tree, findOrAddAbstractions: (abstraction, enclosingAbstraction) => treeAbstractions.getOrAddAbstractionsOf(abstraction, enclosingAbstraction) }).matchTheTree();
   }
 }

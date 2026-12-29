@@ -50,7 +50,7 @@ const findAbstractionsWithAHeadIn = (graph, filePath) => graph.findAbstractionsI
 const readTypeDisplayName = (driver, type, application) => driver.findTypeDisplayName(type.signature.text, type.name, application) || type.qualifiedName;
 
 const readEnclosingNameOfAMember = (driver, member, application) => {
-  const enclosingAbstraction = member.parent;
+  const enclosingAbstraction = member.enclosingAbstraction;
   if (!enclosingAbstraction) return member.name;
   return driver.fileHoldsTypesOnly && enclosingAbstraction.scale === Scale.CLASS ? readTypeDisplayName(driver, enclosingAbstraction, application) : enclosingAbstraction.qualifiedName;
 };

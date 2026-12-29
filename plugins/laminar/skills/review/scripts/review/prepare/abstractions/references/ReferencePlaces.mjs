@@ -9,7 +9,7 @@ const holdsTheWord = (text, word) => (text.match(WORD_RUN_PATTERN) || []).includ
 
 const buildPlaceKey = reference => `${reference.place.file}\u0000${reference.place.startLine}`;
 
-const constructs = (target, abstraction) => target.scale === Scale.METHOD && target.parent === abstraction && target.name === abstraction.name;
+const constructs = (target, abstraction) => target.scale === Scale.METHOD && target.enclosingAbstraction === abstraction && target.name === abstraction.name;
 
 const isOrConstructs = abstraction => target => target === abstraction || constructs(target, abstraction);
 
@@ -20,6 +20,7 @@ export class ReferencePlaces {
     this.lines = new ReferenceLines(graph);
     this.targets = new ReferenceTargets(graph, nameMatchedTargets);
     this.abstractionLookup = new AbstractionLookup(graph);
+    this.placesNamedByKeyMap = new Map();
   }
 
   buildPlace(filePath, line) {
@@ -71,8 +72,11 @@ export class ReferencePlaces {
     return this.collectPlaces(this.findNamingReferences(name, family));
   }
 
+  // Many abstractions of a large change ask for 1 name, so its places are read once and every caller shares them.
   findPlacesNamed(name, family) {
-    return this.collectPlaces(this.graph.findWalkedReferencesNamed(name).filter(reference => readLanguageFamily(reference.place.file) === family));
+    const key = `${family}\u0000${name}`;
+    if (!this.placesNamedByKeyMap.has(key)) this.placesNamedByKeyMap.set(key, this.collectPlaces(this.graph.findWalkedReferencesNamed(name).filter(reference => readLanguageFamily(reference.place.file) === family)));
+    return this.placesNamedByKeyMap.get(key);
   }
 
   findMemberReadPlaces(name) {

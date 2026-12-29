@@ -5,35 +5,35 @@ const ROOT_LINE = 0;
 const VALUE_SEPARATOR = " | ";
 
 class Key {
-  constructor(segments, line, parent) {
+  constructor(segments, line, enclosingAbstraction) {
     this.segments = segments;
     this.path = formatKeyPath(segments);
     this.name = segments.length ? segments[segments.length - 1] : "";
     this.line = line;
-    this.parent = parent;
+    this.enclosingAbstraction = enclosingAbstraction;
     this.ownLines = new Set();
     this.values = [];
-    this.childrenByNameMap = new Map();
+    this.innerAbstractionsByNameMap = new Map();
   }
 
-  get children() {
-    return [...this.childrenByNameMap.values()];
+  get innerAbstractions() {
+    return [...this.innerAbstractionsByNameMap.values()];
   }
 
-  get holdsChildren() {
-    return this.childrenByNameMap.size > 0;
+  get holdsInnerAbstractions() {
+    return this.innerAbstractionsByNameMap.size > 0;
   }
 
   get isAtTheRoot() {
-    return !this.parent || !this.parent.segments.length;
+    return !this.enclosingAbstraction || !this.enclosingAbstraction.segments.length;
   }
 
   get value() {
     return this.values.join(VALUE_SEPARATOR);
   }
 
-  get childNames() {
-    return [...this.childrenByNameMap.keys()];
+  get innerAbstractionNames() {
+    return [...this.innerAbstractionsByNameMap.keys()];
   }
 
   listOwnLines() {
@@ -42,17 +42,17 @@ class Key {
 
   listLines() {
     const lines = new Set(this.ownLines);
-    for (const child of this.children) for (const line of child.listLines()) lines.add(line);
+    for (const innerAbstraction of this.innerAbstractions) for (const line of innerAbstraction.listLines()) lines.add(line);
     return [...lines].sort((left, right) => left - right);
   }
 
-  findChild(name) {
-    return this.childrenByNameMap.get(name) || null;
+  findInnerAbstraction(name) {
+    return this.innerAbstractionsByNameMap.get(name) || null;
   }
 
-  findOrAddChild(name, line) {
-    if (!this.childrenByNameMap.has(name)) this.childrenByNameMap.set(name, new Key([...this.segments, name], line, this));
-    return this.childrenByNameMap.get(name);
+  findOrAddInnerAbstraction(name, line) {
+    if (!this.innerAbstractionsByNameMap.has(name)) this.innerAbstractionsByNameMap.set(name, new Key([...this.segments, name], line, this));
+    return this.innerAbstractionsByNameMap.get(name);
   }
 }
 
@@ -72,7 +72,7 @@ export class KeyTree {
     if (!segments.length) return;
     let key = this.root;
     for (const segment of segments) {
-      key = key.findOrAddChild(segment, line);
+      key = key.findOrAddInnerAbstraction(segment, line);
       this.keysByPathMap.set(key.path, key);
     }
     key.ownLines.add(line);

@@ -95,7 +95,7 @@ function readFlowMapKeyLines(text, prefix, line) {
 
 const createRootFrame = () => ({ indent: -1, segments: [], isAKey: false, itemCount: 0, keyLine: null });
 
-const createKeyFrame = (indent, keyLine) => ({ indent, segments: keyLine.segments, isAKey: true, awaitsChildren: true, sequenceIndent: null, itemCount: 0, keyLine });
+const createKeyFrame = (indent, keyLine) => ({ indent, segments: keyLine.segments, isAKey: true, awaitsInnerKeys: true, sequenceIndent: null, itemCount: 0, keyLine });
 
 const createItemFrame = (indent, segments) => ({ indent, segments, isAKey: false, itemCount: 0, keyLine: null });
 
@@ -157,7 +157,7 @@ class YamlKeyReading {
   closeTheFramesBeforeAnItemAt(indent) {
     while (this.frames.length > 1) {
       const top = this.top;
-      const holdsTheSequence = top.isAKey && (top.awaitsChildren || top.sequenceIndent === indent);
+      const holdsTheSequence = top.isAKey && (top.awaitsInnerKeys || top.sequenceIndent === indent);
       if (top.indent < indent || (top.indent === indent && holdsTheSequence)) return;
       this.frames.pop();
     }
@@ -170,7 +170,7 @@ class YamlKeyReading {
     const sequenceKey = this.top;
     const segments = [...sequenceKey.segments, formatIndexSegment(sequenceKey.itemCount++)];
     sequenceKey.sequenceIndent = indent;
-    sequenceKey.awaitsChildren = false;
+    sequenceKey.awaitsInnerKeys = false;
     if (!rest) { this.frames.push(createItemFrame(indent, segments)); return; }
     const pair = DASH_PATTERN.test(rest) ? null : splitKeyAndValue(rest);
     if (pair) { this.frames.push(createItemFrame(indent, segments)); this.readAKey(pair, contentIndent, line); return; }
@@ -194,9 +194,9 @@ class YamlKeyReading {
   readAKey(pair, indent, line) {
     while (this.frames.length > 1 && this.top.indent >= indent) this.frames.pop();
     if (!pair.quoted && pair.keyText === MERGE_KEY) return;
-    const parent = this.top;
-    parent.awaitsChildren = false;
-    const keyLine = createKeyLine([...parent.segments, ...readKeySegments(pair)], line);
+    const enclosingFrame = this.top;
+    enclosingFrame.awaitsInnerKeys = false;
+    const keyLine = createKeyLine([...enclosingFrame.segments, ...readKeySegments(pair)], line);
     this.keyLines.push(keyLine);
     this.lastKeyLine = keyLine;
     const value = stripAnchorsAndTags(pair.value);

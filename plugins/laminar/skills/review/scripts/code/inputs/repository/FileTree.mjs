@@ -2,7 +2,7 @@ import { readFolderPath } from "../../../files/paths.mjs";
 
 export const THE_REPOSITORY_ROOT = "";
 
-const readChildBelow = (folder, given) => {
+const readInnerAbstractionBelow = (folder, given) => {
   const rest = folder === THE_REPOSITORY_ROOT ? given : given.slice(folder.length + 1);
   const slash = rest.indexOf("/");
   return slash === -1 ? { name: rest, isFolder: false } : { name: rest.slice(0, slash), isFolder: true };
@@ -10,7 +10,7 @@ const readChildBelow = (folder, given) => {
 
 const isInside = (given, folder) => folder === THE_REPOSITORY_ROOT || given.startsWith(`${folder}/`);
 
-export const formatChildPath = (folder, child) => `${folder ? `${folder}/` : ""}${child.name}${child.isFolder ? "/" : ""}`;
+export const formatInnerAbstractionPath = (folder, innerAbstraction) => `${folder ? `${folder}/` : ""}${innerAbstraction.name}${innerAbstraction.isFolder ? "/" : ""}`;
 
 export class Tree {
   constructor(paths) {
@@ -29,13 +29,13 @@ export class Tree {
     return this.paths.includes(filePath);
   }
 
-  listChildren(folder) {
-    const childrenByNameMap = new Map();
+  listInnerAbstractions(folder) {
+    const innerAbstractionByNameMap = new Map();
     for (const given of this.paths) {
       if (!isInside(given, folder)) continue;
-      const child = readChildBelow(folder, given);
-      if (!childrenByNameMap.has(child.name) || child.isFolder) childrenByNameMap.set(child.name, child);
+      const innerAbstraction = readInnerAbstractionBelow(folder, given);
+      if (!innerAbstractionByNameMap.has(innerAbstraction.name) || innerAbstraction.isFolder) innerAbstractionByNameMap.set(innerAbstraction.name, innerAbstraction);
     }
-    return [...childrenByNameMap.values()].sort((left, right) => (left.name < right.name ? -1 : 1));
+    return [...innerAbstractionByNameMap.values()].sort((left, right) => (left.name < right.name ? -1 : 1));
   }
 }

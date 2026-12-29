@@ -49,7 +49,7 @@ import { TestPlacements } from "../inputs/source/TestPlacement.mjs";
 import { AbstractionFacts, INTERACTION_LINES } from "./tree/AbstractionFacts.mjs";
 import { PublicChangeKindReading } from "./kinds/PublicChangeKindReading.mjs";
 
-const isATopLevelType = type => isADeclaredType(type) && Boolean(type.place) && !(type.parent && isADeclaredType(type.parent));
+const isATopLevelType = type => isADeclaredType(type) && Boolean(type.place) && !(type.enclosingAbstraction && isADeclaredType(type.enclosingAbstraction));
 
 const BOUNDARY_MOVING_FILE_STATUS = new Set([FILE_STATUS.CREATED, FILE_STATUS.REMOVED, FILE_STATUS.RENAMED]);
 
@@ -65,7 +65,7 @@ const isTheFilesOwnType = (reading, tag) => !tag.scope && tag.name === reading.t
 
 const findMethodHolding = (classAbstraction, uses) => {
   for (const { line } of uses) {
-    const method = classAbstraction.children.find(child => child.scale === Scale.METHOD.name && doesSpanHoldLine(child.lines, line));
+    const method = classAbstraction.innerAbstractions.find(innerAbstraction => innerAbstraction.scale === Scale.METHOD.name && doesSpanHoldLine(innerAbstraction.lines, line));
     if (method) return method.displayName;
   }
   return "";
@@ -91,7 +91,7 @@ const markTheTypeBoundaryChanged = typeAbstraction => {
   if (typeAbstraction.changeKind !== CHANGE_KINDS.CREATED) typeAbstraction.changeKind = CHANGE_KINDS.BOUNDARY_CHANGED;
 };
 
-const findMemberTypeNamed = (classAbstraction, name) => classAbstraction.children.find(child => child.scale === Scale.CLASS.name && child.name === name);
+const findMemberTypeNamed = (classAbstraction, name) => classAbstraction.innerAbstractions.find(innerAbstraction => innerAbstraction.scale === Scale.CLASS.name && innerAbstraction.name === name);
 
 const buildFieldsOfTheMembers = (members, enclosingTypeName, reading) => members.map(({ tag, changedSpan }) => ({
   name: tag.name,
@@ -106,13 +106,13 @@ const clampWithinLines = (changedSpan, enclosingType) => (enclosingType
   ? { from: Math.max(changedSpan.from, enclosingType.from), to: Math.min(changedSpan.to, enclosingType.to) }
   : { from: changedSpan.from, to: changedSpan.to });
 
-const cannotLocateTheHead = (child, enclosing) => !enclosing.tag || !child.lines;
+const cannotLocateTheHead = (innerAbstraction, enclosing) => !enclosing.tag || !innerAbstraction.lines;
 
-const holdsTheHeadOf = (child, enclosing) => doesSpanHoldLine(child.lines, enclosing.tag.line);
+const holdsTheHeadOf = (innerAbstraction, enclosing) => doesSpanHoldLine(innerAbstraction.lines, enclosing.tag.line);
 
-const isTheEnclosingMethod = (child, enclosing) => child.scale === Scale.METHOD.name
-  && child.name === enclosing.name
-  && (cannotLocateTheHead(child, enclosing) || holdsTheHeadOf(child, enclosing));
+const isTheEnclosingMethod = (innerAbstraction, enclosing) => innerAbstraction.scale === Scale.METHOD.name
+  && innerAbstraction.name === enclosing.name
+  && (cannotLocateTheHead(innerAbstraction, enclosing) || holdsTheHeadOf(innerAbstraction, enclosing));
 
 const spanOfTheKey = key => {
   const lines = key.listLines();
@@ -166,7 +166,7 @@ const listTheFoldersFilesLeft = files => files
   .filter(file => file.status === FILE_STATUS.RENAMED && file.oldPath && readFolderPath(file.oldPath) !== readFolderPath(file.path))
   .map(file => readFolderPath(file.oldPath));
 
-const listTheAbstractionAndItsDescendants = abstraction => [abstraction, ...abstraction.children.flatMap(listTheAbstractionAndItsDescendants)];
+const listTheAbstractionAndItsDescendants = abstraction => [abstraction, ...abstraction.innerAbstractions.flatMap(listTheAbstractionAndItsDescendants)];
 
 const leaveOutTheFoldersOfBuildFilesOnly = changedFolders => new Map([...changedFolders].filter(([, module]) => !holdsOnlyBuildFiles(module)));
 
@@ -227,9 +227,9 @@ export class ExtractStep {
     const changedFolders = groupTheReadingsByFolder(readings);
     const modules = leaveOutTheFoldersOfBuildFilesOnly(changedFolders);
     this.recordTheModuleFolders(modules);
-    const parents = this.addTheModules(changedFolders, modules);
-    for (const changedFileReading of readings) this.addFile(changedFileReading, parents);
-    new CommentPlacement({ tree: this.tree, addedLinesByPathMap: this.addedLinesByPathMap, createMemberAbstraction: fields => this.createMemberAbstraction(fields), readBoundaryRankAtLine: (filePath, visibility, line) => this.readBoundaryRankAtLine(filePath, visibility, line) }).placeTheComments(readings, parents);
+    const modulesByFolderMap = this.addTheModules(changedFolders, modules);
+    for (const changedFileReading of readings) this.addFile(changedFileReading, modulesByFolderMap);
+    new CommentPlacement({ tree: this.tree, addedLinesByPathMap: this.addedLinesByPathMap, createMemberAbstraction: fields => this.createMemberAbstraction(fields), readBoundaryRankAtLine: (filePath, visibility, line) => this.readBoundaryRankAtLine(filePath, visibility, line) }).placeTheComments(readings, modulesByFolderMap);
     this.leaveOutTheDroppedFilesWithNoAbstraction();
     this.markTheMovedMethods();
     this.giveThePublicChangeKinds();
@@ -252,9 +252,9 @@ export class ExtractStep {
   }
 
   giveThePublicChangeKinds() {
-    const visit = (abstraction, parent) => {
-      abstraction.publicChangeKind = this.publicChangeKindReading.readKindOfTheAbstraction(abstraction, parent);
-      for (const child of abstraction.children) visit(child, abstraction);
+    const visit = (abstraction, enclosingAbstraction) => {
+      abstraction.publicChangeKind = this.publicChangeKindReading.readKindOfTheAbstraction(abstraction, enclosingAbstraction);
+      for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction, abstraction);
     };
     for (const root of this.tree.roots) visit(root, null);
   }
@@ -384,9 +384,9 @@ export class ExtractStep {
 
   addTheModules(changedFolders, modules) {
     const systemsByFolderMap = new Map();
-    const parentsByFolderMap = new Map();
+    const modulesByFolderMap = new Map();
     for (const folder of changedFolders.keys()) {
-      if (modules.has(folder)) parentsByFolderMap.set(folder, this.addModule(modules.get(folder), systemsByFolderMap));
+      if (modules.has(folder)) modulesByFolderMap.set(folder, this.addModule(modules.get(folder), systemsByFolderMap));
       else this.findOrAddSystemHolding(folder, systemsByFolderMap);
     }
     for (const folder of this.pathEndFoldersReadAlone) {
@@ -398,11 +398,11 @@ export class ExtractStep {
       foldersWithAModule.add(folder);
       this.addModule({ ...NO_FILES_OF_ITS_OWN, folder }, systemsByFolderMap);
     }
-    return parentsByFolderMap;
+    return modulesByFolderMap;
   }
 
   addModule(module, systems) {
-    const parent = this.findOrAddSystemHolding(module.folder, systems);
+    const applicationAbstraction = this.findOrAddSystemHolding(module.folder, systems);
     const moduleAbstraction = this.tree.create({
       scale: Scale.MODULE.name,
       name: module.folder,
@@ -414,7 +414,7 @@ export class ExtractStep {
     });
     moduleAbstraction.module = this.buildModuleReading(module);
     if (this.foldersJudgedWhole.has(module.folder)) moduleAbstraction.judgedWhole = true;
-    return parent ? parent.add(moduleAbstraction) : this.tree.addRoot(moduleAbstraction);
+    return applicationAbstraction ? applicationAbstraction.add(moduleAbstraction) : this.tree.addRoot(moduleAbstraction);
   }
 
   findOrAddSystemHolding(folder, systems) {
@@ -472,17 +472,17 @@ export class ExtractStep {
     this.notParsed.push(`${file.path}: ${NOT_PARSED_NOTE_BY_LEFT_OUT_REASON_MAP.get(reason)}`);
   }
 
-  addFile(changedFileReading, parents) {
+  addFile(changedFileReading, modulesByFolderMap) {
     const leftOutReason = findWhyTheFileIsLeftOut(changedFileReading);
     if (leftOutReason) { this.leaveOut(changedFileReading.file, leftOutReason); return; }
     const { file, driver, reading } = changedFileReading;
-    if (driver.holdsKeyTrees) { this.addKeysOfFile(changedFileReading, parents); return; }
-    if (driver.fileHoldsTypesOnly && file.existsAfterTheChange) { this.addTypesOfFile({ file, driver, reading }, parents); return; }
+    if (driver.holdsKeyTrees) { this.addKeysOfFile(changedFileReading, modulesByFolderMap); return; }
+    if (driver.fileHoldsTypesOnly && file.existsAfterTheChange) { this.addTypesOfFile({ file, driver, reading }, modulesByFolderMap); return; }
     const kind = readFileChangeKind(file, reading.events) || this.readKindOfATrivialFileJudgedWhole(file);
     if (!kind) { this.dropAsTrivial(file); return; }
-    const parent = parents.get(readFolderPath(file.path));
+    const moduleAbstraction = modulesByFolderMap.get(readFolderPath(file.path));
     const { tag: typeTag, span, bodyLines } = reading.readTheFilesOwnTypeAndSpan();
-    const classAbstraction = parent.add(this.tree.create({
+    const classAbstraction = moduleAbstraction.add(this.tree.create({
       scale: Scale.CLASS.name,
       name: reading.typeName,
       path: file.path,
@@ -512,8 +512,8 @@ export class ExtractStep {
     return this.wholeFiles.isWholeAboveTheMethod(file.path) ? CHANGE_KINDS.INTERNALS_CHANGED : null;
   }
 
-  addTypesOfFile({ file, driver, reading }, parents) {
-    const moduleAbstraction = parents.get(readFolderPath(file.path));
+  addTypesOfFile({ file, driver, reading }, modulesByFolderMap) {
+    const moduleAbstraction = modulesByFolderMap.get(readFolderPath(file.path));
     const addedTypesByEnclosingTypeMap = new Map();
     const getOrAddTypeAbstraction = (enclosingType, changeKind) => {
       const key = enclosingType.line || enclosingType.text;
@@ -572,23 +572,23 @@ export class ExtractStep {
     return abstraction;
   }
 
-  addKeysOfFile({ file, reading }, parents) {
-    const moduleAbstraction = parents.get(readFolderPath(file.path));
+  addKeysOfFile({ file, reading }, modulesByFolderMap) {
+    const moduleAbstraction = modulesByFolderMap.get(readFolderPath(file.path));
     const { classes, leafGroupsOutsideAClass, groupsLeftOut } = reading.listReviewedKeys();
     if (!classes.length && !leafGroupsOutsideAClass.length) { this.dropAsTrivial(file); return; }
     const lines = readTextAfterTheChange(file);
     for (const reviewedClass of classes) {
-      const classAbstraction = this.addKeyWithChildren(moduleAbstraction, file, reviewedClass, lines);
+      const classAbstraction = this.addKeyWithInnerAbstractions(moduleAbstraction, file, reviewedClass, lines);
       if (reviewedClass.changedLeaves.length) this.addChangedLeaves(classAbstraction, file, reviewedClass.changedLeaves, lines, reviewedClass.key.path);
     }
     for (const leaves of leafGroupsOutsideAClass) {
-      const parentKey = leaves[0].key.parent;
-      this.addChangedLeaves(moduleAbstraction, file, leaves, lines, parentKey.segments.length ? parentKey.path : readFileName(file.path));
+      const enclosingKey = leaves[0].key.enclosingAbstraction;
+      this.addChangedLeaves(moduleAbstraction, file, leaves, lines, enclosingKey.segments.length ? enclosingKey.path : readFileName(file.path));
     }
     if (groupsLeftOut) this.notParsed.push(`${file.path}: ${groupsLeftOut} more changed key group(s) have no abstraction, because 1 file gives at most ${MAX_KEY_CLASSES_PER_FILE}`);
   }
 
-  addKeyWithChildren(moduleAbstraction, file, { key, declaration, changeKind }, lines) {
+  addKeyWithInnerAbstractions(moduleAbstraction, file, { key, declaration, changeKind }, lines) {
     const abstraction = moduleAbstraction.add(this.createMemberAbstraction({
       scale: declaration.scale,
       name: declaration.name,
@@ -600,14 +600,14 @@ export class ExtractStep {
       boundaryRank: this.readBoundaryRankAtLine(file.path, VISIBILITIES.EXPOSED, key.line),
       lines: spanOfTheKey(key),
     }));
-    abstraction.measures = measureClass(readKeyLineTexts(key, lines), key.children.length);
+    abstraction.measures = measureClass(readKeyLineTexts(key, lines), key.innerAbstractions.length);
     abstraction.facts = AbstractionFacts.createNone();
     return abstraction;
   }
 
-  addChangedLeaves(parentAbstraction, file, leaves, lines, enclosingTypeName) {
+  addChangedLeaves(enclosingAbstraction, file, leaves, lines, enclosingTypeName) {
     const fields = leaves.map(({ key }) => ({ name: key.name, displayName: formatDisplayName(Scale.VARIABLE.name, key.name, enclosingTypeName), lines: spanOfTheKey(key), changedLines: spanOfTheKey(key) }));
-    const abstraction = parentAbstraction.add(this.createMemberAbstraction({
+    const abstraction = enclosingAbstraction.add(this.createMemberAbstraction({
       scale: Scale.VARIABLE.name,
       name: fields.map(field => field.name).join(", "),
       enclosingTypeName,
@@ -657,13 +657,13 @@ export class ExtractStep {
     return abstraction;
   }
 
-  addMember(parentAbstraction, file, driver, reading, members, enclosingTypeName = reading.chooseEnclosingTypeName(members[0].tag.scope, members[0].tag.line)) {
+  addMember(enclosingAbstraction, file, driver, reading, members, enclosingTypeName = reading.chooseEnclosingTypeName(members[0].tag.scope, members[0].tag.line)) {
     const fields = buildFieldsOfTheMembers(members, enclosingTypeName, reading);
     const changedSpans = members.map(({ changedSpan }) => changedSpan);
     const changedLines = changedSpans.flatMap(changedSpan => changedSpan.lines);
     const scale = readScaleOfMembers(members);
     const visibility = chooseVisibilityOfTheMembers(members);
-    const abstraction = parentAbstraction.add(this.createMemberAbstraction({
+    const abstraction = enclosingAbstraction.add(this.createMemberAbstraction({
       scale,
       name: fields.map(field => field.name).join(", "),
       enclosingTypeName,
@@ -680,8 +680,8 @@ export class ExtractStep {
     return abstraction;
   }
 
-  recordTheMember(parentAbstraction, file, driver, reading, members, enclosingTypeName) {
-    const abstraction = this.addMember(parentAbstraction, file, driver, reading, members, enclosingTypeName);
+  recordTheMember(enclosingAbstraction, file, driver, reading, members, enclosingTypeName) {
+    const abstraction = this.addMember(enclosingAbstraction, file, driver, reading, members, enclosingTypeName);
     this.rememberSearch(abstraction, file, members.flatMap(({ changedSpan }) => changedSpan.lines));
     if (abstraction.scale === Scale.METHOD.name) this.addLocals(abstraction, file, driver, members[0].changedSpan);
     this.recordLiteralConstants(abstraction, reading, members);
@@ -704,7 +704,7 @@ export class ExtractStep {
     const enclosing = reading.findEnclosingDeclaration(changedSpan);
     if (!enclosing) { this.noteTheMissingEnclosingDeclaration(file, changedSpan); return; }
     if (enclosing.scale === Scale.CLASS.name) { this.markOrAddTheChangedType(classAbstraction, file, reading, enclosing); return; }
-    const filedEnclosingMethod = classAbstraction.children.find(child => isTheEnclosingMethod(child, enclosing));
+    const filedEnclosingMethod = classAbstraction.innerAbstractions.find(innerAbstraction => isTheEnclosingMethod(innerAbstraction, enclosing));
     if (filedEnclosingMethod) { this.addLocals(filedEnclosingMethod, file, driver, changedSpan); return; }
     const enclosingMethod = this.addTheEnclosingMethod(classAbstraction, file, driver, reading, changedSpan, enclosing);
     this.rememberSearch(enclosingMethod, file, changedSpan.lines);
@@ -761,7 +761,7 @@ export class ExtractStep {
 
   addLocals(methodAbstraction, file, driver, changedSpan) {
     for (const name of driver.findLocalVariables(changedSpan.lines)) {
-      if (methodAbstraction.children.some(child => child.name === name)) continue;
+      if (methodAbstraction.innerAbstractions.some(innerAbstraction => innerAbstraction.name === name)) continue;
       const declaration = changedSpan.lines.find(line => new RegExp(`\\b${name}\\b`).test(line)) || "";
       const local = this.addLocal(methodAbstraction, file, changedSpan, name, declaration);
       this.rememberSearch(local, file, [declaration]);
