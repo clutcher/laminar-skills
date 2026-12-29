@@ -92,4 +92,4 @@ The design check reads `overrides` at no agent cost. It reports `override-on-a-b
 
 ## Which script reads which key
 
-The prepare command reads no key of `decisions`, so no judge of the shape check reads a decision. The design check and the render read every key of this file, as each table says. The migration script reads `renamedKeys` alone.
+The plan command reads no key of `decisions`, so no judge of the shape check reads a decision. The design check and the render read every key of this file, as each table says. The migration script reads `renamedKeys` alone.

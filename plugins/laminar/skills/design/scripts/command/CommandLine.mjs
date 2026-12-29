@@ -3,8 +3,12 @@ import path from "node:path";
 import { DesignModelStop, readDesignModel } from "../model/DesignModel.mjs";
 import { CurrentTreeStop } from "../migration/CurrentTree.mjs";
 import { BASE_COMMIT_FILE, PLAN_COMMIT_FILE } from "../plan/PlanFolder.mjs";
+import { RunFileStop } from "../../../review/scripts/files/runFile.mjs";
+import { ConventionsPathsStop } from "../../../review/scripts/files/ConventionsPaths.mjs";
 
 const STOP_EXIT_CODE = 2;
+
+const TREE_STOP_CLASSES = Object.freeze([CurrentTreeStop, ConventionsPathsStop]);
 
 // A switch name stands alone and reads as true; every other option takes the word after it.
 const readOptions = (argv, optionNames, repeatableNames, switchNames) => {
@@ -66,11 +70,21 @@ export const readBaseCommit = options => options.base || readCommitBesideTheMode
 // The commit of the current tree: --tree where given, else plan-commit.txt beside the model, else base-commit.txt, which a results folder of 0.72.0 holds as the current tree, else none, and the working folder is the current tree.
 export const readTreeCommit = options => options.tree || readCommitBesideTheModel(options, PLAN_COMMIT_FILE) || readCommitBesideTheModel(options, BASE_COMMIT_FILE);
 
+export const runOrExitOnRunFileStop = runTheCommand => {
+  try {
+    runTheCommand();
+  } catch (error) {
+    if (!(error instanceof RunFileStop)) throw error;
+    console.error(error.message);
+    process.exit(STOP_EXIT_CODE);
+  }
+};
+
 export const runOrExitOnTreeStop = readTheResult => {
   try {
     return readTheResult();
   } catch (error) {
-    if (!(error instanceof CurrentTreeStop)) throw error;
+    if (!TREE_STOP_CLASSES.some(stopClass => error instanceof stopClass)) throw error;
     console.error(error.message);
     process.exit(STOP_EXIT_CODE);
   }

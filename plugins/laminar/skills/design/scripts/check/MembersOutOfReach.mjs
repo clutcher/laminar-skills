@@ -62,8 +62,8 @@ class TypesOfTheTree {
   }
 
   isLeftByTheChange(file) {
-    if (this.model.findChildOfTheFile(file)?.kind === KINDS.REMOVED || this.model.listRemovedFolderPaths().some(folderPath => file.startsWith(folderPath))) return true;
-    return [...this.model.childOfFileMap.values()].some(child => child.oldPath === file) && !this.model.classes.some(theClass => readTreeFileOfTheClass(this.model, theClass) === file);
+    if (this.model.findInnerAbstractionOfTheFile(file)?.kind === KINDS.REMOVED || this.model.listRemovedFolderPaths().some(folderPath => file.startsWith(folderPath))) return true;
+    return [...this.model.innerAbstractionOfFileMap.values()].some(innerAbstraction => innerAbstraction.oldPath === file) && !this.model.classes.some(theClass => readTreeFileOfTheClass(this.model, theClass) === file);
   }
 
   isImportedFromElsewhere(type) {

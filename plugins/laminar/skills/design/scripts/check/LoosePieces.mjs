@@ -49,28 +49,28 @@ const listFilesOfTheTypeAndItsPieces = (model, wholeClass) => new Set([wholeClas
   .filter(otherClass => model.findOutermostClass(otherClass) === otherClass && isADataType(model, otherClass) && findTheOnlyWhole(model, otherClass) === wholeClass)
   .map(otherClass => otherClass.file)]);
 
-const readChildName = (folder, file) => file.slice(folder.length + 1).split("/")[0];
+const readInnerAbstractionName = (folder, file) => file.slice(folder.length + 1).split("/")[0];
 
-const listChildNamesInTheModel = (model, folder) => [
+const listInnerAbstractionNamesInTheModel = (model, folder) => [
   ...readList(model.folders)
     .filter(modelFolder => (modelFolder.path || "").replace(/\/+$/, "") === folder)
-    .flatMap(modelFolder => readList(modelFolder.children).filter(child => child.kind !== KINDS.REMOVED).map(child => child.name)),
+    .flatMap(modelFolder => readList(modelFolder.innerAbstractions).filter(innerAbstraction => innerAbstraction.kind !== KINDS.REMOVED).map(innerAbstraction => innerAbstraction.name)),
   ...model.classes.filter(otherClass => readFolderOfTheFile(otherClass.file) === folder).map(otherClass => path.posix.basename(otherClass.file)),
 ];
 
-const listChildNamesInTheTree = (model, currentTree, folder) => {
+const listInnerAbstractionNamesInTheTree = (model, currentTree, folder) => {
   if (!currentTree) return [];
 
   const filesTakenAway = listFilesTheModelTakesAway(model);
-  return currentTree.listFilesUnder(folder).filter(file => !filesTakenAway.has(file)).map(file => readChildName(folder, file));
+  return currentTree.listFilesUnder(folder).filter(file => !filesTakenAway.has(file)).map(file => readInnerAbstractionName(folder, file));
 };
 
 // The other parts of the folder are its files and subfolders by the model and, with --repo, by the current tree, apart from the type, its pieces and the test files.
 const listOtherPartsOfTheFolder = (model, currentTree, folder, wholeClass) => {
   const ownNames = new Set([...listFilesOfTheTypeAndItsPieces(model, wholeClass)].map(file => path.posix.basename(file)));
-  const childNames = [...listChildNamesInTheModel(model, folder), ...listChildNamesInTheTree(model, currentTree, folder)];
-  return [...new Set(childNames.filter(isAText))]
-    .filter(childName => !ownNames.has(childName) && !isATestFileOfTheModel(model, `${folder}/${childName}`))
+  const innerAbstractionNames = [...listInnerAbstractionNamesInTheModel(model, folder), ...listInnerAbstractionNamesInTheTree(model, currentTree, folder)];
+  return [...new Set(innerAbstractionNames.filter(isAText))]
+    .filter(innerAbstractionName => !ownNames.has(innerAbstractionName) && !isATestFileOfTheModel(model, `${folder}/${innerAbstractionName}`))
     .sort();
 };
 

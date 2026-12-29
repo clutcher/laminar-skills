@@ -47,7 +47,7 @@ const readOutermostName = typeName => typeName.split(NESTED_TYPE_MARK)[0];
 const listNamesOfTheClass = theClass => [...new Set([theClass.name, theClass.oldName ? readOldTypeName(theClass) : theClass.name].map(readOutermostName))];
 
 const isARemovedClass = (model, theClass) => model.isRemovedClass(theClass)
-  || readList(model.findChildOfTheFile(theClass.file)?.removedClasses).includes(theClass.name)
+  || readList(model.findInnerAbstractionOfTheFile(theClass.file)?.removedClasses).includes(theClass.name)
   || model.listRemovedFolderPaths().some(folderPath => String(theClass.file || "").startsWith(folderPath));
 
 export class OldNames {
@@ -66,6 +66,10 @@ export class OldNames {
 
   addClass(group, name, classFile) {
     if (!this.currentNames.has(name) && isAWholeName(name)) this.add(group, { classFile, patterns: [{ form: name, pattern: createWholeNamePattern(name) }], classPatterns: [] });
+  }
+
+  addFile(group, oldFile, newFile) {
+    this.add(group, { classFile: newFile, patterns: [{ form: oldFile, pattern: createWholeNamePattern(oldFile) }], classPatterns: [] });
   }
 
   addMember(group, theClass, name) {

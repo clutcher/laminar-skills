@@ -18,8 +18,8 @@ const MEMBER_CALL = /(?:^|[^\w$.])(?:this\.)?([\w$]+)\s*\.\s*([\w$]+)\s*\(/g;
 const readSimpleName = typeText => readHeadTypeName(typeText).split(".").pop();
 
 const readCurrentFileOf = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : theClass.file;
 };
 
 const readCurrentClassName = theClass => (isAText(theClass.oldName) ? theClass.oldName : theClass.name);

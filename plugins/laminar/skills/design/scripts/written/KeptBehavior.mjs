@@ -130,7 +130,7 @@ export const listModelBodiesOfMethodMap = model => {
 };
 
 // A written body that is the body the model gives, word for word, has the conditions the design decided, also where they moved into another method that the design creates.
-// The model gives a body with its head, often a short head such as name(a, b) {…}, or without it, so a written method equals it by its whole text or by its inner text, and the inner text of the model body counts too.
+// The model gives a body with its head, often a short head such as name(a, b) {…}, or without it, so a written method equals it by its whole text or by the text inside its braces, and the text inside the braces of the model body counts too.
 const isTheBodyTheModelGives = (writtenBody, modelBodies) => {
   const writtenCodes = [writtenBody, readInnerOfTheMethod(writtenBody)].map(readCodeWithoutComments);
   const readModelCodes = modelBody => [modelBody, ...(modelBody.includes("{") ? [readInnerOfTheMethod(modelBody)] : [])].map(readCodeWithoutComments);

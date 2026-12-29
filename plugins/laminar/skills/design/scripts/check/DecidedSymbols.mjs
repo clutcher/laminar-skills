@@ -1,4 +1,4 @@
-import { KINDS, getFileOfTheChild, holdsADecidedReason, isAText, readList, readOldTypeName } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, holdsADecidedReason, isAText, readList, readOldTypeName } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { readPackageFolder } from "../migration/CurrentTree.mjs";
 import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.mjs";
@@ -82,11 +82,11 @@ const createReadPattern = (className, fieldName) => new RegExp(`(?:^|[^\\w$])${e
 const TYPE_WORDS_OF_SHARED_FIELDS = new Set(["enum", "interface", "annotation"]);
 
 // The file each moved file of the current tree goes to, so a file of the tree is placed by the folder the change gives it.
-const buildNewFileOfOldFileMap = model => new Map(model.folders.flatMap(folder => readList(folder.children)
-  .filter(child => isAText(child.oldPath))
-  .map(child => [child.oldPath, getFileOfTheChild(folder, child)])));
+const buildNewFileOfOldFileMap = model => new Map(model.folders.flatMap(folder => readList(folder.innerAbstractions)
+  .filter(innerAbstraction => isAText(innerAbstraction.oldPath))
+  .map(innerAbstraction => [innerAbstraction.oldPath, getFileOfTheInnerAbstraction(folder, innerAbstraction)])));
 
-const findOldFileOfTheClass = (model, theClass) => model.findChildOfTheFile(theClass.file)?.oldPath || theClass.file;
+const findOldFileOfTheClass = (model, theClass) => model.findInnerAbstractionOfTheFile(theClass.file)?.oldPath || theClass.file;
 
 // The source files of the current tree that read the field as Class.field, by the names the tree gives them.
 const listTreeReaders = (currentTree, theClass, field, ownOldFile) => {

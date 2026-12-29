@@ -1,4 +1,4 @@
-import { KINDS, getFileOfTheChild, isAText, isATestFileOfTheModel, readFolderOfTheFile, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, isATestFileOfTheModel, readFolderOfTheFile, readList } from "../model/DesignModel.mjs";
 import { readDeclaredTypes } from "./DeclaredTypes.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 import { REPRESENTS, isTakenOrReturnedInTheZones } from "./RepresentedKinds.mjs";
@@ -45,9 +45,9 @@ const standsInABoundaryFolder = (module, file) => {
   return boundaryAt >= 0 && !folderNames.slice(0, boundaryAt).some(folderName => OUTER_ZONE_FOLDERS.has(folderName));
 };
 
-export const listFilesTheModelTakesAway = model => new Set(readList(model.folders).flatMap(folder => readList(folder.children).flatMap(child => [
-  ...(child.kind === KINDS.REMOVED ? [getFileOfTheChild(folder, child)] : []),
-  ...(isAText(child.oldPath) ? [child.oldPath] : []),
+export const listFilesTheModelTakesAway = model => new Set(readList(model.folders).flatMap(folder => readList(folder.innerAbstractions).flatMap(innerAbstraction => [
+  ...(innerAbstraction.kind === KINDS.REMOVED ? [getFileOfTheInnerAbstraction(folder, innerAbstraction)] : []),
+  ...(isAText(innerAbstraction.oldPath) ? [innerAbstraction.oldPath] : []),
 ])));
 
 // The api and spi folders exist for their interfaces, so every other type declared at the top of a file there, apart from a failure type, is a request or result type of an interface.

@@ -1,5 +1,5 @@
 import { isAText, readList } from "../model/DesignModel.mjs";
-import { listClassPairs, listRenamesBetweenRounds } from "../round/RoundRenames.mjs";
+import { listRenamesBetweenRounds } from "../round/RoundRenames.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 import { readNamedReviewItems } from "./ReviewItems.mjs";
 
@@ -23,21 +23,14 @@ const listPairsOfTheModels = (modelBefore, modelNow, where) => [...listRenamesBe
   .filter(([oldName, newName]) => isARenameOfItsOwnName(oldName, newName))
   .map(([oldName, newName]) => createRenamePair(oldName, newName, where, readFileOfTheName(modelBefore, oldName)));
 
-// A shape run with no saved shape model gives only its classes, from review-abstractions.json, so its pairs are class pairs.
+// A shape run of an earlier version can lack its saved shape model, and then nothing tells its names.
 const listPairsOfTheShapeRuns = (shapeRuns, model) => {
   const orderedRuns = [...shapeRuns].sort((first, second) => first.run - second.run);
-  const pairs = [];
-  orderedRuns.forEach((shapeRun, at) => {
+  return orderedRuns.flatMap((shapeRun, at) => {
     const nextRun = orderedRuns[at + 1];
-    const where = nextRun ? `shape run ${nextRun.run}` : "the model";
-    if (shapeRun.shapeModel && (!nextRun || nextRun.shapeModel)) {
-      pairs.push(...listPairsOfTheModels(shapeRun.shapeModel, nextRun ? nextRun.shapeModel : model, where));
-      return;
-    }
-    const classesNow = nextRun ? readList(nextRun.classes) : model.classes;
-    pairs.push(...listClassPairs(readList(shapeRun.classes), classesNow).map(([before, now]) => createRenamePair(before.name, now.name, where, String(before.file || ""))));
+    const modelNow = nextRun ? nextRun.shapeModel : model;
+    return shapeRun.shapeModel && modelNow ? listPairsOfTheModels(shapeRun.shapeModel, modelNow, nextRun ? `shape run ${nextRun.run}` : "the model") : [];
   });
-  return pairs;
 };
 
 const listPairsOfTheRounds = (roundModels, model) => {

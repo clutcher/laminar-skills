@@ -56,8 +56,11 @@ const CLASS_FORM = createObjectOf({
 
 const FOLDER_FORM = createObjectOf({
   path: TEXT, kind: createTextOf(Object.values(KINDS)),
-  children: createListOf(createObjectOf({ name: TEXT, kind: createTextOf(Object.values(KINDS)), oldPath: TEXT, removedClasses: TEXTS, group: NUMBER })),
+  innerAbstractions: createListOf(createObjectOf({ name: TEXT, kind: createTextOf(Object.values(KINDS)), oldPath: TEXT, removedClasses: TEXTS, group: NUMBER })),
 });
+
+// The key of a folder that 0.80.2 and earlier wrote, by the key that holds its fact now; a model that still holds it is refused, because no script reads it.
+const NEW_KEY_OF_RETIRED_FOLDER_KEY_MAP = new Map([["children", "innerAbstractions"]]);
 
 const FORECAST_FORM = createObjectOf({
   sixMonths: createTextOf(FORECAST_LEVELS), oneYear: createTextOf(FORECAST_LEVELS), threeYears: createTextOf(FORECAST_LEVELS),
@@ -142,10 +145,23 @@ const collectFormProblems = (value, form, path, problems) => {
   }
 };
 
+const findRetiredFolderKeyProblems = given => {
+  const folders = isAnObject(given) && Array.isArray(given.folders) ? given.folders : [];
+  const problems = [];
+  folders.forEach((folder, at) => {
+    if (!isAnObject(folder)) return;
+
+    for (const [retiredKey, newKey] of NEW_KEY_OF_RETIRED_FOLDER_KEY_MAP) {
+      if (Object.hasOwn(folder, retiredKey)) problems.push(`folders[${at}].${retiredKey}: the key ${retiredKey} is retired, as a design model of 0.80.2 or earlier writes it; write it as ${newKey}`);
+    }
+  });
+  return problems;
+};
+
 export const findDesignModelFormProblems = given => {
   if (given === undefined) return ["the top level: no value, where an object is expected"];
 
-  const problems = [];
+  const problems = findRetiredFolderKeyProblems(given);
   collectFormProblems(given, DESIGN_MODEL_FORM, "", problems);
   return problems;
 };

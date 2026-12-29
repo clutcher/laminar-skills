@@ -5,8 +5,8 @@ import { readDeclaredFieldNames } from "./DeclaredFields.mjs";
 const KINDS_OUTSIDE_THE_CHANGE = new Set([KINDS.MODIFIED, KINDS.UNCHANGED]);
 
 const readCurrentFileOf = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : theClass.file;
 };
 
 const collapseTheSpaces = text => text.replace(/\s+/g, " ").trim();

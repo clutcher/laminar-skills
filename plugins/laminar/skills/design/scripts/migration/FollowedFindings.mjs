@@ -3,9 +3,9 @@ import { KINDS, isATestFileOfTheModel, isAText, isAnInterface, readList } from "
 const METHOD_MARK = "#";
 
 const isOfARemovedClass = (model, classOfTheName, file, className) => {
-  const child = model.findChildOfTheFile(classOfTheName ? classOfTheName.file : file);
-  if (child && child.kind === KINDS.REMOVED) return true;
-  return !classOfTheName && Boolean(child) && readList(child.removedClasses).includes(className);
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(classOfTheName ? classOfTheName.file : file);
+  if (innerAbstraction && innerAbstraction.kind === KINDS.REMOVED) return true;
+  return !classOfTheName && Boolean(innerAbstraction) && readList(innerAbstraction.removedClasses).includes(className);
 };
 
 const listMethodsTheModelNamesAsReplacement = (model, createdClasses, removedMethodName) => createdClasses

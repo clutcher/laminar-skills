@@ -7,10 +7,10 @@ const listTypeAndSupertypeNames = (model, typeName) => {
   const typesToVisit = [typeName];
   while (typesToVisit.length) {
     const theClass = model.findClass(typesToVisit.pop());
-    for (const parentName of readList(theClass?.extends)) {
-      if (names.has(parentName)) continue;
-      names.add(parentName);
-      typesToVisit.push(parentName);
+    for (const supertypeName of readList(theClass?.extends)) {
+      if (names.has(supertypeName)) continue;
+      names.add(supertypeName);
+      typesToVisit.push(supertypeName);
     }
   }
   return names;

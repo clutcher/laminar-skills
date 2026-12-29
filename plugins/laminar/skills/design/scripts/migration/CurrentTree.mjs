@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { isAText, readTypeNames } from "../model/DesignModel.mjs";
+import { isAReadExtension } from "../model/SourceLanguages.mjs";
 import { splitAtTopLevelCommas } from "../model/TypeArguments.mjs";
 
 // Folders that hold installed packages or build output in the common stacks (npm, Maven, Gradle, most bundlers), never the source a rename changes.
@@ -19,6 +20,10 @@ const NO_TEXT_MARK = "\0";
 // A line that brings a name of another file into scope: import in Java, Kotlin, Scala, Swift, JavaScript, TypeScript and Python, from in Python, use in Rust and PHP.
 const IMPORT_LINE = /^\s*(?:import|from|use)\s/;
 
+const MODULE_IMPORT = /^\s*(?:[\w$,\s*{}]*\}\s*from|export\s.*\sfrom)\s*["']|\b(?:require|import)\s*\(\s*["'`]/;
+
+const FOLDER_IMPORT = /^\s*import\s+(?:static\s+)?([\w$.]+)\.\*\s*;?\s*$/;
+
 const TREE_LINE = /^\S+ (\S+) \S+ +(\S+)\t([\s\S]*)$/;
 
 const BLOB = "blob";
@@ -26,6 +31,8 @@ const BLOB = "blob";
 export class CurrentTreeStop extends Error {}
 
 const isAWordIn = (text, word) => new RegExp(`(^|[^\\w$])${word.replace(/[$]/g, "\\$")}([^\\w$]|$)`).test(text);
+
+const isAnImport = line => IMPORT_LINE.test(line) || MODULE_IMPORT.test(line);
 
 const LARGEST_TYPE_PARAMETER_DEPTH = 3;
 
@@ -163,7 +170,15 @@ const importsTheClassOfTheFile = (line, importingFile, className, classFile) => 
   return false;
 };
 
+const importsTheFolder = (line, folder) => {
+  const importedNames = FOLDER_IMPORT.exec(line)?.[1].split(".") ?? [];
+  const folderNames = folder.split("/");
+  return importedNames.length > 0 && importedNames.every((name, at) => folderNames[folderNames.length - importedNames.length + at] === name);
+};
+
 const isASourcePath = file => !file.split("/").some(isNoSourceName);
+
+const isAHiddenCodeFile = file => isAReadExtension(file) && !isASourcePath(file) && !file.split("/").some(name => FOLDERS_OF_NO_SOURCE.has(name));
 
 const readSourceText = text => (text !== null && !text.includes(NO_TEXT_MARK) ? text : null);
 
@@ -173,11 +188,11 @@ const runGit = (repositoryRoot, words, input = undefined) => {
   return run.stdout;
 };
 
-const listWorkingTreeFiles = (repositoryRoot, folder, isSkipped) => fs.readdirSync(path.join(repositoryRoot, folder), { withFileTypes: true }).flatMap(child => {
-  const childFile = folder ? `${folder}/${child.name}` : child.name;
-  if (isSkipped(child.name)) return [];
-  if (child.isDirectory()) return fs.existsSync(path.join(repositoryRoot, childFile, ".git")) ? [] : listWorkingTreeFiles(repositoryRoot, childFile, isSkipped);
-  return child.isFile() ? [childFile] : [];
+const listWorkingTreeFiles = (repositoryRoot, folder, isSkipped) => fs.readdirSync(path.join(repositoryRoot, folder), { withFileTypes: true }).flatMap(entry => {
+  const entryFile = folder ? `${folder}/${entry.name}` : entry.name;
+  if (isSkipped(entry.name)) return [];
+  if (entry.isDirectory()) return fs.existsSync(path.join(repositoryRoot, entryFile, ".git")) ? [] : listWorkingTreeFiles(repositoryRoot, entryFile, isSkipped);
+  return entry.isFile() ? [entryFile] : [];
 });
 
 const isNoSourceName = name => name.startsWith(".") || FOLDERS_OF_NO_SOURCE.has(name);
@@ -192,6 +207,10 @@ class WorkingTreeSource {
 
   listSourceFiles() {
     return listWorkingTreeFiles(this.repositoryRoot, "", isNoSourceName);
+  }
+
+  listHiddenCodeFiles() {
+    return [];
   }
 
   listFilesThatCanHoldAKey() {
@@ -260,6 +279,10 @@ class CommitSource {
 
   listSourceFiles() {
     return [...this.sizeOfFileMap.keys()].filter(isASourcePath);
+  }
+
+  listHiddenCodeFiles() {
+    return [...this.sizeOfFileMap.keys()].filter(isAHiddenCodeFile);
   }
 
   listFilesThatCanHoldAKey() {
@@ -412,7 +435,13 @@ class CurrentTree {
   }
 
   listFilesThatImportTheClass(className, classFile) {
-    return this.keepTheFilesThatReferToTheClass(this.listFilesThatImport(className), className, classFile);
+    const filesOfTheFolderImport = isAText(classFile) ? this.listFilesThatImportTheFolder(path.posix.dirname(classFile)).filter(file => this.holdsTheWord(file, className)) : [];
+    return [...new Set([...this.keepTheFilesThatReferToTheClass(this.listFilesThatImport(className), className, classFile), ...filesOfTheFolderImport])];
+  }
+
+  holdsTheWordOutsideImports(file, word) {
+    const text = this.readFileText(file);
+    return text !== null && text.split("\n").some(line => !isAnImport(line) && isAWordIn(line, word));
   }
 
   keepTheFilesThatReferToTheClass(files, className, classFile) {
@@ -423,16 +452,22 @@ class CurrentTree {
     return files.filter(file => {
       if (readPackageFolder(file) === classPackage) return true;
       const text = this.readFileText(file);
-      return text !== null && text.split("\n").some(line => IMPORT_LINE.test(line) && importsTheClassOfTheFile(line, file, className, classFile));
+      return text !== null && text.split("\n").some(line => isAnImport(line) && importsTheClassOfTheFile(line, file, className, classFile));
     });
   }
 
   listFilesThatImport(word) {
+    return this.listFilesWithALine(line => isAnImport(line) && isAWordIn(line, word));
+  }
+
+  listFilesThatImportTheFolder(folder) {
+    return this.listFilesWithALine(line => importsTheFolder(line, folder));
+  }
+
+  listFilesWithALine(isTheLine) {
     this.readEveryFileText();
-    return this.files.filter(file => {
-      const text = this.readFileText(file);
-      return text !== null && text.split("\n").some(line => IMPORT_LINE.test(line) && isAWordIn(line, word));
-    });
+    const textOfFileMap = this.readFileTexts([...this.files, ...this.source.listHiddenCodeFiles()]);
+    return [...textOfFileMap].filter(([, text]) => text !== null && text.split("\n").some(isTheLine)).map(([file]) => file);
   }
 }
 

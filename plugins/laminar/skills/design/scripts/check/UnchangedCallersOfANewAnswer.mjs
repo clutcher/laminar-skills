@@ -77,7 +77,7 @@ const isAChangedCaller = (model, file, callerName) => model.classes
     || readList(theClass.removed).includes(callerName)
     || readList(theClass.methods).some(method => readCurrentName(method) === callerName && !isMarkedUnchanged(method)));
 
-const isARemovedFile = (model, file) => model.findChildOfTheFile(file)?.kind === KINDS.REMOVED || model.listRemovedFolderPaths().some(folderPath => file.startsWith(folderPath));
+const isARemovedFile = (model, file) => model.findInnerAbstractionOfTheFile(file)?.kind === KINDS.REMOVED || model.listRemovedFolderPaths().some(folderPath => file.startsWith(folderPath));
 
 const listUnchangedCallers = (model, currentTree, theClass, method) => {
   const className = readSimpleName(isAText(theClass.oldName) ? theClass.oldName : theClass.name);

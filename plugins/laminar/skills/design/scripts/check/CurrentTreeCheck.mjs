@@ -1,10 +1,11 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, getFolderPath, isAText, isATestFileOfTheModel, isMarkedUnchanged, readList, readOldTypeName } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, getFolderPath, isAText, isATestFileOfTheModel, isMarkedUnchanged, readList, readOldTypeName } from "../model/DesignModel.mjs";
 import { isADocumentFile, readParsedLanguage } from "../model/SourceLanguages.mjs";
 import { readDeclaredTypes, isInsideTheBody } from "./DeclaredTypes.mjs";
 import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.mjs";
 import { describeTheChangeOfTheMember } from "./MemberChange.mjs";
 import { listUnlistedMethodNames } from "./MethodListCheck.mjs";
+import { readConventionsPaths } from "../../../review/scripts/files/ConventionsPaths.mjs";
 
 const LINE_COMMENT_EXTENSIONS = new Set([".py", ".rb", ".sh"]);
 
@@ -22,14 +23,6 @@ const LANGUAGES_THAT_EXPORT = new Set(["JavaScript", "TypeScript"]);
 
 const WORDS_THAT_OPEN_NO_MEMBER = new Set(["if", "for", "while", "switch", "catch", "return", "function", "constructor"]);
 
-const PATHS_LINE = /^paths[ \t]*:[ \t]*(.*)$/m;
-
-const PATH_ITEM = /^\s*-\s*["']?([^"'\n]+?)["']?\s*$/gm;
-
-const QUOTED_TEXT = /["']([^"']+)["']/g;
-
-const FRONTMATTER = /^---\n([\s\S]*?)\n---/;
-
 const CONVENTIONS_FILE_SUFFIX = ".md";
 
 const isAWordIn = (text, word) => new RegExp(`(^|[^\\w$])${word.replace(/[$]/g, "\\$")}([^\\w$]|$)`).test(text);
@@ -42,9 +35,9 @@ const stripComments = (text, file) => {
 const findOldPathDefects = (model, currentTree) => {
   const defects = [];
   model.folders.forEach((folder, folderAt) => {
-    readList(folder.children).forEach((child, childAt) => {
-      if (!isAText(child.oldPath) || currentTree.holdsThePath(child.oldPath)) return;
-      defects.push(createDefect(DEFECT_CODES.OLD_PATH_NOT_IN_TREE, `folders[${folderAt}].children[${childAt}].oldPath`, `the current tree holds no file ${child.oldPath}`));
+    readList(folder.innerAbstractions).forEach((innerAbstraction, innerAbstractionAt) => {
+      if (!isAText(innerAbstraction.oldPath) || currentTree.holdsThePath(innerAbstraction.oldPath)) return;
+      defects.push(createDefect(DEFECT_CODES.OLD_PATH_NOT_IN_TREE, `folders[${folderAt}].innerAbstractions[${innerAbstractionAt}].oldPath`, `the current tree holds no file ${innerAbstraction.oldPath}`));
     });
   });
   return defects;
@@ -52,24 +45,24 @@ const findOldPathDefects = (model, currentTree) => {
 
 const KINDS_OF_A_FILE_IN_THE_TREE = new Set([KINDS.MODIFIED, KINDS.UNCHANGED, KINDS.REMOVED]);
 
-// A child that modifies, keeps or removes a file names a file of the current tree, so a new file listed as such a child escapes every check of a created class.
-const findChildFileDefects = (model, currentTree) => {
+// An inner abstraction that modifies, keeps or removes a file names a file of the current tree, so a new file listed as such an inner abstraction escapes every check of a created class.
+const findInnerAbstractionFileDefects = (model, currentTree) => {
   const defects = [];
   model.folders.forEach((folder, folderAt) => {
-    readList(folder.children).forEach((child, childAt) => {
-      if (!KINDS_OF_A_FILE_IN_THE_TREE.has(child.kind) || !isAText(child.name)) return;
+    readList(folder.innerAbstractions).forEach((innerAbstraction, innerAbstractionAt) => {
+      if (!KINDS_OF_A_FILE_IN_THE_TREE.has(innerAbstraction.kind) || !isAText(innerAbstraction.name)) return;
 
-      const file = getFileOfTheChild(folder, child);
+      const file = getFileOfTheInnerAbstraction(folder, innerAbstraction);
       if (currentTree.holdsThePath(file)) return;
-      defects.push(createDefect(DEFECT_CODES.CHILD_FILE_NOT_IN_TREE, `folders[${folderAt}].children[${childAt}]`, `the current tree holds no file ${file}, which the model lists as a child of the kind ${child.kind}; list a file the change creates as a created child, or correct the path`));
+      defects.push(createDefect(DEFECT_CODES.INNER_ABSTRACTION_FILE_NOT_IN_TREE, `folders[${folderAt}].innerAbstractions[${innerAbstractionAt}]`, `the current tree holds no file ${file}, which the model lists as an inner abstraction of the kind ${innerAbstraction.kind}; list a file the change creates as a created inner abstraction, or correct the path`));
     });
   });
   return defects;
 };
 
 const readOldFileOfTheClass = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : theClass.file;
 };
 
 const findOldNameDefects = (model, currentTree) => {
@@ -123,19 +116,19 @@ const isAHelperOfTheTest = (declaredType, file) => declaredType.isPrivate || dec
 const findUnaccountedNameDefects = (model, currentTree) => {
   const defects = [];
   model.folders.forEach((folder, folderAt) => {
-    readList(folder.children).forEach((child, childAt) => {
-      if (child.kind !== KINDS.MODIFIED) return;
+    readList(folder.innerAbstractions).forEach((innerAbstraction, innerAbstractionAt) => {
+      if (innerAbstraction.kind !== KINDS.MODIFIED) return;
 
-      const file = getFileOfTheChild(folder, child);
+      const file = getFileOfTheInnerAbstraction(folder, innerAbstraction);
       // A document quotes code, so the class names of its examples are no classes of the tree.
       if (isADocumentFile(file)) return;
       const currentText = currentTree.readFileText(file);
       if (currentText === null) return;
 
-      const childPath = `folders[${folderAt}].children[${childAt}]`;
+      const innerAbstractionPath = `folders[${folderAt}].innerAbstractions[${innerAbstractionAt}]`;
       const codeText = stripComments(currentText, file);
       const classesOfTheFile = model.classes.filter(theClass => theClass.file === file);
-      const accountedClassNames = new Set([...classesOfTheFile.flatMap(theClass => [theClass.name, readOldTypeName(theClass)]), ...readList(child.removedClasses)]);
+      const accountedClassNames = new Set([...classesOfTheFile.flatMap(theClass => [theClass.name, readOldTypeName(theClass)]), ...readList(innerAbstraction.removedClasses)]);
       const isATest = isATestFileOfTheModel(model, file);
       const testHelpers = [];
       for (const declaredType of readDeclaredTypes(codeText)) {
@@ -144,7 +137,7 @@ const findUnaccountedNameDefects = (model, currentTree) => {
           testHelpers.push(declaredType);
           continue;
         }
-        defects.push(createDefect(DEFECT_CODES.CURRENT_CLASS_UNACCOUNTED, childPath, `the current file ${file} declares ${declaredType.name}, which the model neither keeps under classes, renames by oldName nor lists in removedClasses`));
+        defects.push(createDefect(DEFECT_CODES.CURRENT_CLASS_UNACCOUNTED, innerAbstractionPath, `the current file ${file} declares ${declaredType.name}, which the model neither keeps under classes, renames by oldName nor lists in removedClasses`));
       }
       if (!classesOfTheFile.length) return;
 
@@ -153,27 +146,11 @@ const findUnaccountedNameDefects = (model, currentTree) => {
       const memberNames = new Set(readPublicMembers(codeText, file).filter(member => !testHelpers.some(helper => isInsideTheBody(helper, member.at))).map(member => member.name));
       for (const memberName of memberNames) {
         if (accountedMemberNames.has(memberName) || accountedClassNames.has(memberName)) continue;
-        defects.push(createRecheckDefect(DEFECT_CODES.CURRENT_MEMBER_UNACCOUNTED, childPath, `the current file ${file} declares the public member ${memberName}, which the model neither keeps, renames by oldName nor lists in removed`));
+        defects.push(createRecheckDefect(DEFECT_CODES.CURRENT_MEMBER_UNACCOUNTED, innerAbstractionPath, `the current file ${file} declares the public member ${memberName}, which the model neither keeps, renames by oldName nor lists in removed`));
       }
     });
   });
   return defects;
-};
-
-const readPathGlobs = text => {
-  const frontmatter = FRONTMATTER.exec(text.replace(/\r\n/g, "\n"));
-  const pathsLine = frontmatter ? PATHS_LINE.exec(frontmatter[1]) : null;
-  if (!pathsLine) return null;
-
-  const inlineValue = pathsLine[1].trim();
-  if (inlineValue) return [...inlineValue.matchAll(QUOTED_TEXT)].map(match => match[1]).concat(/^[^["']/.test(inlineValue) ? [inlineValue] : []);
-  const pathsText = frontmatter[1].slice(pathsLine.index + pathsLine[0].length);
-  const items = [];
-  for (const line of pathsText.split("\n").slice(1)) {
-    if (!/^\s*-/.test(line)) break;
-    items.push(...[...line.matchAll(PATH_ITEM)].map(match => match[1]));
-  }
-  return items;
 };
 
 const isPrefixRelated = (first, second) => first.startsWith(second) || second.startsWith(first);
@@ -222,6 +199,11 @@ const matchesAFileOfTheModel = (model, globs) => {
   return listWrittenFilesOfTheModel(model).some(file => globPatterns.some(globPattern => globPattern.test(file)));
 };
 
+const appliesToTheModel = (model, globs) => {
+  const holdsForEveryFile = globs.length === 0;
+  return holdsForEveryFile || matchesAFolderOfTheModel(model, globs) || matchesAFileOfTheModel(model, globs);
+};
+
 const findConventionsFileDefects = (model, currentTree) => {
   const conventions = model.decisions.conventions;
   if (!conventions || !isAText(conventions.folder)) return [];
@@ -232,8 +214,8 @@ const findConventionsFileDefects = (model, currentTree) => {
   for (const repositoryFile of currentTree.listFilesUnder(conventionsFolder).filter(file => file.endsWith(CONVENTIONS_FILE_SUFFIX))) {
     if (listedFiles.has(repositoryFile) || listedFiles.has(path.posix.relative(conventionsFolder, repositoryFile))) continue;
 
-    const globs = readPathGlobs(currentTree.readFileText(repositoryFile) || "");
-    if (globs !== null && !matchesAFolderOfTheModel(model, globs) && !matchesAFileOfTheModel(model, globs)) continue;
+    const globs = readConventionsPaths(repositoryFile, currentTree.readFileText(repositoryFile) || "");
+    if (!appliesToTheModel(model, globs)) continue;
     defects.push(createDefect(DEFECT_CODES.CONVENTIONS_FILE_UNLISTED, "decisions.conventions.files", `the conventions file ${repositoryFile} applies to a folder or a file of the model, and the list does not hold it`));
   }
   return defects;
@@ -286,7 +268,7 @@ export const findCurrentTreeDefects = (model, currentTree) => [
   ...findUnchangedEntryDefects(model, currentTree),
   ...findUnchangedMethodDefects(model, currentTree),
   ...findOldPathDefects(model, currentTree),
-  ...findChildFileDefects(model, currentTree),
+  ...findInnerAbstractionFileDefects(model, currentTree),
   ...findOldNameDefects(model, currentTree),
   ...findUnaccountedNameDefects(model, currentTree),
   ...findConventionsFileDefects(model, currentTree),

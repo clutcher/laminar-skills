@@ -1,5 +1,5 @@
 import path from "node:path";
-import { KINDS, getFileOfTheChild, isAText, isATestFileOfTheModel, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, isATestFileOfTheModel, readList } from "../model/DesignModel.mjs";
 import { isATestFile } from "../model/SourceLanguages.mjs";
 import { listDeclaredMethods } from "./DeclaredMethods.mjs";
 import { DEFECT_CODES, createDefect } from "./DesignDefect.mjs";
@@ -60,9 +60,9 @@ const describeTheTest = (testName, rename) => `the test ${testName} is named aft
 
 const describeTheMethod = (displayName, rename) => `the method ${displayName} holds the name ${rename.oldName}, which the design renames to ${rename.newName}; rename it by oldName, so it names the class it works with`;
 
-const listOldPaths = model => new Set(model.folders.flatMap(folder => readList(folder.children)).map(child => child.oldPath).filter(isAText));
+const listOldPaths = model => new Set(model.folders.flatMap(folder => readList(folder.innerAbstractions)).map(innerAbstraction => innerAbstraction.oldPath).filter(isAText));
 
-const listFilesOfTheModel = model => new Set(model.folders.flatMap(folder => readList(folder.children).map(child => getFileOfTheChild(folder, child))));
+const listFilesOfTheModel = model => new Set(model.folders.flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))));
 
 // A nested class of a test is named after its part, not after the class under test, so only a top-level test class is read.
 const findTestClassDefects = (model, renames, classNames) => {
@@ -76,7 +76,7 @@ const findTestClassDefects = (model, renames, classNames) => {
   return defects;
 };
 
-// A test file of the tree that the model moves away, or lists as a file of its own, is judged by its child or its class, so only a test file the model leaves out is read here.
+// A test file of the tree that the model moves away, or lists as a file of its own, is judged by its inner abstraction or its class, so only a test file the model leaves out is read here.
 const findTreeTestDefects = (model, renames, classNames, currentTree) => {
   const oldPaths = listOldPaths(model);
   const filesOfTheModel = listFilesOfTheModel(model);

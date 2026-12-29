@@ -55,8 +55,8 @@ const readPlannedName = (displayName, scale, theClass, hasALinesFingerprint) => 
 
 const readPlannedKind = (model, theClass, file) => {
   if (theClass) return model.getKindOfClass(theClass);
-  const child = model.findChildOfTheFile(file);
-  return child ? child.kind : PLANNED_KIND_OUTSIDE;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(file);
+  return innerAbstraction ? innerAbstraction.kind : PLANNED_KIND_OUTSIDE;
 };
 
 const METHOD_SCALE = "method";
@@ -65,7 +65,7 @@ const CLASS_SCALE = "class";
 
 const NO_HOLDING_CLASS = Object.freeze({});
 
-// The class that holds a method by the nesting of the model, never by a prefix of its name, so a method-scale decision may reach a class-scale result on that class and on no class around it. A method the class lists under removed keeps its class, so a later review relates the open siblings and the class of the gone method, with the mark methodRemoved, so the render never decides the class by it; a name that a method of the class carries as its oldName is renamed, not removed, and stands in the next code under its new name.
+// The class that holds a method by the nesting of the model, never by a prefix of its name, so a method-scale decision may reach a class-scale result on that class and on no class around it. A method the class lists under removed keeps its class, so a later review relates the open results on the other inner abstractions of that class and on the class of the gone method, with the mark methodRemoved, so the render never decides the class by it; a name that a method of the class carries as its oldName is renamed, not removed, and stands in the next code under its new name.
 const readHoldingClass = (displayName, scale, theClass, formerNames) => {
   if (scale !== METHOD_SCALE || !theClass) return NO_HOLDING_CLASS;
   const { className, methodName } = readFindingNamePieces(displayName, scale);
@@ -101,7 +101,7 @@ const listRenamesOfTheDecided = (theClass, finding) => {
   ];
 };
 
-// The lines fingerprint of the abstraction as the input run folder gives it under the name of the base, of a folder the fingerprint of its child names, so the render can tell whether it changed since the decision; with the planned renames of its own lines that they use as its rename mask, so those renames alone do not read as a change.
+// The lines fingerprint of the abstraction as the input run folder gives it under the name of the base, of a folder the fingerprint of the names of its inner abstractions, so the render can tell whether it changed since the decision; with the planned renames of its own lines that they use as its rename mask, so those renames alone do not read as a change.
 const readLinesFingerprintField = (linesFingerprints, finding, renames) => {
   if (!linesFingerprints) return {};
 

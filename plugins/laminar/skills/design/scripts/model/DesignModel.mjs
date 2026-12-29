@@ -86,16 +86,16 @@ export const holdsAnOpenEnding = finding => isAText(finding.openAfterCeiling) ||
 
 export const getFolderPath = folder => (folder.path || "").replace(/\/+$/, "");
 
-export const getFileOfTheChild = (folder, child) => `${getFolderPath(folder)}/${child.name || ""}`;
+export const getFileOfTheInnerAbstraction = (folder, innerAbstraction) => `${getFolderPath(folder)}/${innerAbstraction.name || ""}`;
 
 export const readFolderOfTheFile = file => (isAText(file) ? path.posix.dirname(file) : "");
 
-const buildChildOfFileMap = folders => {
-  const childOfFileMap = new Map();
+const buildInnerAbstractionOfFileMap = folders => {
+  const innerAbstractionOfFileMap = new Map();
   for (const folder of folders) {
-    for (const child of readList(folder.children)) childOfFileMap.set(getFileOfTheChild(folder, child), child);
+    for (const innerAbstraction of readList(folder.innerAbstractions)) innerAbstractionOfFileMap.set(getFileOfTheInnerAbstraction(folder, innerAbstraction), innerAbstraction);
   }
-  return childOfFileMap;
+  return innerAbstractionOfFileMap;
 };
 
 const buildClassesOfNameMap = classes => {
@@ -114,7 +114,7 @@ export class DesignModel {
     this.folders = readList(given.folders);
     this.classes = readList(given.classes);
     this.decisions = given.decisions || {};
-    this.childOfFileMap = buildChildOfFileMap(this.folders);
+    this.innerAbstractionOfFileMap = buildInnerAbstractionOfFileMap(this.folders);
     this.classesOfNameMap = buildClassesOfNameMap(this.classes);
     this.unknownKeys = findUnknownDesignModelKeys(given);
   }
@@ -203,13 +203,13 @@ export class DesignModel {
     return !file && this.isASharedClassName(className);
   }
 
-  findChildOfTheFile(file) {
-    return this.childOfFileMap.get(file) || null;
+  findInnerAbstractionOfTheFile(file) {
+    return this.innerAbstractionOfFileMap.get(file) || null;
   }
 
   getKindOfClass(theClass) {
-    const child = this.findChildOfTheFile(theClass.file);
-    return child ? child.kind : KINDS.MODIFIED;
+    const innerAbstraction = this.findInnerAbstractionOfTheFile(theClass.file);
+    return innerAbstraction ? innerAbstraction.kind : KINDS.MODIFIED;
   }
 
   isChangedClass(theClass) {
@@ -220,20 +220,20 @@ export class DesignModel {
     return this.getKindOfClass(theClass) === KINDS.REMOVED;
   }
 
-  // The file whose child lists the class under removedClasses, where the model often holds no class for it; null where no child lists it.
+  // The file whose inner abstraction lists the class under removedClasses, where the model often holds no class for it; null where no inner abstraction lists it.
   findFileThatRemovesTheClass(displayName) {
     if (!isAText(displayName)) return null;
 
     const { file, className } = readNamePieces(displayName);
-    for (const [childFile, child] of this.childOfFileMap) {
-      if ((!file || childFile === file) && readList(child.removedClasses).includes(className)) return childFile;
+    for (const [innerAbstractionFile, innerAbstraction] of this.innerAbstractionOfFileMap) {
+      if ((!file || innerAbstractionFile === file) && readList(innerAbstraction.removedClasses).includes(className)) return innerAbstractionFile;
     }
     return null;
   }
 
   // The classes whose file a folder of the model lists as modified, which the review judges whole, so the model lists every member the current file declares for them.
   listClassesOfModifiedFiles() {
-    return this.classes.filter(theClass => isAText(theClass.file) && this.findChildOfTheFile(theClass.file)?.kind === KINDS.MODIFIED);
+    return this.classes.filter(theClass => isAText(theClass.file) && this.findInnerAbstractionOfTheFile(theClass.file)?.kind === KINDS.MODIFIED);
   }
 
   listScopeFolderPaths() {
@@ -241,17 +241,17 @@ export class DesignModel {
     return [...new Set(folderPaths.filter(isAText))];
   }
 
-  // A child names a folder, such as a created test folder, where its name has no extension, or the model lists it as a folder or holds a folder or a class file under it.
-  isAFolderChild(childFile) {
-    if (path.posix.extname(childFile) === "") return true;
+  // An inner abstraction names a folder, such as a created test folder, where its name has no extension, or the model lists it as a folder or holds a folder or a class file under it.
+  isAFolderInnerAbstraction(innerAbstractionFile) {
+    if (path.posix.extname(innerAbstractionFile) === "") return true;
 
-    return this.listScopeFolderPaths().some(folderPath => folderPath === childFile || folderPath.startsWith(`${childFile}/`));
+    return this.listScopeFolderPaths().some(folderPath => folderPath === innerAbstractionFile || folderPath.startsWith(`${innerAbstractionFile}/`));
   }
 
-  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step the writer does by hand, in the group its child gives.
+  // A modified file in no language the scripts read and with no class of the model, such as a config file, a document or the XML wiring of a framework, gets 1 step the writer does by hand, in the group its inner abstraction gives.
   isANotModelledFile(file) {
-    const child = this.findChildOfTheFile(file);
-    if (!child || child.kind !== KINDS.MODIFIED || isAReadExtension(file) || this.isAFolderChild(file)) return false;
+    const innerAbstraction = this.findInnerAbstractionOfTheFile(file);
+    if (!innerAbstraction || innerAbstraction.kind !== KINDS.MODIFIED || isAReadExtension(file) || this.isAFolderInnerAbstraction(file)) return false;
 
     return !this.classes.some(theClass => theClass.file === file);
   }
@@ -276,20 +276,20 @@ export class DesignModel {
     return methodsWithClass;
   }
 
-  // The folders the change removes, each with its closing slash: a removed folder of the model and a removed child that names a folder.
+  // The folders the change removes, each with its closing slash: a removed folder of the model and a removed inner abstraction that names a folder.
   listRemovedFolderPaths() {
     const listedFolderPaths = this.folders.filter(folder => folder.kind === KINDS.REMOVED).map(folder => `${getFolderPath(folder)}/`);
-    const childFolderPaths = this.folders.flatMap(folder => readList(folder.children)
-      .filter(child => child.kind === KINDS.REMOVED)
-      .map(child => getFileOfTheChild(folder, child).replace(/\/+$/, ""))
-      .filter(childFile => this.isAFolderChild(childFile))
-      .map(childFile => `${childFile}/`));
-    return [...new Set([...listedFolderPaths, ...childFolderPaths])];
+    const innerFolderPaths = this.folders.flatMap(folder => readList(folder.innerAbstractions)
+      .filter(innerAbstraction => innerAbstraction.kind === KINDS.REMOVED)
+      .map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction).replace(/\/+$/, ""))
+      .filter(innerAbstractionFile => this.isAFolderInnerAbstraction(innerAbstractionFile))
+      .map(innerAbstractionFile => `${innerAbstractionFile}/`));
+    return [...new Set([...listedFolderPaths, ...innerFolderPaths])];
   }
 
   implementsOrExtends(implementingClass, theClass) {
-    const parentNames = [...readList(implementingClass.implements), ...readList(implementingClass.extends)];
-    return parentNames.some(parentName => this.findClassOfTheType(readHeadTypeName(parentName), implementingClass) === theClass);
+    const supertypeNames = [...readList(implementingClass.implements), ...readList(implementingClass.extends)];
+    return supertypeNames.some(supertypeName => this.findClassOfTheType(readHeadTypeName(supertypeName), implementingClass) === theClass);
   }
 
   listImplementationNames(theClass, method) {

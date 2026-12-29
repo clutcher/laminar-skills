@@ -31,7 +31,7 @@ const isTheTypeOfTheName = (typeName, className) => typeName === className || ty
 const isTheClassOfTheName = (theClass, className) => isTheTypeOfTheName(theClass.name, className) || Boolean(theClass.oldName) && isTheTypeOfTheName(readOldTypeName(theClass), className);
 
 // The review names a file by its path in the tree it reviewed, so a file the model moves by oldPath is found by its old path too.
-const isTheFileOfTheClass = (model, theClass, file) => theClass.file === file || (model.findChildOfTheFile(theClass.file) || {}).oldPath === file;
+const isTheFileOfTheClass = (model, theClass, file) => theClass.file === file || (model.findInnerAbstractionOfTheFile(theClass.file) || {}).oldPath === file;
 
 // The review names a nested type by its own name, so the class of the model in the file of the finding wins over a class of the same name in another file; of a file the model splits, only the 1 class that keeps the name or names it as its old name.
 export const findClassOfTheFinding = (model, displayName, scale, file) => {
@@ -45,14 +45,14 @@ export const findClassOfTheFinding = (model, displayName, scale, file) => {
 
 export const getGroupOfTheClass = theClass => (Number.isFinite(theClass.group) ? theClass.group : FIRST_GROUP);
 
-// A finding on a key of a file with no class of the model, such as a config file, takes the group the child of that file gives; the migration places it where the child gives none.
+// A finding on a key of a file with no class of the model, such as a config file, takes the group the inner abstraction of that file gives; the migration places it where the inner abstraction gives none.
 const findGroupOfTheFinding = (model, theClass, file) => {
   if (theClass) return getGroupOfTheClass(theClass);
   const classOfTheFile = model.classes.find(other => other.file === file);
   if (classOfTheFile) return getGroupOfTheClass(classOfTheFile);
 
-  const child = model.findChildOfTheFile(file);
-  return child && model.isANotModelledFile(file) && Number.isFinite(child.group) ? child.group : null;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(file);
+  return innerAbstraction && model.isANotModelledFile(file) && Number.isFinite(innerAbstraction.group) ? innerAbstraction.group : null;
 };
 
 // The file of a finding, from its first place with a line, so a finding on a class that the model does not hold, such as a test class, still names its file.

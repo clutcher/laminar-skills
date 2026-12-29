@@ -102,13 +102,13 @@ const isABoundaryInterface = (model, theClass, typeName) => {
 const standsAtTheBoundary = (model, theClass, field) => readList(theClass.implements).some(typeName => isABoundaryInterface(model, theClass, typeName))
   || isABoundaryInterface(model, theClass, field.type);
 
-const listTheParentsInTheModel = (model, theClass) => [...readList(theClass.implements), ...readList(theClass.extends)]
+const listTheSupertypesInTheModel = (model, theClass) => [...readList(theClass.implements), ...readList(theClass.extends)]
   .map(typeName => model.findClassOfTheType(readHeadTypeName(typeName), theClass))
-  .filter(parent => parent !== null);
+  .filter(supertype => supertype !== null);
 
 // A class that implements or extends a type of the model that 2 or more classes of the model implement is 1 case of a choice, which its callers cannot replace by its field.
-const isACaseOfAChoice = (model, theClass) => listTheParentsInTheModel(model, theClass)
-  .some(parent => model.classes.filter(other => model.implementsOrExtends(other, parent)).length >= IMPLEMENTATIONS_OF_A_CHOICE);
+const isACaseOfAChoice = (model, theClass) => listTheSupertypesInTheModel(model, theClass)
+  .some(supertype => model.classes.filter(other => model.implementsOrExtends(other, supertype)).length >= IMPLEMENTATIONS_OF_A_CHOICE);
 
 const isReadForThePassedOnCalls = (model, theClass) => model.getKindOfClass(theClass) === KINDS.CREATED
   && !INTERFACE_OR_ENUM_KIND_WORD.test(String(theClass.kindWord || ""))

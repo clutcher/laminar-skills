@@ -41,10 +41,10 @@ const findSharedFolder = (firstPath, secondPath) => {
   return firstPieces.slice(0, sharedCount).join(FOLDER_MARK);
 };
 
-// The folder a class stood in before: the folder of the oldPath of its file child, else its folder in the model of the round before.
+// The folder a class stood in before: the folder of the oldPath of the inner abstraction of its file, else its folder in the model of the round before.
 const findFormerFolder = (model, modelBefore, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  if (child && isAText(child.oldPath)) return readFolderOfTheFile(child.oldPath);
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  if (innerAbstraction && isAText(innerAbstraction.oldPath)) return readFolderOfTheFile(innerAbstraction.oldPath);
   const classBefore = modelBefore ? modelBefore.findClass(theClass.name) : null;
   return classBefore ? readFolderOfTheFile(classBefore.file) : "";
 };

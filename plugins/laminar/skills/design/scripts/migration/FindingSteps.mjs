@@ -33,7 +33,7 @@ const findGroupOfTheEntry = (model, steps, entry, followed) => {
 
 // A file in no language the scripts read holds no class to list, so the model lists the file itself.
 const describeTheFixOfNoGroup = file => (file && !isAReadExtension(file)
-  ? "list the file as a modified child of its folder, with the group of the class whose change goes with it"
+  ? "list the file as a modified inner abstraction of its folder, with the group of the class whose change goes with it"
   : "add its class to the model as modified");
 
 // The method of the model that the finding names, under its name in the model, so a method the model renames by oldName is found by its old name too.
@@ -44,9 +44,9 @@ export const findMethodOfTheFinding = (theClass, methodName) => {
 };
 
 const findRemovedName = (model, theClass, entry, pieces) => {
-  const child = model.findChildOfTheFile(theClass ? theClass.file : entry.file);
-  if (child && child.kind === KINDS.REMOVED) return theClass ? model.getClassDisplayName(theClass) : entry.file;
-  if (!theClass) return child && readList(child.removedClasses).includes(pieces.className) ? pieces.className : "";
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass ? theClass.file : entry.file);
+  if (innerAbstraction && innerAbstraction.kind === KINDS.REMOVED) return theClass ? model.getClassDisplayName(theClass) : entry.file;
+  if (!theClass) return innerAbstraction && readList(innerAbstraction.removedClasses).includes(pieces.className) ? pieces.className : "";
 
   const memberName = pieces.methodName || pieces.fieldName;
   return memberName && readList(theClass.removed).includes(memberName) ? `${model.getClassDisplayName(theClass)}${METHOD_MARK}${memberName}` : "";

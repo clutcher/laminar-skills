@@ -1,5 +1,5 @@
 import { isUpperSnakeName, splitNameWords } from "../../../review/scripts/code/index.mjs";
-import { NAMES_A_LANGUAGE_FIXES, RELATING_WORD_POSITIONS, findTheRelatingWord } from "../../../review/scripts/review/prepare/settled/ScriptSettledForms.mjs";
+import { NAMES_A_LANGUAGE_FIXES, RELATING_WORD_POSITIONS, findTheRelatingWord } from "../../../review/scripts/review/judges/settled/ScriptSettledForms.mjs";
 import { KINDS, OVERRIDE_KINDS, isAnInterface, isATestFileOfTheModel, isAText, isMarkedUnchanged, readHeadTypeName, readList } from "../model/DesignModel.mjs";
 import { MEMBER_LANGUAGES, readClassDeclaration, readMemberLanguage } from "./ClassDeclaration.mjs";
 import { NAME_STATES, findTheNameState } from "./CollectionNames.mjs";
@@ -38,8 +38,8 @@ const NEGATING_WORDS = new Set(["not", "no", "never"]);
 // The boolean types of each language: Java and Kotlin, TypeScript and Python.
 const BOOLEAN_TYPES = new Set(["boolean", "Boolean", "bool"]);
 
-// The 2 verbs of Spring Data that only store and remove a stored item (spring.md, section 10); find is left out, because it also looks up values already in memory.
-const STORAGE_VERBS = new Set(["save", "delete"]);
+// The verb of Spring Data that only stores an item (spring.md, section 10); find is left out, because it also looks up values already in memory, and delete, because the api takes it where the business has no word of its own.
+const STORAGE_VERBS = new Set(["save"]);
 
 const API_ZONE = "api";
 
@@ -120,7 +120,7 @@ const isInTheApiZone = theClass => theClass.zone === API_ZONE || API_FOLDER.test
 // In a design that uses Spring, an operation of the api starts with the verb of the business action, never with a verb of storage.
 const findTheBrokenStorageVerbRule = (model, theClass, words) => {
   if (!STORAGE_VERBS.has(words[0]) || !isInTheApiZone(theClass) || !isAJvmFile(theClass.file) || !usesSpring(model)) return null;
-  return { ruleId: RULE_IDS.STORAGE_VERB, says: `is an operation of the api and starts with the storage verb ${words[0]}; name it with the verb of the business action, such as create or remove, and keep the storage verbs for the storage interface of the spi` };
+  return { ruleId: RULE_IDS.STORAGE_VERB, says: `is an operation of the api and starts with the storage verb ${words[0]}; name it with the verb of the business action, such as create or update, and keep the storage verbs for the storage interface of the spi` };
 };
 
 const findTheBrokenRuleOfTheName = (model, theClass, method) => {

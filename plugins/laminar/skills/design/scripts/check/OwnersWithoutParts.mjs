@@ -1,7 +1,7 @@
 import { isAText, isATestFileOfTheModel, isAnInterface, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
 
-// 1 decision is the whole work its method names, while 2 or more decisions need an order and a name for each step, which only a body or named parts show.
+// 1 decision is the whole work its method names, while 2 or more decisions need an order and a name for each step, which only a body or the methods that name its parts show.
 const LEAST_DECISIONS_WITH_AN_ORDER = 2;
 
 const listDecisionsOfOwnerMap = model => {
@@ -33,7 +33,7 @@ const createTheOwnerDefect = (model, { theClass, method, displayName }, decision
   `${displayName} owns ${decisions.length} decisions of decisions.owners, ${decisions.map(decision => `"${decision}"`).join(", ")}, and has no body and names no private part in uses, so no judge of the shape check reads how it makes them, because the shape check judges a method only where it holds a body; name its parts in uses and write its body as the calls in order, or answer under scriptCases with the reason it needs neither`,
 );
 
-// A method that makes 2 or more decisions with no body and no named part leaves their order and their steps to the writer, and no judge of the shape check sees that work before code is written.
+// A method that makes 2 or more decisions with no body and no method that names a part leaves their order and their steps to the writer, and no judge of the shape check sees that work before code is written.
 export const findOwnerWithoutPartsDefects = model => {
   const decisionsOfOwnerMap = listDecisionsOfOwnerMap(model);
   const defects = [];

@@ -3,8 +3,8 @@ import { KINDS, isAText, isMarkedUnchanged, readList } from "../model/DesignMode
 export const MEMBER_WRITES = Object.freeze({ WRITTEN: "written", KEPT: "kept", UNKNOWN: "unknown" });
 
 const readCurrentFile = (model, theClass) => {
-  const child = model.findChildOfTheFile(theClass.file);
-  return child && isAText(child.oldPath) ? child.oldPath : theClass.file;
+  const innerAbstraction = model.findInnerAbstractionOfTheFile(theClass.file);
+  return innerAbstraction && isAText(innerAbstraction.oldPath) ? innerAbstraction.oldPath : theClass.file;
 };
 
 // Whether the change writes the member in a form the tree does not hold: a renamed method, a member of a created class, a file the tree lacks, a signature or a word the tree lacks; unknown where no tree is given for a class the change does not create.

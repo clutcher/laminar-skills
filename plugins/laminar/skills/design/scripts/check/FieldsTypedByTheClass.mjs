@@ -6,7 +6,7 @@ const METHOD_MARK = "#";
 
 const listInterfacesOfTheModel = (model, theClass) => readList(theClass.implements)
   .map(typeName => model.findClassOfTheType(readHeadTypeName(typeName), theClass))
-  .filter(parent => parent !== null && isAnInterface(parent));
+  .filter(supertype => supertype !== null && isAnInterface(supertype));
 
 const listUsedMethodNames = (model, owner, fieldClass) => {
   const classNames = new Set([fieldClass.name, model.getClassDisplayName(fieldClass)]);
@@ -42,7 +42,7 @@ export const findFieldTypedByTheClassDefects = model => {
       if (fieldClass === null || isAnInterface(fieldClass)) return;
 
       const methodNames = listUsedMethodNames(model, owner, fieldClass);
-      const theInterface = methodNames.length ? listInterfacesOfTheModel(model, fieldClass).find(parent => declaresEveryMethod(parent, methodNames)) : undefined;
+      const theInterface = methodNames.length ? listInterfacesOfTheModel(model, fieldClass).find(supertype => declaresEveryMethod(supertype, methodNames)) : undefined;
       if (theInterface) defects.push(createRecheckDefect(DEFECT_CODES.FIELD_TYPED_BY_THE_CLASS, `${model.getClassPath(owner)}.fields[${at}].type`, describeTheField(model, owner, field, theInterface, methodNames)));
     });
   }

@@ -5,7 +5,10 @@ import { isAText, isWaitingAfterTheCeiling, readList } from "../model/DesignMode
 import { readChecksOfTheFinding } from "./DecidedList.mjs";
 import { readCommitOfThePlan } from "./DecidedReview.mjs";
 import { findSelfCheckFormProblems, readPlanOfTheStop } from "./StopList.mjs";
-import { PREPARE_FILE, REVIEW_FILE, RoundStop, readRunFolder } from "../round/RunFolder.mjs";
+import { holdsAPlan } from "../../../review/scripts/review/judges/PlannedItems.mjs";
+import { CheckState } from "../../../review/scripts/checks/check-result/CheckState.mjs";
+import { RESULTS_FILE } from "../../../review/scripts/results/CheckResults.mjs";
+import { REVIEW_FILE, RoundStop, readRunFolder } from "../round/RunFolder.mjs";
 
 export const BASE_COMMIT_FILE = "base-commit.txt";
 
@@ -100,8 +103,9 @@ export const createShapeRunReader = (resultsFolder, notReadWord) => {
   const runOfNumberMap = new Map();
   return run => {
     if (!runOfNumberMap.has(run)) {
+      const runFolder = getShapeRunFolder(resultsFolder, run);
       try {
-        runOfNumberMap.set(run, readRunFolder(getShapeRunFolder(resultsFolder, run), false));
+        runOfNumberMap.set(run, readRunFolder(runFolder, false));
       } catch (error) {
         if (!(error instanceof RoundStop)) throw error;
         console.log(`${notReadWord}: shape run ${run}: ${error.message}`);
@@ -114,31 +118,39 @@ export const createShapeRunReader = (resultsFolder, notReadWord) => {
 
 export const SHAPE_RUN_NOT_JUDGED = "shape-run-not-judged";
 
-const isPreparedAndNotJudged = shapeRunFolder => fs.existsSync(path.join(shapeRunFolder, PREPARE_FILE)) && !fs.existsSync(path.join(shapeRunFolder, REVIEW_FILE));
+const isPlannedAndNotJudged = shapeRunFolder => holdsAPlan(shapeRunFolder) && !fs.existsSync(path.join(shapeRunFolder, REVIEW_FILE));
 
-// A shape run whose folder holds prepare.json and no review.md was prepared and never judged, because the render writes review.md also on a run that keeps nothing; the numbers in order.
+// A shape run whose folder holds a plan and no review.md was planned and never judged, because the results command writes review.md also on a run that keeps nothing; the numbers in order.
 export const listShapeRunsNotJudged = resultsFolder => {
   const shapeRunsFolder = path.join(resultsFolder, SHAPE_RUNS_FOLDER);
   if (!fs.existsSync(shapeRunsFolder)) return [];
   return fs.readdirSync(shapeRunsFolder)
     .filter(name => SHAPE_RUN_FOLDER_NAME.test(name))
     .map(Number)
-    .filter(run => isPreparedAndNotJudged(getShapeRunFolder(resultsFolder, run)))
+    .filter(run => isPlannedAndNotJudged(getShapeRunFolder(resultsFolder, run)))
     .sort((first, second) => first - second);
 };
 
-export const describeTheShapeRunNotJudged = (resultsFolder, run) => `${getShapeRunFolder(resultsFolder, run)} holds ${PREPARE_FILE} and no ${REVIEW_FILE}, so no judge workflow, merge and render ran on it, and a plan whose tree no shape judge read is not ready`;
+export const describeTheShapeRunNotJudged = (resultsFolder, run) => `${getShapeRunFolder(resultsFolder, run)} holds a plan and no ${REVIEW_FILE}, so its judges were not asked or its results command did not run, and a plan whose tree no shape judge read is not ready`;
 
 export const SHAPE_RUN_CUT = "shape-run-cut";
 
-const MERGE_RETURN_FILE = "merge-return.json";
+const RESULTS_FILE_OF_AN_EARLIER_VERSION = "merge-return.json";
 
-const countFailedChecksOfTheShapeRun = shapeRunFolder => {
-  const mergeReturnFile = path.join(shapeRunFolder, MERGE_RETURN_FILE);
-  if (!fs.existsSync(mergeReturnFile)) return 0;
+// A shape run that an earlier version judged holds only the file of that version. A run that is judged again in its folder keeps that file, and results.json then says what holds.
+const findResultsPathOfTheShapeRun = shapeRunFolder => [RESULTS_FILE, RESULTS_FILE_OF_AN_EARLIER_VERSION].map(name => path.join(shapeRunFolder, name)).find(filePath => fs.existsSync(filePath));
+
+const countFailedOfAnEarlierVersion = ({ counts }) => (Number.isInteger(counts?.failed) ? Math.max(0, counts.failed) : 0);
+
+const countNotJudged = ({ checkResults }) => readList(checkResults).filter(({ state }) => state === CheckState.NOT_JUDGED).length;
+
+// A check is not judged where a call that it needs gave no answer.
+const countChecksNotJudgedOfTheShapeRun = shapeRunFolder => {
+  const resultsPath = findResultsPathOfTheShapeRun(shapeRunFolder);
+  if (resultsPath === undefined) return 0;
   try {
-    const failed = JSON.parse(fs.readFileSync(mergeReturnFile, "utf8"))?.counts?.failed;
-    return Number.isInteger(failed) && failed > 0 ? failed : 0;
+    const results = JSON.parse(fs.readFileSync(resultsPath, "utf8"));
+    return path.basename(resultsPath) === RESULTS_FILE ? countNotJudged(results) : countFailedOfAnEarlierVersion(results);
   } catch (error) {
     if (error instanceof SyntaxError) return 0;
     throw error;
@@ -152,9 +164,9 @@ const readShapeRunNumbers = resultsFolder => {
 };
 
 export const listShapeRunsCut = resultsFolder => readShapeRunNumbers(resultsFolder)
-  .filter(run => !isPreparedAndNotJudged(getShapeRunFolder(resultsFolder, run)) && countFailedChecksOfTheShapeRun(getShapeRunFolder(resultsFolder, run)) > 0);
+  .filter(run => !isPlannedAndNotJudged(getShapeRunFolder(resultsFolder, run)) && countChecksNotJudgedOfTheShapeRun(getShapeRunFolder(resultsFolder, run)) > 0);
 
-export const describeTheShapeRunCut = (resultsFolder, run) => `${path.join(getShapeRunFolder(resultsFolder, run), MERGE_RETURN_FILE)} holds counts.failed ${countFailedChecksOfTheShapeRun(getShapeRunFolder(resultsFolder, run))}, so checks of the shape run were not run and its ${REVIEW_FILE} is partial; run the judge workflow, merge and render of shape run ${run} again before the plan ends ready`;
+export const describeTheShapeRunCut = (resultsFolder, run) => `${findResultsPathOfTheShapeRun(getShapeRunFolder(resultsFolder, run))} holds ${countChecksNotJudgedOfTheShapeRun(getShapeRunFolder(resultsFolder, run))} check(s) not judged, so its ${REVIEW_FILE} is partial; run shape run ${run} again before the plan ends ready`;
 
 // The first finding of 1 item of a shape run, on the check of the object where it names one, read from the run folder of that shape run; null where the folder cannot be read or holds no such item.
 const findFindingOfTheShapeItem = (resultsFolder, findingObject) => {

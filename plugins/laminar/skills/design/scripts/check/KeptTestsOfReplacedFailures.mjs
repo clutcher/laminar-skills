@@ -1,4 +1,4 @@
-import { KINDS, getFileOfTheChild, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
+import { KINDS, getFileOfTheInnerAbstraction, isAText, isMarkedUnchanged, readList } from "../model/DesignModel.mjs";
 import { isAReadExtension, isATestFile } from "../model/SourceLanguages.mjs";
 import { TOKEN_KINDS, isTheName, readCodeTokens, readQuoteAt } from "./CodeText.mjs";
 import { DEFECT_CODES, createRecheckDefect } from "./DesignDefect.mjs";
@@ -105,10 +105,10 @@ const listGoneFailures = (model, theClass, removedName, classTokens, currentTree
   return failures.filter(failure => !bodiesAfterTheChange.some(tokens => holdsTheFailure(tokens, failure)));
 };
 
-// The test files the change keeps: each test file of the current tree that no removed folder holds and that no child of the model removes.
+// The test files the change keeps: each test file of the current tree that no removed folder holds and that no inner abstraction of the model removes.
 export const listKeptTestFiles = (model, currentTree) => {
   const removedFolderPaths = model.listRemovedFolderPaths();
-  const removedFiles = new Set(model.folders.flatMap(folder => readList(folder.children).filter(child => child.kind === KINDS.REMOVED).map(child => getFileOfTheChild(folder, child))));
+  const removedFiles = new Set(model.folders.flatMap(folder => readList(folder.innerAbstractions).filter(innerAbstraction => innerAbstraction.kind === KINDS.REMOVED).map(innerAbstraction => getFileOfTheInnerAbstraction(folder, innerAbstraction))));
   return currentTree.listSourceFiles().filter(file => isAReadExtension(file)
     && isATestFile(file)
     && !removedFiles.has(file)

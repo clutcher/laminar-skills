@@ -3,7 +3,7 @@ export const meta = {
   description: 'Laminar design: start 1 writer agent per migration group of a planned migration, each group after the earlier groups it touches and the other groups side by side, run the kept behavior check and the self-check of each finished group, and return per group the files written, the build, the tests run, the kept behavior check, the self-check and the stop',
   phases: [
     { title: 'Write', detail: 'one writer agent of the type laminar:design-writer per migration group reads design.md and the steps of its group, writes the code and the tests, builds and runs the tests, and returns its files and its commit message, or a stop; a group starts as soon as every earlier group it touches has finished, and a group whose earlier group stopped or gave no answer does not start' },
-    { title: 'Self-check', detail: 'on a plan from a run folder, the kept behavior check first stops a finished group whose code loses a log text, a failure text or a filter that the design did not decide, with the reason behavior-the-design-did-not-decide; then, after a group finished with a build that passed or no build step, and with tests that passed, the helper laminar:design-self-check prepares a review of its files with the decision, method, variable and test-method judges, the judge workflow and the verify workflow run on it, and the writer answers each kept finding once: fixed, or recorded with a record reason' },
+    { title: 'Self-check', detail: 'on a plan from a run folder, the kept behavior check first stops a finished group whose code loses a log text, a failure text or a filter that the design did not decide, with the reason behavior-the-design-did-not-decide; then, after a group finished with a build that passed or no build step, and with tests that passed, the helper laminar:design-self-check plans a review of its files with the decision, method, variable and test-method judges and runs its commands between the stages, the ask workflow asks the agents of each stage, and the writer answers each kept finding once: fixed, or recorded with a record reason' },
     { title: 'Build', detail: 'only where the call gives build: after-the-last-group: after every group and every self-check finished, the helper laminar:design-build compiles the production code and the test code once and runs the test files of the groups, each failure goes back to the group whose files hold it, each such group gets 1 fix call of its writer per fix pass, and the helper builds again' },
   ],
 }
@@ -28,15 +28,11 @@ const MAX_BUILD_FIX_PASSES = 3
 
 const BUILD_FOLDER = 'build'
 
-const JUDGE_WORKFLOW = 'laminar:laminar-review-judge'
+const ASK_WORKFLOW = 'laminar:abstraction-review-ask'
 
-const VERIFY_WORKFLOW = 'laminar:laminar-review-verify'
+const JUDGE_AGENT_PREFIX = 'laminar:review-judge-'
 
 const MIGRATION_WORKFLOW_FILE = 'migration.workflow.js'
-
-const PREPARE_RETURN_WORKFLOW_FILE = 'prepare-return.workflow.js'
-
-const MERGE_RETURN_WORKFLOW_FILE = 'merge-return.workflow.js'
 
 const SELF_CHECK_ITEMS_SCRIPT = 'selfCheckItems.mjs'
 
@@ -119,10 +115,8 @@ const NONE = 'none'
 
 const RESULT_MARK = 'RESULT '
 
-// The end of the cost line of a prepare whose plan passes the threshold of the cost check of the review, which asks a person.
+// The end of the cost line of a plan that passes the threshold of the cost check of the review, which asks a person.
 const ABOVE_THE_THRESHOLD_PATTERN = /above the threshold of [^:]*: yes/
-
-const NO_VERDICTS = { verdicts: [], refutations: [], notVerified: [] }
 
 const A_TEXT_LIST = { type: 'array', items: { type: 'string' } }
 
@@ -566,38 +560,43 @@ function reviewCommand(step, options) {
   return `node ${quoted(`${theArguments.planned.reviewScripts}/runReview.mjs`)} ${step} ${options}`
 }
 
-async function wavesOf(childWorkflow, given, waveCount) {
-  const returns = []
-  for (let wave = 1; wave <= Math.max(waveCount, 1); wave++) {
-    const returned = await workflow(childWorkflow, { ...given, ...(waveCount > 1 ? { wave } : {}) })
-    if (!returned || returned.stopped) throw new Error(`${childWorkflow} stopped: ${returned ? returned.stopped : 'no return'}`)
-    returns.push(returned)
-  }
-  return returns
+// A child workflow loads no stage file, because workflows nest 1 level only, so this workflow loads them and hands the calls over.
+async function loadCallsOf(stage) {
+  const callsOfTheFiles = []
+  for (const stageFile of stage.workflowArgs.stageFiles) callsOfTheFiles.push(...await workflow({ scriptPath: stageFile }))
+  return callsOfTheFiles
 }
 
-function numberedFile(run, name, count, wave) {
-  return `${run}/returns/${name}${count > 1 ? `-${wave}` : ''}.json`
+async function answersOf(calls) {
+  const returned = await workflow(ASK_WORKFLOW, { calls })
+  if (!returned || returned.stopped) throw new Error(`${ASK_WORKFLOW} stopped: ${returned ? returned.stopped : 'no return'}`)
+  return returned
+}
+
+// Asks each stage of the review of the self-check until none is open, and gives the number of its judge calls; a call that is asked again counts once.
+async function askedStagesOf(group, run) {
+  const judgeCallHashes = new Set()
+  let stage = readResultObject(await helperResultOf(group, 'next', [], [reviewCommand('next', `--run ${quoted(run)} --approved`)]))
+  for (let stageNumber = 1; !stage.done; stageNumber++) {
+    const calls = await loadCallsOf(stage)
+    for (const call of calls) if (call.agentType.startsWith(JUDGE_AGENT_PREFIX)) judgeCallHashes.add(call.callHash)
+    const returnFile = `${run}/returns/${stageNumber}.json`
+    stage = readResultObject(await helperResultOf(group, 'next', [[returnFile, await answersOf(calls)]], [reviewCommand('next', `--run ${quoted(run)} --return ${quoted(returnFile)}`)]))
+  }
+  return judgeCallHashes.size
 }
 
 async function reviewedSelfCheckOf(group, written) {
   const run = theArguments.selfCheckRunOf(group)
   const planned = theArguments.planned
-  await helperResultOf(group, 'prepare', [], [
+  const plan = readResultObject(await helperResultOf(group, 'plan', [], [
     reviewCommand('extract', `--run ${quoted(run)} --repo ${quoted(planned.repository)} --uncommitted ${quoted(written.files.join(','))}`),
-    reviewCommand('prepare', `--run ${quoted(run)} --judges ${planned.selfCheckJudges.join(',')}`),
-  ])
-  const prepared = await workflow({ scriptPath: `${run}/${PREPARE_RETURN_WORKFLOW_FILE}` })
-  if (ABOVE_THE_THRESHOLD_PATTERN.test(prepared.costPlan || '')) return { notRun: `the cost line is above the threshold of the cost check: ${prepared.costPlan}` }
-  const judged = await wavesOf(JUDGE_WORKFLOW, { prepared }, (prepared.waves || []).length)
-  const judgeCalls = judged.reduce((total, returned) => total + ((returned.counts || {}).judgeCalls || 0), 0)
-  const findingsFiles = judged.map((returned, at) => [numberedFile(run, 'possible-findings', judged.length, at + 1), returned])
-  await helperResultOf(group, 'merge', findingsFiles, [reviewCommand('merge', `--run ${quoted(run)} --findings ${quoted(findingsFiles.map(([file]) => file).join(','))}`)])
-  const merged = await workflow({ scriptPath: `${run}/${MERGE_RETURN_WORKFLOW_FILE}` })
-  const verified = ((merged.counts || {}).refuterCalls || 0) > 0 ? await wavesOf(VERIFY_WORKFLOW, { merged }, ((merged.verify || {}).waves || []).length) : [NO_VERDICTS]
-  const verdictsFiles = verified.map((returned, at) => [numberedFile(run, 'verdicts', verified.length, at + 1), returned])
-  const itemsLine = await helperResultOf(group, 'render', verdictsFiles, [
-    reviewCommand('render', `--run ${quoted(run)} --verdicts ${quoted(verdictsFiles.map(([file]) => file).join(','))}${planned.decidedReview ? ` --decided-review ${quoted(planned.decidedReview)}` : ''}`),
+    reviewCommand('plan', `--run ${quoted(run)} --judges ${planned.selfCheckJudges.join(',')}`),
+  ]))
+  if (ABOVE_THE_THRESHOLD_PATTERN.test(plan.costPlan || '')) return { notRun: `the cost line is above the threshold of the cost check: ${plan.costPlan}` }
+  const judgeCalls = await askedStagesOf(group, run)
+  const itemsLine = await helperResultOf(group, 'results', [], [
+    reviewCommand('results', `--run ${quoted(run)}${planned.decidedReview ? ` --decided-review ${quoted(planned.decidedReview)}` : ''}`),
     `node ${quoted(`${planned.designScripts}/${SELF_CHECK_ITEMS_SCRIPT}`)} --run ${quoted(run)}`,
   ])
   const items = readResultObject(itemsLine)

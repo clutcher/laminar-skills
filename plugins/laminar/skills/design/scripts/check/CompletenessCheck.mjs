@@ -1,4 +1,4 @@
-import { ANSWER_GIVERS, DOES, FRAMEWORK, KINDS, OVERRIDE_KINDS, getFileOfTheChild, isAText, isATestFileOfTheModel, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readFolderOfTheFile, readList } from "../model/DesignModel.mjs";
+import { ANSWER_GIVERS, DOES, FRAMEWORK, KINDS, OVERRIDE_KINDS, getFileOfTheInnerAbstraction, isAText, isATestFileOfTheModel, isAnInterface, isLeftUnfixed, isMarkedUnchanged, readFolderOfTheFile, readList } from "../model/DesignModel.mjs";
 import { DEFECT_CODES, createDefect, createRecheckDefect } from "./DesignDefect.mjs";
 import { joinNameOfTheTwoKeys } from "./DefectNames.mjs";
 import { createTestNameForm } from "./TestNameForm.mjs";
@@ -38,10 +38,10 @@ class CompletenessCheck {
     this.testNameForm = createTestNameForm(model.decisions.conventions?.testNameForms, model.listMethodsWithClass().map(({ method }) => method.name));
   }
 
-  requireKey(keyLabel, keyParent, key, path, missingCode = DEFECT_CODES.KEY_MISSING) {
+  requireKey(keyLabel, keyedObject, key, path, missingCode = DEFECT_CODES.KEY_MISSING) {
     const count = this.keyCountMap.get(keyLabel) || { present: 0, needed: 0 };
     count.needed += 1;
-    const isKeyPresent = isPresent(keyParent[key]);
+    const isKeyPresent = isPresent(keyedObject[key]);
     if (isKeyPresent) count.present += 1;
     this.keyCountMap.set(keyLabel, count);
     if (!isKeyPresent) this.defects.push(createDefect(missingCode, `${path}.${key}`, `the key ${key} is required here and is missing`));
@@ -78,31 +78,31 @@ class CompletenessCheck {
   }
 }
 
-const checkOldFile = (check, child, childPath) => {
-  if (child.kind !== KINDS.CREATED || !isAText(child.oldPath)) return;
+const checkOldFile = (check, innerAbstraction, innerAbstractionPath) => {
+  if (innerAbstraction.kind !== KINDS.CREATED || !isAText(innerAbstraction.oldPath)) return;
 
-  const oldChild = check.model.findChildOfTheFile(child.oldPath);
-  if (oldChild && KINDS_OF_AN_OLD_FILE.has(oldChild.kind)) return;
-  check.addDefect(DEFECT_CODES.OLD_FILE_UNLISTED, `${childPath}.oldPath`, `the code of ${child.name} comes from ${child.oldPath}, and no folder of the model lists that file as a removed or modified child`);
+  const oldInnerAbstraction = check.model.findInnerAbstractionOfTheFile(innerAbstraction.oldPath);
+  if (oldInnerAbstraction && KINDS_OF_AN_OLD_FILE.has(oldInnerAbstraction.kind)) return;
+  check.addDefect(DEFECT_CODES.OLD_FILE_UNLISTED, `${innerAbstractionPath}.oldPath`, `the code of ${innerAbstraction.name} comes from ${innerAbstraction.oldPath}, and no folder of the model lists that file as a removed or modified inner abstraction`);
 };
 
 // The migration places the step that creates a file, or removes classes from it, in the group of the classes of the model in that file, and a test file often holds none, so its step would fall to group 1 with no class to say so.
-const checkGroupOfTheTestFile = (check, file, child, childPath) => {
+const checkGroupOfTheTestFile = (check, file, innerAbstraction, innerAbstractionPath) => {
   const { model } = check;
-  const isPlacedByItsClasses = child.kind === KINDS.CREATED || readList(child.removedClasses).length > 0;
+  const isPlacedByItsClasses = innerAbstraction.kind === KINDS.CREATED || readList(innerAbstraction.removedClasses).length > 0;
   if (!isPlacedByItsClasses || !isATestFileOfTheModel(model, file)) return;
-  if (model.isAFolderChild(file)) return;
+  if (model.isAFolderInnerAbstraction(file)) return;
   if (model.classes.some(theClass => theClass.file === file)) return;
 
-  check.addDefect(DEFECT_CODES.TEST_WITHOUT_GROUP, childPath, `the test file ${file} holds no class of the model, so no migration group takes its step; name its tests under decisions.tests, or list the class it holds`);
+  check.addDefect(DEFECT_CODES.TEST_WITHOUT_GROUP, innerAbstractionPath, `the test file ${file} holds no class of the model, so no migration group takes its step; name its tests under decisions.tests, or list the class it holds`);
 };
 
-// The group of a class file stands on its classes, so only a file the model shows by no class, a modified file outside the read languages, takes the group on its child.
-const checkGroupOfTheChild = (check, file, child, childPath) => {
-  if (!Number.isFinite(child.group)) return;
+// The group of a class file stands on its classes, so only a file the model shows by no class, a modified file outside the read languages, takes the group on its inner abstraction.
+const checkGroupOfTheInnerAbstraction = (check, file, innerAbstraction, innerAbstractionPath) => {
+  if (!Number.isFinite(innerAbstraction.group)) return;
   if (check.model.isANotModelledFile(file)) return;
 
-  check.addDefect(DEFECT_CODES.GROUP_ON_MODELLED_CHILD, `${childPath}.group`, `${file} holds group ${child.group} on its child, and only a modified file in no language the scripts read and with no class of the model takes a group there; the group of a class file stands on its classes`);
+  check.addDefect(DEFECT_CODES.GROUP_ON_MODELLED_INNER_ABSTRACTION, `${innerAbstractionPath}.group`, `${file} holds group ${innerAbstraction.group} on its inner abstraction, and only a modified file in no language the scripts read and with no class of the model takes a group there; the group of a class file stands on its classes`);
 };
 
 const checkFolders = check => {
@@ -110,29 +110,29 @@ const checkFolders = check => {
     const path = `folders[${folderAt}]`;
     check.requireKey("folder.path", folder, "path", path);
     check.requireKey("folder.kind", folder, "kind", path);
-    readList(folder.children).forEach((child, childAt) => {
-      const childPath = `${path}.children[${childAt}]`;
-      check.requireKey("child.name", child, "name", childPath);
-      check.requireKey("child.kind", child, "kind", childPath);
-      if (child.kind === KINDS.MOVED) check.requireKey("child.oldPath", child, "oldPath", childPath);
-      checkOldFile(check, child, childPath);
-      checkGroupOfTheTestFile(check, getFileOfTheChild(folder, child), child, childPath);
-      checkGroupOfTheChild(check, getFileOfTheChild(folder, child), child, childPath);
+    readList(folder.innerAbstractions).forEach((innerAbstraction, innerAbstractionAt) => {
+      const innerAbstractionPath = `${path}.innerAbstractions[${innerAbstractionAt}]`;
+      check.requireKey("innerAbstraction.name", innerAbstraction, "name", innerAbstractionPath);
+      check.requireKey("innerAbstraction.kind", innerAbstraction, "kind", innerAbstractionPath);
+      if (innerAbstraction.kind === KINDS.MOVED) check.requireKey("innerAbstraction.oldPath", innerAbstraction, "oldPath", innerAbstractionPath);
+      checkOldFile(check, innerAbstraction, innerAbstractionPath);
+      checkGroupOfTheTestFile(check, getFileOfTheInnerAbstraction(folder, innerAbstraction), innerAbstraction, innerAbstractionPath);
+      checkGroupOfTheInnerAbstraction(check, getFileOfTheInnerAbstraction(folder, innerAbstraction), innerAbstraction, innerAbstractionPath);
     });
   });
 };
 
-// The migration step that removes a folder deletes every file under it, so a child that the model keeps there contradicts the removal.
-const checkChildrenUnderRemovedFolders = check => {
+// The migration step that removes a folder deletes every file under it, so an inner abstraction that the model keeps there contradicts the removal.
+const checkInnerAbstractionsUnderRemovedFolders = check => {
   const removedFolderPaths = check.model.listRemovedFolderPaths();
   check.model.folders.forEach((folder, folderAt) => {
-    readList(folder.children).forEach((child, childAt) => {
-      if (child.kind === KINDS.REMOVED) return;
+    readList(folder.innerAbstractions).forEach((innerAbstraction, innerAbstractionAt) => {
+      if (innerAbstraction.kind === KINDS.REMOVED) return;
 
-      const childFile = getFileOfTheChild(folder, child).replace(/\/+$/, "");
-      const removedFolderPath = removedFolderPaths.find(folderPath => childFile.startsWith(folderPath));
+      const innerAbstractionFile = getFileOfTheInnerAbstraction(folder, innerAbstraction).replace(/\/+$/, "");
+      const removedFolderPath = removedFolderPaths.find(folderPath => innerAbstractionFile.startsWith(folderPath));
       if (!removedFolderPath) return;
-      check.addDefect(DEFECT_CODES.CHILD_UNDER_REMOVED_FOLDER, `folders[${folderAt}].children[${childAt}]`, `the model removes the folder ${removedFolderPath} and lists ${childFile} under it as a ${child.kind} child, so the step that removes the folder also deletes that child; remove the child too, or keep the folder`);
+      check.addDefect(DEFECT_CODES.INNER_ABSTRACTION_UNDER_REMOVED_FOLDER, `folders[${folderAt}].innerAbstractions[${innerAbstractionAt}]`, `the model removes the folder ${removedFolderPath} and lists ${innerAbstractionFile} under it as a ${innerAbstraction.kind} inner abstraction, so the step that removes the folder also deletes that inner abstraction; remove the inner abstraction too, or keep the folder`);
     });
   });
 };
@@ -161,11 +161,11 @@ const checkUnchangedMark = (check, theClass, method, methodPath) => {
   if (changedKey) check.addDefect(DEFECT_CODES.METHOD_CHANGED_BUT_MARKED_UNCHANGED, `${methodPath}.${changedKey}`, `${theClass.name}#${method.name} is marked unchanged and holds ${changedKey === "body" ? "a body" : "an oldName"}`);
 };
 
-// A class takes the kind of its file from the folder child of that file, so a file that no folder lists leaves the scripts to read the class as modified.
-const checkChildOfTheClassFile = (check, theClass, path) => {
+// A class takes the kind of its file from the inner abstraction of that file in its folder, so a file that no folder lists leaves the scripts to read the class as modified.
+const checkInnerAbstractionOfTheClassFile = (check, theClass, path) => {
   const { model } = check;
-  if (!isAText(theClass.file) || model.findChildOfTheFile(theClass.file)) return;
-  check.addDefect(DEFECT_CODES.CLASS_FILE_UNLISTED, `${path}.file`, `${model.getClassDisplayName(theClass)} stands in ${theClass.file}, which no folder of the model lists as a child, so the scripts cannot tell whether the change creates, modifies or leaves the file; list the file as a child of its folder, as created, modified or unchanged`);
+  if (!isAText(theClass.file) || model.findInnerAbstractionOfTheFile(theClass.file)) return;
+  check.addDefect(DEFECT_CODES.CLASS_FILE_UNLISTED, `${path}.file`, `${model.getClassDisplayName(theClass)} stands in ${theClass.file}, which no folder of the model lists as an inner abstraction, so the scripts cannot tell whether the change creates, modifies or leaves the file; list the file as an inner abstraction of its folder, as created, modified or unchanged`);
 };
 
 const checkClasses = check => {
@@ -174,7 +174,7 @@ const checkClasses = check => {
   for (const theClass of model.classes) {
     const path = model.getClassPath(theClass);
     const isChanged = model.isChangedClass(theClass);
-    if (check.requireKey("class.file", theClass, "file", path)) checkChildOfTheClassFile(check, theClass, path);
+    if (check.requireKey("class.file", theClass, "file", path)) checkInnerAbstractionOfTheClassFile(check, theClass, path);
     check.requireKey("class.name", theClass, "name", path);
     if (isChanged) {
       if (check.zoneOrder.appliesToTheFolder(readFolderOfTheFile(theClass.file))) check.requireKey("class.zone", theClass, "zone", path);
@@ -507,7 +507,7 @@ const checkRenamedKeys = check => {
 export const findCompletenessDefects = (model, zoneOrder) => {
   const check = new CompletenessCheck(model, zoneOrder);
   checkFolders(check);
-  checkChildrenUnderRemovedFolders(check);
+  checkInnerAbstractionsUnderRemovedFolders(check);
   checkClasses(check);
   checkClassNamesOnce(check);
   checkConventions(check);
