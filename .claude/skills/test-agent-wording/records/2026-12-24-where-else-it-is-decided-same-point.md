@@ -1,0 +1,23 @@
+# Wording test: the first question of IM1, the same point
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/incomplete-mental-model/where-else-it-is-decided.md
+- Old body hash: bda9c58076d9504fd475ffd0958d720c00dab331a5c52074a601a50b0c02cb69
+- New body hash: d5b4ba8a041349e1cac65869e8ff3a8186e71ac15ee544b8e8792192de85ee38
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the question lists only the numbers of the decisions that settle the same point. The written business question and the list `differing` go. The step now also sees `headingPath` and `path` in place of the name and the name of the enclosing abstraction.
+- Why: the business question was written freely, so it was too wide or held the actor of its own sentence. The first gave noise, and the second missed a planted line of 301.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in a fresh headless session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): old bda9c58076d9504fd475ffd0958d720c00dab331a5c52074a601a50b0c02cb69; arm 6 d5b4ba8a041349e1cac65869e8ff3a8186e71ac15ee544b8e8792192de85ee38; arm 7 d5b4ba8a041349e1cac65869e8ff3a8186e71ac15ee544b8e8792192de85ee38; arm 8 6868c7351bc4690a7e4e794f94257f8d2f10a46df8b614a5478b363adadd592b; arm 9 d5b4ba8a041349e1cac65869e8ff3a8186e71ac15ee544b8e8792192de85ee38; arm 10 d5b4ba8a041349e1cac65869e8ff3a8186e71ac15ee544b8e8792192de85ee38
+- Repeats: 3 for arm 6 and arm 10 on 6 documents, 301, 204, 302, 205, 207 and 209, and 1 on 303, 304 and 217, not the 12 calls of the skill. Arms 7, 8 and 9 have 1 repeat on 301 and 204 only, and the old text has 1 repeat on 301, 302, 303, 304, 217 and 205.
+- Arms and counts: Planted lines kept, arm 6 / arm 10: 301 3 of 3 / 3 of 3; 204 6 of 6 / 6 of 6; 205 6 of 6 / 6 of 6; 207 3 of 3 / 3 of 3. The old text, 1 repeat: 301 0 of 1; 205 2 of 2; not run on 204 and 207.
+- Controls and counts: noise findings on the 5 documents with 3 repeats, arm 6 / arm 10: 301 14 / 9; 204 0 / 1; 302 3 / 0; 205 0 / 0; 207 0 / 0; in all 17 / 10. Noise questions: 15 / 26. The old text, 1 repeat: 9 noise findings and 5 questions on 301, 3 and 3 on 302, 1 and 3 on 205. Documents 303, 304 and 217, 1 repeat, arm 10: 0 findings and 0 questions. The grader reports no forbidden line of IM1 as hit.
+- Drafts: noise findings and questions of 1 repeat, on 301 and on 204: arm 7, 5 and 3, 1 and 1; arm 8, 7 and 2, 0 and 2; arm 9, 4 and 5, 0 and 1; arm 10, 2 and 5, 0 and 1.
+- Examples: the 3 examples stay, because arm 8 without them had more noise findings on 301.
+- Limits: the verdicts are not blind: the agent that wrote the wordings also wrote the expected verdicts, before the answers. The step on tests was off in the runs of arm 6 on 301, 204, 302, 205 and 207 and on in the runs of arm 10, so the 2 arms differ there by more than the texts. 2 documents of the tuning half, 301 and 204, chose the texts of the last arms, and the words on an option and on an exception were written after the options of 301 and the lines of 209 were seen. So 301 and 209 are no independent proof. 205, 207 and 302 confirm only that no planted line is lost and that the noise does not grow there. The file of the held-out items of IM1 was opened once by mistake; it lists 2 items of a document that no arm ran on, and no text was chosen from it.
+- Reading: arm 10 keeps every planted line of the 3 steps in every repeat and has fewer noise findings than arm 6 and more questions to the writer. The extra questions are places that really repeat a value, which D522 asks for.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/im1/, p2/im2/ and p2/run-im1-<arm>-<document>-<repeat>/ in the scratchpad of the session, which is temporary
+- Output cost: $1.415 for arms 1 to 6 with the old text, and $1.134 for arms 7 to 10 with the new runs of arm 6, for the 3 agents of IM1 together; the estimates were $1.00 and $0.80
+- Date: 2026-12-24

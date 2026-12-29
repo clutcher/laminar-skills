@@ -1,0 +1,22 @@
+# Wording test: the rule question without the holder
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/which-rules-are-stated.md
+- Old body hash: 779e0b0c40fd649f1d474726ca3ff49b8ca9b9c119af8fc97234eacebbf158f5
+- New body hash: 133325ee377c15f8ea4a7fc1acd511b9735b09874d795565d70dcc083dae1715
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the question loses `by`, the list of names and the word `decides`, and the line on a cell that is only a value. `states` now also covers a choice that is a step of the work of somebody. The step no longer sees `names`, and its answer holds only `number` and `rule`. A script sets the abstraction that holds the rule, and a limit cell is a rule with no question.
+- Why: 40 of the 140 rules that changed between 3 readings changed only in `by`, and 65 changed between `none` and a rule.
+- Harness: each arm is an agent of its own in 1 copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with messages built from stored readings of the 18 eval documents and the production model (haiku) and effort (low). The arms are not project agent copies as F4a has them. The old text ran no arm of its own: its counts come from the 3 stored full readings.
+- Arm body hashes (sha256, frontmatter stripped): t 133325ee377c15f8ea4a7fc1acd511b9735b09874d795565d70dcc083dae1715; w2 c91d71c3002a5b689ad7af4280742880ec19eb962d7c512bd5adbf8f0ef3ce89
+- Arms and counts: `t` alone against the old text in the stored readings, sums of 3 readings. Tuning half, 58 right rules: right 145 before and 164 after, wrong 16 before and 38 after. Confirming half, 75 right rules: right 201 before and 220 after, wrong 25 before and 56 after.
+- Controls and counts: with the second question `w2` on each rule that `t` finds. Tuning half: right 152, wrong 11. Confirming half: right 207, wrong 30.
+- Full extraction: rebuilt from stored answers with the new rule answers, 3 readings of 18 documents. Rules the same in all 3 readings: 233 of 323 before, 274 of 352 after. The same with the same holder: 183 and 269. Expected names found, of 832: 830, 826, 828 before and 830, 828, 829 after. Expected relations found, of 113: 89, 95, 92 before and after. 6 documents were also read in full, 1 time each, at 1.25 times the cost of a reading.
+- Reading: alone, the smaller question finds more right rules and about twice as many wrong ones, so it ships only together with `whether-it-states-a-rule`. Together they give the same sum of wrong rules as before, 41 and 41, and 359 right rules against 346.
+- Limits: 3 repeats, not the 12 calls of the skill. 1 reader, who also wrote the wordings, wrote the list of right and wrong rules, after about 45 example lines with their answers, so the list is not fully blind. The confirming half ran once, and nothing was changed after it. The goal of 90% the same answers in 3 readings is not reached: it is 78%. The wrong rules fall in the tuning half and rise in the confirming half. The text questions have no expected or forbidden lines of their own, so no such line is a control.
+- Not measured: no check was asked, so whether the 11% more items of IM1 give right or wrong results is open.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/stable-rules/arms/ and p2/stable-rules/rep/ in a temporary folder of the session
+- Output cost: $1.38 for all arms of both questions and $0.23 for 6 full readings
+- Date: 2026-12-25

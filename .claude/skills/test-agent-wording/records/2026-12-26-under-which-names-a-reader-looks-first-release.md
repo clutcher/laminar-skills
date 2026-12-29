@@ -1,0 +1,24 @@
+# Wording test: PF6-under-which-names-a-reader-looks
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/simplicity/prediction-failure/PF6-under-which-names-a-reader-looks.md
+- Old body hash: none (a new agent)
+- New body hash: 50a48b2fc3e44be2b7ef7432a5902b8bae731c610f0d5a4ab6ba864df18a2fa2
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the first question of PF2 sees the names that stand beside each other and the text of 1 inner abstraction, and gives every name under which a reader could look for it. The arm narrow says heading and text; the arm general says name and inner abstraction.
+- Why: an inner abstraction in the wrong place denies nothing in its name, so PF1 passes it, and UP1 sees 1 list and never asks where else a reader would look. By D521 (h), the words must hold for any source.
+- Harness: each arm is an agent of its own in a copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, which runs the workflow that asks the questions of the review, at the production model (haiku) and effort (low). The scripts build the messages from the frozen abstractions of 9 eval documents and from 5 real documents. The labels of the message fields change with the words. The arms are not project agent copies as F4a has them.
+- Arm body hashes (sha256, frontmatter stripped): narrow 6447cc78d5aa76ac0bbaab122522c84fa872598d660c3e6e5ff83f7abc7f740b; general 50a48b2fc3e44be2b7ef7432a5902b8bae731c610f0d5a4ab6ba864df18a2fa2
+- Arms and counts: moved items that this question alone places elsewhere, by 2 of 3 answers, of 18: narrow 15 (15, 15, 17), general 15 (16, 15, 14).
+- Controls and counts: items as written that it places elsewhere: eval, of 160, narrow 33 and general 36; real, of 169, narrow 32 and general 35.
+- Both questions together: moved items found, of 18: narrow 13 (single runs 13, 14, 13), general 12 (13, 12, 11). Findings on the documents as written: 9 eval documents, narrow 13 and general 11 of 160 items; 5 real documents, narrow 9 and general 12 of 169 items. Useful, arguable and useless: eval narrow 6, 2, 5 and general 4, 1, 6; real narrow 3, 3, 3 and general 5, 4, 3. So the useless ones are 8 with the narrow words and 9 with the general ones.
+- Names below the outermost names of the source, 1 run, before the ruling that PF2 does not ask about them: 9 findings on 137 items of the eval documents and 15 on 219 items of the real ones. Nearly all are useless, and most are the label of a line that stands in every rule of a list, such as what the rule binds. By D521 (g), the shipped check asks only about the outermost names, so these findings are gone.
+- Replay: the stored answers of the arm general, read again through the shipped scripts, give the same 12 of 18 moved items, 11 findings on the eval documents and 12 on the real ones, and every message and call hash is the same.
+- Reading: the general words find the same moved items and place a few more items elsewhere. The second question takes most of these away.
+- Limits: 3 repeats on the eval documents and 2 on the real ones, not the 12 calls of the skill. The 2 arms differ by 1 or 2 items, which is inside the spread of single runs. The author of the general words judged the use of the results, with both arms in view. The moved items are made by a script from the 9 documents, so no person planted them. PF2 asks each question 1 time in a run, while the counts take what 2 answers agree on.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/heading/trial/ and p2/round-9/ in a temporary folder of the session; the runs on the real documents stay local
+- Output cost: $0.48 for the arm narrow and $0.44 for the arm general, for all 3 questions together, and $0.21 for the names outside the first rank
+- Date: 2026-12-26
+- Moved: the body and its model and effort are those of the record `2026-12-25-under-which-names-a-reader-looks-new.md`, which names the file by its path before it got its id. The lines above are its lines, and its date is in its name. Later these words ran in the flow of Prediction Failure on 3 documents that shaped nothing, 3 runs: 2.7 of 4 found and 0 of 5 clean reported, a count of the whole flow and no comparison (p2/four-flows/release-form).

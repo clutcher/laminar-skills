@@ -1,0 +1,23 @@
+# Wording test: the rule question, sentences that give no choice
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/which-rules-are-stated.md
+- Old body hash: bd888eb282993a66fd88cf6c5728c7cc8e96acfb787e40675e1711b050a4c884
+- New body hash: 779e0b0c40fd649f1d474726ca3ff49b8ca9b9c119af8fc97234eacebbf158f5
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the line on `none` also names a sentence that says what a thing is, what a plan would cost or bring, how long the work on it takes, or what happened once, with 1 example.
+- Why: explanations, options, estimates and facts became rules, and IM1 asked for their owner.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in 1 fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the messages of stored runs and the production schema, model (haiku) and effort (low). Every masked sentence and name is taken out of the messages. The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): t-base bd888eb282993a66fd88cf6c5728c7cc8e96acfb787e40675e1711b050a4c884; t-1 779e0b0c40fd649f1d474726ca3ff49b8ca9b9c119af8fc97234eacebbf158f5; c-base bd888eb282993a66fd88cf6c5728c7cc8e96acfb787e40675e1711b050a4c884; c-5 779e0b0c40fd649f1d474726ca3ff49b8ca9b9c119af8fc97234eacebbf158f5
+- Repeats: 3 per text group and arm, not the 12 calls of the skill, on 8 text groups per half.
+- Arms and counts: noise taken as a rule, tuning half: t-base 99 of 240, t-1 55 of 240. Confirming half: c-base 58 of 270, c-5 29 of 270.
+- Controls and counts: true rules kept, tuning half: t-base 90 of 93, t-1 88 of 93. Confirming half: c-base 81 of 81, c-5 79 of 81.
+- Full extraction: 1 full extraction of the 18 documents ran with the whole set of changed texts and scripts, against older stored runs that the present scripts built again. Expected names found: 820 of 832 before and 821 of 832 after. Expected relations found: 85 of 113 before and 93 of 113 after. It is 1 run, and it measures the whole set and not this text alone.
+- Still wrong: an estimate or a fact about a named thing, such as the price that a company asks for, can still be a rule. In a sample of 40 pairs of IM1 that went, about 4 were true choices, and in 40 that stayed, about 8 were no choice. The sample measures the text and the scripts together, and its reader knew the side of each pair.
+- Limits: the verdicts are not blind, because the agent that wrote the wordings also wrote the list of true rules and noise. It wrote the list of the tuning half after it had read the stored rules of that half, and the list of the confirming half before. Only 1 new wording ran.
+- Reading: the new text takes about half as much noise as a rule on both halves, and loses 2 true rules on each half.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/find/ and p2/run-401 to p2/run-418 in the scratchpad of the session, which is temporary
+- Output cost: $1.16 for the 9 arms and $0.59 for the full extraction, for the 4 agents of this change together
+- Date: 2026-12-24

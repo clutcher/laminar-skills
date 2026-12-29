@@ -25,8 +25,8 @@ A line with the mark `O`, `N` or `N0` is a line whose claim reaches no report in
 For each stored suite that holds the case of the line:
 
 1. Read the kind of the line in `expected.md`: expected, forbidden, forbidden with a limit, such as at most n findings at a confidence, or forbidden by the closing `Any other finding` line.
-2. Find the possible findings of the tested judge type on that element and check in `returns/possible-findings.json` of the run.
-3. Follow each through the merge, `merge.json`, and through the checking stage, `returns/verdicts.json`, to its outcome: kept, lowered, combined, rejected, under *To consider*, dropped, or not raised.
+2. Find the findings of the tested judge type on that element and check in the answers under `steps` of `results.json` of the run. A suite of an earlier version holds them in `returns/possible-findings.json`.
+3. Follow each through the second look, whose calls stand under `slotCalls` of `results.json`, and through `review-evidence.md` to its outcome. A suite of an earlier version holds the steps between in `merge.json` and `returns/verdicts.json`. The outcome is 1 of these: kept, lowered, combined, rejected, under *To consider*, dropped, or not raised.
 4. Note every other judge type whose possible finding on the same element and check is kept, lowered or combined, and check the result against `review.sarif` of the run.
 
 A suite of 1 repetition gives 1 run per case, so read the mark over all stored suites, not over 1.

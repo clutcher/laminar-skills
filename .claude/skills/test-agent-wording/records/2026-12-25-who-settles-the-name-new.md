@@ -1,0 +1,23 @@
+# Wording test: who settles the name, a new agent
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/every-check/who-settles-the-name.md
+- Old body hash: none (a new agent)
+- New body hash: 478bdaedff16e5cfbce79f6a5827f5dc0dd92842e4571ae446776ab65d07b42f
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: a last question on each result whose name is no heading asks 3 times whether the source settles the thing, another source settles it, or the name says a case. The arm narrow says document and thing; the arm general says source and abstraction, and its message shows `Enclosing abstraction:` in place of `Stands under:`.
+- Why: a result on a name that the source only uses gives the writer nothing to change. By D521 (h), the words must hold for any source, such as pasted text and a code run.
+- Harness: each arm is an agent of its own in a copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, which runs the workflow that asks the questions of the review, at the production model (haiku) and effort (low). The scripts build the messages from the frozen abstractions of 9 eval documents and from 5 real documents. The labels of the message fields change with the words. The arms are not project agent copies as F4a has them.
+- Arm body hashes (sha256, frontmatter stripped): narrow 57d6f701ee3291077fd3a936ec9442e5a0f9318fa89d1a74e65b434f5e3ccaa4; general 478bdaedff16e5cfbce79f6a5827f5dc0dd92842e4571ae446776ab65d07b42f
+- Arms and counts: results kept out by 2 answers: eval, of 27 names with a result, narrow 2 and general 2, and 1 of the 2 is another name; real, of 12, narrow 5 and general 4.
+- Controls and counts: planted findings kept on the 9 eval documents: narrow 20 of 20, general 19 of 20. The lost one is a cost alert that also stops a job, line E4 of `solution-design-of-outdoor-shop-recommendations`, which the general words call a case in 3 of 3 answers.
+- Cause of the lost finding: the words of the value `a case`, which say when something happens and what happens then. The 3 answers call the alert the name of a trigger and repeat these words. The value reads the same in both arms, and the arm general differs only in the words source and abstraction, so a thing that acts on a trigger lies at the edge of the value.
+- Rule after this test: the counts of this record are of a script that keeps a result out where 2 answers are not `settled here`. The script now keeps it out only where 2 answers are `settled elsewhere`, so a name read as a case keeps its result (D523 (k)). The text of the question is the same.
+- Replay: the stored answers, read again through the shipped scripts, keep out the same names, with the same messages and call hashes.
+- Reading: the general words keep out 1 planted finding that the narrow words keep, and 1 result less on the real documents. The question is steady: the 3 answers agree on 35 of 39 names.
+- Limits: 3 repeats on the eval documents and 2 on the real ones, not the 12 calls of the skill. The 2 arms differ by 1 or 2 items, which is inside the spread of single runs. The author of the general words judged the use of the results, with both arms in view. The moved items are made by a script from the 9 documents, so no person planted them. This question is asked 3 times in a run, as in the counts.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/heading/trial/ and p2/round-9/ in a temporary folder of the session; the runs on the real documents stay local
+- Output cost: $0.48 for the arm narrow and $0.44 for the arm general, for all 3 questions together, and $0.21 for the names outside the first rank
+- Date: 2026-12-25

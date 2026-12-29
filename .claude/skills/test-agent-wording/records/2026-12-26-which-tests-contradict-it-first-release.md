@@ -1,0 +1,22 @@
+# Wording test: IM2-which-tests-contradict-it
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/simplicity/incomplete-mental-model/IM2-which-tests-contradict-it.md
+- Old body hash: c3d0fd9eaec41c923a443bfe2945c5ba3d9f30ceed2fb955622fbedb9c23aa2b
+- New body hash: c3d0fd9eaec41c923a443bfe2945c5ba3d9f30ceed2fb955622fbedb9c23aa2b
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the text of the agent does not change. Its step sees `headingPath` and `path` in place of the name and the name of the enclosing abstraction.
+- Why: each step of IM1 shows a decision in the same way.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in a fresh headless session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): arm 6 c3d0fd9eaec41c923a443bfe2945c5ba3d9f30ceed2fb955622fbedb9c23aa2b; arm 10 c3d0fd9eaec41c923a443bfe2945c5ba3d9f30ceed2fb955622fbedb9c23aa2b
+- Repeats: 3 for arm 6 and arm 10 on 6 documents, 301, 204, 302, 205, 207 and 209, and 1 on 303, 304 and 217, not the 12 calls of the skill. Arms 7, 8 and 9 have 1 repeat on 301 and 204 only, and the old text has 1 repeat on 301, 302, 303, 304, 217 and 205.
+- Arms and counts: the planted line of this step, E1 of 209, is found in 3 of 3 repeats of arm 6 and in 3 of 3 of arm 10.
+- Controls and counts: wrong results of this step on 209, in 3 repeats each: arm 6 gives line 154 or 153 in 3, line 115 in 1 and line 156 in 1; arm 10 gives line 91 in 3, and lines 115 and 154 in 1 each. In the report of 209, arm 6 has 3, 2 and 2 findings, and arm 10 has 1, 1 and 2.
+- Limits: the verdicts are not blind: the agent that wrote the wordings also wrote the expected verdicts, before the answers. The step on tests was off in the runs of arm 6 on 301, 204, 302, 205 and 207 and on in the runs of arm 10, so the 2 arms differ there by more than the texts. 2 documents of the tuning half, 301 and 204, chose the texts of the last arms, and the words on an option and on an exception were written after the options of 301 and the lines of 209 were seen. So 301 and 209 are no independent proof. 205, 207 and 302 confirm only that no planted line is lost and that the noise does not grow there. The file of the held-out items of IM1 was opened once by mistake; it lists 2 items of a document that no arm ran on, and no text was chosen from it.
+- Reading: the new fields lose no planted line. The noise of this step stands in both arms, and its question stays open.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/im1/, p2/im2/ and p2/run-im1-<arm>-<document>-<repeat>/ in the scratchpad of the session, which is temporary
+- Output cost: $1.415 for arms 1 to 6 with the old text, and $1.134 for arms 7 to 10 with the new runs of arm 6, for the 3 agents of IM1 together; the estimates were $1.00 and $0.80
+- Date: 2026-12-26
+- Moved: the body and its model and effort are those of the record `2026-12-24-which-tests-contradict-it-heading-path.md`, which names the file by its path before it got its id. The lines above are its lines, and its date is in its name. 

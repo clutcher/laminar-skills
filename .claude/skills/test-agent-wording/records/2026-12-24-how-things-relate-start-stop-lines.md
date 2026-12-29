@@ -1,0 +1,23 @@
+# Wording test: the relation question, start and stop, the lines of a list and an arrow with no verb
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/how-things-relate.md
+- Old body hash: 0f267d6390c7f944ed6010fc2d7eaae8731b2eed809a28116e64aef3546deaca
+- New body hash: 0788ce237007688777ab7ef3f12c01cdcd6a23980c493575dc3b470105b465d6
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: `calls` also holds for a thing that starts or stops another. `writes` gets an example of the lines of a list, with 1 entry for the lines and 1 for the list. An arrow whose words are only a name gets `depends`.
+- Why: expected relations of operations and arrows were missing, and IM2 did not see a writer of a list where the sentence names its lines.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in 1 fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the messages of stored runs and the production schema, model (haiku) and effort (low). Every masked sentence and name is taken out of the messages. The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): t-base 0f267d6390c7f944ed6010fc2d7eaae8731b2eed809a28116e64aef3546deaca; t-1 cc9d38b0cd2d78c9c6ed6603269feeaabe4442570ca53bc7b536beb79ead2bd9; t-4 0788ce237007688777ab7ef3f12c01cdcd6a23980c493575dc3b470105b465d6; c-base 0f267d6390c7f944ed6010fc2d7eaae8731b2eed809a28116e64aef3546deaca; c-5 0788ce237007688777ab7ef3f12c01cdcd6a23980c493575dc3b470105b465d6
+- Repeats: 3 per text group and arm, not the 12 calls of the skill, on 8 text groups per half. t-4 asked only 6 of the 8 text groups of the tuning half.
+- Arms and counts: expected relations found, tuning half: t-base 61 of 183, t-1 66 of 183, t-4 68 of 183. Confirming half: c-base 48 of 81, c-5 58 of 81. The counts are low because an arm does not see what a table or a diagram states by script, so they compare arms only.
+- Controls and counts: no list of wrong relations was written, so a wrong relation is not measured. Relations given in all, confirming half: c-base 603, c-5 615.
+- Full extraction: 1 full extraction of the 18 documents ran with the whole set of changed texts and scripts, against older stored runs that the present scripts built again. Expected names found: 820 of 832 before and 821 of 832 after. Expected relations found: 85 of 113 before and 93 of 113 after. It is 1 run, and it measures the whole set and not this text alone.
+- Still wrong: a sentence that writes rows of an index still gives a relation to the rows and none to the index, also with the new example. No script reads such a form.
+- Limits: the expected relations are those of the eval cases, and the agent that wrote the wordings could read their visible part.
+- Reading: t-4 finds more expected relations than the old text on both halves. Whether it also gives more wrong ones is not known.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/find/ and p2/run-401 to p2/run-418 in the scratchpad of the session, which is temporary
+- Output cost: $1.16 for the 9 arms and $0.59 for the full extraction, for the 4 agents of this change together
+- Date: 2026-12-24

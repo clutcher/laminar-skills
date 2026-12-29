@@ -1,0 +1,23 @@
+# Wording test: the first question of PF1, the prediction alone
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/prediction-failure/what-the-name-predicts.md
+- Old body hash: e13c8c34080e6573f63ff92f4cbed944b078b06aacb6154b648fd137db9893fc
+- New body hash: 19f2170f68aa2747b67e3d83b883522ca8ef5c9b5bd7aaced35814d5773df63f
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the answer `concrete` and its 2 rules go, and `prediction` is what every reader of the name expects, with no guessed detail.
+- Why: a reader who sees only the name has nothing to compare it with, so `concrete` was a guess: it gave 12 of the 47 noise fails of the old text on the tune half, and a tighter meaning gave 14.
+- Harness: each arm is an agent of 1 copy of the plugin, started through the workflow that asks the questions of the review, in 9 fresh headless Haiku sessions with --strict-mcp-config, with the call messages, the schemas and the hashes that the engine builds, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): old e13c8c34080e6573f63ff92f4cbed944b078b06aacb6154b648fd137db9893fc; T1 19f2170f68aa2747b67e3d83b883522ca8ef5c9b5bd7aaced35814d5773df63f; T3 19f2170f68aa2747b67e3d83b883522ca8ef5c9b5bd7aaced35814d5773df63f
+- Pairs: a pair is 1 name with its statements, from the stored runs of 8 eval documents. Tune half: 111 pairs of 4 documents, 6 planted failures, 98 simple, 7 arguable. Confirm half: 131 pairs of 4 documents, 6 planted, 117 simple, 8 arguable. 10 made pairs per half were added. Every pair with a line of a held-out part was left out, and 1 planted name with such a line was asked as a hand-made pair with its visible line.
+- Repeats: 1 of the old text on the tune half, 2 on the confirm half, and 3 of T1 and T3 on both halves, not the 12 calls of the skill. The test asks many pairs in place of many calls on a few target lines.
+- Arms and counts: planted answers kept. Tune half: old 5 of 6, T1 17 of 18, T3 16 of 18. Confirm half: old 12 of 12, T1 18 of 18, T3 18 of 18.
+- Controls and counts: simple pairs failed or questioned. Tune half: old 47 of 98, T1 44 of 294, T3 42 of 294. Confirm half: old 106 of 234, T1 54 of 351, T3 46 of 351. Pairs whose result differs between repeats: confirm half, old 27 of 141 in 2 repeats, T1 26 of 141 and T3 18 of 141 in 3. Made pairs of both halves: T1 23 of 24 wrong and 10 of 18 vague, T3 22 of 24 and 16 of 18, both with 0 of 18 noise.
+- Not measured alone: T1 and T3 share this text, so no arm shows its effect apart from the second question.
+- Limits: the verdicts are not blind: 1 agent wrote the wordings, the verdicts and the made pairs, and froze the verdicts with a hash before any answer of these pairs. The answers of the old text on 1 document had been read before. The wording was changed on the tune half only. 12 planted failures show a small loss badly. All documents are eval cases, and no real document stands behind the counts. The agent also saw the texts of 4 held-out lines and 2 held-out names of 1 document in the output of the grader, and used them in no wording and no pair.
+- Reading: T1 keeps every planted answer of the confirm half and fails or questions 15% of its simple pairs, where the old text fails 45%. T3 has a little less noise and loses more of the planted answers with a wrong statement, 32 of 36 against 35 of 36, and the test is too small to prove this gap.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: pf1/ and p2/v-pf1-arms/ in the scratchpad of the session, which is temporary
+- Output cost: $1.69 for the 9 sessions of the whole test of PF1, which measures the 3 agents of PF1 together
+- Date: 2026-12-24

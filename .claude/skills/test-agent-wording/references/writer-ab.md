@@ -10,7 +10,7 @@ The arms are the current skill and a variant copy of the skill folder. Each writ
 
 ## 2. The review of each written change
 
-Build each case with `node plugins/laminar/evals/grade.mjs --build <folder> <case>`, run the prepare command with `--judges` and the judge types that `node plugins/laminar/evals/grade.mjs --judges <case>` prints, and grade with `node plugins/laminar/evals/grade.mjs <case> <run folder>/review.md`. Count the kept findings of each arm by check and by place, with the items to consider apart from them, and read each one: a finding that the variant removes counts only where the written code changed for the reason the rule gives.
+Build each case with `node plugins/laminar/evals/grade.mjs --build <folder> <case>`, run the extract command of the review and then its plan command with `--judges` and the judge types that `node plugins/laminar/evals/grade.mjs --judges <case>` prints, and grade with `node plugins/laminar/evals/grade.mjs <case> <run folder>/review.md`. Count the kept findings of each arm by check and by place, with the items to consider apart from them, and read each one: a finding that the variant removes counts only where the written code changed for the reason the rule gives.
 
 The review does not return the same findings each time it reads the same code, so measure its variance before you read a gap. In each case where the findings of the arms differ, review the same written changes again, with no new writer and with the same plugin copy and the same command, until each change of both arms has at least 3 reviews. The variance of the review in a case is the largest difference between the highest and the lowest count of 1 change in its reviews. Where a case has no second review, write that the variance is not measured.
 

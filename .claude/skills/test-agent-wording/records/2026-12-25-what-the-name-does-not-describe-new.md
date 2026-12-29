@@ -1,0 +1,23 @@
+# Wording test: the inner abstractions that a name does not describe, a new agent
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/prediction-failure/what-the-name-does-not-describe.md
+- Old body hash: none (a new agent)
+- New body hash: 343df32e002380c03cdb9ea3f440c644bfe9cbe43139a55986e15cf5df4ba2ac
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the second question of PF2 sees 1 name with its inner abstractions, and gives each one that the name does not describe. The arm narrow says heading and entry, and asks what belongs to the name; the arm general says name and inner abstraction, and asks what the name describes.
+- Why: the first question alone places 1 of 5 items as written elsewhere, so a second look from the side of the name is needed. By D521 (h), the words must hold for any source.
+- Harness: each arm is an agent of its own in a copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, which runs the workflow that asks the questions of the review, at the production model (haiku) and effort (low). The scripts build the messages from the frozen abstractions of 9 eval documents and from 5 real documents. The labels of the message fields change with the words. The arms are not project agent copies as F4a has them.
+- Arm body hashes (sha256, frontmatter stripped): narrow d43a244158749ad02734a344b5f631eebf2d7d548392208855eb9513465bdc37; general 343df32e002380c03cdb9ea3f440c644bfe9cbe43139a55986e15cf5df4ba2ac
+- Arms and counts: moved items that this question alone names, by 2 of 3 answers, of 18: narrow 14 (14, 15, 13), general 13 (13, 13, 13).
+- Controls and counts: items as written that it names: eval, of 160, narrow 16 and general 14; real, of 169, narrow 12 and general 14.
+- Both questions together: moved items found, of 18: narrow 13 (single runs 13, 14, 13), general 12 (13, 12, 11). Findings on the documents as written: 9 eval documents, narrow 13 and general 11 of 160 items; 5 real documents, narrow 9 and general 12 of 169 items. Useful, arguable and useless: eval narrow 6, 2, 5 and general 4, 1, 6; real narrow 3, 3, 3 and general 5, 4, 3. So the useless ones are 8 with the narrow words and 9 with the general ones.
+- Names below the outermost names of the source, 1 run, before the ruling that PF2 does not ask about them: 9 findings on 137 items of the eval documents and 15 on 219 items of the real ones. Nearly all are useless, and most are the label of a line that stands in every rule of a list, such as what the rule binds. By D521 (g), the shipped check asks only about the outermost names, so these findings are gone.
+- Replay: the stored answers of the arm general, read again through the shipped scripts, give the same 12 of 18 moved items, 11 findings on the eval documents and 12 on the real ones, and every message and call hash is the same.
+- Reading: the general words lose 1 moved item, which is the whole difference of PF2 between the 2 arms. The goal of 12 moved items is met, and the goal of no more useless results is missed by 1.
+- Limits: 3 repeats on the eval documents and 2 on the real ones, not the 12 calls of the skill. The 2 arms differ by 1 or 2 items, which is inside the spread of single runs. The author of the general words judged the use of the results, with both arms in view. The moved items are made by a script from the 9 documents, so no person planted them. PF2 asks each question 1 time in a run, while the counts take what 2 answers agree on.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/heading/trial/ and p2/round-9/ in a temporary folder of the session; the runs on the real documents stay local
+- Output cost: $0.48 for the arm narrow and $0.44 for the arm general, for all 3 questions together, and $0.21 for the names outside the first rank
+- Date: 2026-12-25

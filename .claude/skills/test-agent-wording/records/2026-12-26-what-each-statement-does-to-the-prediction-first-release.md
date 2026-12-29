@@ -1,0 +1,26 @@
+# Wording test: PF2-what-each-statement-does-to-the-prediction
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/simplicity/prediction-failure/PF2-what-each-statement-does-to-the-prediction.md
+- Old body hash: 6bb3ecebbf54d3490882a7b119cc31759f350edf826860a1b8721ee7478f0ba0
+- New body hash: 6bb3ecebbf54d3490882a7b119cc31759f350edf826860a1b8721ee7478f0ba0
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the body is the same. The step of the check now also sees `isAHeading`, so the message has the new line `Is a heading: yes` for a heading, and a `wrong` alone is no finding any more.
+- Why: the message of the question changed, and a change of what a step sees is measured as a change of its question.
+- Harness: each arm is a copy of the plugin with its own agent files, asked through the workflow that asks the questions of the review, in headless Haiku sessions, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). 1 session asked the calls of several arms, mixed by a hash. The arms are not project agent copies as F4a has them, and no arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): full 6bb3ecebbf54d3490882a7b119cc31759f350edf826860a1b8721ee7478f0ba0; present 6bb3ecebbf54d3490882a7b119cc31759f350edf826860a1b8721ee7478f0ba0
+- Pairs: a pair is 1 name with its statements, from the stored text answers of 18 eval documents. Tuning half: 9 documents with 306 pairs. Confirming half: 9 documents with 335 pairs. The split was fixed before an answer of this round was read, but an earlier report had already described both halves.
+- Repeats: 3 of the present form and 3 of the full form on all 18 documents, not the 12 calls per arm of the skill. The test asks many pairs in place of many calls on a few target lines. The drafts ran 1 time on the tuning half.
+- Arms and counts: planted failures kept, sums of 3 repeats. Present 126 of 132, full 116 of 132. Open lines: present 81 of 87, full 78 of 87. Held-out lines, as counts of the grader: present 45 of 45, full 38 of 45.
+- Controls and counts: open clean lines hit, present 10 of 81 and full 3 of 81. Held-out clean lines passed, 56 of 57 in both. Wrong findings and questions on lines that no case line names: present 115, full 33. Pairs whose result differs between repeats: present 88, full 43. Made pairs from an invented field, with verdicts fixed before the run: full 36 of 36 answers as judged, and on the 7 simple ones the present form fails 8 of 21.
+- Measured loss: the full form loses 10 more planted answers of 132 than the present form, 7 of them on held-out lines. It is accepted by D519, because a missed name costs an author less than a report that they stop to trust.
+- Not measured alone: both arms have the same body, so no arm shows the effect of the new line of the message apart from the new prediction.
+- Judging: 1 reader judged every result that no case line names. The sheet printed each result 1 time with no word on its arm. During the tuning round the reader also read which arm a result came from, after it was judged, and used that for the next wording.
+- Limits: no second reader and no second model checked the judgements. The full form was chosen on the tuning half, and nothing was changed after the confirming half was read. The reader saw 2 held-out lines of 1 document in the output of the grader, and 1 of the 2 pairs with its answers, and used them in no wording. Without that document the held-out counts are present 42 of 42 and full 35 of 42. All documents are eval cases.
+- Reading: the full form is worse on the planted failures and better on the open clean lines, the wrong results and the pairs that flip. It ships by the ruling D519.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: pf1-round-2/runs/ in the temporary folder of the session, which is not kept
+- Output cost: $2.85 for the 10 sessions of the whole test, which measures the 4 agents of PF1 together
+- Date: 2026-12-26
+- Moved: the body and its model and effort are those of the record `2026-12-25-what-each-statement-does-sees-the-heading.md`, which names the file by its path before it got its id. The lines above are its lines, and its date is in its name. Later these words ran in the flow of Prediction Failure on 3 documents that shaped nothing, 3 runs: 2.7 of 4 found and 0 of 5 clean reported, a count of the whole flow and no comparison (p2/four-flows/release-form).
