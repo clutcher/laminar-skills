@@ -5,10 +5,21 @@ const SENTENCE_OPENING = /(?:^|[.!?:]|^\s*(?:[-*+#|>]+|\d+[.)]))\s*[*_("“]*$/;
 
 export class RetiredVocabularyWords {
   #searches;
+  #className;
 
-  constructor(vocabularyRows) {
+  static forEveryProseFile(vocabularyRows) {
+    return new RetiredVocabularyWords(vocabularyRows, { inWholeScopes: false, className: "retired-word" });
+  }
+
+  static forWholeScopes(vocabularyRows) {
+    return new RetiredVocabularyWords(vocabularyRows, { inWholeScopes: true, className: "retired-word-in-whole-scope" });
+  }
+
+  constructor(vocabularyRows, { inWholeScopes, className }) {
+    this.#className = className;
     this.#searches = retiredItemsOf(vocabularyRows.filter((row) => row.status?.inForce))
-      .filter((item) => item.scopes.includes(SCOPE_PROSE) && !item.senseQualified && !item.identifier && item.compounds.length === 0)
+      .filter((item) => item.scopes.includes(SCOPE_PROSE) && !item.senseQualified && !item.identifier && item.compounds.length === 0 && item.wholeCompound === null)
+      .filter((item) => item.inWholeScopes === inWholeScopes)
       .map((item) => ({
         phrase: item.phrase,
         word: item.row.words[0],
@@ -23,7 +34,7 @@ export class RetiredVocabularyWords {
 
       return spansOf(search.expression, prose)
         .filter((span) => !isInsideAny(span, allowedSpans) && !isAName(span, search.phrase, prose))
-        .map((span) => ({ className: "retired-word", text: span.text, from: span.from, message: `"${span.text}" is retired by the vocabulary row "${search.word}"` }));
+        .map((span) => ({ className: this.#className, text: span.text, from: span.from, message: `"${span.text}" is retired by the vocabulary row "${search.word}"` }));
     });
   }
 }

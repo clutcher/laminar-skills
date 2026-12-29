@@ -65,6 +65,14 @@ export class RepositoryFiles {
       .filter(isTextFile);
   }
 
+  textFilesInTheFolder(folder) {
+    const untrackedArguments = this.mode === "staged" ? [] : ["--others", "--exclude-standard"];
+
+    return gitPaths(this.repositoryRoot, ["ls-files", "-z", "--cached", ...untrackedArguments, "--", folder])
+      .map((relativePath) => ({ path: relativePath, text: this.textOf(relativePath) }))
+      .filter(isTextFile);
+  }
+
   *textFilesWithIgnoredMaintainerFilesIn(includedPatterns, excludedPatterns = []) {
     yield* this.textFilesIn(includedPatterns, excludedPatterns);
     yield* this.#ignoredMaintainerTextFilesIn(includedPatterns, excludedPatterns);

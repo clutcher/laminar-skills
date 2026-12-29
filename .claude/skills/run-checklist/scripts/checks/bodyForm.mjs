@@ -2,11 +2,17 @@ import { BOOK_NOT_FOUND, DEFECT } from "../report/CheckReport.mjs";
 import { isInScope } from "../files/PathPatterns.mjs";
 import { bodySectionsOf, rulesSectionOf, subsectionsOf } from "../text/AgentBody.mjs";
 import { placeOf } from "../text/LineSearch.mjs";
+import { frontmatterLineCount, linesOf } from "../text/MarkdownLines.mjs";
 import { ManuscriptText } from "../text/ManuscriptText.mjs";
-import { quotedSpansOf } from "../text/QuotedSpans.mjs";
+import { quotedSpansOf, withPlainQuoteMarks } from "../text/QuotedSpans.mjs";
+import { getQuestionText } from "../../../../../plugins/laminar/skills/review/scripts/ask/QuestionAgents.mjs";
 
 const ANY_HEADING_TEXT = "* ";
 const ANY_LENGTH_QUOTE = 1;
+const CODE_SPAN = /`[^`]*`/g;
+const DOUBLE_QUOTED_SPAN = /"[^"]*"/g;
+const HEADING_LINE = /^#{1,6} /;
+const QUESTION_MARK = "?";
 
 export const bodyFormCheck = {
   name: "body-form",
@@ -16,48 +22,106 @@ export const bodyFormCheck = {
     "rules-entry-without-a-book-quote": DEFECT,
     "derived-entry-without-its-rule": DEFECT,
     "code-span-in-a-rules-entry": DEFECT,
+    "question-file-out-of-form": DEFECT,
+    "fix-in-a-question-file": DEFECT,
   },
   modes: ["file", "staged", "all"],
 
   run({ config, files }, recorder) {
-    const bodies = files.textFilesIn(config.scopes.rulesBodies, config.shipped.notShipped);
+    const rulesBodies = files.textFilesIn(config.scopes.rulesBodies, config.shipped.notShipped);
+    const questionAgents = files.textFilesIn(config.scopes.questionAgents, config.shipped.notShipped);
+    const frames = files.textFilesIn(config.scopes.questionAgentFrame);
+    recorder.countFilesRead(rulesBodies.length + questionAgents.length + frames.length);
 
-    if (bodies.length === 0) {
-      return;
+    for (const questionAgent of questionAgents) {
+      reportTheFormOfTheQuestion(questionAgent, config.bodyForm.fixWordsOfAQuestionFile, recorder);
     }
 
-    if (!config.book.found) {
-      recorder.skip(`${BOOK_NOT_FOUND}: ${config.book.reason}; the classes rules-entry-without-a-book-quote and derived-entry-without-its-rule did not run`);
+    for (const frame of frames) {
+      reportFixWords(frame.path, frame.text, frontmatterLineCount(linesOf(frame.text)), config.bodyForm.fixWordsOfAQuestionFile, recorder);
     }
 
-    const manuscript = config.book.found ? new ManuscriptText(config.book.manuscriptFolder) : null;
-    recorder.countFilesRead(bodies.length);
-
-    for (const body of bodies) {
-      const sections = bodySectionsOf(body.text);
-      const rulesSection = rulesSectionOf(sections, config.bodyForm.rulesHeadingEnding);
-
-      if (isInScope(body.path, config.scopes.judgeBodies)) {
-        reportJudgeHeadings(body.path, sections, config.bodyForm, recorder);
-      }
-
-      reportSubsectionOrder(body.path, rulesSection, config.bodyForm, recorder);
-      reportCodeSpans(body.path, rulesSection, config.bodyForm, recorder);
-
-      if (manuscript) {
-        reportEntriesWithoutTheirQuote(body.path, rulesSection, config.bodyForm, manuscript, recorder);
-      }
+    if (rulesBodies.length > 0) {
+      reportTheFormOfTheRulesBodies(rulesBodies, config, recorder);
     }
   },
 };
 
-function reportJudgeHeadings(bodyPath, sections, bodyForm, recorder) {
+function reportTheFormOfTheRulesBodies(bodies, config, recorder) {
+  if (!config.book.found) {
+    recorder.skip(`${BOOK_NOT_FOUND}: ${config.book.reason}; the classes rules-entry-without-a-book-quote and derived-entry-without-its-rule did not run`);
+  }
+
+  const manuscript = config.book.found ? new ManuscriptText(config.book.manuscriptFolder) : null;
+
+  for (const body of bodies) {
+    const sections = bodySectionsOf(body.text);
+    const rulesSection = rulesSectionOf(sections, config.bodyForm.rulesHeadingEnding);
+
+    if (isInScope(body.path, config.scopes.judgeBodies)) {
+      reportJudgeHeadings(body.path, sections, config.bodyForm.judgeHeadings, recorder);
+    }
+
+    reportSubsectionOrder(body.path, rulesSection, config.bodyForm, recorder);
+    reportCodeSpans(body.path, rulesSection, config.bodyForm, recorder);
+
+    if (manuscript) {
+      reportEntriesWithoutTheirQuote(body.path, rulesSection, config.bodyForm, manuscript, recorder);
+    }
+  }
+}
+
+function reportTheFormOfTheQuestion(questionAgent, fixWords, recorder) {
+  const questionText = getQuestionText(questionAgent.text);
+
+  if (questionText === undefined) {
+    recorder.add(placeOf(questionAgent.path, 1), "question-file-out-of-form", "the file holds no heading before its question");
+    return;
+  }
+
+  const firstLineIndex = questionAgent.text.slice(0, -questionText.length).split("\n").length - 1;
+  const lines = linesOf(questionText);
+
+  if (!lines[0].endsWith(QUESTION_MARK)) {
+    recorder.add(placeOf(questionAgent.path, firstLineIndex + 1), "question-file-out-of-form", "the first line of the question is no question");
+  }
+
+  lines.forEach((line, index) => {
+    if (HEADING_LINE.test(line)) {
+      recorder.add(placeOf(questionAgent.path, firstLineIndex + index + 1), "question-file-out-of-form", "the line is a heading; a question holds no heading");
+    }
+  });
+
+  reportFixWords(questionAgent.path, questionAgent.text, firstLineIndex, fixWords, recorder);
+}
+
+function reportJudgeHeadings(bodyPath, sections, judgeHeadings, recorder) {
   const headings = sections.map((section) => section.heading);
-  const isInForm = headings.length === bodyForm.judgeHeadings.length && bodyForm.judgeHeadings.every((expected, index) => headingMatches(headings[index], expected));
+  const isInForm = headings.length === judgeHeadings.length && judgeHeadings.every((expected, index) => headingMatches(headings[index], expected));
 
   if (!isInForm) {
-    recorder.add(placeOf(bodyPath, sections[0]?.lineNumber ?? 1), "judge-headings-out-of-form", `the ## headings read "${headings.join(" | ")}"; a judge body holds "${bodyForm.judgeHeadings.join(" | ")}" in that order`);
+    recorder.add(placeOf(bodyPath, sections[0]?.lineNumber ?? 1), "judge-headings-out-of-form", `the ## headings read "${headings.join(" | ")}"; a judge body holds "${judgeHeadings.join(" | ")}" in that order`);
   }
+}
+
+function reportFixWords(bodyPath, bodyText, proseStart, fixWords, recorder) {
+  linesOf(bodyText).forEach((line, index) => {
+    const fixWord = index < proseStart ? undefined : findFixWordOutsideQuotesAndCode(line, fixWords);
+
+    if (fixWord) {
+      recorder.add(placeOf(bodyPath, index + 1), "fix-in-a-question-file", `the words "${fixWord}" name a fix or a direction outside a book quote; a question asks for the failure and never for the fix`);
+    }
+  });
+}
+
+function findFixWordOutsideQuotesAndCode(line, fixWords) {
+  const textOutsideQuotesAndCode = withPlainQuoteMarks(line).replace(CODE_SPAN, " ").replace(DOUBLE_QUOTED_SPAN, " ").toLowerCase();
+
+  return fixWords.find((fixWord) => new RegExp(`\\b${escapeForExpression(fixWord.toLowerCase())}\\b`).test(textOutsideQuotesAndCode));
+}
+
+function escapeForExpression(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function headingMatches(heading, expected) {

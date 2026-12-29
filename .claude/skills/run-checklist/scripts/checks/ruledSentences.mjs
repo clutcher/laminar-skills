@@ -9,6 +9,7 @@ const EVERY_JUDGE_BODY = "every judge body";
 const SECTION_FORM = "section";
 const FENCE = "````";
 const LIST_SEPARATOR = "; ";
+const REPOSITORY_PATH_START = "plugins/";
 
 export const ruledSentencesCheck = {
   name: "ruled-sentences",
@@ -16,7 +17,7 @@ export const ruledSentencesCheck = {
   modes: ["file", "staged", "all"],
 
   run({ config, files }, recorder) {
-    const bodies = files.textFilesIn(config.scopes.rulesBodies, config.shipped.notShipped);
+    const bodies = files.textFilesIn(config.scopes.ruledSentenceBodies, config.shipped.notShipped);
     const ruledSentencesFile = path.join(config.repositoryRoot, config.bodyForm.ruledSentences);
 
     if (bodies.length === 0) {
@@ -70,11 +71,15 @@ export function ruledSentencesOf(text) {
 }
 
 function namesTheBody(row, bodyPath, config) {
-  if (row.bodies.includes(EVERY_JUDGE_BODY)) {
-    return isInScope(bodyPath, config.scopes.judgeBodies);
+  if (row.bodies.includes(EVERY_JUDGE_BODY) && isInScope(bodyPath, config.scopes.judgeBodies)) {
+    return true;
   }
 
-  return row.bodies.some((body) => path.posix.join(config.bodyForm.bodiesFolder, body) === bodyPath);
+  return row.bodies.some((body) => resolveBodyPath(body, config.bodyForm) === bodyPath);
+}
+
+function resolveBodyPath(body, bodyForm) {
+  return body.startsWith(REPOSITORY_PATH_START) ? body : path.posix.join(bodyForm.bodiesFolder, body);
 }
 
 function holdsTheText(row, sections, bodyText) {

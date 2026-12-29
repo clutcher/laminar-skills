@@ -1,15 +1,15 @@
 ---
 name: run-checklist
-description: "Runs the checklist of this repository, the rules checks, the fake run of the workflows, the tests of the review scripts and of the maintainer skills and the check of the decisions record, and writes the stamp that the commit gate reads; use after every edit of a shipped file, a hook, a check, a skill script or the decisions record, and before you stage it. Also holds the reader of the decisions record, for its index, 1 entry, or a match of a proposal."
+description: "Runs the checklist of this repository, the rules checks, the fake run of the workflows, the tests of the review scripts and of the maintainer skills and the check of the decisions record, and writes the stamp that the git guard reads on a push; use it once before a push or a pull request, and use its rules checks alone before a commit. Also holds the reader of the decisions record, for its index, 1 entry, or a match of a proposal."
 ---
 
 # The checklist
 
-Contents: 1. When it runs · 2. The command and its 4 parts · 3. How to read the output · 4. The stamp and the commit gate · 5. The rules checks alone · 6. The data of the checks · 7. The reader of the decisions record · 8. What else the skill holds
+Contents: 1. When it runs · 2. The command and its 4 parts · 3. How to read the output · 4. The stamp and the push · 5. The rules checks alone · 6. The data of the checks · 7. The reader of the decisions record · 8. What else the skill holds
 
 ## 1. When it runs
 
-Run the checklist after the last edit of a change and before you stage it, by `AGENTS.md`, *The checklist*. A brief of a subagent that edits a shipped file names it as its last check, and the main session runs it again before it stages, by `.claude/rules/session-work.md`, section 2.
+`AGENTS.md`, *The checklist*, says what runs while a change is made, before a commit and before a push. The full checklist of section 2 belongs to the push, and the rules checks alone of section 5 belong to the commit.
 
 ## 2. The command and its 4 parts
 
@@ -26,37 +26,46 @@ It runs 4 commands in order and prints the output of each, then 1 summary line p
 3. The tests of every maintainer skill, `.claude/skills/*/tests/**/*.test.mjs`, with the tests of the review scripts under `tests/review-scripts/`.
 4. The check of the decisions record: `python3 .claude/skills/run-checklist/scripts/decisions/decisions.py check`, by section 7.
 
-It takes a few minutes, because the tests run in parallel.
+It takes a few minutes on every core, because the tests run in parallel.
 
 ## 3. How to read the output
 
-Read the whole output, never only the exit status. A change is finished only when all 4 commands are clean: no defect, no check `SKIPPED` except a check that skips because the book was not found, every property `PASS` and every test passing.
+Write the output to a file and read its digest, never only the exit status and never a filter made by hand:
+
+```bash
+node .claude/skills/run-checklist/scripts/checklist.mjs > <file> 2>&1; node .claude/skills/run-checklist/scripts/digest-output.mjs <file>
+```
+
+The whole output holds 1 line for each passing test, which is more than an agent can read. The digest leaves out these lines and counts them, and it leaves out the items that are no defect in a file you did not change. It keeps every defect, every failing test with its lines, every `SKIPPED` and the summary. Where a command found a defect or printed no total, the digest keeps all its items. A branch is ready for its push only when all 4 commands are clean: no defect, no check `SKIPPED` except a check that skips because the book was not found, every property `PASS` and every test passing.
 
 - An advisory item of the rules checks does not block, and you read each one on the lines you changed.
 - A check that cannot run prints `SKIPPED` with its reason, such as a check of the book where the local settings give no book root; run `/set-up-clone` for the missing value. A check that skips because the book was not found does not block the stamp, by section 4; every other skipped check does.
 - A test that needs local data, such as a stored run of the one-shot work, skips with a named reason where the data is absent. The checklist prints these skips per test folder apart from the failures, and such a named skip does not block the stamp; any other skip does.
 
-## 4. The stamp and the commit gate
+## 4. The stamp and the push
 
-Only a clean run writes the stamp, `checklist.stampFile` of `.claude/maintainer-settings.json`, which is `.workspace/state/last-clean-check.json` of the current worktree, because the stamp holds the hashes of the files of that working tree. The commit gate of the skill `hook-scripts` refuses a commit that stages a file of `checklist.gatedPaths` where the stamp is missing or does not match every changed gated file of the working tree, staged or not. So run the checklist again after the last edit, and stage after it. A commit that stages only eval cases needs no stamp.
+Only a clean run writes the stamp, `checklist.stampFile` of `.claude/maintainer-settings.json`, which is `.workspace/state/last-clean-check.json` of the current worktree, because the stamp holds the mode and the hash of each file of that working tree that git tracks or would track. The git guard of the skill `hook-scripts` compares the stamp with the commit that is pushed, and denies the push where 1 file differs or no stamp stands there, by section 3 of that skill. So commit everything first, leave no untracked file, and then run the checklist in the checkout that pushes. A fold after the run keeps the stamp valid where it keeps the content, and an edit after the run that no commit holds changes nothing for the push. No commit reads the stamp.
 
-A run where every skipped check skipped because the book was not found still writes the stamp, and the stamp records those checks, so a clone without the book can commit a rule, a skill or `AGENTS.md`. The commit gate then refuses a staged change that adds or edits a line of shipped prose that the check `quotes` reads, which is a line after the frontmatter that holds a quoted span, and its message says that a person with the book must run the checklist. A run with any other skipped check, or with any command that is not clean, writes no stamp.
+A run where every skipped check skipped because the book was not found still writes the stamp, and the stamp records those checks, so a clone without the book can push a rule, a skill or `AGENTS.md`. The commit gate guards the quotes in such a clone, by section 5. A run with any other skipped check, or with any command that is not clean, writes no stamp.
 
 ## 5. The rules checks alone
 
 `check.mjs` runs 1 mode at a time:
 
-- `--all`: every file in the scope of each check, as the checklist runs it.
-- `--staged`: the staged files, as the commit gate runs it.
+- `--all`: every file in the scope of each check, as the checklist and the commit gate run it.
+- `--staged`: the staged files. The commit gate runs this mode first and `--all` after it.
 - `--file <path>`: 1 file, as the edit check runs it after each edit.
 - `--only <check,...>`: only the named checks, such as `--only client-words` on a report you wrote outside a project folder, which must print `TOTAL     0 defects`.
 - `--format json`, `--root <repository>`, `--settings <file>` and `--local-settings <file>`: for a script or a test.
 
-The checks and their severity stand under `checks` of `.claude/maintainer-settings.json`, and their scopes under `scopes`. The code of each check stands under `scripts/checks/`, and the rules files name the check that enforces each rule, such as `.claude/rules/prose.md`.
+The checks and their severity stand under `checks` of `.claude/maintainer-settings.json`, and their scopes under `scopes`. The check `maintainer-text` finds what went stale in `AGENTS.md`, a rules file or a maintainer skill, such as a path, a script or an option that no longer exists. The code of each check stands under `scripts/checks/`, and the rules files name the check that enforces each rule, such as `.claude/rules/prose.md`.
+
+The commit gate needs a clean `--all`: no defect in any file of the working tree, staged or not, and no check `SKIPPED` except a check that skips because the book was not found. Where a check skipped for the book, the commit gate refuses a staged change that adds or edits a line of shipped prose that the check `quotes` reads, which is a line after the frontmatter that holds a quoted span, and its message says that a person with the book must run the rules checks and commit the change.
 
 ## 6. The data of the checks
 
 - `data/vocabulary.md` holds the words of the review's own, 1 row each, for the scripts and the prose. A new word gets its row there before any file uses it, by `.claude/rules/prose.md`, section 4. A subagent writes a new row into its report, and the main session adds it.
+- `data/question-agent.md` is the frame that every question agent of the review of any abstraction starts with, and the check `question-agents` holds it equal in all of them.
 - `data/ruled-sentences.md` holds the sentences that stand byte for byte in the agent bodies, and the check `ruled-sentences` compares them.
 - The glossary slice, which the skill `set-up-clone` builds into `data/book-glossary-slice.md`, tracked, is the root of the words, and the check `book-slice` compares it with the book.
 
