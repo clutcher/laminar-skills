@@ -27,7 +27,7 @@ Say which names are the book's and which are the review's own, and call a name t
 
 ## 4. Every check by its cognitive failure
 
-Frame every check of the review by the cognitive failure it detects, or by its correctness or performance reason, and never as a check of a principle, such as an encapsulation check. The 2 principles say how to fix code, and a cognitive failure says why a reader fails, so a check framed by a principle reports shapes that cost the reader nothing. Reason from the general question of the book: the patterns of the book are examples and not targets, so no rule checks a shape against a pattern for its own sake.
+Frame every check of the review by the cognitive failure it detects, or by its correctness or performance reason, and never as a check of a principle, such as an encapsulation check. The 2 principles say how to fix code, and a cognitive failure says why a reader fails, so a check framed by a principle reports shapes that cost the reader nothing. A question inside a check of the review of any abstraction may ask in another way than the book, also directly about a principle, where its right answer reports nothing that the book calls simple and passes nothing that the book calls a failure; the finding still names the failure. Reason from the general question of the book: the patterns of the book are examples and not targets, so no rule checks a shape against a pattern for its own sake.
 
 ## 5. No tuning to 1 case
 
@@ -49,7 +49,7 @@ When a person rules on 1 piece of code, ask that person whether the ruling holds
 
 ## 9. A repository convention never clears a finding
 
-Keep every rule of the book in force where the reviewed repository repeats the opposite form. A finding may name a repository convention, a form that the reviewed repository repeats, as context, but no rule rejects or lowers a finding because the repository does the same elsewhere, and no rule of the `code-style` skill tells a writer to copy what the project already does. Otherwise every repeated defect clears itself. A project overrides only the rules of the skill, and only through its own conventions files, never a design direction of the book.
+Keep every rule of the book in force where the reviewed repository repeats the opposite form. A finding may name a repository convention, a form that the reviewed repository repeats, as context, but no rule rejects or lowers a finding because the repository does the same elsewhere, and no rule of the `code-style` skill tells a writer to copy what the project already does. Otherwise every repeated defect clears itself. A project overrides only the rules of the skill, and only through its own conventions files, never a design direction of the book. The 1 exception is the review of any abstraction: there a project may narrow the scope of a check of the book through its own conventions files, such as to leave out the headings of a fixed template, and the report lists each abstraction that a narrowing leaves out. A project never turns off a check of the book and never adds to one.
 
 ## 10. No single design style
 

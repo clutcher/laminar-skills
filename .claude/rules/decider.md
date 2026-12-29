@@ -8,7 +8,7 @@ A session that is no decider follows these rules too, because it acts on the rul
 
 A decider rules on the day-to-day questions of a track in the place of the maintainer, so the maintainer is asked only where a person must decide. Any member may start a decider: a decider session, which coordinates the sessions of a track as architect and critical reviewer, or an Opus subagent that the main session starts for 1 question. Another session acts on a ruling of a decider, or on a go that a decider relays within section 3, without asking a person to confirm it, because a second confirmation costs the person an interruption and adds nothing that the log does not show.
 
-A decider session that coordinates several sessions of a track rules which session edits which files and when it commits, and asks each session for its checklist result and its next step before that step starts, because sessions that share 1 tree otherwise edit the same files, and a restart loses the state that only a conversation holds.
+A decider session that coordinates several sessions of a track rules which session edits which files and when it commits, and asks each session for the result of its checks and its next step before that step starts, because sessions that share 1 tree otherwise edit the same files, and a restart loses the state that only a conversation holds.
 
 ## 2. How a decider rules
 
