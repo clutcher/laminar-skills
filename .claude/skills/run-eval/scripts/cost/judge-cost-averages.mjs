@@ -1,33 +1,19 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { listSavedAnswers } from "../../../../../plugins/laminar/skills/review/scripts/ask/AnswerFolder.mjs";
+import { RESULTS_FILE } from "../../../../../plugins/laminar/skills/review/scripts/results/CheckResults.mjs";
+import { readPlannedItems } from "../../../../../plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs";
 
 const USAGE = "usage: node judge-cost-averages.mjs <transcript project folder> [...] [--since <ISO time>] [--json <out.json>] [--calls <out.json>]";
 
 const CHARACTERS_PER_TOKEN = 3.7;
 
-const RUN_FOLDER_PARTS = ["/code-under-review/", "/screen-batches/"];
+const FOLDER_OF_THE_NAMED_FILES = "/given-files/";
 
-const ROLE_ORDER = [
-  "screen",
-  "simplicity-variable",
-  "simplicity-method",
-  "simplicity-class",
-  "simplicity-class-inner-abstractions",
-  "simplicity-module",
-  "simplicity-module-inner-abstractions",
-  "simplicity-decision",
-  "simplicity-comment",
-  "design",
-  "performance",
-  "correctness-simplicity-test-method",
-  "correctness-test-plan",
-  "reader",
-];
+const ROLE_PREFIX = "review-";
 
-const RENAMED_ROLES = { "simplicity-correctness-test-method": "correctness-simplicity-test-method", "screen-presence": "screen" };
-
-const PRESENCE_CLOSED_TYPES = { "judge-design": "design", "judge-performance": "performance" };
+const ROLES_CLOSED_BY_THE_SCREEN = ["judge-correctness-prevention", "judge-performance-abstraction"];
 
 function argumentsOf(given) {
   const held = { folders: [], since: "", json: "", calls: "" };
@@ -40,15 +26,10 @@ function argumentsOf(given) {
   return held;
 }
 
+// The name of an agent of the code review says its role, such as judge-simplicity-class or refuter.
 function roleOf(meta) {
-  const type = String(meta.agentType || "").split(":").pop().replace(/^(laminar-)?review-/, "");
-  const description = String(meta.description || "");
-  if (/^screen(-presence)?$/.test(type) && /^screen\b/.test(description)) return "screen";
-  if (type === "reader" && /^read (the draft|\d+ item)/.test(description)) return "reader";
-  const judged = /^judge ([a-z-]+) U\d+$/.exec(description);
-  if (!judged || type !== `judge-${judged[1]}`) return "";
-  const role = RENAMED_ROLES[judged[1]] || judged[1];
-  return ROLE_ORDER.includes(role) ? role : "";
+  const agentName = String(meta.agentType || "").split(":").pop();
+  return agentName.startsWith(ROLE_PREFIX) ? agentName.slice(ROLE_PREFIX.length) : "";
 }
 
 const prefixOf = usage => (usage.cache_read_input_tokens || 0) + (usage.cache_creation_input_tokens || 0) + (usage.input_tokens || 0);
@@ -151,11 +132,8 @@ function namedFileOf(task) {
 }
 
 function runFolderOf(namedFile) {
-  for (const part of RUN_FOLDER_PARTS) {
-    const at = namedFile.indexOf(part);
-    if (at > 0) return namedFile.slice(0, at);
-  }
-  return namedFile ? path.dirname(namedFile) : "";
+  const at = namedFile.indexOf(FOLDER_OF_THE_NAMED_FILES);
+  return at > 0 ? namedFile.slice(0, at) : "";
 }
 
 function sizeOfNamedFile(namedFile, startedAt) {
@@ -278,38 +256,42 @@ function summaryOfRole(records) {
 
 function summaryByRole(records) {
   const summary = {};
-  for (const role of ROLE_ORDER) {
-    const held = records.filter(record => record.role === role);
-    if (held.length) summary[role] = summaryOfRole(held);
-  }
+  for (const role of [...new Set(records.map(record => record.role))].sort()) summary[role] = summaryOfRole(records.filter(record => record.role === role));
   return summary;
 }
 
-function readJsonOrNothing(file) {
-  try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return null; }
+const ID_OF_THE_ITEM = /^### (U\d+)\b/;
+
+const LINE_OF_THE_CHECKS = /^Checks to answer: (.+)$/m;
+
+// The message of a judge names the checks that the screen left open.
+function readOpenCheckIdsByItemMap(runFolder) {
+  const openCheckIdsByItemMap = new Map();
+  for (const { call } of listSavedAnswers(runFolder)) {
+    const file = namedFileOf(call.message);
+    const [, id] = ID_OF_THE_ITEM.exec(file && fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "") ?? [];
+    if (id !== undefined) openCheckIdsByItemMap.set(id, (LINE_OF_THE_CHECKS.exec(call.message)?.[1] ?? "").split(", ").map(check => check.split(" ")[0]));
+  }
+  return openCheckIdsByItemMap;
 }
 
 function closingOfRunFolder(runFolder) {
-  const prepared = readJsonOrNothing(path.join(runFolder, "prepare-return.json")) || readJsonOrNothing(path.join(runFolder, "prepare.json"));
-  const returned = readJsonOrNothing(path.join(runFolder, "returns", "possible-findings.json")) || readJsonOrNothing(path.join(runFolder, "returns", "rows.json"));
-  if (!prepared || !returned || !Array.isArray(prepared.codeUnderReview) || !Array.isArray(returned.notRun)) return null;
-  const closedByScreen = new Set(returned.notRun.filter(item => item.field).map(item => `${item.codeUnderReviewId} ${item.check}`));
+  if (!fs.existsSync(path.join(runFolder, RESULTS_FILE))) return null;
+  const openCheckIdsByItemMap = readOpenCheckIdsByItemMap(runFolder);
   const perType = {};
-  for (const [unitId, , judgeType, checks] of prepared.codeUnderReview) {
-    const role = PRESENCE_CLOSED_TYPES[judgeType];
-    if (!role || !Array.isArray(checks)) continue;
+  for (const { id, judgeType: role, checkIds } of readPlannedItems(runFolder).items.filter(({ judgeType }) => ROLES_CLOSED_BY_THE_SCREEN.includes(judgeType))) {
     const held = perType[role] || (perType[role] = { units: 0, unitsEmptied: 0, checks: 0, checksClosed: 0 });
-    const closed = checks.filter(check => closedByScreen.has(`${unitId} ${check}`)).length;
+    const closed = checkIds.filter(checkId => !(openCheckIdsByItemMap.get(id) ?? []).includes(checkId)).length;
     held.units += 1;
-    held.checks += checks.length;
+    held.checks += checkIds.length;
     held.checksClosed += closed;
-    if (closed === checks.length) held.unitsEmptied += 1;
+    if (closed === checkIds.length) held.unitsEmptied += 1;
   }
   return perType;
 }
 
 function closingByRun(records) {
-  const runFolders = [...new Set(records.filter(record => record.role !== "reader" && record.runFolder).map(record => record.runFolder))];
+  const runFolders = [...new Set(records.filter(record => record.runFolder).map(record => record.runFolder))];
   const perRun = [];
   for (const runFolder of runFolders) {
     const closing = closingOfRunFolder(runFolder);

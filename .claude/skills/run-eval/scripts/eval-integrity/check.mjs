@@ -2,8 +2,13 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parseArgs } from "node:util";
 import { findRepositoryRoot, readMaintainerSettings } from "../../../run-checklist/scripts/settings/MaintainerSettings.mjs";
+import { writeResultsOfThePlan } from "../../../../../plugins/laminar/skills/review/scripts/cli/LaterCommands.mjs";
+import { holdsAPlan, readPlannedItems } from "../../../../../plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs";
+import { readAbstractionByIdMap, readAskedQuestions } from "../stored-runs/AskedQuestions.mjs";
 import { getHashOfCaseInputs, isStoredHashCurrent, removeOutputsOfCase } from "./case-inputs.mjs";
+import { getHashOfPrepareSources, isPreparedRunCurrent, removePreparedRun, storeSourcesHashOfRun } from "./prepared-runs.mjs";
 
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const REPOSITORY = findRepositoryRoot(HERE);
@@ -15,10 +20,12 @@ const DESIGN_CASES = path.join(EVALS, "design");
 const GRADER = path.join(EVALS, "grade.mjs");
 const DESIGN_GRADER = path.join(EVALS, "grade-design.mjs");
 const RUN_REVIEW = CONFIG.reviewScripts.runner;
-const GATE = CONFIG.gateFolder;
+const PREPARE_SOURCES_HASH = getHashOfPrepareSources(REPOSITORY, [path.dirname(CONFIG.reviewScripts.folder), path.join(REPOSITORY, "plugins/laminar/agents/review"), GRADER]);
+const { values: OPTIONS, positionals: GIVEN_CASES } = parseArgs({ allowPositionals: true, options: { "gate-folder": { type: "string" } } });
+const GATE = OPTIONS["gate-folder"] === undefined ? CONFIG.gateFolder : path.resolve(OPTIONS["gate-folder"]);
 
 if (!GATE) {
-  process.stderr.write("eval-integrity: no gate folder; set gateFolder in .claude/maintainer-settings.local.json of the main worktree\n");
+  process.stderr.write("eval-integrity: no gate folder; give --gate-folder, or set gateFolder in .claude/maintainer-settings.local.json of the main worktree\n");
   process.exit(2);
 }
 
@@ -93,6 +100,7 @@ const LIMITED_LINE = /^(.+?),\s*([^,]+?),\s*at most\s+(\d+)\s+at\s+(High|Moderat
 const ABSTRACTION_SEPARATOR = new RegExp(`\\s+or\\s+(?=(?:${KIND_WORD})\\s+\`)`);
 const ANY_OTHER_LINE = /^Any other (finding|consideration)/;
 const SECTION_HEAD = /^##\s+(.+?)\s*$/;
+const ACCEPTED_AS_POINT = /^Also accepted as:\s+(.+?)(?:, with the details .+)?$/;
 const MUST_NOT_APPEAR = "Must not appear";
 const TO_CONSIDER = "To consider";
 
@@ -132,7 +140,6 @@ const JUDGES_BY_CHECK = {
   P4: () => ["performance-abstraction"],
 };
 
-const KIND_BY_SCALE = { APPLICATION: "application", SYSTEM: "module", MODULE: "module", CLASS: "class", METHOD: "method", VARIABLE: "variable" };
 
 const collapsed = given => String(given || "").replace(/\s+/g, " ").trim();
 const sameText = (left, right) => collapsed(left).toLowerCase() === collapsed(right).toLowerCase();
@@ -179,12 +186,15 @@ function readExpectedItems(text) {
     if (head) {
       const rest = collapsed(head[3]).replace(/\s+·\s+existing code$/, "").replace(/\s+·\s+line\s+\d+$/, "");
       const named = NAME_WITH_ITS_ENCLOSING.exec(rest);
-      held = { kind: head[2], name: named ? named[1] : rest.replace(/`/g, ""), enclosing: named ? named[2] || "" : "", considered, lead: "" };
+      held = { kind: head[2], name: named ? named[1] : rest.replace(/`/g, ""), enclosing: named ? named[2] || "" : "", considered, lead: "", acceptedLeads: [] };
       items.push(held);
       continue;
     }
     const point = SUB_POINT.exec(line);
-    if (point && held && !held.lead) held.lead = leadWordIn(point[2]);
+    if (!point || !held) continue;
+    const accepted = ACCEPTED_AS_POINT.exec(point[2]);
+    if (accepted) held.acceptedLeads.push(accepted[1]);
+    if (!held.lead) held.lead = leadWordIn(point[2]);
   }
   return items;
 }
@@ -238,31 +248,31 @@ function buildFixture(caseName, caseDir) {
   return { ok: true, fixture, target };
 }
 
-function prepareRun(caseName, caseDir, built) {
+// The command results refuses a plan with calls that nobody asked, because its report would leave findings out. This pass asks no judge and writes no report.
+async function writeWhatTheScriptSettles(runFolder) {
+  try {
+    await writeResultsOfThePlan(runFolder, {}, REPOSITORY);
+    return "";
+  } catch (error) {
+    return collapsed(error.message).slice(-200);
+  }
+}
+
+async function prepareRun(caseName, caseDir, built) {
   const runFolder = path.join(RUNS, caseName);
-  if (fs.existsSync(path.join(runFolder, "prepare.json"))) return { ok: true, runFolder };
+  if (isPreparedRunCurrent(runFolder, PREPARE_SOURCES_HASH)) return { ok: true, runFolder };
+  removePreparedRun(OUTPUT, caseName, runFolder);
   fs.mkdirSync(runFolder, { recursive: true });
   const changeArgs = built.target.endsWith(".diff") ? ["--diff", built.target] : ["--repo", built.fixture, "--range", built.target];
   const extract = run("node", [RUN_REVIEW, "extract", "--run", runFolder, ...changeArgs]);
   if (extract.status !== 0) return { ok: false, runFolder, error: `extract: ${collapsed(extract.stderr).slice(-200)}` };
   const judges = run("node", [GRADER, "--judges", caseDir]).stdout.trim().split(/\s+/).filter(Boolean);
-  const prepare = run("node", [RUN_REVIEW, "prepare", "--run", runFolder, ...judges]);
-  if (prepare.status !== 0) return { ok: false, runFolder, error: `prepare: ${collapsed(prepare.stderr).slice(-200)}` };
+  const plan = run("node", [RUN_REVIEW, "plan", "--run", runFolder, ...judges]);
+  if (plan.status !== 0) return { ok: false, runFolder, error: `plan: ${collapsed(plan.stderr).slice(-200)}` };
+  const errorOfTheResults = await writeWhatTheScriptSettles(runFolder);
+  if (errorOfTheResults) return { ok: false, runFolder, error: `results: ${errorOfTheResults}` };
+  storeSourcesHashOfRun(runFolder, PREPARE_SOURCES_HASH);
   return { ok: true, runFolder };
-}
-
-function aliasesOf(abstraction) {
-  const names = new Set([abstraction.displayName, abstraction.name]);
-  if (abstraction.enclosingTypeName) {
-    names.add(`${abstraction.enclosingTypeName}#${abstraction.name}`);
-    names.add(`${abstraction.enclosingTypeName}.${abstraction.name}`);
-  }
-  if (abstraction.usedIn) names.add(`${abstraction.usedIn}#${abstraction.displayName}`);
-  const groupedNames = String(abstraction.name || "").split(/,\s*/).filter(Boolean);
-  if (groupedNames.length > 1) {
-    for (const grouped of groupedNames) names.add(abstraction.enclosingTypeName ? `${abstraction.enclosingTypeName}#${grouped}` : grouped);
-  }
-  return [...names].filter(Boolean);
 }
 
 const expectedAliasesOf = item => {
@@ -271,46 +281,12 @@ const expectedAliasesOf = item => {
   return names;
 };
 
-function readAbstractionIndex(runFolder) {
-  const extracted = JSON.parse(fs.readFileSync(path.join(runFolder, "review-abstractions.json"), "utf8"));
-  const byId = new Map();
-  const walk = abstraction => {
-    byId.set(abstraction.id, { id: abstraction.id, kind: KIND_BY_SCALE[abstraction.scale] || String(abstraction.scale).toLowerCase(), scale: abstraction.scale, aliases: aliasesOf(abstraction), enclosing: abstraction.enclosingTypeName || "", displayName: abstraction.displayName });
-    (abstraction.children || []).forEach(walk);
-  };
-  extracted.abstractions.forEach(walk);
-  return byId;
-}
+const removeThePrefixOfTheJudge = judgeType => judgeType.replace(/^judge-/, "");
 
-function readScheduledUnits(runFolder, byId) {
-  const prepared = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8"));
-  const returned = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare-return.json"), "utf8"));
-  const listed = returned.codeUnderReview?.list || [];
-  const judgeTypes = returned.codeUnderReview?.judgeTypes || [];
-  const units = (prepared.codeUnderReview || []).map((unit, order) => {
-    const entry = listed.find(held => held[1] === unit.abstractionId && judgeTypes[held[2]] === unit.judgeType) || listed[order];
-    const file = entry ? path.join(runFolder, "code-under-review", `U${entry[0]}-${unit.judgeType}.md`) : "";
-    return {
-      judge: String(unit.judgeType).replace(/^judge-/, ""),
-      checks: (unit.checks || []).map(check => check.id),
-      displayName: unit.displayName || "",
-      kind: KIND_BY_SCALE[unit.scale] || "",
-      members: (unit.abstractionIds || [unit.abstractionId]).map(id => byId.get(id)).filter(Boolean),
-      text: file && fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "",
-    };
-  });
-  const scripted = (prepared.scriptFindings || []).map(found => ({
-    judge: `script (for ${String(found.codeUnderReview.standsInFor).replace(/^judge-/, "")})`,
-    standsInFor: String(found.codeUnderReview.standsInFor).replace(/^judge-/, ""),
-    checks: [found.finding.check],
-    displayName: found.codeUnderReview.displayName,
-    kind: KIND_BY_SCALE[found.codeUnderReview.scale] || "",
-    members: [byId.get(found.codeUnderReview.abstractionId)].filter(Boolean),
-    text: JSON.stringify(found),
-    script: true,
-  }));
-  return [...units, ...scripted];
-}
+const readScheduledUnits = runFolder => readAskedQuestions(runFolder).map(({ isOfTheScript, judgeType, checkIds, ...question }) => {
+  const judge = removeThePrefixOfTheJudge(judgeType);
+  return { ...question, checks: checkIds, script: isOfTheScript, ...(isOfTheScript ? { judge: `script (for ${judge})`, standsInFor: judge } : { judge }) };
+});
 
 const holdsAlias = (abstraction, wanted) => abstraction.aliases.some(alias => wanted.has(alias));
 
@@ -343,6 +319,8 @@ const mentions = (text, item) => {
 function scheduleOf(item, units) {
   const { id, judges } = judgesThatRaise(item);
   if (!id) return { how: "", reason: `lead word "${item.lead}" names no check` };
+  const wrongAcceptedLead = (item.acceptedLeads || []).find(lead => !checkIdNamedBy(lead));
+  if (wrongAcceptedLead) return { how: "", reason: `accepted failure "${wrongAcceptedLead}" names no check` };
   const wanted = expectedAliasesOf(item);
   const settled = units.find(unit => unit.script && unit.checks.includes(id) && wanted.has(unit.displayName));
   if (settled) return { how: "settled by the script", judge: "script" };
@@ -366,20 +344,18 @@ const normalised = text => text
   .replace(/laminar-review-[a-z]+-[0-9a-f]{4,}/g, "laminar-review-<HEX>")
   .replace(/\b[0-9a-f]{12}\b/g, "<COMMIT>");
 
+const ID_OF_THE_ITEM = /\bU\d+\b/g;
+
+function readTextByItemMap(runFolder) {
+  const itemsByNameMap = Map.groupBy(readPlannedItems(runFolder).items, ({ judgeType, displayName }) => `${judgeType} ${displayName}`);
+  return new Map([...itemsByNameMap].map(([name, items]) => [name, items.flatMap(({ readTexts }) => readTexts() ?? []).map(text => normalised(text).replace(ID_OF_THE_ITEM, "U#").split(runFolder).join("<RUN>")).join("\n")]));
+}
+
 function compareCodeUnderReview(left, right) {
-  const leftFolder = path.join(left, "code-under-review");
-  const rightFolder = path.join(right, "code-under-review");
-  if (!fs.existsSync(leftFolder) || !fs.existsSync(rightFolder)) return "missing";
-  const leftFiles = fs.readdirSync(leftFolder).sort();
-  const rightFiles = fs.readdirSync(rightFolder).sort();
-  const changed = [];
-  for (const file of new Set([...leftFiles, ...rightFiles])) {
-    if (!leftFiles.includes(file) || !rightFiles.includes(file)) { changed.push(`${file} (only in 1)`); continue; }
-    const leftText = normalised(fs.readFileSync(path.join(leftFolder, file), "utf8"));
-    const rightText = normalised(fs.readFileSync(path.join(rightFolder, file), "utf8"));
-    if (leftText !== rightText) changed.push(file);
-  }
-  return changed.length ? `changed: ${changed.join(", ")}` : "same";
+  if (!holdsAPlan(left) || !holdsAPlan(right)) return "missing";
+  const [leftTextByItemMap, rightTextByItemMap] = [left, right].map(readTextByItemMap);
+  const changed = [...new Set([...leftTextByItemMap.keys(), ...rightTextByItemMap.keys()])].filter(name => leftTextByItemMap.get(name) !== rightTextByItemMap.get(name));
+  return changed.length ? `changed: ${changed.map(name => (leftTextByItemMap.has(name) && rightTextByItemMap.has(name) ? name : `${name} (only in 1)`)).join(", ")}` : "same";
 }
 
 const CASE_MAP_FILE = "case-map.json";
@@ -409,7 +385,7 @@ function presenceOf(caseName, caseFolder) {
   return { added, expected: expected.length, present: expected.filter(row => row.present).length, missing, inPartial: rows.filter(row => !row.full && row.present).map(row => row.suite) };
 }
 
-function checkReviewCase(caseName) {
+async function checkReviewCase(caseName) {
   const caseDir = path.join(REVIEW_CASES, caseName);
   const caseFolder = `plugins/laminar/evals/review/${caseName}`;
   const expectation = fs.readFileSync(path.join(caseDir, "expected.md"), "utf8");
@@ -418,11 +394,11 @@ function checkReviewCase(caseName) {
   result.build = built.ok ? "ok" : `FAIL ${built.error}`;
   result.presence = presenceOf(caseName, caseFolder);
   if (!built.ok) return result;
-  const prepared = prepareRun(caseName, caseDir, built);
+  const prepared = await prepareRun(caseName, caseDir, built);
   result.prepare = prepared.ok ? "ok" : `FAIL ${prepared.error}`;
   if (!prepared.ok) return result;
-  const byId = readAbstractionIndex(prepared.runFolder);
-  const units = readScheduledUnits(prepared.runFolder, byId);
+  const byId = readAbstractionByIdMap(prepared.runFolder);
+  const units = readScheduledUnits(prepared.runFolder);
   const judgeTypes = judgeTypesOf(caseDir);
   result.expected = readExpectedItems(expectation).map(item => {
     const exists = findAbstraction(item, byId, units);
@@ -477,17 +453,15 @@ const readLinesOfTheFixtureFile = (fixture, filePath) => {
 
 const isAFolderOfTheFixture = (fixture, folderPath) => fs.existsSync(path.join(fixture, folderPath)) && fs.statSync(path.join(fixture, folderPath)).isDirectory();
 
-const findTheFileOfTheType = (fixture, typeName) => {
-  const found = run("grep", ["-rlE", `(class|record|interface|enum) ${typeName}\\b`, "--include=*.java", "."], { cwd: fixture }).stdout.trim().split("\n").filter(Boolean);
-  return found.length ? found[0].replace(/^\.\//, "") : null;
-};
+// 2 types can have 1 name, such as a domain type and the part of a response that shows it.
+const listFilesOfTheType = (fixture, typeName) => run("grep", ["-rlE", `(class|record|interface|enum) ${typeName}\\b`, "--include=*.java", "."], { cwd: fixture }).stdout.trim().split("\n").filter(Boolean).map(found => found.replace(/^\.\//, ""));
 
 function findProblemsOfTheSarif(caseDir, fixture, preparedNames) {
   const problems = [];
   const sarif = JSON.parse(fs.readFileSync(path.join(caseDir, "review.sarif"), "utf8"));
   for (const result of sarif.runs.flatMap(sarifRun => sarifRun.results || [])) {
     const abstraction = result.properties.abstraction;
-    if (!preparedNames.has(`${result.properties.scale}\u0000${abstraction}`)) problems.push(`review.sarif: ${result.properties.scale} ${abstraction} is no abstraction prepare lists`);
+    if (!preparedNames.has(`${result.properties.scale.toLowerCase()}\u0000${abstraction}`)) problems.push(`review.sarif: ${result.properties.scale} ${abstraction} is no abstraction plan lists`);
     for (const place of [...(result.locations || []), ...(result.relatedLocations || [])]) {
       const uri = place.physicalLocation.artifactLocation.uri;
       const line = (place.physicalLocation.region || {}).startLine;
@@ -526,7 +500,7 @@ function findProblemsOfTheReaderFile(caseDir, preparedNames) {
   const preparedDisplayNames = new Set([...preparedNames].map(key => key.split("\u0000")[1]));
   return readExpectedItems(fs.readFileSync(path.join(caseDir, "review.md"), "utf8"))
     .filter(item => !preparedDisplayNames.has(canonicalOf(item)))
-    .map(item => `review.md: ${item.kind} ${canonicalOf(item)} is no abstraction prepare lists`);
+    .map(item => `review.md: ${item.kind} ${canonicalOf(item)} is no abstraction plan lists`);
 }
 
 function findProblemsOfThePlanText(caseDir, fixture) {
@@ -539,9 +513,9 @@ function findProblemsOfThePlanText(caseDir, fixture) {
       if (!isNew && !exists) problems.push(`plan.md: ${filePath} is not in the fixture`);
     }
     for (const [, typeName, memberName] of line.matchAll(PLAN_MEMBER)) {
-      const typeFile = findTheFileOfTheType(fixture, typeName);
-      if (!typeFile) continue;
-      if (!readLinesOfTheFixtureFile(fixture, typeFile).some(fileLine => fileLine.includes(`${memberName}(`))) problems.push(`plan.md: ${typeName}#${memberName} is not in ${typeFile}`);
+      const typeFiles = listFilesOfTheType(fixture, typeName);
+      if (!typeFiles.length) continue;
+      if (!typeFiles.flatMap(typeFile => readLinesOfTheFixtureFile(fixture, typeFile)).some(fileLine => fileLine.includes(`${memberName}(`))) problems.push(`plan.md: ${typeName}#${memberName} is not in ${typeFiles.join(" or ")}`);
     }
   }
   return problems;
@@ -549,11 +523,13 @@ function findProblemsOfThePlanText(caseDir, fixture) {
 
 function prepareShapeRun(runName, caseDir, built) {
   const runFolder = path.join(RUNS, runName);
-  if (fs.existsSync(path.join(runFolder, "prepare.json"))) return { ok: true, runFolder };
+  if (isPreparedRunCurrent(runFolder, PREPARE_SOURCES_HASH)) return { ok: true, runFolder };
+  removePreparedRun(OUTPUT, runName, runFolder);
   fs.mkdirSync(runFolder, { recursive: true });
   const judges = run("node", [GRADER, "--judges", caseDir]).stdout.trim().split(/\s+/).filter(Boolean);
-  const prepare = run("node", [RUN_REVIEW, "prepare", "--run", runFolder, "--repo", built.fixture, "--shape", path.join(caseDir, SHAPE_MODEL_FILE), "--scales", SHAPE_RUN_SCALES, ...judges]);
-  if (prepare.status !== 0) return { ok: false, runFolder, error: `prepare --shape: ${collapsed(prepare.stderr).slice(-200)}` };
+  const plan = run("node", [RUN_REVIEW, "plan", "--run", runFolder, "--repo", built.fixture, "--shape", path.join(caseDir, SHAPE_MODEL_FILE), "--scales", SHAPE_RUN_SCALES, ...judges]);
+  if (plan.status !== 0) return { ok: false, runFolder, error: `plan --shape: ${collapsed(plan.stderr).slice(-200)}` };
+  storeSourcesHashOfRun(runFolder, PREPARE_SOURCES_HASH);
   return { ok: true, runFolder };
 }
 
@@ -566,10 +542,9 @@ function findProblemsOfTheShapeCase(caseName, caseDir, built) {
   if (!fs.existsSync(path.join(caseDir, "judges.txt"))) problems.push("no judges.txt");
   const prepared = prepareShapeRun(`design--${caseName}`, caseDir, built);
   if (!prepared.ok) return [...problems, prepared.error];
-  const codeUnderReview = JSON.parse(fs.readFileSync(path.join(prepared.runFolder, "prepare.json"), "utf8")).codeUnderReview || [];
-  const preparedNames = new Set(codeUnderReview.map(code => `${KIND_BY_SCALE[code.scale]}\u0000${code.displayName}`));
+  const preparedNames = new Set(readPlannedItems(prepared.runFolder).items.map(({ scale, displayName }) => `${scale}\u0000${displayName}`));
   const unlisted = named.filter(item => !preparedNames.has(`${item.kind.toLowerCase()}\u0000${canonicalOf(item)}`));
-  return [...problems, ...unlisted.map(item => `expected.md: ${item.kind} ${canonicalOf(item)} is no abstraction prepare --shape lists`)];
+  return [...problems, ...unlisted.map(item => `expected.md: ${item.kind} ${canonicalOf(item)} is no abstraction plan --shape lists`)];
 }
 
 async function findProblemsOfTheLevel1Lines(caseDir) {
@@ -589,10 +564,9 @@ async function findProblemsOfTheConvertedCase(caseName, caseDir, built) {
     return problems;
   }
   if (reportsHeld.length < DESIGN_INPUT_REPORTS.length) problems.push(`only ${reportsHeld.join(", ")} of the 3 report files`);
-  const prepared = prepareRun(`design--${caseName}`, caseDir, built);
+  const prepared = await prepareRun(`design--${caseName}`, caseDir, built);
   if (!prepared.ok) return [...problems, prepared.error];
-  const codeUnderReview = JSON.parse(fs.readFileSync(path.join(prepared.runFolder, "prepare.json"), "utf8")).codeUnderReview || [];
-  const preparedNames = new Set(codeUnderReview.map(code => `${code.scale}\u0000${code.displayName}`));
+  const preparedNames = new Set(readPlannedItems(prepared.runFolder).items.map(({ scale, displayName }) => `${scale}\u0000${displayName}`));
   problems.push(...findProblemsOfTheSarif(caseDir, built.fixture, preparedNames), ...findProblemsOfTheQuotes(caseDir, built.fixture), ...findProblemsOfTheReaderFile(caseDir, preparedNames));
   return problems;
 }
@@ -600,10 +574,10 @@ async function findProblemsOfTheConvertedCase(caseName, caseDir, built) {
 const MODEL_KINDS_ON_THE_BASE = new Set(["unchanged", "modified"]);
 const MODEL_KIND_CREATED = "created";
 
-// Each folder and each child of a folder of the model, with its path from the root of the repository and its kind.
+// Each folder and each inner abstraction of a folder of the model, with its path from the root of the repository and its kind.
 const readPathsOfTheModel = model => (Array.isArray(model.folders) ? model.folders : []).flatMap(folder => [
   { modelPath: folder.path, kind: folder.kind },
-  ...(Array.isArray(folder.children) ? folder.children : []).map(child => ({ modelPath: `${folder.path}/${child.name}`, kind: child.kind })),
+  ...(Array.isArray(folder.innerAbstractions) ? folder.innerAbstractions : []).map(innerAbstraction => ({ modelPath: `${folder.path}/${innerAbstraction.name}`, kind: innerAbstraction.kind })),
 ]);
 
 // The fixture of a writer case is the base the writers write on: a path the model keeps stands in it, and a path the model creates does not.
@@ -637,7 +611,7 @@ async function checkDesignCase(caseName) {
 const listCases = folder => fs.readdirSync(folder, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name).sort();
 
 const DESIGN_PREFIX = "design/";
-const only = process.argv.slice(2);
+const only = GIVEN_CASES;
 const onlyReviewCases = only.filter(name => !name.startsWith(DESIGN_PREFIX));
 const onlyDesignCases = only.filter(name => name.startsWith(DESIGN_PREFIX)).map(name => name.slice(DESIGN_PREFIX.length));
 fs.mkdirSync(FIXTURES, { recursive: true });
@@ -646,7 +620,7 @@ const reviewCases = only.length ? listCases(REVIEW_CASES).filter(name => onlyRev
 const results = [];
 for (const caseName of reviewCases) {
   process.stderr.write(`${caseName}\n`);
-  results.push(checkReviewCase(caseName));
+  results.push(await checkReviewCase(caseName));
 }
 if (!only.length) for (const caseName of listCases(CODE_STYLE_CASES)) results.push(checkCodeStyleCase(caseName));
 const designCases = only.length ? listCases(DESIGN_CASES).filter(name => onlyDesignCases.includes(name)) : listCases(DESIGN_CASES);

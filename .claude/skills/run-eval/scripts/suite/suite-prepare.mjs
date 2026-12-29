@@ -1,30 +1,30 @@
-// Builds the fixture and prepares the run of every eval case of the review into a suite folder.
+// Builds the fixture and plans the run of every eval case of the review into a suite folder.
 // A second call adds its cases to cases.txt and prepared.json of the suite and keeps the earlier ones.
 // The run folders stand under .workspace/suites/<suite name>/runs of this repository, and <suite>/runs links to them.
 // A new suite names each run folder and fixture folder case-NN, and case-map.json beside cases.txt joins each to its case,
 // because the agents read the path of the run folder and a case name in it moves a judge.
-// usage: node suite-prepare.mjs --suite <folder> [--cases name,name] [--jobs 8] [--batches 1] [--suites-folder <folder>]
+// usage: node suite-prepare.mjs --suite <folder> [--cases name,name] [--jobs 8] [--suites-folder <folder>]
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { GRADER, REVIEW_CASES, RUN_REVIEW, getCacheFolder, getCaseDir, getFixtureFolder, getRunFolder, getRunsRoot, hasCaseNames, SUITES_FOLDER_OPTION, readSuitesFolder, readCaseFoldersMap, readCaseNames, writeCaseFolders, writeCaseNames } from "./suite-layout.mjs";
-import { writeBatchFiles } from "./batch-items.mjs";
+import { GRADER, REVIEW_CASES, RUN_REVIEW, getCacheFolder, getCaseDir, getFixtureFolder, getRunFolder, getRunsRoot, hasCaseNames, BATCHES_FILE, PREPARED_FILE, SUITES_FOLDER_OPTION, readSuitesFolder, readCaseFoldersMap, readCaseNames, writeCaseFolders, writeCaseNames } from "./suite-layout.mjs";
+import { RUN_PLAN_FILE } from "../../../../../plugins/laminar/skills/review/scripts/cli/RunPlan.mjs";
+import { readPlannedCostOfTheReview } from "../headless/PlannedCostOfTheReview.mjs";
+import { groupByTheirCalls } from "../headless/SharedSession.mjs";
 import { collapsed, getOutputTail, runNode, runWithJobLimit } from "./child-processes.mjs";
 
-const USAGE = "usage: node suite-prepare.mjs --suite <folder> [--cases name,name] [--jobs 8] [--batches 1] [--suites-folder <folder>]";
-const PLANNED_DOLLARS_PATTERN = /dollars about \$?([\d,]+(?:\.\d+)?) up to/;
+const USAGE = "usage: node suite-prepare.mjs --suite <folder> [--cases name,name] [--jobs 8] [--suites-folder <folder>]";
 
 function readOptions() {
-  const { values } = parseArgs({ options: { suite: { type: "string" }, cases: { type: "string" }, jobs: { type: "string", default: "8" }, batches: { type: "string", default: "1" }, ...SUITES_FOLDER_OPTION } });
+  const { values } = parseArgs({ options: { suite: { type: "string" }, cases: { type: "string" }, jobs: { type: "string", default: "8" }, ...SUITES_FOLDER_OPTION } });
   const jobs = Number(values.jobs);
-  const batchCount = Number(values.batches);
-  if (!values.suite || !Number.isInteger(jobs) || jobs < 1 || !Number.isInteger(batchCount) || batchCount < 1) {
+  if (!values.suite || !Number.isInteger(jobs) || jobs < 1) {
     console.error(USAGE);
     process.exit(2);
   }
 
   const namedCases = values.cases ? values.cases.split(",").map(collapsed).filter(Boolean) : null;
-  return { suite: path.resolve(values.suite), namedCases, jobs, batchCount, suitesFolder: readSuitesFolder(values) };
+  return { suite: path.resolve(values.suite), namedCases, jobs, suitesFolder: readSuitesFolder(values) };
 }
 
 function listCaseNames() {
@@ -60,9 +60,7 @@ async function buildFixture(suite, caseName, caseFolder) {
   return { fixture, target };
 }
 
-async function prepareRun(suite, caseName, runFolder, built) {
-  if (fs.existsSync(path.join(runFolder, "prepare.json"))) return {};
-
+async function planRun(suite, caseName, runFolder, built) {
   fs.mkdirSync(runFolder, { recursive: true });
   const cacheFolder = getCacheFolder(suite);
   const changeArgs = built.target.endsWith(".diff") ? ["--diff", built.target] : ["--repo", built.fixture, "--range", built.target];
@@ -72,38 +70,37 @@ async function prepareRun(suite, caseName, runFolder, built) {
   const judgesOutput = await runNode([GRADER, "--judges", getCaseDir(caseName)], cacheFolder);
   if (judgesOutput.status !== 0) return { error: `judges: ${getOutputTail(judgesOutput.stderr)}` };
 
-  const judges = judgesOutput.stdout.trim().split(/\s+/).filter(Boolean);
-  const prepare = await runNode([RUN_REVIEW, "prepare", "--run", runFolder, ...judges], cacheFolder);
-  if (prepare.status !== 0) return { error: `prepare: ${getOutputTail(prepare.stderr)}` };
+  const judgeOptions = judgesOutput.stdout.trim().split(/\s+/).filter(Boolean);
+  const plan = await runNode([RUN_REVIEW, "plan", "--run", runFolder, ...judgeOptions], cacheFolder);
+  if (plan.status !== 0) return { error: `plan: ${getOutputTail(plan.stderr)}` };
 
-  return {};
+  return { dollars: readPlannedCostOfTheReview(runFolder).dollars, judgeOptions };
 }
 
-function readPlannedDollars(costPlan) {
-  const found = PLANNED_DOLLARS_PATTERN.exec(String(costPlan || ""));
-  return found ? Number(found[1].replace(/,/g, "")) : null;
-}
-
-function readPlannedRun(runFolder) {
-  const prepared = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare-return.json"), "utf8"));
-  const waveCount = Array.isArray(prepared.waves) && prepared.waves.length ? prepared.waves.length : 1;
-  return { waves: waveCount, dollars: readPlannedDollars(prepared.costPlan) };
-}
-
-async function prepareCase(suite, caseName, caseFolder) {
+async function prepareCase(suite, caseName, caseFolder, earlier) {
   const runFolder = getRunFolder(suite, caseFolder, suitesFolder);
-  const failed = error => ({ caseName, runFolder, waves: null, dollars: null, error });
+  if (earlier?.error === null && fs.existsSync(path.join(runFolder, RUN_PLAN_FILE))) return { ...earlier, caseName };
+
+  const failed = error => ({ caseName, runFolder, dollars: null, error });
   const built = await buildFixture(suite, caseName, caseFolder);
   if (built.error) return failed(built.error);
 
-  const prepared = await prepareRun(suite, caseName, runFolder, built);
-  if (prepared.error) return failed(prepared.error);
+  const planned = await planRun(suite, caseName, runFolder, built);
+  return planned.error ? failed(planned.error) : { caseName, runFolder, ...planned, error: null };
+}
 
-  try {
-    return { caseName, runFolder, ...readPlannedRun(runFolder), error: null };
-  } catch (error) {
-    return failed(`prepare-return.json: ${error.message}`);
-  }
+const readPlan = runFolder => JSON.parse(fs.readFileSync(path.join(runFolder, RUN_PLAN_FILE), "utf8"));
+
+const readBatches = suite => (fs.existsSync(path.join(suite, BATCHES_FILE)) ? JSON.parse(fs.readFileSync(path.join(suite, BATCHES_FILE), "utf8")) : []);
+
+// A batch of an earlier call may be asked already, so it stays as it is and the new runs come after it.
+function writeBatches(suite, preparedCasesMap) {
+  const batches = readBatches(suite);
+  const batchedRunFolders = new Set(batches.flat());
+  const newRunFolders = Object.values(preparedCasesMap).filter(({ error, runFolder }) => !error && !batchedRunFolders.has(runFolder)).map(({ runFolder }) => runFolder);
+  const allBatches = [...batches, ...groupByTheirCalls(newRunFolders, readPlan)];
+  fs.writeFileSync(path.join(suite, BATCHES_FILE), `${JSON.stringify(allBatches, null, 2)}\n`);
+  return allBatches;
 }
 
 function linkRunsFolder(suite) {
@@ -131,16 +128,15 @@ function isLink(file) {
   }
 }
 
-function printSummary(results) {
+function printSummary(results, batches) {
   const failedCases = results.filter(result => result.error).map(result => result.caseName);
-  const casesWithSeveralWaves = results.filter(result => result.waves > 1).map(result => `${result.caseName} (${result.waves})`);
   const plannedDollars = results.reduce((total, result) => total + (result.dollars || 0), 0);
   const failedWords = failedCases.length ? ` (${failedCases.join(", ")})` : "";
-  const wavesWords = casesWithSeveralWaves.length ? ` (${casesWithSeveralWaves.join(", ")})` : "";
-  console.log(`suite-prepare: ${results.length - failedCases.length} prepared, ${failedCases.length} failed${failedWords}, ${casesWithSeveralWaves.length} with more than 1 wave${wavesWords}, planned dollars about ${plannedDollars.toFixed(2)}`);
+  console.log(`suite-prepare: ${results.length - failedCases.length} prepared, ${failedCases.length} failed${failedWords}, planned dollars about ${plannedDollars.toFixed(2)}`);
+  console.log(`suite-prepare: ${batches.length} batch(es) hold ${batches.map(batch => batch.length).join(", ")} run(s)`);
 }
 
-const { suite, namedCases, jobs, batchCount, suitesFolder } = readOptions();
+const { suite, namedCases, jobs, suitesFolder } = readOptions();
 const caseNames = selectCaseNames(namedCases);
 fs.mkdirSync(suite, { recursive: true });
 linkRunsFolder(suite);
@@ -150,13 +146,10 @@ writeCaseFolders(suite, suiteCaseNames);
 writeCaseNames(suite, suiteCaseNames);
 const caseFoldersMap = readCaseFoldersMap(suite);
 
-const results = await runWithJobLimit(caseNames.map(caseName => () => prepareCase(suite, caseName, caseFoldersMap.get(caseName))), jobs);
-const preparedFile = path.join(suite, "prepared.json");
+const preparedFile = path.join(suite, PREPARED_FILE);
 const preparedCasesMap = fs.existsSync(preparedFile) ? JSON.parse(fs.readFileSync(preparedFile, "utf8")) : {};
+const results = await runWithJobLimit(caseNames.map(caseName => () => prepareCase(suite, caseName, caseFoldersMap.get(caseName), preparedCasesMap[caseName])), jobs);
 for (const { caseName, ...prepared } of results) preparedCasesMap[caseName] = prepared;
 fs.writeFileSync(preparedFile, `${JSON.stringify(preparedCasesMap, null, 2)}\n`);
-const weightedJudgeItems = Object.values(preparedCasesMap).filter(prepared => !prepared.error).map(({ runFolder, waves, dollars }) => ({ item: { runFolder, waves }, weight: dollars || 0 }));
-const batchSizes = writeBatchFiles(suite, "judge", weightedJudgeItems, batchCount);
-for (const result of results.filter(result => result.error)) console.error(`suite-prepare: ${result.caseName}: ${result.error}`);
-printSummary(results);
-console.log(`suite-prepare: judge-items-1.json to judge-items-${batchCount}.json hold ${batchSizes.join(", ")} run(s); run folders under ${getRunsRoot(suite, suitesFolder)}`);
+printSummary(results, writeBatches(suite, preparedCasesMap));
+for (const { caseName, error } of results) if (error) console.error(`suite-prepare: ${caseName}: ${error}`);

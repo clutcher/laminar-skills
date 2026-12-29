@@ -8,13 +8,13 @@ export const getOutputTail = output => collapsed(output).slice(-OUTPUT_TAIL_CHAR
 
 export function runNode(args, cacheFolder) {
   return new Promise(resolve => {
-    const child = spawn("node", args, { env: { ...process.env, XDG_CACHE_HOME: cacheFolder } });
+    const childProcess = spawn("node", args, { env: { ...process.env, XDG_CACHE_HOME: cacheFolder } });
     let stdout = "";
     let stderr = "";
-    child.stdout.on("data", chunk => { stdout += chunk; });
-    child.stderr.on("data", chunk => { stderr += chunk; });
-    child.on("error", error => resolve({ status: -1, stdout, stderr: `${stderr}${error.message}` }));
-    child.on("close", status => resolve({ status, stdout, stderr }));
+    childProcess.stdout.on("data", chunk => { stdout += chunk; });
+    childProcess.stderr.on("data", chunk => { stderr += chunk; });
+    childProcess.on("error", error => resolve({ status: -1, stdout, stderr: `${stderr}${error.message}` }));
+    childProcess.on("close", status => resolve({ status, stdout, stderr }));
   });
 }
 

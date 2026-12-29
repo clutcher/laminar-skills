@@ -1,16 +1,11 @@
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
+import { readPricesOfTheRequest } from "../../../../plugins/laminar/skills/review/scripts/ask/TokenPrices.mjs";
 
 const AN_ABSOLUTE_PATH = /\/[^\s"'`)\]]+/g;
 
 const usageBlockOf = message => (message && message.usage) || null;
-
-const DOLLARS_PER_MILLION_TOKENS = {
-  "claude-opus-5-5": { input: 4, cacheWriteFiveMinutes: 5, cacheWriteHour: 8, cacheRead: 0.2, output: 20 },
-  "claude-sonnet-5-5": { input: 2, cacheWriteFiveMinutes: 2.5, cacheWriteHour: 4, cacheRead: 0.1, output: 10 },
-  "claude-haiku-5-5": { input: 0.1, cacheWriteFiveMinutes: 0.125, cacheWriteHour: 0.2, cacheRead: 0.01, output: 0.5 },
-};
 
 const newTokensOf = usage => (usage.cache_creation_input_tokens || 0) + (usage.input_tokens || 0);
 
@@ -114,12 +109,11 @@ const tokenCountOf = call => prefixOf(call.usage) + outputOf(call);
 
 function dollarsOf(call) {
   if (!tokenCountOf(call)) return 0;
-  const prices = DOLLARS_PER_MILLION_TOKENS[call.model];
-  if (!prices) throw new Error(`no price is known for model "${call.model}" of request ${call.requestId}; add it to DOLLARS_PER_MILLION_TOKENS`);
+  const prices = readPricesOfTheRequest(call);
   const usage = call.usage;
   const writtenForAnHour = (usage.cache_creation || {}).ephemeral_1h_input_tokens || 0;
   const writtenForFiveMinutes = (usage.cache_creation_input_tokens || 0) - writtenForAnHour;
-  return ((usage.input_tokens || 0) * prices.input + writtenForFiveMinutes * prices.cacheWriteFiveMinutes + writtenForAnHour * prices.cacheWriteHour + (usage.cache_read_input_tokens || 0) * prices.cacheRead + outputOf(call) * prices.output) / 1e6;
+  return ((usage.input_tokens || 0) * prices.input + writtenForFiveMinutes * prices.cacheWrite + writtenForAnHour * prices.cacheWriteForAnHour + (usage.cache_read_input_tokens || 0) * prices.cacheRead + outputOf(call) * prices.output) / 1e6;
 }
 
 const secondsBetween = (from, to) => (Date.parse(to) - Date.parse(from)) / 1000;

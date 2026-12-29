@@ -70,6 +70,6 @@ test("the module input of a candidate comes from the review of its commit", () =
   const input = buildModuleInput(repository, candidate, runsFolder);
 
   assert.match(input, /^### U\d+ · module `src\/main\/java\/shop\/shipment`/);
-  assert.match(input, /^children: 4 · files: 4 · folders: 0$/m);
+  assert.match(input, /^inner abstractions: 4 · files: 4 · folders: 0$/m);
   assert.match(input, /^Changed lines: /m);
 });

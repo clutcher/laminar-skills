@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readPlannedItems } from "../../../../../plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs";
 
 export const REPOSITORIES = Object.freeze([
   { name: "opentelemetry-java", url: "https://github.com/open-telemetry/opentelemetry-java.git", language: "Java", licence: "Apache-2.0" },
@@ -64,11 +65,11 @@ function readCommitsNewestFirst(repositoryFolder) {
 
   return log.split(COMMIT_MARK).filter(Boolean).map(block => {
     const [head, ...changes] = block.split("\n").filter(Boolean);
-    const [commit, parent, date] = head.split("\t");
+    const [commit, parentCommit, date] = head.split("\t");
     const addedFiles = changes.filter(change => change.startsWith("A\t")).map(change => change.split("\t")[1]);
 
-    return { commit, parent, date, addedFiles };
-  }).filter(commit => commit.parent);
+    return { commit, parentCommit, date, addedFiles };
+  }).filter(commit => commit.parentCommit);
 }
 
 function listFiles(repositoryFolder, revision, folder, language) {
@@ -83,12 +84,12 @@ function isFolderAbsent(repositoryFolder, revision, folder) {
   return readGit(repositoryFolder, ["ls-tree", revision, "--", `${folder}/`]) === "";
 }
 
-function matchesKind(repositoryFolder, { commit, parent }, folder, language, kind) {
+function matchesKind(repositoryFolder, { commit, parentCommit }, folder, language, kind) {
   if (kind === FOLDER_KINDS.FILE_ADDED) {
-    return listFiles(repositoryFolder, parent, folder, language).length >= kind.fileCountBeforeTheCommit;
+    return listFiles(repositoryFolder, parentCommit, folder, language).length >= kind.fileCountBeforeTheCommit;
   }
 
-  return isFolderAbsent(repositoryFolder, parent, folder)
+  return isFolderAbsent(repositoryFolder, parentCommit, folder)
     && listFiles(repositoryFolder, commit, folder, language).length >= kind.fileCountAtTheCommit;
 }
 
@@ -105,7 +106,7 @@ export function* findCandidateFolders(repositoryFolder, language, kind) {
   for (const commit of readCommitsNewestFirst(repositoryFolder)) {
     for (const folder of listFoldersWithAddedFiles(commit, language)) {
       if (matchesKind(repositoryFolder, commit, folder, language, kind)) {
-        yield { commit: commit.commit, parent: commit.parent, date: commit.date, path: folder };
+        yield { commit: commit.commit, parentCommit: commit.parentCommit, date: commit.date, path: folder };
       }
     }
   }
@@ -122,21 +123,21 @@ function runReviewStep(args, workingFolder) {
 export function buildModuleInput(repositoryFolder, candidate, runsFolder) {
   const runFolder = path.join(runsFolder, `${candidate.commit.slice(0, 12)}-${candidate.path.replaceAll("/", "_").slice(-80)}`);
   fs.mkdirSync(runFolder, { recursive: true });
-  runReviewStep(["extract", "--run", runFolder, "--repo", repositoryFolder, "--range", `${candidate.parent}..${candidate.commit}`], runsFolder);
-  runReviewStep(["prepare", "--run", runFolder, "--scales", "module", "--paths", candidate.path], runsFolder);
+  runReviewStep(["extract", "--run", runFolder, "--repo", repositoryFolder, "--range", `${candidate.parentCommit}..${candidate.commit}`], runsFolder);
+  runReviewStep(["plan", "--run", runFolder, "--scales", "module", "--paths", candidate.path], runsFolder);
 
-  return findModuleInput(path.join(runFolder, "code-under-review"), candidate.path);
+  return findModuleInput(runFolder, candidate.path);
 }
 
-function findModuleInput(unitsFolder, folder) {
-  return fs.readdirSync(unitsFolder)
-    .filter(file => file.endsWith(`-${MODULE_JUDGE_TYPE}.md`))
-    .map(file => fs.readFileSync(path.join(unitsFolder, file), "utf8"))
+function findModuleInput(runFolder, folder) {
+  return readPlannedItems(runFolder).items
+    .filter(({ judgeType }) => judgeType === MODULE_JUDGE_TYPE)
+    .map(({ readTexts }) => readTexts()[0])
     .find(text => text.split("\n")[0].endsWith(` module \`${folder}\``));
 }
 
-function readChildCount(input) {
-  const counted = input.match(/^children: (\d+) · /m);
+function readInnerAbstractionCount(input) {
+  const counted = input.match(/^inner abstractions: (\d+) · /m);
 
   return counted ? Number(counted[1]) : null;
 }
@@ -188,11 +189,11 @@ function chooseFolders(repositoryName, clonesFolder, folders) {
 
   const folderCountPerRepository = Object.values(FOLDER_KINDS).reduce((total, kind) => total + kind.folderCount, 0);
   const head = readGit(repositoryFolder, ["rev-parse", "HEAD"]).trim();
-  const listed = chosen.map(({ input, parent, ...folder }, index) => {
+  const listed = chosen.map(({ input, parentCommit, ...folder }, index) => {
     const caseNumber = FIRST_CASE_NUMBER + repositoryIndex * folderCountPerRepository + index;
     fs.writeFileSync(path.join(folders.inputs, `case-${caseNumber}.md`), input);
 
-    return { case: caseNumber, repository: repository.name, url: repository.url, language: repository.language, licence: repository.licence, head, ...folder, childCount: readChildCount(input) };
+    return { case: caseNumber, repository: repository.name, url: repository.url, language: repository.language, licence: repository.licence, head, ...folder, innerAbstractionCount: readInnerAbstractionCount(input) };
   });
   fs.writeFileSync(findRepositoryFile(clonesFolder, repository), JSON.stringify(listed, null, 2));
 }
