@@ -1,6 +1,6 @@
 ---
 name: move-the-version
-description: Moves the version of the plugin laminar and deploys it, by the version rule of the repository, with the rows of the consumer contract that the release touches. Use before a pull request that releases a change to a shipped file, before a restart that deploys it, before an eval suite or a run that must test edited agent bodies, and when you decide whether a change is a patch or a minor version.
+description: Moves the version of the plugin laminar and deploys it, by the version rule of the repository, with the rows of the consumer contract that the release touches. The skill prepare-release checks a release and calls this one for its version. Use when only the version is left to move before a pull request that releases a change to a shipped file, before a restart that deploys it, before an eval suite or a run that must test edited agent bodies, and when you decide whether a change is a patch or a minor version.
 ---
 
 # The release of the plugin
@@ -13,7 +13,7 @@ A version names something that was deployed and tested, so the version moves wit
 
 The version is `0.MINOR.PATCH`, because the skill is in initial development, where semantic versioning lets anything change at any time. The major number moves to 1, as `1.0.0`, only on the explicit word of the maintainer that this is the first full release, and never by this rule.
 
-The public surface is what a user or another tool reads: the report files `review.md`, `review-evidence.md` and `review.sarif`, and the way the skill is invoked. The contracts between the parts of the plugin, such as the object the prepare command prints, the possible findings of the judges and the return of the verifier, are internal.
+The public surface is what a user or another tool reads: the report files `review.md`, `review-evidence.md` and `review.sarif`, and the way the skill is invoked. The contracts between the parts of the plugin, such as the files of a run folder, the answers of the judges and the answer of the verifier, are internal.
 
 - A patch: the structure of the report and the way it is invoked stay the same, and only what the report finds changes, because a judge, a setting or a script was corrected.
 - A minor version: every other change to the skill set, such as a new section, a new check or a renamed word that a reader or a tool sees, or an invocation, a report file or a field that a tool reads that stops working or changes its meaning. A minor version sets the patch number to 0.
@@ -26,12 +26,12 @@ After `1.0.0` the full rule of semantic versioning applies again: a change that 
 
 ## 3. The deploy
 
-The installed plugin is the marketplace copy of the pushed `main`, so a release reaches a session only after its pull request reaches `main`. Before a pull request that releases a change to a shipped file:
+The installed plugin is the marketplace copy of the pushed `main`, so a release reaches a session only after its pull request reaches `main`. The skill `prepare-release` checks everything before the version moves, such as the descriptions, the README and the evals, and it calls steps 1 to 4 below as its step 7. Before a pull request that releases a change to a shipped file:
 
-1. Run `node .claude/skills/run-checklist/scripts/checklist.mjs`, the checklist that `AGENTS.md` names, and read its whole output.
+1. Run the rules checks, `node .claude/skills/run-checklist/scripts/check.mjs --all`, and read their defects.
 2. Run `node .claude/skills/move-the-version/scripts/release.mjs --patch` or `--minor`, read the proposed version and the contract rows it lists, and run it again with `--write`. It moves the version in the 3 manifests, `plugins/laminar/.claude-plugin/plugin.json`, the `laminar` entry of `.claude-plugin/marketplace.json` and `plugins/laminar/plugin.json`, and validates the marketplace and the plugin with `claude plugin validate`. The Copilot install reads the version from the Copilot manifest `plugins/laminar/plugin.json`. Where `scopes.manifests.copilotPlugin.required` of `.claude/maintainer-settings.json` is true, the script stops when that manifest does not exist, and the check `manifest-versions` reports it as `manifest-missing`.
 3. Where the script lists a contract row, name it in the plan of the release, and tell its reader the new version before the deploy.
-4. Run `node .claude/skills/run-checklist/scripts/checklist.mjs` again, because `--write` changed the 3 manifests and the commit gate refuses a gated commit whose stamp is older than the change. Then commit the version move as its own commit by the rules of `AGENTS.md`, *Commits and pull requests*: stage in 1 call, and commit in the next.
+4. Commit the version move as its own commit by the rules of `AGENTS.md`, *Commits and pull requests*: stage in 1 call, and commit in the next. Then run the full checklist by `AGENTS.md`, *The checklist*, because the git guard denies the push without a clean run on the content with the new version.
 5. Run the publish check of the skill `check-before-push` over the commits of the branch, push the branch, which the git guard checks again, and open its pull request, by `AGENTS.md`, *Commits and pull requests*. The pull request names each contract row of step 3.
 6. After it reaches `main`, by the approving review of the code owner or by the admin bypass on a pull request of the maintainer, update the install, because it keeps its own record of the version: `claude plugin marketplace update laminar-skills`, then `claude plugin update laminar@laminar-skills`.
 7. Ask the person who runs the session to restart Claude Code.
