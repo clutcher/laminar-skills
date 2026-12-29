@@ -18,13 +18,14 @@
 
 ## Commits and pull requests
 
-- Commit each finished piece of work once the checklist is clean, with 1 concern per commit in its final state, so each commit can be read and reverted alone. The title follows Conventional Commits, and a body says only why; the commit gate checks the rest of the form.
+- Commit each finished piece of work once its checks are clean, by *The checklist*, with 1 concern per commit in its final state, so each commit can be read and reverted alone. The title follows Conventional Commits, and a body says only why; the commit gate checks the rest of the form.
 - Fold a fix of your own commit that is not pushed into that commit, whichever of your unpushed commits it is, with no approval. Split or rewrite an existing commit only after the person who runs the session approves, only where it is your own and not pushed, and never a commit of another person. Once a commit is pushed, add a new commit.
 - Every commit of a pull request lands on `main` as it stands, with no merge commit and no squash. Where a pull request cannot land because `main` moved, create a new branch from `main`, cherry-pick the commits onto it, open a new pull request and close the old one with a link to the new one; a pushed branch is never rebased in place.
 - A landed pull request holds new commits on `origin/main`, so local `main` then differs from it. After `git fetch origin`, bring local `main` back with `git switch -C main origin/main`, which the git guard allows only where every local commit of `main` has an equal change on `origin/main`, and start each new branch after that.
+- Prepare a release with the skill `prepare-release` before its pull request: it runs every check of a release in order and ends with 1 page for the person who runs the session.
 - Never discard uncommitted work and never rewrite pushed history. The git guard of the skill `hook-scripts` blocks each form and says why, and the rule holds also where the guard cannot see, such as git inside a script, an alias or a command built from a variable.
 - Only the main session writes to git, and a push runs only on the yes of the person who runs the session, in the permission prompt of the session that pushes.
-- The git guard runs the publish check of the skill `check-before-push` before it asks on a push. Run the same check before you open a pull request.
+- Before it asks on a push, the git guard checks that the full checklist ran clean on the content that is pushed, by *The checklist*, and runs the publish check of the skill `check-before-push`. Run the same publish check before you open a pull request.
 - Parallel tracks run in their own worktrees outside this folder, by the skill `run-parallel-track`.
 
 ## What publishes
@@ -49,12 +50,15 @@
 ## Repeated work
 
 - Work that you do by hand a second time, such as a brief, a check, a script run or an agent prompt, becomes part of a maintainer skill under `.claude/skills/` before the third time; where a BMad skill does the work, the change goes into its customization under `_bmad/custom/`. Work that a maintainer skill covers runs through its commands and scripts, so every result can be made again from the repository.
+- Before the pull request of each track, and after a round of work that needed a script made by hand, run the retrospective of BMad (`bmad-method:bmad-retrospective`) on that work: it proposes what a maintainer skill must gain, change or lose, and a person sees a new skill before it is made.
 - A rule that a review finds, such as a defect of 1 eval case, 1 agent body or 1 record, goes first into the skill or the check that guards its kind, and then every file of that kind is fixed by it, never only the 1 file by hand.
 - A new word gets its row in `.claude/skills/run-checklist/data/vocabulary.md` before any shipped file uses it.
 
 ## The checklist
 
-- After an edit and before a stage, run `node .claude/skills/run-checklist/scripts/checklist.mjs` from the repository root in the background, because it takes about 3 to 4 minutes, and read its whole output, never only its exit status. The commit gate refuses a gated file where the stamp of a clean run is missing or older than the change.
+- While you make a change, run the tests of what it changes, and before a commit run the rules checks over all files, `node .claude/skills/run-checklist/scripts/check.mjs --all`, which take seconds. The commit gate runs the same rules checks and refuses the commit where they find a defect. No commit needs the full checklist, because a commit that is not pushed can still be folded, so a fault found before the push is repaired in the commit that made it.
+- Before a push, commit everything, run the full checklist once, `node .claude/skills/run-checklist/scripts/checklist.mjs`, from the root of the checkout that pushes, in the background, because it takes about 3 to 4 minutes, and read its digest by the skill `run-checklist`, section 3, never only its exit status. The git guard denies a push where no clean run is recorded for exactly the content that is pushed. A fold that keeps the content keeps the record valid.
+- A subagent runs the rules checks and the tests of what it changed as its last checks, and never the full checklist, unless its brief is the run of the checklist itself.
 
 <!-- bmad:context -->
 <!-- Verified 2026-12-09 against 6f54b405. Managed by bmad-project-context; edits inside this block are replaced on refresh. Keep anything you want preserved outside the markers. -->

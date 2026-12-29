@@ -7,11 +7,11 @@ paths:
   - ".claude/skills/*/tests/**"
 ---
 
-# Rules for the review scripts, the design scripts, the judge workflow and the verify workflow
+# Rules for the review scripts, the design scripts and the workflows
 
-Contents: 1. Scripts write data, bodies hold every instruction · 2. A quoted label matches the script · 3. The words of the scripts · 4. Node with no dependencies · 5. Tested on scratch repositories · 6. The defaults of model and effort · 7. A batch of 1 · 8. Git · 9. The order of the lines a judge reads · 10. Word lists that hold across stacks · 11. A change that keeps the output · 12. 1 key for 1 fact of the design model · 13. A review of the plugin's own code · 14. Comments in the code of this repository
+Contents: 1. Scripts write data, bodies hold every instruction · 2. A quoted label matches the script · 3. The words of the scripts · 4. Node with no dependencies · 5. Tested on scratch repositories · 6. The defaults of model and effort · 7. 1 abstraction in a judge call · 8. Git · 9. The order of the lines a judge reads · 10. Word lists that hold across stacks · 11. A change that keeps the output · 12. 1 key for 1 fact of the design model · 13. A review of the plugin's own code · 14. Comments in the code of this repository · 15. The order of the modules
 
-The scripts, the judge workflow and the verify workflow under `plugins/` ship with the plugin, and the design scripts run in the skill `design`; the scripts and tests under `.claude/skills/` are maintainer files that do not ship. Sections 6, 7, 9 and 11 hold for the review scripts and the 2 workflows only. Section 14 holds for every path above, the maintainer scripts and tests too. Load the skill `laminar:code-style` before you write or change them.
+The scripts and the workflows under `plugins/` ship with the plugin, and the design scripts run in the skill `design`; the scripts and tests under `.claude/skills/` are maintainer files that do not ship. Sections 6, 7, 9 and 11 hold for the review scripts and the 2 workflows only, and section 15 for the review scripts only. Section 14 holds for every path above, the maintainer scripts and tests too. Load the skill `laminar:code-style` before you write or change them.
 
 ## 1. Scripts write data, bodies hold every instruction
 
@@ -27,7 +27,7 @@ The fake runtime reports a label or a constant that differs.
 
 ## 3. The words of the scripts
 
-Take every folder name, file name and identifier of the scripts, the judge workflow and the verify workflow from `.claude/skills/run-checklist/data/vocabulary.md`, in its identifier form. A new term gets its row there before any code uses it. A word that a row retires for the scripts stands in no name, except a name in the Allowed senses of its row, such as a name that JavaScript or SARIF fixes.
+Take every folder name, file name and identifier of the scripts and the workflows from `.claude/skills/run-checklist/data/vocabulary.md`, in its identifier form. A new term gets its row there before any code uses it. A word that a row retires for the scripts stands in no name, except a name in the Allowed senses of its row, such as a name that JavaScript or SARIF fixes.
 
 The test `.claude/skills/run-checklist/tests/review-scripts/retired-words.test.mjs` reports a retired word in a name, and the rules check `vocabulary-consistency` keeps its lists equal to the vocabulary.
 
@@ -37,17 +37,17 @@ Write every script in Node with no dependency outside Node itself, so it runs wh
 
 ## 5. Tested on scratch repositories
 
-Test a script by hand on a scratch repository outside this tree, never on this repository, and run the fake runtime after any edit to the judge workflow or the verify workflow. This repository holds uncommitted work of other sessions, and a review run on it measures that work too. Run the script tests with `node --test .claude/skills/run-checklist/tests/review-scripts/*.test.mjs`; the glob is needed, because a folder argument fails.
+Test a script by hand on a scratch repository outside this tree, never on this repository, and run the fake runtime after any edit to a workflow or to a message of an agent. This repository holds uncommitted work of other sessions, and a review run on it measures that work too. Run the script tests with `node --test .claude/skills/run-checklist/tests/review-scripts/*.test.mjs .claude/skills/run-checklist/tests/abstraction-review/*.test.mjs`; the globs are needed, because a folder argument fails.
 
 ## 6. The defaults of model and effort
 
-Change a default of model or effort in 3 places together: the frontmatter of the agent file, `DEFAULT_MODELS` or `DEFAULT_EFFORT` at the top of the judge workflow or the verify workflow, whichever spawns the role, and the sentence of `plugins/laminar/skills/review/SKILL.md` that states them. Read a current default from those 3 places, never from a maintainer file. A change to a default needs a wording-test record keyed by its role, by the skill `test-agent-wording`.
+Change a default of model or effort in 3 places together: the frontmatter of the agent file, the entry of its role in `plugins/laminar/skills/review/scripts/review/judges/agents-of-the-review.json`, and the sentence of `plugins/laminar/skills/review/SKILL.md` that states them. Read a current default from those 3 places, never from a maintainer file. A change to a default needs a wording-test record keyed by its role, by the skill `test-agent-wording`. That file holds for the judges, the screens, the answer finder, the refuter and the verifier only, and no workflow holds a default. In the review by failure, a step of a check takes the model and the effort that its check file gives, or else `DEFAULT_MODEL` and `DEFAULT_EFFORT` of `scripts/checks/CheckFolder.mjs` of the skill `review`, and a text question takes the values of its entry in `scripts/document/abstractions/text/TextQuestions.mjs`. Change such a default together with the frontmatter of the frame `.claude/skills/run-checklist/data/question-agent.md` and of every question agent, because all of them name the same model and effort.
 
-The fake runtime reports defaults that differ, and the check `wording-test-records` reports a changed default with no record.
+The test `agent-defaults` reports defaults that differ, and the check `wording-test-records` reports a changed default with no record.
 
-## 7. A batch of 1
+## 7. 1 abstraction in a judge call
 
-Keep `batch` of the judge workflow at 1 until the id stamping is designed per abstraction. The judge workflow stamps the id of the first abstraction of a judge call on every finding of that judge call, so a batch above 1 gives every finding of the judge call to that first abstraction.
+Give each judge call 1 target, and never join 2 targets into 1 call, because every finding of an answer takes the abstraction of its call. A call on 2 targets gives every finding to the first one.
 
 ## 8. Git
 
@@ -63,11 +63,11 @@ Keep a word, a rule or a loop shape in a word list of the scripts, such as the I
 
 ## 11. A change that keeps the output
 
-Gate a change of the scripts that must keep what the review reports, such as a move or a rename, by byte-identical output of the extract command and the prepare command on every eval fixture, at 0 agent tokens, and read every difference by hand; `.claude/skills/run-eval/scripts/eval-frozen-compare.mjs` runs both on every fixture. Confirm a change that does change the output by an eval run.
+Gate a change of the scripts that must keep what the review reports, such as a move or a rename, by equal messages and equal reports on the stored runs, at 0 agent tokens, and read every difference by hand; `.claude/skills/run-eval/scripts/prove-code-review.mjs` compares them, by `.claude/skills/run-eval/references/stored-run-comparisons.md`. Confirm a change that does change the output by an eval run.
 
 ## 12. 1 key for 1 fact of the design model
 
-Keep each fact of the design model in 1 key, such as `change` on the child of a folder for a created, moved or removed file, and let every script that needs the fact read that key. A second key for the same fact can disagree with the first, and a script that reads the other key misses what the designer wrote. Give every object of the model a closed form in `model/DesignModelForm.mjs`, so that the design check reports a key the form does not know. Add a key for a fact the form lacks to the form and to `design-model.md` together, also where no script reads it yet.
+Keep each fact of the design model in 1 key, such as `change` on the inner abstraction of a folder for a created, moved or removed file, and let every script that needs the fact read that key. A second key for the same fact can disagree with the first, and a script that reads the other key misses what the designer wrote. Give every object of the model a closed form in `model/DesignModelForm.mjs`, so that the design check reports a key the form does not know. Add a key for a fact the form lacks to the form and to `design-model.md` together, also where no script reads it yet.
 
 ## 13. A review of the plugin's own code
 
@@ -78,3 +78,7 @@ The installed plugin is the marketplace copy of the pushed `main`, not this work
 ## 14. Comments in the code of this repository
 
 The scripts and tests of the plugin and of the maintainer setup hold no comment, except the 2 that the skill `code-style` allows: domain knowledge from outside this repository, such as a fact of a protocol or another tool, and the requirement or the deadline of a deliberate sacrifice. A header that says what a file does, a comment above a block, and a comment that explains why the code has its shape are replaced by a name.
+
+## 15. The order of the modules
+
+A module of the review scripts is a folder directly under `scripts`, or directly under `scripts/review`. It imports only modules that stand below it in the order of `.claude/skills/run-checklist/tests/review-scripts/ModuleOrder.mjs`, because 2 modules that need each other can only be read and changed together. Where code needs a module above it, move the part to the lower module that owns it, or let the caller above hand it down. A new module gets its place in that order in the same change, and the test `module-order.test.mjs` beside it fails on an import against the order and on a module without a place.
