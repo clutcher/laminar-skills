@@ -3,7 +3,7 @@ id: 1
 type: story
 title: "The system-scale rules of correctness and performance"
 parent: epic-system-scale-rules
-after: ["6.3"]
+after: ["6.5", "10.12"]
 okrs: ["OKR-1"]
 refined: false
 hitl: false
@@ -24,7 +24,7 @@ Verify: Done when each rule has a record that rests on a sentence of the book, a
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-system-scale-rules/epic-system-scale-rules.md
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08
 - related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md
-- source — docs/records/decisions.md, D434
+- source — docs/records/decisions.md, D426
 
 ## Notes
 

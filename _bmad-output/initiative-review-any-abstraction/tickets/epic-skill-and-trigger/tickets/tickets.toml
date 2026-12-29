@@ -2,24 +2,30 @@
 id = 3
 type = "story"
 title = "The plain interface of the review for any process"
-description = "The review takes 1 source and writes a run folder with a report for a reader and a findings file for a process, and the steps are listed as plain actions with a construct of 1 host only in parentheses. A caller runs the steps and reads the findings file."
-verify = "Done when a process outside BMad calls the review on a fictional document and reads its findings file, and the host-construct check passes on the files of the skill."
-after = ["7.4", "3.2", "4.8"]
+description = "The review takes 1 source, a file or text in the request itself, and writes a run folder with a report for a reader and a findings file for a process, and the steps are listed as plain actions with a construct of 1 host only in parentheses. A caller runs the steps, may pass a file of decided findings to the merge, and reads the findings file."
+verify = "Done when the SKILL.md and the reference.md are read against the requirements: each step is a plain action, the source forms and the text of the request reach the same run folder, the decided-findings file and its option are described, and the findings file is described by its keys with no key for a fix; the builder runs no command (D495)."
+covers = ["E05-REQ-01", "E05-REQ-02", "E05-REQ-03", "E05-REQ-04", "E05-REQ-05", "E05-REQ-06", "E05-REQ-07", "E05-REQ-12"]
+invariants = ["INV-5", "INV-6", "INV-10"]
+after = []
 hitl = false
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, NFR5", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D435"]
-notes = ["Open for the party review: AD-14 is PROPOSED: files in, files out, the same steps for any caller, and the workflows need the Workflow tool of Claude Code, named in the compatibility field.", "Open question: how a writer records a reason against a finding of a document, which D273 does not rule for documents (OQ-11), for the maintainer."]
+risk = "medium"
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, NFR5", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-12, AD-14", "source — docs/records/decisions.md, D432, D467, D474"]
+notes = ["Paid runs: none; the call of a process outside BMad is story 10.9 (D495).", "Decided by D474 and D493: the 4 source forms, the text on standard input written to the run folder, the run folder rule and the RESULT line stand in AD-14, and the builder decides none of them.", "Decided by D465 (OQ-11): a writer records a reason against a finding of a document in an optional file of decided findings, passed to the merge with --decided."]
 refine = true
 
 [[entry]]
 id = 1
 type = "story"
 title = "The skill, its name and its description"
-description = "The review skill has a name and a description, and a trigger eval of prompts such as \"review this architecture document\" shows that it starts on them. The description is drafted during the thin slice."
-verify = "Done when the trigger eval passes on its should-start and should-not-start prompts."
-after = [3]
+description = "The review skill has its name and its description, and the cases of its trigger eval stand written: prompts such as \"review this architecture document\" that should start it and prompts that should not."
+verify = "Done when the description is read against the prompts of the case file, the name follows the host rules, and each should-start and should-not-start prompt has its reason."
+covers = ["E05-REQ-08", "E05-REQ-09", "E05-REQ-10"]
+invariants = ["INV-1"]
+after = [5]
 hitl = false
+risk = "low"
 references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-6", "source — docs/records/decisions.md, D426, D432"]
-notes = ["Open question: the names of the 2 skills; \"plan check\" is a retired word, and each new name needs a vocabulary row (OQ-2), for the maintainer.", "Open question: whether the trigger eval leaves the first release, which the PRD lists as a candidate to cut (OQ-12), for the maintainer."]
+notes = ["Paid runs: none; the trigger eval run is story 10.9 (D495).", "Decided by D510 (OQ-12): the trigger eval stays in the first release."]
 refine = true
 
 [[entry]]
@@ -27,8 +33,30 @@ id = 2
 type = "story"
 title = "The host-rule check of a skill name at no model cost"
 description = "A check at no model cost tests a skill name against the host rules: the folder name, lowercase, hyphens and length."
-verify = "Done when the check passes a valid name and reports each broken host rule of an invalid name."
+verify = "Done when the unit tests of the script are written at no model cost: a valid name has a test that reports no rule and each broken rule of an invalid name has a test that reports it; the builder runs no test (D495)."
+covers = ["E05-REQ-11"]
+invariants = ["INV-1"]
 after = [1]
 hitl = false
-references = ["source — docs/records/decisions.md, D426"]
+risk = "low"
+references = ["source — docs/records/decisions.md, D426, D432"]
+notes = ["Paid runs: none; the run of the unit tests and of the checklist on the real name is story 10.1 (D495)."]
 refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The 7 commands of the plain interface"
+covers = ["E05-REQ-03", "E05-REQ-04", "E05-REQ-05", "E05-REQ-12", "E05-REQ-13", "E05-REQ-14"]
+after = ["7.22", "7.26", "3.5"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The skill files: SKILL.md, reference.md and abstraction-model.md"
+covers = ["E05-REQ-01", "E05-REQ-02", "E05-REQ-06", "E05-REQ-07", "E05-REQ-15", "E05-REQ-16"]
+after = [4, "7.18", "7.26"]
+hitl = false
+risk = "medium"

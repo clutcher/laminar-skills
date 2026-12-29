@@ -1,0 +1,22 @@
+[[epic]]
+id = 1
+slug = "epic-engine-is-ready"
+title = "The new engine is ready for the code review"
+description = "The new engine can take everything that the code review needs, is proved at no model cost, reviewed and tested on small evals, and the user gave the go."
+covers = ["CAP-1"]
+
+[[epic]]
+id = 2
+slug = "epic-code-review-moves"
+title = "The code review runs on the new engine"
+description = "The code review moves onto the new data and the new engine in 1 pass, and after 1 switch a review gives the same report on the new engine."
+covers = ["CAP-2"]
+after = [{ epic = 1, needs = "the go of the user that the engine is ready" }]
+
+[[epic]]
+id = 3
+slug = "epic-split-judges-by-failure"
+title = "The judges are split by failure"
+description = "Each judge is split, so that 1 script of a failure judges its abstractions, also the name of a skill, with no loss on the cases of the old judge."
+covers = ["CAP-3"]
+after = [{ epic = 2, needs = "the switch of the code review to the new engine" }]

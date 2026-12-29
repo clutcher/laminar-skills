@@ -23,11 +23,11 @@ A document has an abstraction model with the design it describes and its own str
 
 ## Boundaries
 
-- Non-goal: the code review and its judges stay unchanged (D429), and the rules that the book limits to code stay out.
+- Non-goal: the code review and its judges stay unchanged (D474), and the rules that the book limits to code stay out.
 
 ## References
 
-- source — docs/records/decisions.md, D426, D428
+- source — docs/records/decisions.md, D426
 - parent — _bmad-output/initiative-review-any-abstraction/initiative-review-any-abstraction.md
 
 ## Notes

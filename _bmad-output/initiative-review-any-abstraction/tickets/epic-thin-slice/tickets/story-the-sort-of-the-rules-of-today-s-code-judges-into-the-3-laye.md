@@ -17,15 +17,11 @@ risk: medium
 
 ## Description
 
-Each rule of today's code judges is sorted against the book into the laminar layer or the code-convention layer, so the migration test counts only laminar rules and a miss on a code convention is no miss of the generic review (D464). It stands before the migration test.
+Each rule of today's code judges is sorted against the book into the laminar layer or the code-convention layer, so the migration test counts only laminar rules and a miss on a code convention is no miss of the generic review (D465). It stands before the migration test.
 
 ## Requirements
 
-- **E01-REQ-17 — Each rule sorted:** The sort shall give each rule of the method judge a layer: laminar rule or code convention.
-- **E01-REQ-17 — Book sentence:** The sort shall name for each laminar rule its book sentence, and for each code convention the reason it judges a form of code.
-- **E01-REQ-17 — Left to the author:** IF the book does not settle the layer of a rule, THEN the sort shall list it for the book's author and shall not rule on it.
-- **E01-REQ-17 — Cases listed:** The sort shall list for each eval case of the method judge whose expected lines name Prediction Failure the layer of each such line.
-- **E01-REQ-17 — Code review unchanged:** The sort shall change no file of the code review.
+- **E01-REQ-17 — Layers of today's rules:** Each rule of today's code judges shall be sorted into the laminar layer or the code-convention layer with its book sentence.
 
 ## Invariants & Boundaries
 
@@ -48,9 +44,11 @@ Verify: Count the rules of the method judge and the rows of the table, read that
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/epic-thin-slice.md, section Requirements
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR27, OKR-12
 - architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-19, section Explicitly deferred decisions
-- source — docs/records/decisions.md, D429, D432, D464
+- source — docs/records/decisions.md, D432, D465, D474
 
 ## Notes
 
 - Paid runs: none; an Opus read of the book is session work under the limits of the person who runs the session.
 - The book and every rule narrower than the book are the book's author's; this story proposes a layer and never rules on a rule the book does not settle (`.claude/rules/decider.md`, section 3).
+- written in phase 1, nothing run, awaits the maintainer's review and phase 2
+- Kept: 2026-12-18 — the sort of today's rules into the 3 layers stays as written (AD-19, D465).

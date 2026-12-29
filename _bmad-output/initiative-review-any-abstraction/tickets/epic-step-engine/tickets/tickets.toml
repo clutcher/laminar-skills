@@ -1,0 +1,152 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The words, rules and settings of the step engine"
+covers = ["E13-REQ-01", "E13-REQ-02"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The check files, the question files and the answering agent"
+covers = ["E13-REQ-03", "E13-REQ-04", "E13-REQ-05", "E13-REQ-06"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The loader of the checks and the answer form"
+covers = ["E13-REQ-07"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The passing of the stages, and the extraction"
+covers = ["E13-REQ-08", "E13-REQ-09", "E13-REQ-10"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The fields, the messages, the calls and the cost"
+covers = ["E13-REQ-11", "E13-REQ-12"]
+after = [2, 3, 4]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The guide on the question lines of the checks"
+covers = ["E13-REQ-13"]
+after = [2, 3, 4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The rules checks on check files and question files"
+covers = ["E13-REQ-14"]
+after = [2, 3, 4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The results and the report of the step engine"
+covers = ["E13-REQ-15", "E13-REQ-16"]
+after = [5]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The 5 commands and the skill files of the step engine"
+covers = ["E13-REQ-17", "E13-REQ-18"]
+after = [8]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 10
+type = "story"
+title = "The graders of the step engine"
+covers = ["E13-REQ-19"]
+after = [8]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 11
+type = "story"
+title = "The eval lines of the step engine"
+covers = ["E13-REQ-20", "E13-REQ-21"]
+after = [9, 10]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 12
+type = "story"
+title = "The fake run of the step engine"
+covers = ["E13-REQ-22"]
+after = [9, 10]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 13
+type = "story"
+title = "The new eval documents of Unnamed Part Failure"
+covers = ["E13-REQ-23", "E13-REQ-24", "E13-REQ-25"]
+after = [11]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 14
+type = "story"
+title = "The second round on Unnamed Part Failure and the guide"
+covers = ["E13-REQ-26", "E13-REQ-27", "E13-REQ-28"]
+after = [13]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 15
+type = "story"
+title = "The smallest answer of each question"
+covers = ["E13-REQ-29"]
+after = [14]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 16
+type = "story"
+title = "An agent for each question, written by a generator"
+covers = ["E13-REQ-30", "E13-REQ-31", "E13-REQ-32", "E13-REQ-33"]
+after = [15]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 17
+type = "story"
+title = "The engine asks the agent of each question"
+covers = ["E13-REQ-34", "E13-REQ-35", "E13-REQ-36"]
+after = [16]
+hitl = false
+risk = "high"

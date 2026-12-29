@@ -25,4 +25,4 @@ Verify: Reopens on a ruling.
 ## Notes
 
 - 2026-12-09: filed from the initiative review any abstraction; status draft.
-- 2026-12-10: carried as E08, the epic system-scale-rules, of the initiative review any abstraction (D434); it starts after the first release.
+- 2026-12-10: carried as E08, the epic system-scale-rules, of the initiative review any abstraction (D426); it starts after the first release.

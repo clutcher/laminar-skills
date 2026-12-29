@@ -23,7 +23,6 @@ The expected finding on a folder is missed, or is not found each time:
 | remote-services-beside-the-service-folder | 0 of 2 suite runs |
 | voucher-command-arrives-among-the-commands-of-a-shop | 0 of 2 suite runs |
 | remote-insurance-check-beside-the-rental-creation-service | the module judge of the inner abstractions finds it in 2 of 12 calls |
-| crew-and-hull-checks-loose-beside-a-course-check | the same judge finds it in 10 of 12 calls, and 1 of 4 suite runs on the text in force |
 
 The expected finding on a class is missed, or is not found each time:
 

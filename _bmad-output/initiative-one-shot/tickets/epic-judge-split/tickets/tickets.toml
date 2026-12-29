@@ -7,7 +7,7 @@ verify = "Done when a run of the evals on a fresh held-out set meets the maintai
 after = []
 hitl = false
 references = ["source — docs/records/decisions.md, D335, D341"]
-notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)"]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)", "Open question, 2026-12-25: backlog 209 plans to replace the same judges by the small questions of the skill abstraction-review. Both plans cannot stay; the maintainer rules which one does, and until then neither starts."]
 refine = true
 
 [[entry]]
@@ -19,5 +19,5 @@ verify = "Done when each lands with its wording test or is ruled out."
 after = [1]
 hitl = false
 references = ["source — docs/records/decisions.md, D150, D151, D152, D155"]
-notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)"]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because judge wording that waits on a ruling, with no one-shot fault behind it)", "Open question, 2026-12-25: backlog 209 plans to replace the same judges by the small questions of the skill abstraction-review. Both plans cannot stay; the maintainer rules which one does, and until then neither starts."]
 refine = true
