@@ -13,9 +13,9 @@ export function formatDiffConfigLines() {
     .map(([diffDriver, pattern]) => `[diff "${diffDriver}"]\n\txfuncname = ${quoteValue(pattern)}\n`).join("");
 }
 
-function writeTemporaryFile(prefix, contents) {
+function writeTemporaryFile(prefix, text) {
   const written = path.join(os.tmpdir(), `${prefix}-${process.pid}-${Math.random().toString(36).slice(2)}`);
-  fs.writeFileSync(written, contents);
+  fs.writeFileSync(written, text);
   return written;
 }
 

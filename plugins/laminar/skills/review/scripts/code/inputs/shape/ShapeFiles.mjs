@@ -15,25 +15,25 @@ const FILE_STATUS_BY_SHAPE_KIND_MAP = Object.freeze({
 const isHidden = name => name.startsWith(".");
 
 function listFilesBelow(repository, folder) {
-  let children;
+  let entries;
   try {
-    children = fs.readdirSync(joinFilesystemPath(repository, folder || "."), { withFileTypes: true });
+    entries = fs.readdirSync(joinFilesystemPath(repository, folder || "."), { withFileTypes: true });
   } catch {
     return [];
   }
   const found = [];
-  for (const child of children) {
-    if (isHidden(child.name)) continue;
-    const childPath = folder ? `${folder}/${child.name}` : child.name;
-    if (child.isDirectory()) found.push(...listFilesBelow(repository, childPath));
-    else if (child.isFile()) found.push(childPath);
+  for (const entry of entries) {
+    if (isHidden(entry.name)) continue;
+    const entryPath = folder ? `${folder}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) found.push(...listFilesBelow(repository, entryPath));
+    else if (entry.isFile()) found.push(entryPath);
   }
   return found;
 }
 
 export const readBasePaths = repository => readTrackedPaths(repository) || listFilesBelow(repository, "");
 
-const joinChildPath = (folder, name) => (folder ? `${folder}/${name}` : name);
+const joinInnerAbstractionPath = (folder, name) => (folder ? `${folder}/${name}` : name);
 
 const groupByFile = shapeClasses => {
   const classesByFileMap = new Map();
@@ -44,18 +44,18 @@ const groupByFile = shapeClasses => {
 export class ShapeFiles {
   constructor(shapeModel, basePaths) {
     this.basePaths = new Set(basePaths);
-    this.childByPathMap = new Map(shapeModel.folders.flatMap(folder => folder.children.map(child => [joinChildPath(folder.path, child.name), child])));
+    this.innerAbstractionByPathMap = new Map(shapeModel.folders.flatMap(folder => folder.innerAbstractions.map(innerAbstraction => [joinInnerAbstractionPath(folder.path, innerAbstraction.name), innerAbstraction])));
     this.renderedByFileMap = new Map([...groupByFile(shapeModel.classes)].map(([file, shapeClasses]) => [file, formatTheClassesOfTheFile(shapeClasses)]));
   }
 
   readKindOfTheFile(filePath) {
-    const child = this.childByPathMap.get(filePath);
-    if (child) return child.kind;
+    const innerAbstraction = this.innerAbstractionByPathMap.get(filePath);
+    if (innerAbstraction) return innerAbstraction.kind;
     return this.basePaths.has(filePath) ? SHAPE_KINDS.MODIFIED : SHAPE_KINDS.CREATED;
   }
 
   readOldPathOf(filePath) {
-    return (this.childByPathMap.get(filePath) || {}).oldPath || null;
+    return (this.innerAbstractionByPathMap.get(filePath) || {}).oldPath || null;
   }
 
   readRenderedLinesOf(filePath) {
@@ -63,7 +63,7 @@ export class ShapeFiles {
   }
 
   listChangedFiles() {
-    const paths = [...new Set([...this.childByPathMap.keys(), ...this.renderedByFileMap.keys()])];
+    const paths = [...new Set([...this.innerAbstractionByPathMap.keys(), ...this.renderedByFileMap.keys()])];
     return paths
       .filter(filePath => this.readKindOfTheFile(filePath) !== SHAPE_KINDS.UNCHANGED)
       .map(filePath => this.describeTheChangedFile(filePath));

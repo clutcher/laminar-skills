@@ -17,6 +17,7 @@ export { COMMENT_LINE_FORMS, isACommentLine } from "./inputs/source/forms/Commen
 export { isADecisionLine } from "./inputs/source/lines/DecisionLines.mjs";
 export { joinStatementLines, joinStatementTexts, readStatementAt } from "./inputs/source/lines/StatementLines.mjs";
 export { IMPORT_OR_NAMESPACE_LINE_PATTERN } from "./inputs/source/lines/ImportLines.mjs";
+export { splitTextIntoLines } from "./inputs/source/SourceText.mjs";
 export { STRING_LITERAL_PATTERN } from "./inputs/source/text/TextLiterals.mjs";
 export { findSharedStems, collectStems } from "./inputs/source/names/NameStems.mjs";
 export { splitNameWords } from "./inputs/source/names/NameWords.mjs";
@@ -24,12 +25,13 @@ export { isUpperSnakeName, namesAType, UPPER_SNAKE_SHAPE_PATTERN_SOURCE,collectT
 export { LANGUAGE_WORDS, WORDS_FOR_THE_ENCLOSING_TYPE } from "./inputs/source/names/LanguageWords.mjs";
 export { isALanguageWordOrAnEverydayName } from "./inputs/source/names/UnspecificNames.mjs";
 export { endsADeclarationHead } from "./inputs/source/declarations/DeclarationHeadReading.mjs";
-export { formatChildPath, Tree } from "./inputs/repository/FileTree.mjs";
-export { listFolderChildPaths, listFolderFileNames, listFolderSubfolderNames, readRepositoryFileLines } from "./inputs/repository/RepositoryFiles.mjs";
+export { formatInnerAbstractionPath, Tree } from "./inputs/repository/FileTree.mjs";
+export { listFolderInnerAbstractionPaths, listFolderFileNames, listFolderSubfolderNames, readRepositoryFileLines } from "./inputs/repository/RepositoryFiles.mjs";
 export { readUserCacheRoot } from "./inputs/repository/index/IndexCache.mjs";
 export { RepositoryText } from "./inputs/repository/RepositoryText.mjs";
 export { CachedSourceIndex } from "./inputs/repository/index/CachedSourceIndex.mjs";
-export { isGeneratedFile } from "./inputs/repository/RepositoryFileKinds.mjs";
+export { isAFolderNeverWalked, isGeneratedFile } from "./inputs/repository/RepositoryFileKinds.mjs";
+export { readTrackedPaths, readUntrackedPaths } from "./inputs/repository/TrackedFiles.mjs";
 export { findHeadOfRevisions, ReviewWorktree, WorktreeStop } from "./inputs/worktree/ReviewWorktree.mjs";
 export { sweepUnusedReviewWorktreesBeside } from "./inputs/worktree/ReviewWorktreeSweep.mjs";
 export { ABSTRACTION_KINDS, isADeclaredType, isAFileNamedByTheLanguage, isPlacedInSource } from "./graph/abstractions/Abstraction.mjs";
@@ -79,7 +81,7 @@ export { CodeWindowIndex } from "./extract/abstractions/method/generic/measures/
 export { isACallAfter, isAnAssignmentAfter } from "./extract/abstractions/method/generic/references/NameReferences.mjs";
 export { buildFieldWritePattern } from "./extract/abstractions/variable/generic/fields/FieldWrites.mjs";
 export { restatesTheTypeText } from "./extract/abstractions/variable/generic/fields/FieldItems.mjs";
-export { listHeadLineNumbers, readMemberNames } from "./extract/abstractions/variable/generic/members/TypeMembers.mjs";
+export { findMembersOfADeclaredType, listHeadLineNumbers, readMemberNames } from "./extract/abstractions/variable/generic/members/TypeMembers.mjs";
 export { declaresAnUpperSnakeValueIn, buildAnyValueDeclarationPattern } from "./extract/abstractions/variable/generic/GenericVariableFinder.mjs";
 export { MethodScope } from "./extract/calls/scope/MethodScope.mjs";
 export { listLinesSpannedBy } from "./extract/calls/SourceLayout.mjs";

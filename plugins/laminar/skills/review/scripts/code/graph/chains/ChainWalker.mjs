@@ -15,7 +15,7 @@ const END_REASON_BY_ROLE_MAP = Object.freeze({
 
 const isADispatchToImplementations = relations => relations.every(relation => relation.evidence.kind === EVIDENCE_KINDS.DECLARED);
 
-const countEnclosingAbstractions = relations => new Set(relations.map(relation => relation.to.parent || relation.to)).size;
+const countEnclosingAbstractions = relations => new Set(relations.map(relation => relation.to.enclosingAbstraction || relation.to)).size;
 
 const takesTheArguments = argumentCount => relation => {
   const counted = relation.to.measures.parameterCount;

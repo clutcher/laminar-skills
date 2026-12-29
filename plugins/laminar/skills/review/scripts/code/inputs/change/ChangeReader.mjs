@@ -8,9 +8,11 @@ import { movesAmong } from "./MovedFiles.mjs";
 import { readUntrackedPaths } from "../repository/TrackedFiles.mjs";
 import { joinLinesAsFileText } from "../source/SourceText.mjs";
 
-export const CHANGE_MODES = Object.freeze({ REPOSITORY: "REPOSITORY", PATCH: "PATCH", SHAPE: "SHAPE" });
+export const CHANGE_MODES = Object.freeze({ REPOSITORY: "REPOSITORY", PATCH: "PATCH", SHAPE: "SHAPE", DOCUMENT: "DOCUMENT" });
 
-export const chooseRepositoryToRead = (mode, repository) => (mode === CHANGE_MODES.REPOSITORY && repository ? repository : null);
+const MODES_THAT_READ_THE_FILES = new Set([CHANGE_MODES.REPOSITORY, CHANGE_MODES.DOCUMENT]);
+
+export const chooseRepositoryToRead = (mode, repository) => (MODES_THAT_READ_THE_FILES.has(mode) && repository ? repository : null);
 
 export const findRepositoryToRead = change => chooseRepositoryToRead(change.mode, change.repository);
 
@@ -160,9 +162,9 @@ function formatWholeFileAsDiff(repository, relative) {
 function formatNamedFilesAsDiff(repository, given) {
   const fileDiffs = [];
   const walk = directory => {
-    for (const child of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      if (child.isDirectory()) { if (!child.name.startsWith(".")) walk(path.join(directory, child.name)); }
-      else fileDiffs.push(formatWholeFileAsDiff(repository, convertToRepositoryPath(path.relative(repository, path.join(directory, child.name)))));
+    for (const dirent of fs.readdirSync(directory, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+      if (dirent.isDirectory()) { if (!dirent.name.startsWith(".")) walk(path.join(directory, dirent.name)); }
+      else fileDiffs.push(formatWholeFileAsDiff(repository, convertToRepositoryPath(path.relative(repository, path.join(directory, dirent.name)))));
     }
   };
   for (const name of given) {

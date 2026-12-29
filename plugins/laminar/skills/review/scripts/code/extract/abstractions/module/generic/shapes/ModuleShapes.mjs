@@ -18,32 +18,32 @@ export const listAppSideFolders = shape => (shape.app === null ? [...listApiSpiF
 export class FolderTree {
   constructor(paths) {
     this.paths = [...new Set(paths)].sort();
-    this.childNamesByFolderMap = new Map();
+    this.subfolderNamesByFolderMap = new Map();
     for (const filePath of this.paths) {
-      let childPath = filePath;
+      let innerPath = filePath;
       for (let folder = readFolderPath(filePath); ; folder = readFolderPath(folder)) {
-        if (childPath !== filePath) this.noteChild(folder, childPath.slice(folder ? folder.length + 1 : 0));
+        if (innerPath !== filePath) this.noteSubfolder(folder, innerPath.slice(folder ? folder.length + 1 : 0));
         if (folder === "") break;
-        childPath = folder;
+        innerPath = folder;
       }
     }
   }
 
-  noteChild(folder, name) {
-    if (!this.childNamesByFolderMap.has(folder)) this.childNamesByFolderMap.set(folder, new Set());
-    this.childNamesByFolderMap.get(folder).add(name);
+  noteSubfolder(folder, name) {
+    if (!this.subfolderNamesByFolderMap.has(folder)) this.subfolderNamesByFolderMap.set(folder, new Set());
+    this.subfolderNamesByFolderMap.get(folder).add(name);
   }
 
   listEveryFolder() {
-    return [...this.childNamesByFolderMap.keys()].sort();
+    return [...this.subfolderNamesByFolderMap.keys()].sort();
   }
 
-  listChildNames(folder) {
-    return [...(this.childNamesByFolderMap.get(folder) || [])].sort();
+  listSubfolderNames(folder) {
+    return [...(this.subfolderNamesByFolderMap.get(folder) || [])].sort();
   }
 
-  findChildNamed(folder, word) {
-    return this.listChildNames(folder).find(name => name.toLowerCase() === word) ?? null;
+  findSubfolderNamed(folder, word) {
+    return this.listSubfolderNames(folder).find(name => name.toLowerCase() === word) ?? null;
   }
 
   listFilesWithin(folder) {

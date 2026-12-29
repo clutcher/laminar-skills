@@ -11,9 +11,9 @@ const NAMING_FILE_STATUSES = new Set([FILE_STATUS.CREATED, FILE_STATUS.RENAMED])
 
 const isTestSupport = filePath => !hasATestFileName(filePath) && !isAFileNamedByTheLanguage(filePath);
 
-const isAFolderPath = childPath => childPath.endsWith("/");
+const isAFolderPath = innerAbstractionPath => innerAbstractionPath.endsWith("/");
 
-const listTheFilePathsInTheCreatedSubfolders = createdSubfolders => createdSubfolders.flatMap(createdSubfolder => createdSubfolder.holds.filter(childPath => !isAFolderPath(childPath)));
+const listTheFilePathsInTheCreatedSubfolders = createdSubfolders => createdSubfolders.flatMap(createdSubfolder => createdSubfolder.holds.filter(innerAbstractionPath => !isAFolderPath(innerAbstractionPath)));
 
 const isListedWhole = createdSubfolders => createdSubfolders.every(createdSubfolder => !createdSubfolder.stopped);
 

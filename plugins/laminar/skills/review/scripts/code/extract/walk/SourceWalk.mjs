@@ -36,9 +36,9 @@ export function findAllIn(source) {
   readHeadsOf([source]);
   const finders = listFinders(source);
   const found = [];
-  const walkInside = parent => {
+  const walkInside = enclosingAbstraction => {
     for (const finder of finders) {
-      for (const head of finder.findIn(parent, source)) {
+      for (const head of finder.findIn(enclosingAbstraction, source)) {
         found.push(head);
         walkInside(head);
       }

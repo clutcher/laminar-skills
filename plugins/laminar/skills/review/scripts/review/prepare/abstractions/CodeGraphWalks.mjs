@@ -176,6 +176,7 @@ export class CodeGraphWalks {
       abstraction.searchScope = { family: readLanguageFamily(ownPath), minifiedSkipped: this.repositoryText.countMinified() };
       abstraction.occurrences = placed.occurrences;
     }
+    this.sameDecisions.forgetTheReadStatements();
   }
 
   runNearTwins() {
@@ -187,7 +188,7 @@ export class CodeGraphWalks {
   runMatchingKeys() {
     const matchingKeys = new MatchingKeyWalk(this.repositoryText, this.testCode, family => this.findCallGraph(family), this.references, this.codeGraph);
     for (const abstraction of this.tree.listEveryAbstraction()) {
-      const keys = matchingKeys.findMatchingKeys(abstraction).map(({ key, places }) => ({ key, kind: OCCURRENCE_KINDS.MATCHING_KEY, places }));
+      const keys = matchingKeys.findMatchingKeys(abstraction).map(found => ({ ...found, kind: OCCURRENCE_KINDS.MATCHING_KEY }));
       if (keys.length) abstraction.sameDecisionAt = [...keys, ...(abstraction.sameDecisionAt || [])];
     }
   }
@@ -281,7 +282,7 @@ export class CodeGraphWalks {
     for (const abstraction of this.tree.listEveryAbstraction()) {
       if (!isTheTestReachKnown(abstraction)) continue;
       abstraction.testFriction = friction.collectFriction(abstraction);
-      for (const method of abstraction.children.filter(isAProductionMethod)) method.testFriction = selectMethodFriction(abstraction.testFriction);
+      for (const method of abstraction.innerAbstractions.filter(isAProductionMethod)) method.testFriction = selectMethodFriction(abstraction.testFriction);
     }
   }
 

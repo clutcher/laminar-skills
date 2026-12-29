@@ -37,7 +37,7 @@ const isMovedToAnotherFolder = file => file.status === FILE_STATUS.RENAMED && Bo
 
 const combineTheKinds = kinds => (new Set(kinds).size === 1 ? kinds[0] : PUBLIC_CHANGE_KINDS.MODIFIED);
 
-const readKindOfTheEnclosingAbstraction = parent => (parent && parent.publicChangeKind && parent.publicChangeKind !== PUBLIC_CHANGE_KINDS.UNCHANGED ? parent.publicChangeKind : PUBLIC_CHANGE_KINDS.MODIFIED);
+const readKindOfTheEnclosingAbstraction = enclosingAbstraction => (enclosingAbstraction && enclosingAbstraction.publicChangeKind && enclosingAbstraction.publicChangeKind !== PUBLIC_CHANGE_KINDS.UNCHANGED ? enclosingAbstraction.publicChangeKind : PUBLIC_CHANGE_KINDS.MODIFIED);
 
 const KIND_OF_A_LOCAL_BY_THE_KIND_OF_ITS_METHOD_MAP = Object.freeze({
   [PUBLIC_CHANGE_KINDS.CREATED]: PUBLIC_CHANGE_KINDS.CREATED,
@@ -178,20 +178,20 @@ export class PublicChangeKindReading {
     return new Set(this.files.flatMap(listTheFoldersOfTheFile).map(folder => findDeployableFolder(folder, this.roots)).filter(folder => folder !== null));
   }
 
-  readKindOfTheAbstraction(abstraction, parent = null) {
+  readKindOfTheAbstraction(abstraction, enclosingAbstraction = null) {
     if (abstraction.scale === Scale.APPLICATION.name) return this.listTheApplicationsWithAChangedFile().has(abstraction.path) ? PUBLIC_CHANGE_KINDS.MODIFIED : PUBLIC_CHANGE_KINDS.UNCHANGED;
     if (abstraction.scale === Scale.MODULE.name) return this.readKindOfTheFolder(abstraction.path);
-    if (abstraction.changeKind === CHANGE_KINDS.REMOVED) return readKindOfTheEnclosingAbstraction(parent);
+    if (abstraction.changeKind === CHANGE_KINDS.REMOVED) return readKindOfTheEnclosingAbstraction(enclosingAbstraction);
     if (abstraction.changeKind === CHANGE_KINDS.REFERENCE) return this.readKindAtThePlace(abstraction.path, (abstraction.lines || {}).from);
-    if (abstraction.scale === Scale.CLASS.name) return this.readKindOfTheClass(abstraction, parent);
-    if (abstraction.scale === Scale.VARIABLE.name && parent && parent.scale === Scale.METHOD.name) return KIND_OF_A_LOCAL_BY_THE_KIND_OF_ITS_METHOD_MAP[parent.publicChangeKind] || PUBLIC_CHANGE_KINDS.CREATED;
+    if (abstraction.scale === Scale.CLASS.name) return this.readKindOfTheClass(abstraction, enclosingAbstraction);
+    if (abstraction.scale === Scale.VARIABLE.name && enclosingAbstraction && enclosingAbstraction.scale === Scale.METHOD.name) return KIND_OF_A_LOCAL_BY_THE_KIND_OF_ITS_METHOD_MAP[enclosingAbstraction.publicChangeKind] || PUBLIC_CHANGE_KINDS.CREATED;
     if (abstraction.fields) return combineTheKinds(abstraction.fields.map(field => this.readKindOfTheSpan(abstraction.path, field.lines)));
     return this.readKindOfTheSpan(abstraction.path, abstraction.lines);
   }
 
-  readKindOfTheClass(abstraction, parent) {
+  readKindOfTheClass(abstraction, enclosingAbstraction) {
     const fileOfTheChange = this.filesOfTheChangeByPathMap.get(abstraction.path);
-    const standsForTheFile = parent && parent.scale === Scale.MODULE.name && !(fileOfTheChange && fileOfTheChange.driver && fileOfTheChange.driver.fileHoldsTypesOnly);
+    const standsForTheFile = enclosingAbstraction && enclosingAbstraction.scale === Scale.MODULE.name && !(fileOfTheChange && fileOfTheChange.driver && fileOfTheChange.driver.fileHoldsTypesOnly);
     return standsForTheFile || !abstraction.lines ? this.readKindOfTheFile(abstraction.path) : this.readKindOfTheSpan(abstraction.path, abstraction.lines);
   }
 

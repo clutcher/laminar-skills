@@ -35,6 +35,8 @@ const selectPlacesInProductionCode = places => places.filter(place => !isTestPat
 
 const markStopped = stopped => (stopped ? { stopped: true } : {});
 
+const describeTheCutPlaces = (found, kept) => (kept.length < found.length ? { cutPlaceCount: found.length - kept.length } : {});
+
 const stemsByNameMap = new Map();
 
 const readCachedStems = name => {
@@ -59,9 +61,10 @@ const compareByStemRank = (left, right) => right.rank.sharedWithTheName - left.r
   || left.rank.notShared - right.rank.notShared
   || compareByPathAndLine(left.place, right.place);
 
+// A use gets its own places, because the searches share theirs and the places of a decision get their module later.
 export const mapToUses = occurrences => occurrences
   .filter(occurrence => occurrence.places.length <= USE_IS_COMMON_ABOVE)
-  .map(({ key, kind, places }) => ({ key, kind, places: places.slice(0, MAX_USES_PER_KEY) }))
+  .map(({ key, kind, places }) => ({ key, kind, places: places.slice(0, MAX_USES_PER_KEY).map(place => ({ ...place })) }))
   .slice(0, MAX_KEYS_PER_ABSTRACTION);
 
 export const isAReadIdentifierOccurrence = occurrence => occurrence.kind === OCCURRENCE_KINDS.READ_IDENTIFIER;
@@ -118,8 +121,6 @@ export const listDecisionStatements = lines => joinStatementTexts(lines).filter(
 
 export const collectReadsInDecisions = (lines, ownName, isAnOwnField = NO_FIELD) => collectReadsInLines(listDecisionStatements(lines), ownName, isAnOwnField);
 
-export const collectIdentifiersReadInDecisions = (lines, ownName, isAnOwnField = NO_FIELD) => collectReadsInDecisions(lines, ownName, isAnOwnField).map(read => read.identifier);
-
 const readWrittenValue = text => {
   const code = readCodeOf(text).trim().replace(/^return\s+/, "");
   const byACall = WRITTEN_BY_A_CALL_PATTERN.exec(code);
@@ -152,13 +153,21 @@ const selectPlacesStillListable = (places, listed, limit) => {
   return kept;
 };
 
+// A cut that leaves no occurrence of its own is told on the last occurrence that was kept.
+const markTheLastOne = (occurrences, mark) => {
+  if (occurrences.length) Object.assign(occurrences.at(-1), mark);
+};
+
 export function limitPlaces(limit, occurrences) {
   const listed = new Set();
   const kept = [];
+  let cutFromTheSearchCount = 0;
   for (const occurrence of occurrences) {
     const places = selectPlacesStillListable(occurrence.places, listed, limit);
     if (places.length) kept.push({ ...occurrence, places, ...markStopped(occurrence.stopped || places.length < occurrence.places.length) });
+    else cutFromTheSearchCount += occurrence.places.length;
   }
+  if (cutFromTheSearchCount) markTheLastOne(kept, { cutFromTheSearchCount });
   return kept;
 }
 
@@ -187,8 +196,6 @@ export function collectKeys(addedLines) {
 
 export const collectIdentifierKeys = addedLines => collectKeys(addedLines).filter(isAnIdentifierKey);
 
-const dropACommonUse = places => (places.length > USE_IS_COMMON_ABOVE ? [] : places);
-
 class ReadLineBudget {
   constructor() {
     this.room = MAX_READ_IDENTIFIER_LINES;
@@ -212,24 +219,40 @@ export class SameDecisionWalk {
     this.repositoryText = repositoryText;
     this.abstractionsByFamilyMap = new Map();
     this.typeKeysByFamilyMap = new Map();
+    this.abstractionsByStemMapByFamilyMap = new Map();
+    this.statementsByReadMap = new Map();
   }
 
   findDecisionPlacesReading(read, ownPath, ownLines) {
     return this.findStatementsReading(read, ownPath, ownLines)
-      .filter(({ statement }) => isADecisionLine(statement.text))
+      .filter(({ holdsADecision }) => holdsADecision)
       .map(({ place }) => place);
   }
 
-  findStatementsReading({ identifier, crossesFamilies }, ownPath, ownLines) {
-    const family = readLanguageFamily(ownPath);
+  findStatementsReading(read, ownPath, ownLines) {
+    return this.readStatementsWithTheRead(read, readLanguageFamily(ownPath)).filter(({ place }) => !isOwnCodeAt(place, ownPath, ownLines));
+  }
+
+  // Many abstractions of a large change read 1 value, so its statements are read once, until the last search is done.
+  readStatementsWithTheRead(read, family) {
+    const key = `${family}\u0000${read.crossesFamilies}\u0000${read.identifier}`;
+    if (!this.statementsByReadMap.has(key)) this.statementsByReadMap.set(key, this.searchStatementsWithTheRead(read, family));
+    return this.statementsByReadMap.get(key);
+  }
+
+  forgetTheReadStatements() {
+    this.statementsByReadMap.clear();
+  }
+
+  searchStatementsWithTheRead({ identifier, crossesFamilies }, family) {
     const memberRead = buildMemberReadPattern(identifier);
     const readsTheValue = (place, statement) => (readLanguageFamily(place.path) === family
       ? countReads(statement.text, identifier) > 0
       : crossesFamilies && memberRead.test(readCodeOf(statement.text)));
     return selectPlacesInProductionCode(this.references.collectPlaces(this.findReadReferences(identifier, family)))
-      .filter(place => !isOwnCodeAt(place, ownPath, ownLines))
       .map(place => ({ place, statement: this.readStatementOfThePlace(place) }))
-      .filter(({ place, statement }) => readsTheValue(place, statement));
+      .filter(({ place, statement }) => readsTheValue(place, statement))
+      .map(found => ({ ...found, holdsADecision: isADecisionLine(found.statement.text) }));
   }
 
   readStatementOfThePlace(place) {
@@ -280,14 +303,17 @@ export class SameDecisionWalk {
     const occurrences = [];
     const listed = new Set();
     for (const read of collectReadsInDecisions(searched.addedLines, name, this.buildOwnValueTest(searched))) {
-      const places = this.findStatementsReading(read, ownPath, ownLines)
-        .filter(({ place, statement }) => readLanguageFamily(place.path) === readLanguageFamily(ownPath) && !isADecisionLine(statement.text) && derivesTheValue(statement.text, read.identifier, name))
+      if (listed.size >= MAX_DERIVED_VALUE_PLACES) {
+        markTheLastOne(occurrences, { isAValueLeftUnsearched: true });
+        break;
+      }
+      const found = this.findStatementsReading(read, ownPath, ownLines)
+        .filter(({ place, statement, holdsADecision }) => !holdsADecision && readLanguageFamily(place.path) === readLanguageFamily(ownPath) && derivesTheValue(statement.text, read.identifier, name))
         .map(({ place }) => place)
-        .filter(place => !listed.has(formatPlaceKey(place)))
-        .slice(0, MAX_DERIVED_VALUE_PLACES - listed.size);
+        .filter(place => !listed.has(formatPlaceKey(place)));
+      const places = found.slice(0, MAX_DERIVED_VALUE_PLACES - listed.size);
       places.forEach(place => listed.add(formatPlaceKey(place)));
-      if (places.length) occurrences.push({ key: read.identifier, kind: OCCURRENCE_KINDS.DERIVED_VALUE, places });
-      if (listed.size >= MAX_DERIVED_VALUE_PLACES) break;
+      if (places.length) occurrences.push({ key: read.identifier, kind: OCCURRENCE_KINDS.DERIVED_VALUE, places, ...describeTheCutPlaces(found, places) });
     }
     return occurrences;
   }
@@ -298,6 +324,10 @@ export class SameDecisionWalk {
     const occurrences = [];
     const listed = new Set();
     for (const statement of listDecisionStatements(addedLines)) {
+      if (listed.size >= MAX_SHARED_READ_PLACES) {
+        markTheLastOne(occurrences, { isAValueLeftUnsearched: true });
+        break;
+      }
       const reads = collectReadsInLines([statement], name, isAnOwnField).filter(read => !isOnlyAReceiverIn(statement, read.identifier));
       if (reads.length < MIN_SHARED_READS) continue;
       const statementsByKeyMap = new Map();
@@ -308,17 +338,16 @@ export class SameDecisionWalk {
         }
       }
       const identifiers = reads.map(read => read.identifier);
-      const places = [...statementsByKeyMap.values()]
-        .filter(({ statement }) => isADecisionLine(statement.text))
+      const found = [...statementsByKeyMap.values()]
+        .filter(({ holdsADecision }) => holdsADecision)
         .map(({ place, statement }) => ({ place, shared: identifiers.filter(identifier => countReads(statement.text, identifier) > 0), statement }))
         .filter(({ shared, statement }) => shared.length >= MIN_SHARED_READS && !readsEveryValueOnBothSides(statement.text, shared))
         .filter(({ place }) => !listed.has(formatPlaceKey(place)))
-        .sort((left, right) => compareByPathAndLine(left.place, right.place))
-        .slice(0, MAX_SHARED_READ_PLACES - listed.size);
+        .sort((left, right) => compareByPathAndLine(left.place, right.place));
+      const places = found.slice(0, MAX_SHARED_READ_PLACES - listed.size);
       places.forEach(({ place }) => listed.add(formatPlaceKey(place)));
       const shared = identifiers.filter(identifier => places.some(found => found.shared.includes(identifier)));
-      if (places.length) occurrences.push({ key: shared.join(", "), kind: OCCURRENCE_KINDS.SHARED_READS, places: places.map(({ place }) => place) });
-      if (listed.size >= MAX_SHARED_READ_PLACES) break;
+      if (places.length) occurrences.push({ key: shared.join(", "), kind: OCCURRENCE_KINDS.SHARED_READS, places: places.map(({ place }) => place), ...describeTheCutPlaces(found, places) });
     }
     return occurrences;
   }
@@ -327,12 +356,21 @@ export class SameDecisionWalk {
     const { path: ownPath, ownLines } = searched;
     const occurrences = [];
     const budget = new ReadLineBudget();
+    let commonValueCount = 0;
     for (const read of this.collectOwnReads(searched)) {
-      if (budget.isSpent) break;
-      const places = dropACommonUse(this.findDecisionPlacesReading(read, ownPath, ownLines));
+      if (budget.isSpent) {
+        markTheLastOne(occurrences, { isAValueLeftUnsearched: true });
+        break;
+      }
+      const places = this.findDecisionPlacesReading(read, ownPath, ownLines);
+      if (places.length > USE_IS_COMMON_ABOVE) {
+        commonValueCount++;
+        continue;
+      }
       const kept = budget.keepWithin(places);
       if (kept.length) occurrences.push({ key: read.identifier, kind: OCCURRENCE_KINDS.READ_IDENTIFIER, places: kept, ...markStopped(kept.length < places.length) });
     }
+    if (commonValueCount) markTheLastOne(occurrences, { cutValueCount: commonValueCount });
     return occurrences;
   }
 
@@ -354,6 +392,21 @@ export class SameDecisionWalk {
         .filter(abstraction => readLanguageFamily(abstraction.path) === family && !isTestPath(abstraction.path)));
     }
     return this.abstractionsByFamilyMap.get(family);
+  }
+
+  // The abstractions whose names share a stem, in the order of findRankableAbstractions.
+  findRankableAbstractionsWithAStemOf(nameStems, family) {
+    const abstractionsByStemMap = this.getOrBuildAbstractionsByStemMap(family);
+    const rankedByPosition = new Map([...nameStems].flatMap(stem => abstractionsByStemMap.get(stem) ?? []).map(ranked => [ranked.position, ranked.abstraction]));
+    return [...rankedByPosition].sort(([left], [right]) => left - right).map(([, abstraction]) => abstraction);
+  }
+
+  getOrBuildAbstractionsByStemMap(family) {
+    if (!this.abstractionsByStemMapByFamilyMap.has(family)) {
+      const withTheirStem = this.findRankableAbstractions(family).flatMap((abstraction, position) => readCachedStems(abstraction.name).map(stem => ({ stem, position, abstraction })));
+      this.abstractionsByStemMapByFamilyMap.set(family, Map.groupBy(withTheirStem, ({ stem }) => stem));
+    }
+    return this.abstractionsByStemMapByFamilyMap.get(family);
   }
 
   collectTypeKeys(family) {
@@ -378,7 +431,7 @@ export class SameDecisionWalk {
     const isAUsedType = abstraction => usedTypeNames.has(abstraction.name) && this.isTypeOrItsConstructor(abstraction, family);
     const isAValueOfTheOwnFile = abstraction => abstraction.scale === Scale.VARIABLE.name && abstraction.path === ownPath;
     const isAFieldWithNoValue = abstraction => abstraction.scale === Scale.VARIABLE.name && abstraction.holdsNoValue;
-    const places = this.findRankableAbstractions(family)
+    const places = this.findRankableAbstractionsWithAStemOf(nameStems, family)
       .filter(abstraction => abstraction.name !== name && !isAUsedType(abstraction) && !isAValueOfTheOwnFile(abstraction) && !isAFieldWithNoValue(abstraction) && !isOwnCodeAt(abstraction, ownPath, ownLines))
       .map(abstraction => ({ abstraction, rank: measureStemRank(abstraction.name, nameStems, everyStem) }))
       .filter(({ rank }) => rank.shared >= MIN_SHARED_STEMS && rank.sharedWithTheName >= MIN_STEMS_SHARED_WITH_THE_NAME)

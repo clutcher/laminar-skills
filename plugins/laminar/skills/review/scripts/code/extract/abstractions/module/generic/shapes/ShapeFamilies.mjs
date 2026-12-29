@@ -14,7 +14,7 @@ export const SHAPE_FAMILIES = Object.freeze([
     name: "driving and driven",
     apiSpi: { api: ["driving", "primary"], spi: ["driven", "secondary"] },
     inOut: { in: ["driving"], out: ["driven"] },
-    inOutWordsUnderTheParent: { in: ["primary"], out: ["secondary"] },
+    inOutWordsUnderTheEnclosingFolder: { in: ["primary"], out: ["secondary"] },
   }),
   Object.freeze({
     name: "provided and required",

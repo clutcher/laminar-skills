@@ -6,7 +6,7 @@ export class KeyTreeVariableFinder extends GenericVariableFinder {
   family = KEY_TREE_FAMILY;
 
   findDeclaration(key) {
-    if (!key || key.holdsChildren) return null;
-    return { scale: Scale.VARIABLE.name, name: key.name, scope: key.isAtTheRoot ? null : key.parent.path };
+    if (!key || key.holdsInnerAbstractions) return null;
+    return { scale: Scale.VARIABLE.name, name: key.name, scope: key.isAtTheRoot ? null : key.enclosingAbstraction.path };
   }
 }

@@ -20,18 +20,18 @@ export class ReviewTreeGraphAbstractions {
     return this.abstractionsByAbstractionMap.get(abstraction) || [];
   }
 
-  readTreeAbstraction(reviewAbstraction, parent) {
-    const abstractions = this.findOrAddAbstractions(reviewAbstraction, parent);
+  readTreeAbstraction(reviewAbstraction, enclosingAbstraction) {
+    const abstractions = this.findOrAddAbstractions(reviewAbstraction, enclosingAbstraction);
     this.abstractionsByAbstractionMap.set(reviewAbstraction, abstractions);
     for (const abstraction of abstractions) this.copyFromTheReviewAbstraction(abstraction, reviewAbstraction);
-    for (const child of reviewAbstraction.children) this.readTreeAbstraction(child, abstractions[0] || parent);
+    for (const innerAbstraction of reviewAbstraction.innerAbstractions) this.readTreeAbstraction(innerAbstraction, abstractions[0] || enclosingAbstraction);
   }
 
   copyFromTheReviewAbstraction(abstraction, reviewAbstraction) {
     if (!abstraction.reviewId) abstraction.reviewId = reviewAbstraction.id;
     if (SCALES_WITH_A_VISIBILITY.has(abstraction.scale) && !abstraction.visibility) {
       abstraction.visibility = reviewAbstraction.visibility;
-      abstraction.onParentBoundary = reviewAbstraction.visibility === VISIBILITIES.EXPOSED;
+      abstraction.onEnclosingAbstractionBoundary = reviewAbstraction.visibility === VISIBILITIES.EXPOSED;
     }
     const change = AbstractionChange.createFromChangeKind(reviewAbstraction.changeKind, reviewAbstraction.changedLines ? { ...reviewAbstraction.changedLines } : null);
     if (change && !abstraction.change) abstraction.change = change;

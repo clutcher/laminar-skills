@@ -23,8 +23,8 @@ export const REACH_KINDS = Object.freeze({ NAME: "NAME", SUPERTYPE: "SUPERTYPE",
 
 const REACH_KIND_ORDER = [REACH_KINDS.NAME, REACH_KINDS.SUPERTYPE, REACH_KINDS.IMPLEMENTATION, REACH_KINDS.FILE_NAME, REACH_KINDS.ONLY_IN_THE_CHANGE];
 
-const holdsAChangedMember = abstraction => (abstraction.children || [])
-  .some(child => child.scale === Scale.METHOD.name && changesTheCode(child.changeKind));
+const holdsAChangedMember = abstraction => (abstraction.innerAbstractions || [])
+  .some(innerAbstraction => innerAbstraction.scale === Scale.METHOD.name && changesTheCode(innerAbstraction.changeKind));
 
 export const owesATest = abstraction => !abstraction.isTest
   && abstraction.scale === Scale.CLASS.name
@@ -198,6 +198,7 @@ export class TestReachWalk {
       supertypes: walk.supertypes,
       implementations: walk.implementations,
       topClasses: walk.selectTheTopClasses(),
+      ...walk.describeTheLeftOutTopClasses(),
       ranked: rankedTests,
       files: rankedTests.map(reachingTest => reachingTest.path),
       stops: walk.stops,
@@ -474,6 +475,11 @@ class ReachWalk {
 
   selectTheTopClasses() {
     return [...this.tops].sort(compareByFewestSteps).slice(0, MAX_TOP_CLASSES);
+  }
+
+  describeTheLeftOutTopClasses() {
+    const leftOutTopClassCount = [...this.tops].length - MAX_TOP_CLASSES;
+    return leftOutTopClassCount > 0 ? { leftOutTopClassCount } : {};
   }
 
   offerTestsByFileName(reachingClass) {

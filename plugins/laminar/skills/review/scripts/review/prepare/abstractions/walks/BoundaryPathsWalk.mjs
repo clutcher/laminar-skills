@@ -12,6 +12,11 @@ export const MAX_CALLS_BELOW_AN_ENTRY_METHOD = 4;
 export const MAX_ENTRY_METHOD_LINES = 16;
 export const MAX_OWN_LINES = 60;
 export const MAX_PASSED_TO = 3;
+
+const describeTheCut = (name, value) => (value > 0 ? [{ name, value }] : []);
+
+// A path holds what was cut from it only where something was cut.
+const holdingTheLeftOut = (path, leftOut) => (leftOut.length ? { ...path, leftOut } : path);
 export const MAX_PASSED_TO_LINES = 12;
 export const MAX_SINKS = 3;
 export const MAX_SINK_DEPTH = 4;
@@ -71,7 +76,7 @@ export class BoundaryPathsWalk {
     return callGraph.findMethodDeclaredAt(abstraction.path, abstraction.lines.from);
   }
 
-  findStartMethods(callGraph, abstraction) {
+  findStartMethods(callGraph, abstraction, leftOut = []) {
     if (abstraction.scale === Scale.METHOD.name) {
       const method = this.findTheMethodOfTheAbstraction(callGraph, abstraction);
       return method ? [method] : [];
@@ -79,14 +84,16 @@ export class BoundaryPathsWalk {
     const inside = (callGraph.methodsByPathMap.get(abstraction.path) || []).filter(method => method.line >= abstraction.lines.from && method.to <= abstraction.lines.to);
     const added = this.readAddedLines(abstraction.path);
     const touched = inside.filter(method => holdsAnAddedLine(added, method.line, method.to));
-    return (touched.length ? touched : inside).slice(0, MAX_START_METHODS);
+    const starts = touched.length ? touched : inside;
+    leftOut.push(...describeTheCut("start methods", starts.length - MAX_START_METHODS));
+    return starts.slice(0, MAX_START_METHODS);
   }
 
-  findStartMethodsReceivingAValue(callGraph, abstraction) {
-    return this.findStartMethods(callGraph, abstraction).filter(method => this.methodParameters.canReceiveAValue(method));
+  findStartMethodsReceivingAValue(callGraph, abstraction, leftOut) {
+    return this.findStartMethods(callGraph, abstraction, leftOut).filter(method => this.methodParameters.canReceiveAValue(method));
   }
 
-  findEntryMethodsAboveTheStarts(callGraph, starts) {
+  findEntryMethodsAboveTheStarts(callGraph, starts, leftOut) {
     const entryMethodsByCallerIdMap = new Map();
     for (const step of this.callWalks.walkCallsUp(callGraph, starts, { follows: isARepeatedCallFromProductionCode })) {
       if (step.leaving) {
@@ -97,6 +104,7 @@ export class BoundaryPathsWalk {
       const below = [...step.steps].reverse().map(step => ({ method: step.caller, line: step.call.line }));
       if (this.isAnEntryMethod(callGraph, step.caller)) {
         if (entryMethodsByCallerIdMap.size < MAX_ENTRY_METHODS) entryMethodsByCallerIdMap.set(step.caller.id, { entry: step.caller, calls: below });
+        else if (!entryMethodsByCallerIdMap.has(step.caller.id) && !leftOut.some(cut => cut.name === "entry methods")) leftOut.push({ name: "entry methods" });
         step.expand = false;
         continue;
       }
@@ -139,17 +147,26 @@ export class BoundaryPathsWalk {
     }
   }
 
-  findSinksBelowTheStarts(callGraph, starts) {
+  isAnotherSinkLeftOut(method, sinksByPlaceMap) {
+    return sinksByPlaceMap.size >= MAX_SINKS && method.calls.filter(isAnIoEndCall).some(call => !sinksByPlaceMap.has(`${method.path}:${call.line}`));
+  }
+
+  findSinksBelowTheStarts(callGraph, starts, leftOut) {
     const sinksByPlaceMap = new Map();
     for (const step of this.walkLeavingStepsWithinTheWalkBudget(callGraph, starts)) {
-      if (sinksByPlaceMap.size >= MAX_SINKS) break;
       this.addTheDistinctEndCallsOf(step.method, sinksByPlaceMap);
+      if (this.isAnotherSinkLeftOut(step.method, sinksByPlaceMap)) {
+        leftOut.push({ name: "sinks" });
+        break;
+      }
     }
     return [...sinksByPlaceMap.values()];
   }
 
   buildSink(method, call) {
-    return { displayName: formatDisplayNameOfMethod(method), path: method.path, call: readCallText(call), on: (call.on || []).slice(0, MAX_RECEIVERS_SHOWN), ...this.fileLines.readNumberedLines(method.path, [call.line])[0] };
+    const receivers = call.on || [];
+    const leftOutReceiverCount = receivers.length - MAX_RECEIVERS_SHOWN;
+    return { displayName: formatDisplayNameOfMethod(method), path: method.path, call: readCallText(call), on: receivers.slice(0, MAX_RECEIVERS_SHOWN), ...(leftOutReceiverCount > 0 ? { leftOutReceiverCount } : {}), ...this.fileLines.readNumberedLines(method.path, [call.line])[0] };
   }
 
   isAProductionMethodReceivingAValueFrom(entryMethod, called) {
@@ -167,15 +184,19 @@ export class BoundaryPathsWalk {
     };
   }
 
-  readMethodsPassedTo(callGraph, entryMethod) {
+  readMethodsPassedTo(callGraph, entryMethod, leftOut) {
     const passedToByTargetMap = new Map();
+    const leftOutTargets = new Set();
     for (const call of entryMethod.calls) {
       for (const target of call.targets) {
-        if (passedToByTargetMap.size >= MAX_PASSED_TO || passedToByTargetMap.has(target)) continue;
+        if (passedToByTargetMap.has(target)) continue;
         const called = callGraph.methods[target];
-        if (this.isAProductionMethodReceivingAValueFrom(entryMethod, called)) passedToByTargetMap.set(target, this.buildPassedTo(called, call));
+        if (!this.isAProductionMethodReceivingAValueFrom(entryMethod, called)) continue;
+        if (passedToByTargetMap.size >= MAX_PASSED_TO) leftOutTargets.add(target);
+        else passedToByTargetMap.set(target, this.buildPassedTo(called, call));
       }
     }
+    leftOut.push(...describeTheCut("methods passed to", leftOutTargets.size));
     return [...passedToByTargetMap.values()];
   }
 
@@ -198,19 +219,23 @@ export class BoundaryPathsWalk {
 
   findInnerPath(callGraph, abstraction) {
     if (this.isAnEntryBoundaryFile(abstraction.path)) return null;
-    const starts = this.findStartMethodsReceivingAValue(callGraph, abstraction);
+    const leftOut = [];
+    const starts = this.findStartMethodsReceivingAValue(callGraph, abstraction, leftOut);
     if (!starts.length) return null;
-    const entryMethods = this.findEntryMethodsAboveTheStarts(callGraph, starts);
+    const entryMethods = this.findEntryMethodsAboveTheStarts(callGraph, starts, leftOut);
     if (!entryMethods.length) return null;
-    return { kind: BOUNDARY_PATH_KINDS.INNER, ...this.buildTheOwnFields(abstraction), entryMethods: entryMethods.map(found => this.buildShownEntryMethod(found)), sinks: this.findSinksBelowTheStarts(callGraph, starts) };
+    const path = { kind: BOUNDARY_PATH_KINDS.INNER, ...this.buildTheOwnFields(abstraction), entryMethods: entryMethods.map(found => this.buildShownEntryMethod(found)), sinks: this.findSinksBelowTheStarts(callGraph, starts, leftOut) };
+    return holdingTheLeftOut(path, leftOut);
   }
 
   findEntryPath(callGraph, abstraction) {
     const method = abstraction.scale === Scale.METHOD.name ? this.findTheMethodOfTheAbstraction(callGraph, abstraction) : null;
     if (!method || !this.methodParameters.canReceiveAValue(method) || !this.isAnEntryMethod(callGraph, method)) return null;
-    const passedTo = this.readMethodsPassedTo(callGraph, method);
+    const leftOut = [];
+    const passedTo = this.readMethodsPassedTo(callGraph, method, leftOut);
     if (!passedTo.length) return null;
-    return { kind: BOUNDARY_PATH_KINDS.ENTRY, ...this.buildTheOwnFields(abstraction), passedTo, sinks: this.findSinksBelowTheStarts(callGraph, [method]) };
+    const path = { kind: BOUNDARY_PATH_KINDS.ENTRY, ...this.buildTheOwnFields(abstraction), passedTo, sinks: this.findSinksBelowTheStarts(callGraph, [method], leftOut) };
+    return holdingTheLeftOut(path, leftOut);
   }
 
   findTheCallGraphOfTheAbstraction(abstraction) {

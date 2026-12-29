@@ -28,9 +28,9 @@ const giveTheRoles = (abstraction, roles) => {
   for (const role of roles) abstraction.addRole(new Role({ ...role, of: abstraction }));
 };
 
-function buildQualifiedName(declaration, parent) {
-  if (declaration.scale !== Scale.CLASS.name) return `${parent.name}#${declaration.name}`;
-  return isADeclaredType(parent) ? `${parent.qualifiedName}.${declaration.name}` : declaration.name;
+function buildQualifiedName(declaration, enclosingAbstraction) {
+  if (declaration.scale !== Scale.CLASS.name) return `${enclosingAbstraction.name}#${declaration.name}`;
+  return isADeclaredType(enclosingAbstraction) ? `${enclosingAbstraction.qualifiedName}.${declaration.name}` : declaration.name;
 }
 
 const NO_SHAPES = Object.freeze({ findFolderRole: () => null });
@@ -71,7 +71,7 @@ export class AbstractionWalker {
   findOrAddTheModule(folder) {
     if (!this.modulesByFolderMap.has(folder)) {
       const applicationFolder = findDeployableFolder(folder, this.roots) ?? "";
-      const parent = folder === applicationFolder ? this.findOrAddTheApplication(applicationFolder) : this.findOrAddTheModule(readFolderPath(folder));
+      const enclosingAbstraction = folder === applicationFolder ? this.findOrAddTheApplication(applicationFolder) : this.findOrAddTheModule(readFolderPath(folder));
       this.modulesByFolderMap.set(folder, this.graph.add(new Abstraction({
         id: formatAbstractionId(Scale.MODULE, null, readFolderName(folder)),
         scale: Scale.MODULE,
@@ -79,7 +79,7 @@ export class AbstractionWalker {
         name: readFileName(folder) || ".",
         qualifiedName: readFolderName(folder),
         place: new Place({ file: folder }),
-      }), parent));
+      }), enclosingAbstraction));
       this.giveTheFolderRole(this.modulesByFolderMap.get(folder), folder);
     }
     return this.modulesByFolderMap.get(folder);
@@ -145,9 +145,9 @@ export class AbstractionWalker {
     if (frameworks.length) fileClass.applyFrameworks(frameworks.map(createMarkedFramework));
   }
 
-  place(filePath, declaration, parent) {
+  place(filePath, declaration, enclosingAbstraction) {
     const scale = Scale.findNamed(declaration.scale);
-    const qualifiedName = buildQualifiedName(declaration, parent);
+    const qualifiedName = buildQualifiedName(declaration, enclosingAbstraction);
     const abstraction = this.graph.add(new Abstraction({
       id: this.graph.chooseFreeId(formatAbstractionId(scale, filePath, qualifiedName)),
       scale,
@@ -157,7 +157,7 @@ export class AbstractionWalker {
       signature: new Signature({ text: String(declaration.text).trim() }),
       members: declaration.members || [],
       measures: buildMeasures(declaration),
-    }), parent);
+    }), enclosingAbstraction);
     giveTheRoles(abstraction, declaration.roles || []);
     this.declaredByKeyMap.set(buildKey(filePath, declaration.line), { declaration, abstraction });
     return abstraction;

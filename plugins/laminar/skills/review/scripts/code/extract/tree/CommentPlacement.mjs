@@ -75,7 +75,7 @@ export class CommentPlacement {
     return abstractionsByPathMap;
   }
 
-  placeTheComments(readings, parents) {
+  placeTheComments(readings, modulesByFolderMap) {
     const abstractionsByPathMap = this.groupCommentHoldingAbstractionsByPath();
     for (const { file, driver, reading } of readings) {
       if (!driver || !reading || driver.holdsProse || driver.holdsKeyTrees) continue;
@@ -86,30 +86,30 @@ export class CommentPlacement {
         const headBelow = findTheHeadDirectlyBelow(numberedLines, comment);
         const abstraction = findAbstractionEnclosingTheComment(abstractions, comment, headBelow);
         const declaresBelow = abstraction && isDeclaredWithin(readDeclaringLines(abstraction), headBelow);
-        const commentedAbstraction = declaresBelow || !touchesTheAddedLines(comment, addedLines) ? abstraction : this.findOrAddTheCommentedAbstraction({ file, driver, reading }, comment, headBelow, parents, abstractions) || abstraction;
+        const commentedAbstraction = declaresBelow || !touchesTheAddedLines(comment, addedLines) ? abstraction : this.findOrAddTheCommentedAbstraction({ file, driver, reading }, comment, headBelow, modulesByFolderMap, abstractions) || abstraction;
         if (commentedAbstraction) commentedAbstraction.comments.push(comment);
       }
     }
   }
 
-  findOrAddTheCommentedAbstraction(changedFileReading, comment, headBelow, parents, abstractions) {
+  findOrAddTheCommentedAbstraction(changedFileReading, comment, headBelow, modulesByFolderMap, abstractions) {
     const tags = changedFileReading.reading.tagsOfTheKnownText.filter(tag => COMMENTED_TAG_SCALES.has(tag.scale));
     const tagBelow = tags.find(tag => isDeclaredWithin([tag.line], headBelow));
-    if (tagBelow) return this.addTheCommentedAbstraction(changedFileReading, tagBelow, parents, abstractions);
+    if (tagBelow) return this.addTheCommentedAbstraction(changedFileReading, tagBelow, modulesByFolderMap, abstractions);
     const enclosingTag = tags
       .filter(tag => tag.scale !== Scale.VARIABLE.name && doesSpanHoldLine(changedFileReading.reading.readSpan(tag), comment.from))
       .sort((left, right) => measureSpanSize({ lines: changedFileReading.reading.readSpan(left) }) - measureSpanSize({ lines: changedFileReading.reading.readSpan(right) }))[0];
-    if (enclosingTag) return this.addTheCommentedAbstraction(changedFileReading, enclosingTag, parents, abstractions);
-    return this.findOrAddTheCommentedFile(changedFileReading, parents, abstractions);
+    if (enclosingTag) return this.addTheCommentedAbstraction(changedFileReading, enclosingTag, modulesByFolderMap, abstractions);
+    return this.findOrAddTheCommentedFile(changedFileReading, modulesByFolderMap, abstractions);
   }
 
-  addTheCommentedAbstraction(changedFileReading, tag, parents, abstractions) {
+  addTheCommentedAbstraction(changedFileReading, tag, modulesByFolderMap, abstractions) {
     const { file, driver, reading } = changedFileReading;
     const span = reading.readSpan(tag);
     const scale = SCALE_BY_DECLARATION_SCALE_MAP[tag.scale];
     const existing = abstractions.find(abstraction => abstraction.scale === scale && abstraction.name === tag.name && abstraction.lines && abstraction.lines.from === span.from);
     if (existing) return existing;
-    const fileAbstraction = this.findOrAddTheCommentedFile(changedFileReading, parents, abstractions);
+    const fileAbstraction = this.findOrAddTheCommentedFile(changedFileReading, modulesByFolderMap, abstractions);
     if (!fileAbstraction) return null;
     const visibility = readVisibilityOfDeclaration(driver, tag);
     const enclosingTypeName = scale === Scale.CLASS.name ? tag.scope : reading.chooseEnclosingTypeName(tag.scope, tag.line);
@@ -129,13 +129,13 @@ export class CommentPlacement {
     return abstraction;
   }
 
-  findOrAddTheCommentedFile({ file, reading }, parents, abstractions) {
+  findOrAddTheCommentedFile({ file, reading }, modulesByFolderMap, abstractions) {
     const fileAbstraction = abstractions.find(abstraction => abstraction.scale === Scale.CLASS.name && abstraction.name === reading.typeName && !abstraction.enclosingTypeName);
     if (fileAbstraction) return fileAbstraction;
-    const parent = parents.get(readFolderPath(file.path));
-    if (!parent) return null;
+    const moduleAbstraction = modulesByFolderMap.get(readFolderPath(file.path));
+    if (!moduleAbstraction) return null;
     const { tag, span } = reading.readTheFilesOwnTypeAndSpan();
-    const abstraction = parent.add(this.createMemberAbstraction({
+    const abstraction = moduleAbstraction.add(this.createMemberAbstraction({
       scale: Scale.CLASS.name,
       name: reading.typeName,
       path: file.path,

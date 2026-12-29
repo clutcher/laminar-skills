@@ -3,7 +3,7 @@ import { isAReadIdentifierOccurrence } from "../walks/decisions/SameDecisionWalk
 import { MAX_CONTEXT_LINES, ReferenceContext } from "../references/ReferenceContext.mjs";
 import { ReferenceOrder } from "../references/ReferenceOrder.mjs";
 import { SourceRoots } from "./SourceRoots.mjs";
-import { FolderChildren } from "./FolderChildren.mjs";
+import { FolderInnerAbstractions } from "./FolderInnerAbstractions.mjs";
 import { ImportersInTheFolder } from "./ImportersInTheFolder.mjs";
 import { FieldTypeHeads } from "./FieldTypeHeads.mjs";
 import { SameWordTypes } from "./SameWordTypes.mjs";
@@ -36,7 +36,7 @@ const MAX_REFERENCE_LINES = 12;
 const MAX_TYPE_HEADS = 40;
 const MAX_FIELD_TYPE_HEAD_LINES = 24;
 const MAX_SHOWN_MEMBER_LINES = 6;
-const MAX_SIBLINGS = 40;
+const MAX_OTHER_INNER_ABSTRACTIONS = 40;
 const MAX_TREE_LINES = 120;
 const MAX_CROSS_MODULE_REFERENCES = 12;
 export const MAX_CALLING_METHODS = 3;
@@ -77,9 +77,11 @@ export const MODULE_BOUNDARY_FACT_SECTIONS = Object.freeze({
 
 const MODULE_BOUNDARY_FACT_SECTION_NAMES = Object.values(MODULE_BOUNDARY_FACT_SECTIONS);
 
-const CHILD_COUNT = "childCount";
+const INNER_ABSTRACTION_COUNT = "innerAbstractionCount";
 
-const SECTIONS_KEPT_PAST_THE_BUDGET = new Set([...MODULE_BOUNDARY_FACT_SECTION_NAMES, CHILD_COUNT]);
+const OTHER_INNER_ABSTRACTIONS = "otherInnerAbstractions";
+
+const SECTIONS_KEPT_PAST_THE_BUDGET = new Set([...MODULE_BOUNDARY_FACT_SECTION_NAMES, INNER_ABSTRACTION_COUNT]);
 
 const buildModuleBoundaryFactSections = module => ({
   [MODULE_BOUNDARY_FACT_SECTIONS.MODULE_SHAPE]: module.shape || [],
@@ -99,11 +101,11 @@ const SECTIONS_BY_NEED_MAP = Object.freeze({
   [SLICE_NEEDS.THE_DECLARING_LINES_AND_THEIR_TYPES]: ["ownLines", "typeHeads", ...THE_FIELD_READINGS],
   [SLICE_NEEDS.THE_DECLARING_LINES_THEIR_TYPES_AND_USES]: ["ownLines", "typeHeads", "references", ...THE_FIELD_READINGS],
   [SLICE_NEEDS.THE_IMPORT_AND_ITS_BARE_USES]: ["ownLines", "typeHeads"],
-  [SLICE_NEEDS.THE_FILE_LISTS]: ["moduleRoot", "createdSubfolders", CHILD_COUNT, "fileList", "siblings", ...MODULE_BOUNDARY_FACT_SECTION_NAMES],
-  [SLICE_NEEDS.THE_MODULE_TREE]: ["moduleRoot", "createdSubfolders", "declaredBoundary", "verifiedBoundary", CHILD_COUNT, "moduleTree", "crossModuleReferences", ...MODULE_BOUNDARY_FACT_SECTION_NAMES],
+  [SLICE_NEEDS.THE_FILE_LISTS]: ["moduleRoot", "createdSubfolders", INNER_ABSTRACTION_COUNT, "fileList", OTHER_INNER_ABSTRACTIONS, ...MODULE_BOUNDARY_FACT_SECTION_NAMES],
+  [SLICE_NEEDS.THE_MODULE_TREE]: ["moduleRoot", "createdSubfolders", "declaredBoundary", "verifiedBoundary", INNER_ABSTRACTION_COUNT, "moduleTree", "crossModuleReferences", ...MODULE_BOUNDARY_FACT_SECTION_NAMES],
 });
 
-const CAP_BY_SECTION_MAP = Object.freeze({ typeHeads: MAX_TYPE_HEADS, [FIELD_TYPE_HEADS]: MAX_FIELD_TYPE_HEAD_LINES, references: MAX_REFERENCE_LINES + MAX_CONTEXT_LINES, callersInFile: MAX_REFERENCE_LINES, fileList: MAX_TREE_LINES, siblings: MAX_SIBLINGS, moduleTree: MAX_TREE_LINES, crossModuleReferences: MAX_CROSS_MODULE_REFERENCES });
+const CAP_BY_SECTION_MAP = Object.freeze({ typeHeads: MAX_TYPE_HEADS, [FIELD_TYPE_HEADS]: MAX_FIELD_TYPE_HEAD_LINES, references: MAX_REFERENCE_LINES + MAX_CONTEXT_LINES, callersInFile: MAX_REFERENCE_LINES, fileList: MAX_TREE_LINES, [OTHER_INNER_ABSTRACTIONS]: MAX_OTHER_INNER_ABSTRACTIONS, moduleTree: MAX_TREE_LINES, crossModuleReferences: MAX_CROSS_MODULE_REFERENCES });
 
 const measureLines = lines => lines.join("\n").length;
 
@@ -129,16 +131,23 @@ const cutToTheRoomLeft = (section, room) => FILE_LIST_SECTIONS.has(section.secti
 
 function keepWithinBudget(sections) {
   const kept = [];
+  const leftOutSections = [];
   let bytes = 0;
   let theBudgetIsSpent = false;
   for (const section of sections) {
     const size = measureLines(section.lines);
     const isKeptPastTheBudget = SECTIONS_KEPT_PAST_THE_BUDGET.has(section.section);
-    if (!isKeptPastTheBudget && theBudgetIsSpent) continue;
+    if (!isKeptPastTheBudget && theBudgetIsSpent) {
+      leftOutSections.push(section.section);
+      continue;
+    }
     if (!isKeptPastTheBudget && bytes + size > MAX_SLICE_BYTES && kept.length) {
       theBudgetIsSpent = true;
       const cut = cutToTheRoomLeft(section, MAX_SLICE_BYTES - bytes);
-      if (!cut.lines.length) continue;
+      if (!cut.lines.length) {
+        leftOutSections.push(section.section);
+        continue;
+      }
       kept.push(cut);
       bytes += measureLines(cut.lines);
       continue;
@@ -146,7 +155,7 @@ function keepWithinBudget(sections) {
     kept.push(section);
     bytes += size;
   }
-  return { kept, bytes };
+  return { kept, bytes, leftOutSections };
 }
 
 export function cutTheSlice(abstraction, linesBySection) {
@@ -158,8 +167,8 @@ export function cutTheSlice(abstraction, linesBySection) {
     const cap = CAP_BY_SECTION_MAP[name];
     sections.push({ section: name, lines: cap ? keepTheFirstLines(lines, cap, lines.some(isAStoppedLine)) : lines });
   }
-  const { kept, bytes } = keepWithinBudget(sections);
-  return { need, sections: kept, bytes };
+  const { kept, bytes, leftOutSections } = keepWithinBudget(sections);
+  return { need, sections: kept, bytes, ...(leftOutSections.length ? { leftOutSections } : {}) };
 }
 
 const VERIFIED_BOUNDARY_KIND = "verified";
@@ -186,7 +195,7 @@ const listTheTestsBesideTheirFiles = abstraction => new Set(((abstraction.module
 
 const leaveOutTheListedPaths = (lines, leftOutPaths) => lines.filter(line => !leftOutPaths.has(readListedPath(line)));
 
-const formatChildCountLine =({ children: childCount, files }) => `children: ${childCount} · files: ${files} · folders: ${childCount - files}`;
+const formatInnerAbstractionCountLine = ({ innerAbstractions, files }) => `inner abstractions: ${innerAbstractions} · files: ${files} · folders: ${innerAbstractions - files}`;
 
 const removeOwnLines = (heads, ownLines) => {
   const own = new Set(ownLines.map(findLineNumber).filter(Boolean));
@@ -347,7 +356,7 @@ export class SliceBuilder {
     this.linesByPathMap = new Map(change.files.map(file => [file.path, file.lines]));
     this.headsByPathMap = new Map();
     this.typesByPathMap = new Map();
-    this.folderChildren = new FolderChildren(change, listPathsShownAfterTheChange(change));
+    this.folderInnerAbstractions = new FolderInnerAbstractions(change, listPathsShownAfterTheChange(change));
     this.importersInTheFolder = new ImportersInTheFolder(references.graph);
     this.fieldTypeHeads = new FieldTypeHeads(references);
     this.sameWordTypes = new SameWordTypes(references, change);
@@ -367,10 +376,10 @@ export class SliceBuilder {
         moduleRoot: buildModuleRootLines(abstraction),
         createdSubfolders: listCreatedSubfolderLines(abstraction),
         ...buildModuleBoundaryFactSections(abstraction.module || {}),
-        [CHILD_COUNT]: this.listChildCountWithoutTheTestsBeside(abstraction),
-        fileList: leaveOutTheListedPaths(this.folderChildren.readFileListOneLevelDeeper(abstraction.path), listTheTestsBesideTheirFiles(abstraction))
+        [INNER_ABSTRACTION_COUNT]: this.listInnerAbstractionCountWithoutTheTestsBeside(abstraction),
+        fileList: leaveOutTheListedPaths(this.folderInnerAbstractions.readFileListOneLevelDeeper(abstraction.path), listTheTestsBesideTheirFiles(abstraction))
           .map(line => this.importersInTheFolder.noteTheImporters(line)),
-        siblings: this.folderChildren.listSiblingsShown(abstraction),
+        [OTHER_INNER_ABSTRACTIONS]: this.folderInnerAbstractions.listOtherInnerAbstractionsShown(abstraction),
       });
     }
     const keyTreeSections = holdsKeyTreesAt(abstraction.path) ? readKeyTreeSections(abstraction, buildFileLines(this.readTextByLineMap(abstraction.path))) : null;
@@ -417,7 +426,7 @@ export class SliceBuilder {
       declaredBoundary: listBoundaryLines(module, "declared"),
       verifiedBoundary: listBoundaryLines(module, VERIFIED_BOUNDARY_KIND),
       ...buildModuleBoundaryFactSections(module),
-      [CHILD_COUNT]: this.listChildCount(abstraction),
+      [INNER_ABSTRACTION_COUNT]: this.listInnerAbstractionCount(abstraction),
       moduleTree: listTreeLines(module),
       crossModuleReferences: module.references,
     });
@@ -677,14 +686,14 @@ export class SliceBuilder {
     return reading ? reading.tags.filter(tag => tag.scale === Scale.METHOD.name).map(tag => ({ name: tag.name, line: tag.line, span: reading.readSpan(tag) })) : [];
   }
 
-  listChildCount(abstraction) {
-    return this.folderChildren.isReadForItsParts(abstraction) ? [formatChildCountLine(this.folderChildren.countDirectChildren(abstraction.path))] : [];
+  listInnerAbstractionCount(abstraction) {
+    return this.folderInnerAbstractions.isReadForItsParts(abstraction) ? [formatInnerAbstractionCountLine(this.folderInnerAbstractions.countDirectInnerAbstractions(abstraction.path))] : [];
   }
 
-  listChildCountWithoutTheTestsBeside(abstraction) {
-    if (!this.folderChildren.isReadForItsParts(abstraction)) return [];
+  listInnerAbstractionCountWithoutTheTestsBeside(abstraction) {
+    if (!this.folderInnerAbstractions.isReadForItsParts(abstraction)) return [];
     const testsBeside = listTheTestsBesideTheirFiles(abstraction).size;
-    const { children, files } = this.folderChildren.countDirectChildren(abstraction.path);
-    return [formatChildCountLine({ children: children - testsBeside, files: files - testsBeside })];
+    const { innerAbstractions, files } = this.folderInnerAbstractions.countDirectInnerAbstractions(abstraction.path);
+    return [formatInnerAbstractionCountLine({ innerAbstractions: innerAbstractions - testsBeside, files: files - testsBeside })];
   }
 }

@@ -16,13 +16,13 @@ const stripLeadingDotSlash = given => String(given || "").replace(/^\.\//, "");
 
 const stripTrailingSlash = given => given.replace(/\/+$/, "");
 
-const readTheParentFolder = listedPath => listedPath.includes("/") ? listedPath.slice(0, listedPath.lastIndexOf("/")) : "";
+const readTheEnclosingFolder = listedPath => listedPath.includes("/") ? listedPath.slice(0, listedPath.lastIndexOf("/")) : "";
 
-const isDirectlyInsideTheFolder = (listedPath, folder) => readTheParentFolder(listedPath) === stripTrailingSlash(stripLeadingDotSlash(folder));
+const isDirectlyInsideTheFolder = (listedPath, folder) => readTheEnclosingFolder(listedPath) === stripTrailingSlash(stripLeadingDotSlash(folder));
 
 const isNamedBy = (listedPath, named) => listedPath === named || listedPath.endsWith(`/${named}`);
 
-const isTheChildOfTheFolder = (listedPath, folder, named) => isDirectlyInsideTheFolder(listedPath, folder) && isNamedBy(listedPath, named);
+const isTheInnerAbstractionOfTheFolder = (listedPath, folder, named) => isDirectlyInsideTheFolder(listedPath, folder) && isNamedBy(listedPath, named);
 
 const indexByPath = listedKinds => new Map(listedKinds.map(listedKind => [listedKind.path, listedKind]));
 
@@ -51,9 +51,9 @@ export class PublicChangeKinds {
     return found ? found.kind : PUBLIC_CHANGE_KINDS.UNCHANGED;
   }
 
-  readKindOfTheChildOfTheFolder(folder, child) {
-    const named = stripTrailingSlash(stripLeadingDotSlash(child));
-    const found = [...this.files, ...this.folders].find(listed => isTheChildOfTheFolder(listed.path, folder, named));
+  readKindOfTheInnerAbstractionOfTheFolder(folder, innerAbstraction) {
+    const named = stripTrailingSlash(stripLeadingDotSlash(innerAbstraction));
+    const found = [...this.files, ...this.folders].find(listed => isTheInnerAbstractionOfTheFolder(listed.path, folder, named));
     return found ? found.kind : PUBLIC_CHANGE_KINDS.UNCHANGED;
   }
 

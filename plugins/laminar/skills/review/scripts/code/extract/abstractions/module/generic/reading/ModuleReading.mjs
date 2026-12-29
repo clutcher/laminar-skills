@@ -131,18 +131,18 @@ export class ModuleReading {
     const lines = [];
     let stopped = false;
     const listFolder = folder => {
-      for (const child of this.folderFiles.listChildren(folder)) {
+      for (const innerAbstraction of this.folderFiles.listInnerAbstractions(folder)) {
         if (lines.length >= MAX_TREE_LINES) {
           stopped = true;
           return;
         }
-        if (!child.isFolder) {
-          const names = exposedNamesByPathMap.get(child.path);
-          lines.push(names ? `${child.path} · exposes ${names.join(", ")}` : child.path);
+        if (!innerAbstraction.isFolder) {
+          const names = exposedNamesByPathMap.get(innerAbstraction.path);
+          lines.push(names ? `${innerAbstraction.path} · exposes ${names.join(", ")}` : innerAbstraction.path);
           continue;
         }
-        const named = openingByFolderMap.get(child.path);
-        lines.push(named ? `${child.path}/ · opened as a named interface ${named.name}` : `${child.path}/`);
+        const named = openingByFolderMap.get(innerAbstraction.path);
+        lines.push(named ? `${innerAbstraction.path}/ · opened as a named interface ${named.name}` : `${innerAbstraction.path}/`);
       }
     };
     listFolder(top);

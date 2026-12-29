@@ -70,19 +70,19 @@ export class ReviewTreeAbstraction {
       facts: {},
       comments: [],
       module: null,
-      children: [],
+      innerAbstractions: [],
     });
   }
 
-  add(child) {
-    this.children.push(child);
-    return child;
+  add(innerAbstraction) {
+    this.innerAbstractions.push(innerAbstraction);
+    return innerAbstraction;
   }
 
-  createExtractedAbstraction(parent, abstractions) {
+  createExtractedAbstraction(enclosingAbstraction, abstractions) {
     return {
       id: this.id,
-      parent: parent ? parent.id : null,
+      enclosingAbstractionId: enclosingAbstraction ? enclosingAbstraction.id : null,
       on: abstractions.map(abstraction => abstraction.id),
       ...readDescribedFields(this),
       ...(this.changedLines ? { changedLines: { ...this.changedLines } } : {}),
@@ -95,7 +95,7 @@ export class ReviewTreeAbstraction {
       id: this.id,
       ...readDescribedFields(this),
       ...readFoundFields(this),
-      children: this.children.map(child => child.convertToJson()),
+      innerAbstractions: this.innerAbstractions.map(innerAbstraction => innerAbstraction.convertToJson()),
     };
   }
 }
@@ -118,7 +118,7 @@ export class AbstractionTree {
 
   listEveryAbstraction() {
     const found = [];
-    const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+    const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
     for (const root of this.roots) visit(root);
     return found;
   }
@@ -139,7 +139,7 @@ export class AbstractionTree {
 
   collectExtractedAbstractions(graphAbstractionsOf) {
     const extractedAbstractions = [];
-    const visit = (abstraction, parent) => { extractedAbstractions.push(abstraction.createExtractedAbstraction(parent, graphAbstractionsOf(abstraction))); for (const child of abstraction.children) visit(child, abstraction); };
+    const visit = (abstraction, enclosingAbstraction) => { extractedAbstractions.push(abstraction.createExtractedAbstraction(enclosingAbstraction, graphAbstractionsOf(abstraction))); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction, abstraction); };
     for (const root of this.roots) visit(root, null);
     return extractedAbstractions;
   }

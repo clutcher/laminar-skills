@@ -29,8 +29,8 @@ const isAnotherDeclarationInTheFamily = (possibleTarget, reference, family) => p
 const isInTheApplicationOf = (possibleTarget, reference) => possibleTarget.isInTheSameApplicationAs(reference.from);
 
 const isEnclosedByTheReceiverOf = (possibleTarget, reference) => {
-  if (!reference.receiver || !possibleTarget.parent) return false;
-  return possibleTarget.parent.name === reference.receiver;
+  if (!reference.receiver || !possibleTarget.enclosingAbstraction) return false;
+  return possibleTarget.enclosingAbstraction.name === reference.receiver;
 };
 
 const findPossibleTargets = (reference, scale, graph) => {
