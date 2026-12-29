@@ -4,7 +4,7 @@ const splitSegments = folder => String(folder || "").split("/").filter(Boolean);
 
 const isWithin = (filePath, folder) => folder === "" || filePath.startsWith(`${folder}/`);
 
-const readChildFolder = (filePath, level) => {
+const readSubfolder = (filePath, level) => {
   const rest = splitSegments(level === "" ? filePath : filePath.slice(level.length + 1));
   if (rest.length < 2) return "";
   return level === "" ? rest[0] : `${level}/${rest[0]}`;
@@ -65,9 +65,9 @@ export class CoreFolders {
     if (start === null || start === undefined || !isWithin(filePath, start)) return [];
     const found = [];
     for (const level of listLevels(start, readFolderPath(filePath))) {
-      const child = readChildFolder(filePath, level);
+      const subfolder = readSubfolder(filePath, level);
       const { cores } = this.getOrReadLevel(level);
-      const core = cores.find(core => core.folders.includes(child));
+      const core = cores.find(core => core.folders.includes(subfolder));
       if (core) { found.push(core); continue; }
       if (found.length || cores.length) break;
     }
@@ -80,33 +80,33 @@ export class CoreFolders {
   }
 
   readLevel(level) {
-    const filesByChildMap = new Map();
+    const filesBySubfolderMap = new Map();
     for (const file of this.callGraph.files || []) {
       if (!isWithin(file.path, level)) continue;
-      const child = readChildFolder(file.path, level);
-      if (!child) continue;
-      if (!filesByChildMap.has(child)) filesByChildMap.set(child, []);
-      filesByChildMap.get(child).push(file);
+      const subfolder = readSubfolder(file.path, level);
+      if (!subfolder) continue;
+      if (!filesBySubfolderMap.has(subfolder)) filesBySubfolderMap.set(subfolder, []);
+      filesBySubfolderMap.get(subfolder).push(file);
     }
-    const importsByChildMap = new Map([...filesByChildMap].map(([child, files]) => [child, this.collectImportedChildren(files, level, child)]));
-    const groups = groupStronglyJoined([...filesByChildMap.keys()].sort(), child => [...(importsByChildMap.get(child) || [])]);
-    const groupByChildMap = new Map(groups.flatMap(group => group.map(child => [child, group])));
-    const collectImportedGroups = group => new Set(group.flatMap(child => [...(importsByChildMap.get(child) || [])]).map(child => groupByChildMap.get(child)).filter(importedGroup => importedGroup !== group));
+    const importsBySubfolderMap = new Map([...filesBySubfolderMap].map(([subfolder, files]) => [subfolder, this.collectImportedSubfolders(files, level, subfolder)]));
+    const groups = groupStronglyJoined([...filesBySubfolderMap.keys()].sort(), subfolder => [...(importsBySubfolderMap.get(subfolder) || [])]);
+    const groupBySubfolderMap = new Map(groups.flatMap(group => group.map(subfolder => [subfolder, group])));
+    const collectImportedGroups = group => new Set(group.flatMap(subfolder => [...(importsBySubfolderMap.get(subfolder) || [])]).map(subfolder => groupBySubfolderMap.get(subfolder)).filter(importedGroup => importedGroup !== group));
     const findImporters = group => groups.filter(other => other !== group && collectImportedGroups(other).has(group))
       .sort((left, right) => left[0].localeCompare(right[0]));
     const cores = groups
       .filter(group => collectImportedGroups(group).size === 0 && findImporters(group).length > 0)
-      .filter(group => !group.some(child => filesByChildMap.get(child).some(callsOutsideTheProcess)))
+      .filter(group => !group.some(subfolder => filesBySubfolderMap.get(subfolder).some(callsOutsideTheProcess)))
       .map(group => ({ level, folders: group, importedBy: findImporters(group) }));
     return { cores };
   }
 
-  collectImportedChildren(files, level, own) {
+  collectImportedSubfolders(files, level, own) {
     const imported = new Set();
     for (const file of files) {
       for (const target of file.imports) {
-        const child = isWithin(target, level) ? readChildFolder(target, level) : "";
-        if (child && child !== own) imported.add(child);
+        const subfolder = isWithin(target, level) ? readSubfolder(target, level) : "";
+        if (subfolder && subfolder !== own) imported.add(subfolder);
       }
     }
     return imported;

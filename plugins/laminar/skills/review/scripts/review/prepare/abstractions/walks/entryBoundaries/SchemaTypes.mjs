@@ -2,7 +2,7 @@ import { readApplicationName, findDeployableFolder, findDriver, isADeclaredType,
 
 const isASchemaType = abstraction => isADeclaredType(abstraction) && isPlacedInSource(abstraction) && isATypesOnlyFile(abstraction.place.file);
 
-const buildSchemaFields = (type, typeDisplayName) => type.children.filter(isPlacedInSource)
+const buildSchemaFields = (type, typeDisplayName) => type.innerAbstractions.filter(isPlacedInSource)
   .sort((left, right) => left.place.startLine - right.place.startLine)
   .map(field => ({ name: field.name, line: field.place.startLine, to: Math.max(field.place.startLine, field.place.endLine), displayName: `${typeDisplayName}#${field.name}` }));
 

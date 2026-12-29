@@ -7,26 +7,26 @@ const numberTheKeyLines = (keyLines, lines) => keyLines.flatMap(line => numberLi
 
 const readLeafNames = abstraction => (abstraction.fields ? abstraction.fields.map(field => field.name) : [abstraction.name]);
 
-function readSectionsOfAKeyWithChildren(tree, abstraction, lines) {
+function readSectionsOfAKeyWithInnerAbstractions(tree, abstraction, lines) {
   const key = tree.findKey(abstraction.displayName);
   return key ? { ownLines: numberTheKeyLines(key.listLines(), lines) } : NO_KEY_TREE_SECTIONS;
 }
 
 function readSectionsOfTheLeaves(tree, abstraction, lines) {
-  const parentKey = tree.findKey(abstraction.enclosingTypeName) || tree.root;
-  const leafKeys = readLeafNames(abstraction).map(name => parentKey.findChild(name)).filter(Boolean);
+  const enclosingKey = tree.findKey(abstraction.enclosingTypeName) || tree.root;
+  const leafKeys = readLeafNames(abstraction).map(name => enclosingKey.findInnerAbstraction(name)).filter(Boolean);
   if (!leafKeys.length) return NO_KEY_TREE_SECTIONS;
   const ownLines = new Set(leafKeys.flatMap(leafKey => leafKey.listLines()));
-  const parentLines = parentKey === tree.root ? [] : parentKey.listLines().filter(line => !ownLines.has(line));
+  const enclosingKeyLines = enclosingKey === tree.root ? [] : enclosingKey.listLines().filter(line => !ownLines.has(line));
   return {
     ownLines: numberTheKeyLines([...ownLines].sort((left, right) => left - right), lines),
-    typeHeads: numberTheKeyLines(parentLines, lines),
+    typeHeads: numberTheKeyLines(enclosingKeyLines, lines),
   };
 }
 
 export function readKeyTreeSections(abstraction, lines) {
   const tree = findDriver(abstraction.path).readKeyTree(lines);
-  if (abstraction.scale === Scale.CLASS.name) return readSectionsOfAKeyWithChildren(tree, abstraction, lines);
+  if (abstraction.scale === Scale.CLASS.name) return readSectionsOfAKeyWithInnerAbstractions(tree, abstraction, lines);
   if (abstraction.scale === Scale.VARIABLE.name) return readSectionsOfTheLeaves(tree, abstraction, lines);
   return NO_KEY_TREE_SECTIONS;
 }

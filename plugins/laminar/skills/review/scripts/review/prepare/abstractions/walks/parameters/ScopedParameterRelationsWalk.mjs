@@ -32,9 +32,9 @@ const showTheOperationsOfEveryType = relation => {
 const isATouchedType = abstraction => abstraction.scale === Scale.CLASS.name && !abstraction.isTest && changesTheBoundary(abstraction.changeKind)
   && Boolean(abstraction.lines) && Boolean(findDriver(abstraction.path));
 
-const collectAddedMemberNames = abstraction => (abstraction.children || [])
-  .filter(child => child.scale === Scale.VARIABLE.name && child.changeKind === CHANGE_KINDS.CREATED)
-  .flatMap(child => (child.fields ? child.fields.map(field => field.name) : [child.name]));
+const collectAddedMemberNames = abstraction => (abstraction.innerAbstractions || [])
+  .filter(innerAbstraction => innerAbstraction.scale === Scale.VARIABLE.name && innerAbstraction.changeKind === CHANGE_KINDS.CREATED)
+  .flatMap(innerAbstraction => (innerAbstraction.fields ? innerAbstraction.fields.map(field => field.name) : [innerAbstraction.name]));
 
 const readsNoneOfTheAdded = added => operation => operation.readsKnown && added.every(member => !operation.reads.includes(member));
 

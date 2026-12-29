@@ -13,7 +13,7 @@ const isACreatedProductionClass = abstraction => abstraction.scale === Scale.CLA
 
 const readSpan = type => ({ from: type.place.startLine, to: type.place.endLine });
 
-const readNameWithItsOuterTypes = type => (type.parent && isADeclaredType(type.parent) ? `${readNameWithItsOuterTypes(type.parent)}.${type.name}` : type.name);
+const readNameWithItsOuterTypes = type => (type.enclosingAbstraction && isADeclaredType(type.enclosingAbstraction) ? `${readNameWithItsOuterTypes(type.enclosingAbstraction)}.${type.name}` : type.name);
 
 const namesAParameterList = name => PARAMETER_LIST_WORDS.has(splitNameWords(name).at(-1));
 

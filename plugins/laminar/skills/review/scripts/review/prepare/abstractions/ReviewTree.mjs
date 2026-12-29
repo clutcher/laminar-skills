@@ -33,7 +33,7 @@ function createReviewedAbstraction(extracted) {
     searchScope: null,
     fieldReadings: [],
     slice: null,
-    children: [],
+    innerAbstractions: [],
   };
 }
 
@@ -56,7 +56,7 @@ const buildReviewedJson = abstraction => ({
   homeModule: abstraction.homeModule,
   searchScope: abstraction.searchScope,
   slice: abstraction.slice,
-  children: abstraction.children.map(buildReviewedJson),
+  innerAbstractions: abstraction.innerAbstractions.map(buildReviewedJson),
 });
 
 export class ReviewTree {
@@ -66,14 +66,14 @@ export class ReviewTree {
     for (const extractedAbstraction of extractedAbstractions) {
       const abstraction = createReviewedAbstraction(extractedAbstraction);
       this.abstractionByIdMap.set(abstraction.id, abstraction);
-      if (extractedAbstraction.parent) this.abstractionByIdMap.get(extractedAbstraction.parent).children.push(abstraction);
+      if (extractedAbstraction.enclosingAbstractionId) this.abstractionByIdMap.get(extractedAbstraction.enclosingAbstractionId).innerAbstractions.push(abstraction);
       else this.roots.push(abstraction);
     }
   }
 
   listEveryAbstraction() {
     const found = [];
-    const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+    const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
     for (const root of this.roots) visit(root);
     return found;
   }
