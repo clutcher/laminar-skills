@@ -1,0 +1,24 @@
+# Wording test: the list item question, a test for a label
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/what-each-list-item-is.md
+- Old body hash: 94c580434fd69b3a8bb9db6611720abc8649d1f664f18aea080da45a163f7877
+- New body hash: 8a2a85be891a6decb0bf719a58c3d8ecc0bbee9c4dfc902894e892e49368c470
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the line on `label` gets a test. A label says only which kind of remark follows or numbers the item, so the same words could start a remark about any other thing. Words that say what this 1 item is about are a `name`.
+- Why: in the stored answers of 18 extraction runs, the old body answers `label` for 15 names in 3 documents. The line says that a label names nothing by itself and gives no way to tell, and the answer on 1 list moves between `name` and `label` as a whole.
+- Harness: each arm is a frozen copy of the plugin that differs only in this agent file. Each arm ran on each half in 1 fresh headless Haiku session started with --strict-mcp-config, through the workflow that asks the questions of the review, with the call messages of the stored runs and the production schema, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): v0 94c580434fd69b3a8bb9db6611720abc8649d1f664f18aea080da45a163f7877; v-list-1 8a2a85be891a6decb0bf719a58c3d8ecc0bbee9c4dfc902894e892e49368c470; v-list-2 ce06dbe717877dacdeff415c29f5648b6954296e46c304dc890e3bc40a643ff1; v-list-3 fb0240b8bc7b21ea454f29ff5a9da30f70e6cff278b8f2ddd019491705e07c39
+- Repeats: 3 per list and arm, not the 12 calls of the skill. The test asks many lists, 43 lists with 153 items with a right answer, in place of many calls on a few target lines. The 3 repeats of 1 list are not 3 independent proofs, because most misses of each half come from 1 or 2 lists.
+- Lists: the stored runs hold 101 list calls that show only visible lines, and the arms asked 43 of them, from 15 documents: every list with a miss, and other lists as controls. Unclear lists and items are left out. The 28 calls that hold lines of the held-out parts stayed unread.
+- Arms and counts: right answers of all repeats, for names, labels and statements, then items whose 3 answers differ. Tune half: v0 161 of 180, 42 of 42, 27 of 27, 7 of 83; v-list-1, v-list-2 and v-list-3 each 180 of 180, 42 of 42, 27 of 27, 0 of 83. Confirm half: v0 137 of 153, 24 of 24, 33 of 33, 3 of 70; v-list-1, v-list-2 and v-list-3 each 153 of 153, 24 of 24, 33 of 33, 0 of 70.
+- Controls and counts: 1 invented list per half, with names beside labels, scored apart. Every arm is right on all of it, tune 6 of 6 names, 12 of 12 labels and 3 of 3 statements, confirm 9 of 9 names and 12 of 12 labels. No other control set ran at 6 calls.
+- Choice: the 3 variants tie on the tune half. v-list-1 was chosen before the confirm run, because it gives the agent a test, while v-list-2 lists the kinds that were missed. The tie does not show which of the 2 changes is better.
+- Limits: the confirm half is not blind, because the author of the variants knew the visible misses of both halves before writing them. The only true labels in the asked lists of the documents are Binds and Prevents. A label that can also name a value, such as Owner or Status, and a label that only numbers an item are not measured.
+- Reading: v-list-1 finds every name that the old body misses on the asked lists, loses no label and no statement, and no item flips.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Next: a full extraction of all 18 documents follows. It has not run, so the gain in found abstractions is not measured.
+- Run folder: p2/list-item/ in the scratchpad of the session, which is temporary
+- Output cost: $0.16 for the 8 sessions, against an estimate of $0.40
+- Date: 2026-12-24

@@ -1,0 +1,21 @@
+# Wording test: who changes the data, with the words of the text that say how
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/incomplete-mental-model/who-changes-it-without-the-owner.md
+- Old body hash: 8049af6174729eb87e6b112631f1f28a4167b021d32a335e930258b874cbf260
+- New body hash: 2ff214303ff41d692ce599a1f9357d6fab6d9e835d930dc43385e56acc6befc1
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the answer gives `words`, the words that say how the writer makes the change, before `change`, and words that say only what happens to the data do not say how. `IM2.mjs` reads `itself` as `not said` where `words` is empty or stands nowhere in the text of the writer or in the statements.
+- Why: a sentence that says only that something raises or lowers a value was read as a change by the writer itself, so a question came out as a finding or as a pass.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, which runs the ask workflow of the review on abstractions rebuilt by the scripts from stored text answers of 18 case documents, at the model (haiku) and effort (low) of the step, with the check file of its arm. The arms are not project agent copies as F4a has them, and no arm ran the installed agent. The arm runs take the answers of the unchanged steps from the present run with the same number.
+- Arm body hashes (sha256, frontmatter stripped): present 8049af6174729eb87e6b112631f1f28a4167b021d32a335e930258b874cbf260; winner 0f373dcaddff0f0779a58fb48fdf52fc281eec231f40c0f94174ea3e8916487d; winner-2 2ff214303ff41d692ce599a1f9357d6fab6d9e835d930dc43385e56acc6befc1
+- Repeats: 3 runs per arm, not the 12 calls of the skill.
+- Arms and counts: the planted questions on a change that the text does not describe: 509 E3 present 1 of 3, winner-2 3 of 3 and 3 of 3 in an extra set; 514 E11 present 0 of 3, winner-2 3 of 3 and 3 of 3 in an extra set. The first text of `words`, arm winner, missed 514 E11 in 1 of 3 runs.
+- Controls and counts: present and winner-2 alike: 507 E8, 514 E3, 516 E2 and 516 E5 findings 3 of 3 each; 516 E3 a question 3 of 3; the 1 held-out planted line kept 3 of 3; the 1 held-out clean line clear 0 of 3. Pairs that flip over 3 runs: present 2 of 17, winner-2 0 of 17.
+- Limits: the last 2 sentences of `words` were written after the confirming half of the documents was printed, and they rest on 514 E11, a line of the tuning half; the confirming half holds only 1 open planted IM2 line. The fall in wrong results rests on 2 case lines. 2 unlisted results and some answers on masked lines were in view during the tuning, and no text used them.
+- Reading: winner-2 turns both planted questions into questions in every run and keeps every planted IM2 finding.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/up1-round-2/sets/ under the temporary folder of the track
+- Output cost: $1.75 for the whole round, which also tested UP1; the IM2 part is not separated
+- Date: 2026-12-25

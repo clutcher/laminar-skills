@@ -1,0 +1,25 @@
+# Wording test: the first question of PF1, a name that is a heading
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/prediction-failure/what-the-name-predicts.md
+- Old body hash: 19f2170f68aa2747b67e3d83b883522ca8ef5c9b5bd7aaced35814d5773df63f
+- New body hash: 5664ff56e943d895c6b9c1075f8ea23d6b395509f6125253d7f4b88923f43bb1
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: 1 new rule says that a heading says what its section is about, and never that the thing is good, done or complete. The message has the new line `Is a heading: yes` for a heading.
+- Why: the prediction of a heading promised a good state, such as a safe or finished thing, so a section that reports a problem looked like a wrong name.
+- Harness: each arm is a copy of the plugin with its own agent files, asked through the workflow that asks the questions of the review, in headless Haiku sessions, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). 1 session asked the calls of several arms, mixed by a hash. The arms are not project agent copies as F4a has them, and no arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): full 5664ff56e943d895c6b9c1075f8ea23d6b395509f6125253d7f4b88923f43bb1; present 19f2170f68aa2747b67e3d83b883522ca8ef5c9b5bd7aaced35814d5773df63f
+- Pairs: a pair is 1 name with its statements, from the stored text answers of 18 eval documents. Tuning half: 9 documents with 306 pairs. Confirming half: 9 documents with 335 pairs. The split was fixed before an answer of this round was read, but an earlier report had already described both halves.
+- Repeats: 3 of the present form and 3 of the full form on all 18 documents, not the 12 calls per arm of the skill. The test asks many pairs in place of many calls on a few target lines. The drafts ran 1 time on the tuning half.
+- Arms and counts: planted failures kept, sums of 3 repeats. Present 126 of 132, full 116 of 132. Open lines: present 81 of 87, full 78 of 87. Held-out lines, as counts of the grader: present 45 of 45, full 38 of 45.
+- Controls and counts: open clean lines hit, present 10 of 81 and full 3 of 81. Held-out clean lines passed, 56 of 57 in both. Wrong findings and questions on lines that no case line names: present 115, full 33. Pairs whose result differs between repeats: present 88, full 43. Made pairs from an invented field, with verdicts fixed before the run: full 36 of 36 answers as judged, and on the 7 simple ones the present form fails 8 of 21.
+- Measured loss: the full form loses 10 more planted answers of 132 than the present form, 7 of them on held-out lines. It is accepted by D519, because a missed name costs an author less than a report that they stop to trust.
+- Effect alone: Change 1 alone, which is the heading rule with the new text of the last question and no second look, leaves 108 wrong results against 115, and keeps 83 of 87 open and 43 of 45 held-out planted answers. These counts are read from the stored answers of the full form, so they are no arm of their own.
+- Judging: 1 reader judged every result that no case line names. The sheet printed each result 1 time with no word on its arm. During the tuning round the reader also read which arm a result came from, after it was judged, and used that for the next wording.
+- Limits: no second reader and no second model checked the judgements. The full form was chosen on the tuning half, and nothing was changed after the confirming half was read. The reader saw 2 held-out lines of 1 document in the output of the grader, and 1 of the 2 pairs with its answers, and used them in no wording. Without that document the held-out counts are present 42 of 42 and full 35 of 42. All documents are eval cases.
+- Reading: the full form is worse on the planted failures and better on the open clean lines, the wrong results and the pairs that flip. It ships by the ruling D519.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: pf1-round-2/runs/ in the temporary folder of the session, which is not kept
+- Output cost: $2.85 for the 10 sessions of the whole test, which measures the 4 agents of PF1 together
+- Date: 2026-12-25

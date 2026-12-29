@@ -1,0 +1,24 @@
+# Wording test: the name question, a word that points back to a heading and a named action
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/which-things-are-named.md
+- Old body hash: 7ccfa71f0c800491c7f431b821f3bdeaf97c2523fd0697ecf43ec014b4d2771f
+- New body hash: 7671427aa6a8e9c67b3ec2eed314a9231403c54d1cef06c984013dff7303698d
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: no A/B: the text that ships differs in 1 example from the arm that was tested, and no model call was made after that change
+- Change: the line on a word that points back gets an example with a heading, and an action is a name where the sentence gives it a name and says what it does.
+- Why: a word such as job, below the heading of a job, became a second thing, and named operations were missing.
+- Not tested: arms t-5 and c-5 ran the example "Below the heading Drying room, the room is no name either". That example has the same structure as a line of an eval case, where the last word of the heading comes back in the text. The text that ships has "Below the heading Kneading, the step is no name either", where the word does not stand in the heading. Every other word is the same. The counts below are those of the tested text, and they are no proof of the shipped example.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in 1 fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the messages of stored runs and the production schema, model (haiku) and effort (low). Every masked sentence and name is taken out of the messages. The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): t-base and c-base 7ccfa71f0c800491c7f431b821f3bdeaf97c2523fd0697ecf43ec014b4d2771f; t-1 5d7ae676af0ff055730a4c32bc948716ef3296a6348168fafb88cd5e786d2d73; t-4 90e1d7c8f46fd52a6a613db6ee4ae31f0635ba9be6e2150e50435946007c1bf7; t-5 and c-5 aed32c1f37abb47ebf76060db431837944c4d7c813727f7b1fdaf3563dae1e86; t-7 cb01af77044a15b6ef39d34ec813945c6996cfb754465b2a7ad479fedd7e0a21
+- Repeats: 3 per text group and arm, not the 12 calls of the skill, on 8 text groups of the tuning half and 9 of the confirming half.
+- Arms and counts: expected names given, tuning half: t-base 179 of 330, t-1 217, t-4 221, t-5 231, t-7 232. Confirming half: c-base 288 of 393, c-5 332 of 393.
+- Controls and counts: no list of wrong names was written. The word job is given as a name in 1 of 3 repeats of t-5 and in 2 of 3 of t-base. In t-4, which names an earlier sentence too, job never comes back, but the name discount is lost in 2 of 3 repeats, and IM2 needs it. t-7 loses the name stock.
+- Full extraction: with the tested text. 1 full extraction of the 18 documents ran with the whole set of changed texts and scripts, against older stored runs that the present scripts built again. Expected names found: 820 of 832 before and 821 of 832 after. Expected relations found: 85 of 113 before and 93 of 113 after. It is 1 run, and it measures the whole set and not this text alone.
+- Still wrong: a pointing word can still become a name, as job does in 1 of 3 repeats.
+- Limits: the agent that wrote the wordings could read the visible part of the eval cases. The example of the tested text copied a structure of the tuning half, so its gain on job may be too high.
+- Reading: the part on a named action is tested as it ships, together with the older example. The example of the pointing word needs a run before its effect is known.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/find/ and p2/run-401 to p2/run-418 in the scratchpad of the session, which is temporary
+- Output cost: $1.16 for the 9 arms and $0.59 for the full extraction, for the 4 agents of this change together
+- Date: 2026-12-24

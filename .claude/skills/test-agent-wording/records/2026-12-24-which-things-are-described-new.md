@@ -1,0 +1,23 @@
+# Wording test: the question that tells a described thing from a mention
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/which-things-are-described.md
+- Old body hash: none (a new agent)
+- New body hash: 059dcb166f367370d57cb348c364887647966d32bf1d8782cd7f658f703bae4f
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: a new agent gives each name that only sentences hold `described` or `around`. A script leaves out the statements of a thing that every text group calls `around`, and puts no rule into it.
+- Why: a person or a thing that only does something in a sentence became an abstraction with a statement, so PF1 and UP1 asked about it.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in 1 fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the messages of stored runs and the production schema, model (haiku) and effort (low). Every masked sentence and name is taken out of the messages. The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): t-2 4da8640866f1aecd572eba02d7a7616ae23f1efbee5049f78c57301e3aef6ccb; t-3 059dcb166f367370d57cb348c364887647966d32bf1d8782cd7f658f703bae4f; c-5 059dcb166f367370d57cb348c364887647966d32bf1d8782cd7f658f703bae4f
+- Repeats: 3 per text group and arm, not the 12 calls of the skill. The tuning half has 9 text groups of 8 documents, and the confirming half has 10 text groups of the other 9 documents.
+- Arms and counts: mentions called `described`, which is wrong: t-2 24 of 261, t-3 30 of 261, c-5 10 of 168. Described things called `described`, which is right: t-2 48 of 78, t-3 58 of 78, c-5 61 of 87.
+- Controls and counts: no old text of this question exists, so the control is the older question `what-is-said-of-each-thing`, which gives a statement to 88 of 237 mentions and to 88 of 111 described things on the tuning half. It answers other lists of names, so only the shares compare. It was not measured on the confirming half. A word `takes part` in that older question, arm t-1, still kept 76 of 237 mentions.
+- Full extraction: PF1 is asked about 25 of the 77 listed mentions that it was asked about before, and about 53 of 72 described things, before 56 of 67. 1 full extraction of the 18 documents ran with the whole set of changed texts and scripts, against older stored runs that the present scripts built again. Expected names found: 820 of 832 before and 821 of 832 after. Expected relations found: 85 of 113 before and 93 of 113 after. It is 1 run, and it measures the whole set and not this text alone.
+- Still wrong: about 1 in 4 of the clearly described things is called `around`, most often a thing that the text describes by what somebody does with it. Such a thing loses its statements, so PF1 does not ask about it.
+- Limits: the verdicts are not blind: the agent that wrote the wordings also wrote the lists of described and mentioned things, from the sentences and before it opened the answers. t-3 was chosen on the tuning half, and the confirming half was asked once, with nothing changed after it.
+- Reading: t-3 keeps out most mentions and loses fewer described things than t-2, at 6 more mentions.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/find/ and p2/run-401 to p2/run-418 in the scratchpad of the session, which is temporary
+- Output cost: $1.16 for the 9 arms and $0.59 for the full extraction, for the 4 agents of this change together
+- Date: 2026-12-24

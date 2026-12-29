@@ -1,0 +1,24 @@
+# Wording test: IM5-what-it-tells
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/simplicity/incomplete-mental-model/IM5-what-it-tells.md
+- Old body hash: none (a new agent)
+- New body hash: fb953e68cecf48558076058599b41e0d3cf6c438b50b5d599fd5a0212d552951
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: a new agent reads 1 decision alone with its heading path and says `rule`, `option`, `today`, `event` or `once`. A script compares 2 decisions only where both tell a rule or both tell of today.
+- Why: 10 of the 19 wrong unlisted results of the present form compare a state of today, an option or a task of the plan with a rule.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, which runs the ask workflow of the review on the stored abstractions of 3 readings of the 18 eval documents, at the model (haiku) and effort (low) of the step, with the check file and the scripts of its arm. The arms are not project agent copies as F4a has them, and no arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): v3 6c4e4096ef5e20d79568f77f31d8d5f20e6add12521aaac18ac849718caa1aa4; v7 6c4e4096ef5e20d79568f77f31d8d5f20e6add12521aaac18ac849718caa1aa4; v8 fb953e68cecf48558076058599b41e0d3cf6c438b50b5d599fd5a0212d552951
+- Repeats: 3 readings of each document with 1 run for each, not the 12 calls of the skill. The last run of v8 has new answers for every step.
+- Arms and counts: planted lines and expected questions kept, of 21: present 21, v3 20, v7 21, v8 21 in its first run and 20 in its last run. The line lost in the last run is E3 of the gift card case, in 1 of 3 readings.
+- Controls and counts: clean lines hit, of 24, present 1 and v8 1. Unlisted findings, right, arguable and wrong: present 0, 1 and 18; v8, last run, 0, 0 and 2. Unlisted questions, right, arguable and wrong: present 1, 1 and 1; v8, last run, 0, 4 and 1. Items with a result that is not the same in all 3 readings: present 39 of 65, v3 20, v7 22, v8 21 and then 17 of 35.
+- Fresh lists: 16 small lists, 8 with a failure and 8 clean, 3 repeats, written before the runs and used once after v8 was fixed. Failures found, of 8: present 7, 8 and 7; v8 8, 8 and 7. Clean lists hit, of 8: present 3, 2 and 2; v8 1, 1 and 1.
+- Drafts: a first text had the value `step`, which took a rule that holds until something happens as a step of the plan, and so lost a planted line. The text now says that what happens again with each day, person or thing is a rule. v8 is clearer on options than v7.
+- Limits: the numbers are of the whole check, because the 5 texts and the script changed together, so no count belongs to 1 text alone. 1 run for each reading, so a difference of 1 or 2 is noise. v8 was shaped after the confirming half was read, so only the last 16 lists are independent proof. The author of the texts also judged the new unlisted results and knew the form in the last run. The unlisted results of the held-out parts are counted and not judged.
+- Reading: the new form keeps 20 of 21 planted lines with 3 wrong unlisted results in place of 19, cuts the changing results by half, and makes 1.13 times the calls, 2,144 in place of 1,896. The price is recall where 1 side gives another verdict.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/im1-round-3/ under the temporary folder of the track
+- Output cost: $3.42 for the whole round, for the 5 agents of IM1 together; the estimate was $2.50
+- Date: 2026-12-26
+- Moved: the body and its model and effort are those of the record `2026-12-25-what-it-tells-new.md`, which names the file by its path before it got its id. The lines above are its lines, and its date is in its name. 

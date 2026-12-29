@@ -1,0 +1,22 @@
+# Wording test: the question on 1 sentence alone, a new agent
+
+- File: plugins/laminar/agents/abstraction-review/find-abstractions/whether-it-states-a-rule.md
+- Old body hash: none (a new agent)
+- New body hash: c91d71c3002a5b689ad7af4280742880ec19eb962d7c512bd5adbf8f0ef3ce89
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: a new agent reads each sentence that `which-rules-are-stated` calls a rule, alone, in a third text stage. A script keeps only what both answers call a rule.
+- Why: the smaller rule question finds about twice as many wrong rules, and on 83 sentences where 2 group questions differ, 1 sentence alone got 1 answer in 3 readings 68 times, against 56 and 55 in a group.
+- Harness: each arm is an agent of its own in 1 copy of the plugin, loaded with --plugin-dir in a fresh headless Haiku session with --strict-mcp-config, started through the workflow that asks the questions of the review, with messages built from stored readings of the 18 eval documents and the production model (haiku) and effort (low). The arms are not project agent copies as F4a has them.
+- Arm body hashes (sha256, frontmatter stripped): t 133325ee377c15f8ea4a7fc1acd511b9735b09874d795565d70dcc083dae1715; w2 c91d71c3002a5b689ad7af4280742880ec19eb962d7c512bd5adbf8f0ef3ce89; w3 44f8992f016e8822e5a922f8f44d991ad52d5ac6b4c1b83b785f89c748c4f437; w4 16536c47f7fbcad981f004d9e177dad15f8ea527417c8a1b1d78a66bb228575c
+- Arms and counts: `t` alone against `t` and then `w2`, wrong rules, sums of 3 readings. Tuning half: 38 and 11. Confirming half: 56 and 30.
+- Controls and counts: right rules kept, `t` alone against `t` and then `w2`. Tuning half: 164 and 152 of 174. Confirming half: 220 and 207 of 225.
+- Full extraction: rebuilt from stored answers with the new rule answers, 3 readings of 18 documents. Rules the same in all 3 readings: 233 of 323 before, 274 of 352 after. The same with the same holder: 183 and 269. Expected names found, of 832: 830, 826, 828 before and 830, 828, 829 after. Expected relations found, of 113: 89, 95, 92 before and after. 6 documents were also read in full, 1 time each, at 1.25 times the cost of a reading.
+- Reading: the question takes away more than half of the wrong rules and 25 of 384 right ones. It does not make the answers steadier by itself: 79% of the rules are the same in 3 readings without it and 78% with it.
+- Limits: 3 repeats, not the 12 calls of the skill. 1 reader, who also wrote the wordings, wrote the list of right and wrong rules, after about 45 example lines with their answers, so the list is not fully blind. The confirming half ran once, and nothing was changed after it. The goal of 90% the same answers in 3 readings is not reached: it is 78%. The wrong rules fall in the tuning half and rise in the confirming half. The text questions have no expected or forbidden lines of their own, so no such line is a control.
+- Not measured: no check was asked, so whether the 11% more items of IM1 give right or wrong results is open.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/stable-rules/arms/ and p2/stable-rules/rep/ in a temporary folder of the session
+- Output cost: $1.38 for all arms of both questions and $0.23 for 6 full readings
+- Date: 2026-12-25

@@ -1,0 +1,24 @@
+# Wording test: the third question of IM1, who works out the answer in each place
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/incomplete-mental-model/who-decides-it.md
+- Old body hash: b1208c51b245a1f30a92f2f78976e748ae41e272085947d3dde7f91a37b2ac48
+- New body hash: e7fab5dc75f90a068f6a956b55867dfc9c318b7d77d912088f2bd716cbc19343
+- Old behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: the question is answered for the place of Decision and for each place that repeats it, each on its own, with yes or no and the name. The examples go.
+- Why: 1 list of deciders can leave out the place under review, so 2 deciders look like 1. This missed the surcharge of 301.
+- Harness: each arm is a copy of the plugin, loaded with --plugin-dir in a fresh headless session with --strict-mcp-config, started through the workflow that asks the questions of the review, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no third arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): old b1208c51b245a1f30a92f2f78976e748ae41e272085947d3dde7f91a37b2ac48; arm 6 3d8d562ab563377ee4c501d23fd504bdb72d3533a261a45e379bfec0048a37bc; arm 7 3d8d562ab563377ee4c501d23fd504bdb72d3533a261a45e379bfec0048a37bc; arm 8 e7fab5dc75f90a068f6a956b55867dfc9c318b7d77d912088f2bd716cbc19343; arm 9 e7fab5dc75f90a068f6a956b55867dfc9c318b7d77d912088f2bd716cbc19343; arm 10 e7fab5dc75f90a068f6a956b55867dfc9c318b7d77d912088f2bd716cbc19343
+- Repeats: 3 for arm 6 and arm 10 on 6 documents, 301, 204, 302, 205, 207 and 209, and 1 on 303, 304 and 217, not the 12 calls of the skill. Arms 7, 8 and 9 have 1 repeat on 301 and 204 only, and the old text has 1 repeat on 301, 302, 303, 304, 217 and 205.
+- Arms and counts: Planted lines kept, arm 6 / arm 10: 301 3 of 3 / 3 of 3; 204 6 of 6 / 6 of 6; 205 6 of 6 / 6 of 6; 207 3 of 3 / 3 of 3. The old text, 1 repeat: 301 0 of 1; 205 2 of 2; not run on 204 and 207.
+- Controls and counts: noise findings on the 5 documents with 3 repeats, arm 6 / arm 10: 301 14 / 9; 204 0 / 1; 302 3 / 0; 205 0 / 0; 207 0 / 0; in all 17 / 10. Noise questions: 15 / 26. The old text, 1 repeat: 9 noise findings and 5 questions on 301, 3 and 3 on 302, 1 and 3 on 205. Documents 303, 304 and 217, 1 repeat, arm 10: 0 findings and 0 questions. The grader reports no forbidden line of IM1 as hit.
+- Drafts: noise findings and questions of 1 repeat, on 301 and on 204: arm 7, 5 and 3, 1 and 1; arm 8, 7 and 2, 0 and 2; arm 9, 4 and 5, 0 and 1; arm 10, 2 and 5, 0 and 1.
+- Target: the surcharge of 301 names both deciders in 6 of 6 results of arm 10, against 2 of 6 of arm 6.
+- Examples: 2 examples of arm 6 had the structure of 2 lines of an eval case, so they are gone.
+- Limits: the verdicts are not blind: the agent that wrote the wordings also wrote the expected verdicts, before the answers. The step on tests was off in the runs of arm 6 on 301, 204, 302, 205 and 207 and on in the runs of arm 10, so the 2 arms differ there by more than the texts. 2 documents of the tuning half, 301 and 204, chose the texts of the last arms, and the words on an option and on an exception were written after the options of 301 and the lines of 209 were seen. So 301 and 209 are no independent proof. 205, 207 and 302 confirm only that no planted line is lost and that the noise does not grow there. The file of the held-out items of IM1 was opened once by mistake; it lists 2 items of a document that no arm ran on, and no text was chosen from it.
+- Reading: arm 10 keeps every planted line of the 3 steps in every repeat and has fewer noise findings than arm 6 and more questions to the writer. The extra questions are places that really repeat a value, which D522 asks for.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: p2/im1/, p2/im2/ and p2/run-im1-<arm>-<document>-<repeat>/ in the scratchpad of the session, which is temporary
+- Output cost: $1.415 for arms 1 to 6 with the old text, and $1.134 for arms 7 to 10 with the new runs of arm 6, for the 3 agents of IM1 together; the estimates were $1.00 and $0.80
+- Date: 2026-12-24

@@ -1,0 +1,30 @@
+# Wording test: the closed question of UP1 on another system
+
+- File: plugins/laminar/agents/abstraction-review/analyse-abstractions/unnamed-part-failure/whether-another-system-sends-it.md
+- Old body hash: none (a new agent)
+- New body hash: 7083dbb5f163860fa9c197708b4ea1dd7cd97bb370c320343cb50368b95851ac
+- Old behaviour hash: none (a new agent)
+- New behaviour hash: eeba318bc22a7155cd5e243935fb7123338643b0bc1bb3eb2c910f23bd947192
+- Kind: A/B
+- Change: a new agent asks whether another system decides what stands in the list. Yes passes the list. Before, this was 1 fixed answer inside the first question, which 2 of 3 runs ignored on the only line that needs it. The form Agree of UP1 has 5 new agents, and the 4 earlier agents of UP1 are gone.
+- Why: the earlier first question asked what each entry is for, and Haiku lifted a detail to a role of the whole, so the later sort found nothing to join. 5 of 17 planted lines were found in no run, so no vote over that form could find them.
+- Harness: each arm is a copy of the plugin with its own agent files, asked through the workflow that asks the questions of the review, in headless Haiku sessions, with the call messages and the schemas that the engine builds, model (haiku) and effort (low). The arms are not project agent copies as F4a has them, and no arm ran the installed agent.
+- Arm body hashes (sha256, frontmatter stripped): Agree 7083dbb5f163860fa9c197708b4ea1dd7cd97bb370c320343cb50368b95851ac; winner of round 2 (what-each-is-for.md) a7403c72fb7521d59a8b78c347b56083710e44c744b195fd1d18603349233b3f
+- Pairs: 162 lists of 18 eval documents and of invented lists, with 26 planted failures and 29 clean lines in the documents. Tuning half: 9 documents with 13 planted lines, and 25 invented lists. Confirming half: 9 documents with 13 planted lines. Fresh lists: 8 with a failure and 8 clean, written and fixed before the final runs and used once.
+- Repeats: 3 of each arm, not the 12 calls per arm of the skill. The test asks many lists in place of many calls on a few target lines.
+- Arms and counts: the 5 agents together, planted lines found with exactly the expected details, in 3 runs. Agree 12, 15 and 13 of 26; winner of round 2 12, 11 and 10 of 26; UP1 of the repository before this change 11, 10 and 9 of 26. Tuning half: Agree 6, 9 and 8 of 13, winner 7, 6 and 6. Confirming half: Agree 6, 6 and 5 of 13, winner 5, 5 and 4. Fresh lists: Agree 6, 6 and 6 of 8, winner 4, 3 and 3.
+- Controls and counts: clean lines hit, Agree 3, 2 and 1 of 29, winner 3, 3 and 2. Results that no case line names and that a blind judge called wrong: Agree 3, 5 and 4, winner 4, 6 and 5. Fresh clean lists hit: Agree 0, 0 and 0 of 8, winner 1, 2 and 0. Lists whose result or cited entries differ between repeats: Agree 34 of 162, winner 28.
+- Flips of this question over 3 repeats: 0 of 162 lists.
+- Goal: not reached. The goal was 70 percent of the planted failures in each of 3 runs, and Agree finds 46, 58 and 50 percent.
+- Second form: the form Final asks the first question 3 times and 4 more questions. It finds 17, 17 and 14 of 26 with 7, 7 and 8 wrong results at 61 calls per document, against 36 calls for Agree, so it did not ship.
+- Limits of the choice: the combination, 2 of these 3 questions, was picked from more than 50 combinations by a script on the stored answers of the tuning half, so the tuning counts are flattered. The tuning runs of Agree reuse those same stored answers for the questions they already held, so they are no new measure of it.
+- Limits of the confirming half: it is not fully blind. Its answers of round 2 had been read for the diagnosis, and no answer of this round was read before the form was fixed. The held-out lines were read only as counts, after the choice.
+- Limits of the parts: no arm leaves out only this question, so no count shows its effect alone. The fresh lists are easier than the documents, because each holds 1 clear failure and no long name. All documents are eval cases.
+- Judging: a separate Opus agent judged 52 different results in shuffled order with no word on their arm. Places of the held-out parts were left out, so the counts of wrong results are lower than the whole. No second judge checked it.
+- Effort: medium was run on the tuning half only. Agree on medium finds 8, 9 and 10 of 13 there, at $0.019 in place of $0.015 per document. The check stays on low by the ruling D521 (f).
+- Reading: Agree is better than the winner of round 2 on the planted lines in 2 of 3 runs and level in 1, better on the fresh lists, and not worse on the clean lines and the wrong results. It is less steady. It ships by the ruling D521 (f), below its goal.
+- After the runs: the agent files are the measured ones byte for byte. The code of `UP1.mjs` was reshaped after the runs, and a replay of the stored answers of 12 run sets gives the same result on all 864 lists.
+- Verify stage: none, because no refuter or verifier reads this question.
+- Run folder: up1-round-3/sets/ in the temporary folder of the session, which is not kept
+- Output cost: $5.86 for the main part of the whole test, which measures all forms of UP1 together, and $2.22 for a separate arm on pairs of entries, which did not ship
+- Date: 2026-12-25
