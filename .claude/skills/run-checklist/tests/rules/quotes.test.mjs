@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FixtureRepository } from "./support/FixtureRepository.mjs";
+import { BOOK_LINES, FixtureRepository } from "./support/FixtureRepository.mjs";
+import { CHECK_PATH, GUIDE_LINE_NUMBER, PF_QUESTION, PREDICTION_QUESTION_PATH, QUESTION_LINE_NUMBER, createCheckText, writeCheckFolder, QUESTION_START_LINE, createPredictionAgentText } from "./support/CheckFolderFixture.mjs";
 
 const JUDGE_BODY_PATH = "plugins/laminar/agents/review/correctness/judge-prevention.md";
 const REFERENCE_PATH = "plugins/laminar/skills/code-style/references/classes.md";
@@ -128,4 +129,69 @@ test("should skip the quotes check when no book root is set", (context) => {
 
   // then
   assert.deepEqual(result.skipped.map((skip) => skip.check), ["quotes"]);
+});
+
+test("should report a defect on the question line when the question of a check file is not in the manuscript", (context) => {
+  // given
+  const repository = writeCheckFolder(new FixtureRepository().writeBook());
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("quotes");
+
+  // then
+  assert.deepEqual(result.places, [`${CHECK_PATH}:${QUESTION_LINE_NUMBER} question-not-in-manuscript`]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("should report nothing when the question of a check file stands on 1 line of the manuscript", (context) => {
+  // given
+  const repository = writeCheckFolder(new FixtureRepository().writeBook([...BOOK_LINES, PF_QUESTION]));
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("quotes");
+
+  // then
+  assert.deepEqual(result.places, []);
+});
+
+test("should report a defect on the guide line when the guide of a check file is labelled book and is not in the manuscript", (context) => {
+  // given
+  const repository = writeCheckFolder(new FixtureRepository().writeBook([...BOOK_LINES, PF_QUESTION]), createCheckText({ guideSource: "book" }));
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("quotes");
+
+  // then
+  assert.deepEqual(result.places, [`${CHECK_PATH}:${GUIDE_LINE_NUMBER} book-guide-not-in-manuscript`]);
+});
+
+test("should report no advisory when a quote carries the label of the review's own", (context) => {
+  // given
+  const skillPath = "plugins/laminar/skills/check-conventions/SKILL.md";
+  const labelledLine = "- Guide: \"Say which 1 abstraction owns the decision.\" (the review's own)";
+  const unlabelledLine = "- Guide: \"Say which 1 abstraction makes the change.\"";
+  const repository = new FixtureRepository().writeBook().writeFile(skillPath, `# Check conventions\n\n${labelledLine}\n${unlabelledLine}\n`);
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("quotes");
+
+  // then
+  assert.deepEqual(result.places, [`${skillPath}:4 quote-not-in-manuscript`]);
+});
+
+test("should report a defect when a question file quotes a sentence the book does not hold", (context) => {
+  // given
+  const questionText = createPredictionAgentText("What does a reader expect?\n\n- \"a name predicts every single thing below it\", so read both names.\n");
+  const repository = new FixtureRepository().writeBook().writeFile(PREDICTION_QUESTION_PATH, questionText);
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("quotes");
+
+  // then
+  assert.deepEqual(result.places, [`${PREDICTION_QUESTION_PATH}:${QUESTION_START_LINE + 2} book-quote-not-in-manuscript`]);
 });

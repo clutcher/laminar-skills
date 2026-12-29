@@ -5,12 +5,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { WalkedExtract, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview, readCostPlanOfTheReview } from "./code-under-review-of-a-review.mjs";
+
+const { formatCostPlanLine } = await import(path.join(scripts, "review/judges/cost/CostPlan.mjs"));
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { RelationSeeds } = await import(path.join(scripts, "review/prepare/abstractions/walks/RelationSeeds.mjs"));
-const { formatCostPlanLine } = await import(path.join(scripts, "review/prepare/agents/CostPlan.mjs"));
-const { buildScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
+const { createScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
 
 const TICKETING = "ticketing/src/main/java/org/harbour/ticketing";
 const FARE_CALCULATOR_JAVA = `${TICKETING}/fares/FareCalculator.java`;
@@ -152,10 +154,10 @@ const extractTheRound = (wholeFilePaths = []) => {
   const tree = step.run();
   const folder = createTemporaryFolder("laminar-range-whole-files-run-");
   const written = step.writeTo(folder, tree);
-  return { step, written, codeGraph: JSON.parse(fs.readFileSync(path.join(folder, "code-graph.json"), "utf8")) };
+  return { step, written, wholeFilePaths, codeGraph: JSON.parse(fs.readFileSync(path.join(folder, "code-graph.json"), "utf8")) };
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children || [])]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions || [])]);
 
 const findTheClassOf = ({ written }, filePath) => listEveryAbstraction(written.abstractions).find(abstraction => abstraction.scale === "CLASS" && abstraction.path === filePath);
 
@@ -164,7 +166,10 @@ const findTheModuleOf = ({ written }, folder) => listEveryAbstraction(written.ab
 const listTheMembersOf = ({ written }, filePath) => listEveryAbstraction(written.abstractions)
   .filter(abstraction => abstraction.path === filePath && (abstraction.scale === "METHOD" || abstraction.scale === "VARIABLE"));
 
-const prepareTheRound = extracted => new PrepareStep(extracted.written).run();
+// The review of the same range, planned with the files that the round was extracted with.
+const planTheRound = ({ wholeFilePaths }) => planTheReviewOfTheRepository(REPOSITORY, { source: { revisions: "earlier..head", files: REACH, kindBase: "base", ...(wholeFilePaths.length ? { wholeFiles: wholeFilePaths } : {}) } });
+
+const prepareTheRound = round => ({ codeUnderReview: listCodeUnderReview(planTheRound(round)) });
 
 const listTheTracksOf = (prepared, filePath, scale) => prepared.codeUnderReview
   .filter(codeUnderReview => codeUnderReview.path === filePath && codeUnderReview.scale === scale)
@@ -232,10 +237,13 @@ test("should plan a design relation started from the unchanged methods of named 
   const importerClass = findTheClassOf(WHOLE_RANGE, BOOKING_DESK_JAVA);
 
   // when
-  const designItems = prepareTheRound(WHOLE_RANGE).codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "DESIGN");
+  const review = planTheRound(WHOLE_RANGE);
+  const designItems = listCodeUnderReview(review).filter(codeUnderReview => codeUnderReview.track === "DESIGN");
+  // A method that is shown as context only stands under the id of its class.
+  const listClassIds = designItem => review.abstractionsFile.listAbstractionsAndDecisionsOfTheIds(designItem.abstractionIds).map(abstraction => abstraction.enclosingAbstractionId);
 
   // then
-  assert.ok(designItems.some(designItem => designItem.abstractionIds.includes(movedClass.id) && designItem.abstractionIds.includes(importerClass.id)));
+  assert.ok(designItems.some(designItem => listClassIds(designItem).includes(movedClass.id) && listClassIds(designItem).includes(importerClass.id)));
   assert.ok(!prepareTheRound(PLAIN_RANGE).codeUnderReview.some(codeUnderReview => codeUnderReview.track === "DESIGN"));
   assert.deepEqual(listTheMembersOf(WHOLE_RANGE, MOVED_FARE_TABLE_JAVA), []);
 });
@@ -276,12 +284,12 @@ test("should write no mark and no key of the files judged whole when --whole-fil
 
 test("should write the files judged whole into prepare.json, the cost plan, the scope line and the scope of the report", () => {
   // given
-  const prepared = prepareTheRound(WHOLE_RANGE);
-  const fields = prepared.buildPreparedFields();
+  const review = planTheRound(WHOLE_RANGE);
+  const fields = review.runFacts;
 
   // when
-  const costPlan = prepared.createCostPlan();
-  const scope = buildScope(fields, costPlan, null, null);
+  const costPlan = readCostPlanOfTheReview(review);
+  const scope = createScope({ filter: { judges: [], paths: [], scales: [] }, wholeFiles: fields.wholeFiles }, { costPlan, fullCostPlan: null, leftOutCountByScaleMap: null });
 
   // then
   assert.deepEqual(fields.wholeFiles, WHOLE_RANGE.written.wholeFiles);

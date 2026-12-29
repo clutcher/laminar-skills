@@ -48,7 +48,7 @@ const readParcelTree = () => {
 // A parcel store that moves from files to SQL: group 1 creates the SQL store, group 2 changes the wiring and removes its factory of the file store and its clock, and group 3 changes the desk.
 const createParcelModel = (removedFileClasses = []) => createDesignModel({
   version: 1,
-  folders: [{ path: PARCELS, kind: "modified", children: [
+  folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [
     { name: "ParcelStore.java", kind: "unchanged" },
     { name: "ParcelStoreUsingFiles.java", kind: "removed" },
     { name: "ParcelStoreUsingSql.java", kind: "created" },

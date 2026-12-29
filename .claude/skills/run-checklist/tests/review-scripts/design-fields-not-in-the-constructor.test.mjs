@@ -39,7 +39,7 @@ const createTheCollaborator = (name, more = {}) => ({ file: `${LOANS}/${name}.ja
 
 const createTheModel = (field, constructor = UNCHANGED_CONSTRUCTOR) => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }, { name: "LoanValidator.java", kind: "created" }, { name: "LoanState.java", kind: "created" }, { name: "LoanPrinter.java", kind: "modified" }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }, { name: "LoanValidator.java", kind: "created" }, { name: "LoanState.java", kind: "created" }, { name: "LoanPrinter.java", kind: "modified" }] }],
   classes: [
     { file: `${LOANS}/LoanDesk.java`, kindWord: "class", name: "LoanDesk", fields: [LOAN_STORE_FIELD, field], methods: [constructor] },
     createTheCollaborator("LoanValidator"),

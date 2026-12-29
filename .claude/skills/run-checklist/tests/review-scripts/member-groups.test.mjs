@@ -2,11 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { groupMembers, findSharedFields } = await import(path.join(scripts, "review/prepare/abstractions/walks/memberGroups/MemberGroups.mjs"));
-const { buildMemberGroupsCodeUnderReview } = await import(path.join(scripts, "review/prepare/relations/DesignRelationCodeUnderReview.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -477,16 +476,14 @@ test("should not select an arrival notice service whose every method uses the au
 test("should write the member groups of a selected class as data under short labels, with the fields, every method and the lines that call into each group", () => {
   // given
   const change = { [`${HARBOUR}/BerthWindowEstimationService.java`]: BERTH_WINDOW_SERVICE };
-  const relations = memberGroupsOf(HARBOUR_TYPES, change);
-  const [codeUnderReview] = buildMemberGroupsCodeUnderReview({ memberGroups: relations, abstractions: [] });
 
   // when
-  const text = formatDesignRelationText(codeUnderReview, { repositoryRoot: "/repository" });
+  const [{ text }] = planTheReviewOfAChange({ "README.md": ["harbour"], ...HARBOUR_TYPES }, change).listJudgeCalls("judge-design-missing-boundary");
 
   // then
   const lines = text.split("\n");
   assert.deepEqual({
-    head: lines[0],
+    head: lines[0].replace(/^### U\d+/, "### U1"),
     field: lines.find(line => line.startsWith("Field: `executor`")),
     shared: lines.find(line => line.startsWith("Shared by every method:")),
     group: lines.find(line => line.startsWith("Member group 2:")),

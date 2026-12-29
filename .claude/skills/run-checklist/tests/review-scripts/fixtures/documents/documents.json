@@ -1,0 +1,35 @@
+{
+ "form": "folder",
+ "sourceRoot": "/shop",
+ "documents": [
+  {
+   "path": "docs/orders.md",
+   "sections": 3
+  },
+  {
+   "path": "docs/returns/refunds.md",
+   "sections": 2
+  }
+ ],
+ "leftOut": [
+  {
+   "path": "docs/CHANGELOG.md",
+   "reason": "a changelog or a licence"
+  },
+  {
+   "path": "docs/order-states.drawio",
+   "reason": "not a Markdown document"
+  }
+ ],
+ "folders": [
+  {
+   "path": "docs",
+   "innerAbstractions": [
+    "docs/CHANGELOG.md",
+    "docs/order-states.drawio",
+    "docs/orders.md",
+    "docs/returns/"
+   ]
+  }
+ ]
+}

@@ -8,35 +8,26 @@ const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review
 
 const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
 
+const NO_CHANGE_KINDS = Object.freeze({ readKindOfTheFinding: () => "unchanged", readKindAtThePlace: () => "unchanged" });
+
 const LIBRARY_LOANS = "library/src/main/java/org/town/library/LoanDesk.java";
 
 const lateFeeFinding = {
-  check: "S2",
-  displayName: "LoanDesk#chargeLateFee",
+  checkId: "S2",
+  shownName: "LoanDesk#chargeLateFee",
   file: LIBRARY_LOANS,
   line: 14,
-  scale: "METHOD",
+  scale: "method",
   summary: "The name predicts a charge, but the body only computes the fee.",
   confidence: "high",
   inChange: true,
 };
 
-const readTheResultProperties = finding => JSON.parse(buildSarifReport([finding], "0.0.0")).runs[0].results[0].properties;
+const readTheResultProperties = finding => JSON.parse(buildSarifReport({ kept: [finding], version: "0.0.0", changeKinds: NO_CHANGE_KINDS })).runs[0].results[0].properties;
 
 test("should write the scale of the finding into the SARIF result when the finding names its scale", () => {
   // given
   const finding = lateFeeFinding;
-
-  // when
-  const properties = readTheResultProperties(finding);
-
-  // then
-  assert.equal(properties.scale, "METHOD");
-});
-
-test("should take the scale of the abstraction when the finding names none of its own", () => {
-  // given
-  const finding = { ...lateFeeFinding, scale: undefined, abstraction: { displayName: "LoanDesk#chargeLateFee", scale: "METHOD" } };
 
   // when
   const properties = readTheResultProperties(finding);
@@ -50,7 +41,7 @@ test("should stop the render and name the check and the abstraction when a findi
   const finding = { ...lateFeeFinding, scale: undefined };
 
   // when
-  const render = () => buildSarifReport([finding], "0.0.0");
+  const render = () => buildSarifReport({ kept: [finding], version: "0.0.0", changeKinds: NO_CHANGE_KINDS });
 
   // then
   assert.throws(render, { message: "the finding of the check S2 on LoanDesk#chargeLateFee has no scale" });

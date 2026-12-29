@@ -596,9 +596,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 1 · folders: 1"
+       "inner abstractions: 2 · files: 1 · folders: 1"
       ]
      },
      {
@@ -692,9 +692,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 1 · folders: 1"
+       "inner abstractions: 2 · files: 1 · folders: 1"
       ]
      },
      {
@@ -1103,9 +1103,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 5 · files: 5 · folders: 0"
+       "inner abstractions: 5 · files: 5 · folders: 0"
       ]
      },
      {
@@ -1195,9 +1195,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 5 · files: 5 · folders: 0"
+       "inner abstractions: 5 · files: 5 · folders: 0"
       ]
      },
      {
@@ -2397,9 +2397,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 2 · folders: 0"
+       "inner abstractions: 2 · files: 2 · folders: 0"
       ]
      },
      {
@@ -2484,9 +2484,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 2 · folders: 0"
+       "inner abstractions: 2 · files: 2 · folders: 0"
       ]
      },
      {

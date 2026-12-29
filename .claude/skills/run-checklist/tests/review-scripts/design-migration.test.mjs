@@ -24,8 +24,8 @@ const findStepIndex = (steps, isTheStep) => steps.findIndex(isTheStep);
 const createModelWithAMovedCoordinator = () => {
   const given = readFixture();
   const repairFolder = given.folders.find(folder => folder.path.endsWith("/repair"));
-  repairFolder.children = repairFolder.children.filter(child => child.name !== "RepairDesk.java");
-  given.folders.find(folder => folder.path.endsWith("/completion")).children.push({ name: "RepairDesk.java", kind: "moved", oldPath: "src/main/java/com/example/workshop/repair/RepairDesk.java" });
+  repairFolder.innerAbstractions = repairFolder.innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "RepairDesk.java");
+  given.folders.find(folder => folder.path.endsWith("/completion")).innerAbstractions.push({ name: "RepairDesk.java", kind: "moved", oldPath: "src/main/java/com/example/workshop/repair/RepairDesk.java" });
   const repairDesk = given.classes.find(theClass => theClass.name === "RepairDesk");
   repairDesk.file = "src/main/java/com/example/workshop/completion/RepairDesk.java";
   repairDesk.methods[1].body = "RepairJob job = repairJobRepository.findById(jobId).orElseThrow(() -> new JobNotFound(jobId));\nreturn job.finishOn(LocalDate.now(clock));";
@@ -98,7 +98,7 @@ test("should write no body step for an interface when the model holds interfaces
 test("should remove a file after the bodies and before the tests when the model removes a file", () => {
   // given
   const given = readFixture();
-  given.folders.find(folder => folder.path === PARTS_FOLDER).children.push({ name: "PartLookup.java", kind: "removed" });
+  given.folders.find(folder => folder.path === PARTS_FOLDER).innerAbstractions.push({ name: "PartLookup.java", kind: "removed" });
 
   // when
   const steps = listMigrationSteps(createDesignModel(given));
@@ -156,7 +156,7 @@ const createRepository = filesByPath => {
 
 const createShopModel = () => ({
   version: 1,
-  folders: [{ path: "src/shop", kind: "modified", children: [
+  folders: [{ path: "src/shop", kind: "modified", innerAbstractions: [
     { name: "RentalDesk.java", kind: "modified" },
     { name: "Pricing.java", kind: "moved", oldPath: "src/old/Pricing.java" },
     { name: "Tariffs.java", kind: "created" },
@@ -214,7 +214,7 @@ test("should list a caller by the qualified name when another module also holds 
 test("should write 1 hand step in the group of its folder for a modified file in no language the scripts read", () => {
   // given
   const given = createShopModel();
-  given.folders.push({ path: "src/shop/wiring", kind: "modified", children: [{ name: "beans.xml", kind: "modified" }, { name: "Tolls.java", kind: "created" }] });
+  given.folders.push({ path: "src/shop/wiring", kind: "modified", innerAbstractions: [{ name: "beans.xml", kind: "modified" }, { name: "Tolls.java", kind: "created" }] });
   given.classes.push({ file: "src/shop/wiring/Tolls.java", kindWord: "class", name: "Tolls", zone: "domain", exposed: false, does: "computes", group: 2, methods: [] });
 
   // when
@@ -225,11 +225,11 @@ test("should write 1 hand step in the group of its folder for a modified file in
   assert.deepEqual(handSteps.map(step => [step.group, step.says, step.files]), [[2, "not modelled: edit src/shop/wiring/beans.xml by hand (no class of the model)", ["src/shop/wiring/beans.xml"]]]);
 });
 
-test("should write the hand step of a modified file with no class of the model in the group its child gives", () => {
+test("should write the hand step of a modified file with no class of the model in the group its inner abstraction gives", () => {
   // given
   const given = createShopModel();
-  given.folders.push({ path: "src/shop/settings", kind: "modified", children: [{ name: "application.yml", kind: "modified", group: 3 }] });
-  given.folders.push({ path: "docs", kind: "modified", children: [{ name: "rentals.md", kind: "modified" }] });
+  given.folders.push({ path: "src/shop/settings", kind: "modified", innerAbstractions: [{ name: "application.yml", kind: "modified", group: 3 }] });
+  given.folders.push({ path: "docs", kind: "modified", innerAbstractions: [{ name: "rentals.md", kind: "modified" }] });
 
   // when
   const steps = listMigrationSteps(createDesignModel(given));
@@ -339,11 +339,11 @@ test("should print each migration group and the current tree line when the comma
   assert.doesNotMatch(migrationText, /keeps the build/);
 });
 
-test("should write no created-class step for a created folder that a parent folder lists as its child", () => {
+test("should write no created-class step for a created folder that its enclosing abstraction lists as its inner abstraction", () => {
   // given
   const given = createShopModel();
   given.folders[0].kind = "created";
-  given.folders.unshift({ path: "src", kind: "modified", children: [{ name: "shop", kind: "created" }] });
+  given.folders.unshift({ path: "src", kind: "modified", innerAbstractions: [{ name: "shop", kind: "created" }] });
 
   // when
   const steps = listMigrationSteps(createDesignModel(given));
@@ -357,31 +357,31 @@ const listStepsOfTheSeasonsFolder = steps => steps
   .filter(step => step.files.some(file => file.startsWith("src/shop/seasons") || file.startsWith("src/old/seasons")))
   .map(step => [step.stage, step.group, step.says, step.files]);
 
-test("should write a folder step for each kind of a child with no extension that no folder of the model lists", () => {
+test("should write a folder step for each kind of an inner abstraction with no extension that no folder of the model lists", () => {
   // given
-  const createdChildModel = createShopModel();
-  createdChildModel.folders[0].children.push({ name: "seasons", kind: "created" });
-  const removedChildModel = createShopModel();
-  removedChildModel.folders[0].children.push({ name: "seasons", kind: "removed" });
-  const movedChildModel = createShopModel();
-  movedChildModel.folders[0].children.push({ name: "seasons", kind: "moved", oldPath: "src/old/seasons" });
+  const createdInnerAbstractionModel = createShopModel();
+  createdInnerAbstractionModel.folders[0].innerAbstractions.push({ name: "seasons", kind: "created" });
+  const removedInnerAbstractionModel = createShopModel();
+  removedInnerAbstractionModel.folders[0].innerAbstractions.push({ name: "seasons", kind: "removed" });
+  const movedInnerAbstractionModel = createShopModel();
+  movedInnerAbstractionModel.folders[0].innerAbstractions.push({ name: "seasons", kind: "moved", oldPath: "src/old/seasons" });
 
   // when
-  const createdChildSteps = listMigrationSteps(createDesignModel(createdChildModel));
-  const removedChildSteps = listMigrationSteps(createDesignModel(removedChildModel));
-  const movedChildSteps = listMigrationSteps(createDesignModel(movedChildModel));
+  const createdInnerAbstractionSteps = listMigrationSteps(createDesignModel(createdInnerAbstractionModel));
+  const removedInnerAbstractionSteps = listMigrationSteps(createDesignModel(removedInnerAbstractionModel));
+  const movedInnerAbstractionSteps = listMigrationSteps(createDesignModel(movedInnerAbstractionModel));
 
   // then
-  assert.deepEqual(listStepsOfTheSeasonsFolder(createdChildSteps), [[MIGRATION_STAGES.FOLDERS, 1, "creates the folder src/shop/seasons/", ["src/shop/seasons/"]]]);
-  assert.deepEqual(listStepsOfTheSeasonsFolder(removedChildSteps), [[MIGRATION_STAGES.REMOVALS, 2, "removes the folder src/shop/seasons/", ["src/shop/seasons/"]]]);
-  assert.deepEqual(listStepsOfTheSeasonsFolder(movedChildSteps), [[MIGRATION_STAGES.MOVES_AND_RENAMES, 1, "moves the folder src/old/seasons/ to src/shop/seasons/", ["src/old/seasons/", "src/shop/seasons/"]]]);
+  assert.deepEqual(listStepsOfTheSeasonsFolder(createdInnerAbstractionSteps), [[MIGRATION_STAGES.FOLDERS, 1, "creates the folder src/shop/seasons/", ["src/shop/seasons/"]]]);
+  assert.deepEqual(listStepsOfTheSeasonsFolder(removedInnerAbstractionSteps), [[MIGRATION_STAGES.REMOVALS, 2, "removes the folder src/shop/seasons/", ["src/shop/seasons/"]]]);
+  assert.deepEqual(listStepsOfTheSeasonsFolder(movedInnerAbstractionSteps), [[MIGRATION_STAGES.MOVES_AND_RENAMES, 1, "moves the folder src/old/seasons/ to src/shop/seasons/", ["src/old/seasons/", "src/shop/seasons/"]]]);
 });
 
-test("should write 1 folder step for a removed child that the model also lists as a removed folder", () => {
+test("should write 1 folder step for a removed inner abstraction that the model also lists as a removed folder", () => {
   // given
   const given = createShopModel();
-  given.folders[0].children.push({ name: "seasons", kind: "removed" });
-  given.folders.push({ path: "src/shop/seasons", kind: "removed", children: [] });
+  given.folders[0].innerAbstractions.push({ name: "seasons", kind: "removed" });
+  given.folders.push({ path: "src/shop/seasons", kind: "removed", innerAbstractions: [] });
 
   // when
   const steps = listMigrationSteps(createDesignModel(given));
@@ -390,11 +390,11 @@ test("should write 1 folder step for a removed child that the model also lists a
   assert.deepEqual(listStepsOfTheSeasonsFolder(steps), [[MIGRATION_STAGES.REMOVALS, 2, "removes the folder src/shop/seasons/", ["src/shop/seasons/"]]]);
 });
 
-test("should write a hand step for a modified dotted child that no folder lists and that holds a class file", () => {
+test("should write a hand step for a modified dotted inner abstraction that no folder lists and that holds a class file", () => {
   // given
   const dottedFolder = "src/shop/rates.v2";
   const given = createShopModel();
-  given.folders[0].children.push({ name: "rates.v2", kind: "modified" });
+  given.folders[0].innerAbstractions.push({ name: "rates.v2", kind: "modified" });
   given.classes.push({ file: `${dottedFolder}/Rate.java`, kindWord: "class", name: "Rate", zone: "domain", exposed: false, does: "computes", methods: [] });
 
   // when
@@ -404,12 +404,12 @@ test("should write a hand step for a modified dotted child that no folder lists 
   assert.deepEqual(steps.filter(step => step.files.includes(dottedFolder)).map(step => [step.stage, step.says]), [[MIGRATION_STAGES.BODIES, `not modelled: edit ${dottedFolder} by hand (framework wiring)`]]);
 });
 
-test("should write no hand step for a modified dotted child that the model lists as a folder", () => {
+test("should write no hand step for a modified dotted inner abstraction that the model lists as a folder", () => {
   // given
   const dottedFolder = "src/shop/rates.v2";
   const given = createShopModel();
-  given.folders[0].children.push({ name: "rates.v2", kind: "modified" });
-  given.folders.push({ path: dottedFolder, kind: "modified", children: [] });
+  given.folders[0].innerAbstractions.push({ name: "rates.v2", kind: "modified" });
+  given.folders.push({ path: dottedFolder, kind: "modified", innerAbstractions: [] });
 
   // when
   const steps = listMigrationSteps(createDesignModel(given));
@@ -421,8 +421,8 @@ test("should write no hand step for a modified dotted child that the model lists
 test("should remove the old file of a created class in the group of that class, right after its step", () => {
   // given
   const given = createShopModel();
-  given.folders.push({ path: "src/old", kind: "modified", children: [{ name: "Rental.java", kind: "removed" }] });
-  given.folders[0].children.push({ name: "Rental.java", kind: "created", oldPath: "src/old/Rental.java" });
+  given.folders.push({ path: "src/old", kind: "modified", innerAbstractions: [{ name: "Rental.java", kind: "removed" }] });
+  given.folders[0].innerAbstractions.push({ name: "Rental.java", kind: "created", oldPath: "src/old/Rental.java" });
   given.classes.push({ file: "src/shop/Rental.java", kindWord: "record", name: "Rental", zone: "domain", exposed: true, group: 2, fields: [{ name: "hours", type: "Hours" }], methods: [] });
 
   // when
@@ -473,8 +473,8 @@ test("should say a class created from an old file updates the imports of the fil
     "src/old/Pricing.java": "class Pricing { int computePrice() { return 1; } }",
   });
   const given = createShopModel();
-  given.folders.push({ path: "src/old", kind: "modified", children: [{ name: "Rental.java", kind: "removed" }] });
-  given.folders[0].children.push({ name: "Rental.java", kind: "created", oldPath: "src/old/Rental.java" });
+  given.folders.push({ path: "src/old", kind: "modified", innerAbstractions: [{ name: "Rental.java", kind: "removed" }] });
+  given.folders[0].innerAbstractions.push({ name: "Rental.java", kind: "created", oldPath: "src/old/Rental.java" });
   given.classes.push({ file: "src/shop/Rental.java", kindWord: "record", name: "Rental", zone: "domain", exposed: true, group: 2, fields: [{ name: "hours", type: "Hours" }], methods: [] });
 
   // when
@@ -619,7 +619,7 @@ const SEED_ORDER_PARAMETERS = [{ name: "seedType", type: "String" }, { name: "de
 // A seed nursery whose supplier interface now takes a delivery day; a parcel supplier replaces the postal supplier, whose file the model removes in the given group.
 const createNurseryModel = groupOfThePostalSupplier => ({
   version: 1,
-  folders: [{ path: NURSERY, kind: "modified", children: [
+  folders: [{ path: NURSERY, kind: "modified", innerAbstractions: [
     { name: "SeedSupplier.java", kind: "modified" },
     { name: "PostalSeedSupplier.java", kind: "removed" },
     { name: "ParcelSeedSupplier.java", kind: "created" },
@@ -677,7 +677,7 @@ const FIXED_TARIFF_SOURCE_FILE = "src/test/rental/FixedTariffSource.java";
 // A bike rental whose tariff source of the zone spi now returns Money in place of Tariff, with the same parameters.
 const createRentalModel = () => ({
   version: 1,
-  folders: [{ path: RENTAL, kind: "modified", children: [
+  folders: [{ path: RENTAL, kind: "modified", innerAbstractions: [
     { name: "TariffSource.java", kind: "modified" },
     { name: "RentalDesk.java", kind: "modified" },
     { name: "StoredTariffSource.java", kind: "modified" },
@@ -855,7 +855,7 @@ test("should name a reader file that is no changed class of a later group withou
 // The seed nursery where the code of the postal supplier moves into the created parcel supplier of group 2, and a seed catalog of group 3 is the last group.
 const createNurseryModelWithMovedCode = () => ({
   version: 1,
-  folders: [{ path: NURSERY, kind: "modified", children: [
+  folders: [{ path: NURSERY, kind: "modified", innerAbstractions: [
     { name: "SeedSupplier.java", kind: "modified" },
     { name: "PostalSeedSupplier.java", kind: "removed" },
     { name: "ParcelSeedSupplier.java", kind: "created", oldPath: POSTAL_SUPPLIER_FILE },
@@ -889,7 +889,7 @@ const GREENHOUSE = "src/main/java/greenhouse";
 // A greenhouse whose watering use case now asks a new weather service before it opens the valves; the controller and the valve store stand as they are.
 const createGreenhouseModel = () => ({
   version: 1,
-  folders: [{ path: GREENHOUSE, kind: "modified", children: [
+  folders: [{ path: GREENHOUSE, kind: "modified", innerAbstractions: [
     { name: "WateringController.java", kind: "unchanged" },
     { name: "WateringService.java", kind: "modified" },
     { name: "ValveStore.java", kind: "unchanged" },
@@ -954,7 +954,7 @@ test("should name the entries whose tests the writer finds by hand when no test 
 test("should write no outside-call test step when the use case reaches only exits the current tree already calls", () => {
   // given
   const given = createGreenhouseModel();
-  given.folders[0].children = given.folders[0].children.filter(child => child.name !== "WeatherForecasts.java");
+  given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "WeatherForecasts.java");
   given.classes = given.classes.filter(theClass => theClass.name !== "WeatherForecasts");
   given.classes[1].methods[0].calls = ["ValveStore#open"];
   given.decisions.exits = given.decisions.exits.slice(0, 1);
@@ -1073,7 +1073,7 @@ const writeTheModelBefore = (resultsFolder, oldTestName) => {
 const listTheInvoicePricingTestFile = resultsFolder => {
   const modelPath = path.join(resultsFolder, "design-model.json");
   const given = JSON.parse(fs.readFileSync(modelPath, "utf8"));
-  given.folders.push({ path: path.posix.dirname(INVOICE_PRICING_TEST_FILE), kind: "modified", children: [{ name: path.posix.basename(INVOICE_PRICING_TEST_FILE), kind: "modified" }] });
+  given.folders.push({ path: path.posix.dirname(INVOICE_PRICING_TEST_FILE), kind: "modified", innerAbstractions: [{ name: path.posix.basename(INVOICE_PRICING_TEST_FILE), kind: "modified" }] });
   fs.writeFileSync(modelPath, JSON.stringify(given));
 };
 
@@ -1202,7 +1202,7 @@ const READ_TEMPERATURE_PARAMETERS = [{ name: "bedName", type: "String" }];
 // A climate room whose climate sensor port now returns Temperature in place of double: the control reads only the port, the calibration holds the wired sensor itself, and the bench constructs it.
 const createClimateModel = () => ({
   version: 1,
-  folders: [{ path: CLIMATE, kind: "modified", children: [
+  folders: [{ path: CLIMATE, kind: "modified", innerAbstractions: [
     { name: "ClimateSensor.java", kind: "modified" },
     { name: "WiredClimateSensor.java", kind: "modified" },
     { name: "GreenhouseControl.java", kind: "modified" },
@@ -1266,7 +1266,7 @@ const SCHEDULE_TEST_FILE = "src/test/java/orchard/WateringScheduleTest.java";
 // An orchard drops its timer library: group 1 removes the timer wrapper and changes the watering job, and group 2 changes the valve that the job opens.
 const createOrchardModel = () => ({
   version: 1,
-  folders: [{ path: ORCHARD, kind: "modified", children: [
+  folders: [{ path: ORCHARD, kind: "modified", innerAbstractions: [
     { name: "WateringTimer.java", kind: "removed" },
     { name: "WateringJob.java", kind: "modified" },
     { name: "Valve.java", kind: "modified" },
@@ -1313,9 +1313,9 @@ const NEW_HOSE_TEST_FILE = "src/test/java/orchard/hose/GardenHoseTest.java";
 const createSprinklerModel = () => ({
   version: 1,
   folders: [
-    { path: ORCHARD, kind: "modified", children: [{ name: "Sprinkler.java", kind: "modified" }] },
-    { path: "src/test/java/orchard", kind: "modified", children: [{ name: "GardenHoseTest.java", kind: "removed" }] },
-    { path: "src/test/java/orchard/hose", kind: "created", children: [{ name: "GardenHoseTest.java", kind: "created", oldPath: OLD_HOSE_TEST_FILE }] },
+    { path: ORCHARD, kind: "modified", innerAbstractions: [{ name: "Sprinkler.java", kind: "modified" }] },
+    { path: "src/test/java/orchard", kind: "modified", innerAbstractions: [{ name: "GardenHoseTest.java", kind: "removed" }] },
+    { path: "src/test/java/orchard/hose", kind: "created", innerAbstractions: [{ name: "GardenHoseTest.java", kind: "created", oldPath: OLD_HOSE_TEST_FILE }] },
   ],
   classes: [
     { file: `${ORCHARD}/Sprinkler.java`, kindWord: "record", name: "Sprinkler", zone: "domain", exposed: true, group: 1, fields: [{ name: "row", type: "int" }, { name: "litres", type: "int" }], methods: [] },
@@ -1343,7 +1343,7 @@ const PUMP_TEST_FILE = "src/test/java/orchard/WateringJobTest.java";
 // The watering job of group 1 starts a pump through the interface Pump; each pump is given as its name, its kind and its group.
 const createPumpModel = ({ pumpKind = "unchanged", pumpGroup, pumps, substitutes = [] }) => ({
   version: 1,
-  folders: [{ path: ORCHARD, kind: "modified", children: [
+  folders: [{ path: ORCHARD, kind: "modified", innerAbstractions: [
     { name: "WateringJob.java", kind: "modified" },
     { name: "Pump.java", kind: pumpKind },
     ...pumps.map(pump => ({ name: `${pump.name}.java`, kind: pump.kind, ...(pump.oldPath ? { oldPath: pump.oldPath } : {}) })),
@@ -1499,15 +1499,15 @@ const LABOUR_RATES_FILE = `${INVOICING_FOLDER}/LabourRates.java`;
 
 const findTheRemovedLabourTestStep = given => listMigrationSteps(createDesignModel(given)).find(step => step.says.startsWith("removes the test shouldRejectALabourLineWhenItsMinutesAreNegative of "));
 
-const findInvoicingChildren = given => given.folders.find(folder => folder.path === INVOICING_FOLDER).children;
+const findInvoicingInnerAbstractions = given => given.folders.find(folder => folder.path === INVOICING_FOLDER).innerAbstractions;
 
 test("should write a removed test in the group that removes its class, by removedClasses or by a removed file whose code a created file takes", () => {
   // given
   const removedClassesGiven = createModelThatRemovesALabourCheck();
-  findInvoicingChildren(removedClassesGiven).find(child => child.name === "InvoicePricing.java").removedClasses = ["LabourRule"];
+  findInvoicingInnerAbstractions(removedClassesGiven).find(innerAbstraction => innerAbstraction.name === "InvoicePricing.java").removedClasses = ["LabourRule"];
   removedClassesGiven.decisions.tests.removed[0].class = "LabourRule";
   const movedGiven = createModelThatRemovesALabourCheck();
-  findInvoicingChildren(movedGiven).push({ name: "LabourRates.java", kind: "removed" }, { name: "LabourTable.java", kind: "created", oldPath: LABOUR_RATES_FILE });
+  findInvoicingInnerAbstractions(movedGiven).push({ name: "LabourRates.java", kind: "removed" }, { name: "LabourTable.java", kind: "created", oldPath: LABOUR_RATES_FILE });
   movedGiven.classes.push({ file: LABOUR_RATES_FILE, kindWord: "class", name: "LabourRates" }, { file: `${INVOICING_FOLDER}/LabourTable.java`, kindWord: "class", name: "LabourTable", group: 3 });
   movedGiven.decisions.tests.removed[0].class = "LabourRates";
 
@@ -1535,7 +1535,7 @@ const APIARY_TEST_FILES = ["src/test/java/apiary/ApiaryReportTest.java", "src/te
 // The hive reading record of group 1 keeps its field weight and takes the given type for it; the swarm alert of group 2 builds a reading in its current file, the honey ledger outside the model builds one too, and the apiary report only reads the hive id.
 const createApiaryModel = weightType => ({
   version: 1,
-  folders: [{ path: APIARY, kind: "modified", children: [{ name: "HiveReading.java", kind: "modified" }, { name: "SwarmAlert.java", kind: "modified" }] }],
+  folders: [{ path: APIARY, kind: "modified", innerAbstractions: [{ name: "HiveReading.java", kind: "modified" }, { name: "SwarmAlert.java", kind: "modified" }] }],
   classes: [
     { file: HIVE_READING_FILE, kindWord: "record", name: "HiveReading", zone: "domain", exposed: true, group: 1, fields: [{ name: "hiveId", type: "String" }, { name: "weight", type: weightType }], methods: [] },
     { file: SWARM_ALERT_FILE, kindWord: "class", name: "SwarmAlert", zone: "domain", exposed: true, group: 2,
@@ -1582,6 +1582,19 @@ test("should update in the group of the record a production file of a later grou
   assert.ok(memberStep.says.includes(`${SWARM_ALERT_FILE} (change only the lines that the new signature breaks; the rest of this class is group 2)`), memberStep.says);
   assert.ok(memberStep.says.includes("; updates the production files that construct the class or read a retyped field in "), memberStep.says);
   assert.deepEqual(findGroupOrderDefects(model, steps), []);
+});
+
+test("should say that the tests of a renamed record were not found when the plan has no current tree to search", () => {
+  // given
+  const model = createApiaryModel("Grams");
+  model.classes[0].oldName = "HiveWeight";
+
+  // when
+  const steps = listMigrationSteps(createDesignModel(model));
+
+  // then
+  const updateStep = steps.find(step => step.says.startsWith("updates or removes the tests that construct or call HiveReading"));
+  assert.equal(updateStep.says, "updates or removes the tests that construct or call HiveReading: tests not found, language not read");
 });
 
 test("should write no test step and update no other file when a field of the record keeps its name and its type", () => {

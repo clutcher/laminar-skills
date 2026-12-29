@@ -21,7 +21,7 @@ const createTheTextClass = (methods, extra = {}) => ({ file: `${MODEL_FOLDER}/St
 
 const createTheModel = (theClass, owner = "StorableTextUtils#requireColumnFit") => createDesignModel({
   version: 1,
-  folders: [{ path: MODEL_FOLDER, kind: "modified", children: [{ name: "StorableTextUtils.java", kind: "created" }] }],
+  folders: [{ path: MODEL_FOLDER, kind: "modified", innerAbstractions: [{ name: "StorableTextUtils.java", kind: "created" }] }],
   classes: [theClass],
   decisions: { owners: [{ decision: COLUMN_FIT, owner }] },
 });

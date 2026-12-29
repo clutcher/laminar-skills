@@ -29,9 +29,9 @@ const createAMethod = (name, body) => ({ visibility: "private", name, parameters
 
 const createAClass = (file, name, methods, extra = {}) => ({ file, kindWord: "class", name, exposed: true, fields: [], methods, ...extra });
 
-const createTheModel = (classes, passesChildren = [{ name: "BoardingPass.ts", kind: "unchanged" }]) => {
+const createTheModel = (classes, passesInnerAbstractions = [{ name: "BoardingPass.ts", kind: "unchanged" }]) => {
   const createdFiles = classes.filter(theClass => theClass.file.startsWith(CHECK_IN)).map(theClass => ({ name: path.basename(theClass.file), kind: "created" }));
-  const folders = [{ path: CHECK_IN, kind: "created", children: createdFiles }, { path: PASSES, kind: "modified", children: passesChildren }];
+  const folders = [{ path: CHECK_IN, kind: "created", innerAbstractions: createdFiles }, { path: PASSES, kind: "modified", innerAbstractions: passesInnerAbstractions }];
   return createDesignModel({ version: 1, folders, classes, decisions: { owners: [] } });
 };
 

@@ -1,0 +1,134 @@
+{
+  "version": 5,
+  "sourceRoot": "plugins/laminar/evals/abstraction-review/arch-spine-of-a-garden-shop",
+  "sources": [{ "path": "document.md", "lineCount": 127 }],
+  "abstractions": [
+    {
+      "id": "document:/",
+      "name": "Architecture spine: the online garden shop",
+      "namePlace": { "source": "document.md", "heading": "Architecture spine: the online garden shop", "fromLine": 7, "toLine": 7 },
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Architecture spine: the online garden shop", "fromLine": 7, "toLine": 7 }]
+    },
+    {
+      "id": "document:/design-paradigm-and-boundaries",
+      "name": "Design paradigm and boundaries",
+      "namePlace": { "source": "document.md", "heading": "Design paradigm and boundaries", "fromLine": 32, "toLine": 32 },
+      "enclosingAbstractionId": "document:/",
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Design paradigm and boundaries", "fromLine": 32, "toLine": 32 }]
+    },
+    {
+      "id": "document:/design-paradigm-and-boundaries/delivery-service",
+      "name": "Delivery Service",
+      "namePlace": { "source": "document.md", "heading": "Delivery Service", "fromLine": 55, "toLine": 55 },
+      "enclosingAbstractionId": "document:/design-paradigm-and-boundaries",
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Delivery Service", "fromLine": 55, "toLine": 55 }]
+    },
+    {
+      "id": "document:/design-paradigm-and-boundaries/events",
+      "name": "Events",
+      "namePlace": { "source": "document.md", "heading": "Events", "fromLine": 66, "toLine": 66 },
+      "enclosingAbstractionId": "document:/design-paradigm-and-boundaries",
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Events", "fromLine": 66, "toLine": 66 }]
+    },
+    {
+      "id": "document:/invariants-and-decisions",
+      "name": "Invariants and decisions",
+      "namePlace": { "source": "document.md", "heading": "Invariants and decisions", "fromLine": 70, "toLine": 70 },
+      "enclosingAbstractionId": "document:/",
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Invariants and decisions", "fromLine": 70, "toLine": 70 }]
+    },
+    {
+      "id": "document:/invariants-and-decisions/ad-1-each-service-writes-only-its-own-tables",
+      "name": "AD-1 — Each service writes only its own tables",
+      "namePlace": { "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 72, "toLine": 72 },
+      "enclosingAbstractionId": "document:/invariants-and-decisions",
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 72, "toLine": 72 }]
+    },
+    {
+      "id": "document:/invariants-and-decisions/ad-1-each-service-writes-only-its-own-tables/a-service-reads-the-data-of-another-service-only-through-the-operations-of-that",
+      "name": "A service reads the data of another service only through the operations of that service",
+      "namePlace": { "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 76, "toLine": 76 },
+      "enclosingAbstractionId": "document:/invariants-and-decisions/ad-1-each-service-writes-only-its-own-tables",
+      "internals": {
+        "text": "A service reads the data of another service only through the operations of that service",
+        "place": { "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 76, "toLine": 76 }
+      },
+      "decision": {
+        "text": "A service reads the data of another service only through the operations of that service",
+        "place": { "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 76, "toLine": 76 }
+      },
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "AD-1 — Each service writes only its own tables", "fromLine": 76, "toLine": 76 }]
+    },
+    {
+      "id": "design:/delivery-service",
+      "name": "Delivery Service",
+      "namePlace": { "source": "document.md", "heading": "Delivery Service", "fromLine": 55, "toLine": 55 },
+      "sourceWord": { "text": "service", "place": { "source": "document.md", "heading": "Delivery Service", "fromLine": 55, "toLine": 55 } },
+      "visiblePart": { "text": "delivery slots, van routes", "place": { "source": "document.md", "heading": "Design paradigm and boundaries", "fromLine": 40, "toLine": 40 } },
+      "limits": [],
+      "places": [
+        { "source": "document.md", "heading": "Delivery Service", "fromLine": 55, "toLine": 55 },
+        { "source": "document.md", "heading": "Design paradigm and boundaries", "fromLine": 40, "toLine": 40 }
+      ]
+    },
+    {
+      "id": "design:/delivery-service/get-delivery-slots",
+      "name": "Get delivery slots",
+      "namePlace": { "source": "document.md", "heading": "Delivery Service", "fromLine": 57, "toLine": 57 },
+      "enclosingAbstractionId": "design:/delivery-service",
+      "internals": {
+        "text": "returns the free delivery slots for a postcode, and holds the first free slot for the customer for 30 minutes, so no other customer can book it.",
+        "place": { "source": "document.md", "heading": "Delivery Service", "fromLine": 57, "toLine": 57 }
+      },
+      "limits": [{ "text": "for 30 minutes", "place": { "source": "document.md", "heading": "Delivery Service", "fromLine": 57, "toLine": 57 } }],
+      "places": [{ "source": "document.md", "heading": "Delivery Service", "fromLine": 57, "toLine": 57 }]
+    },
+    {
+      "id": "design:/delivery-service/book-delivery",
+      "name": "Book delivery",
+      "namePlace": { "source": "document.md", "heading": "Delivery Service", "fromLine": 58, "toLine": 58 },
+      "enclosingAbstractionId": "design:/delivery-service",
+      "internals": {
+        "text": "books a slot and a place on a van route for a paid order.",
+        "place": { "source": "document.md", "heading": "Delivery Service", "fromLine": 58, "toLine": 58 }
+      },
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Delivery Service", "fromLine": 58, "toLine": 58 }]
+    },
+    {
+      "id": "design:/order-service",
+      "name": "Order Service",
+      "namePlace": { "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 },
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 }]
+    },
+    {
+      "id": "design:/order-shipped",
+      "name": "Order shipped",
+      "namePlace": { "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 },
+      "internals": {
+        "text": "the Order Service sends this event when the payment of an order is captured, and the warehouse starts to pack the order when it receives the event.",
+        "place": { "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 }
+      },
+      "limits": [],
+      "places": [{ "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 }]
+    }
+  ],
+  "changes": [],
+  "relations": [
+    {
+      "kind": "calls",
+      "fromId": "design:/order-service",
+      "toId": "design:/order-shipped",
+      "place": { "source": "document.md", "heading": "Events", "fromLine": 68, "toLine": 68 },
+      "text": "the Order Service sends this event when the payment of an order is captured"
+    }
+  ]
+}

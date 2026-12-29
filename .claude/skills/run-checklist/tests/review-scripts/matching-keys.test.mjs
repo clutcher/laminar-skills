@@ -2,10 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { formatPlaceListText } = await import(path.join(scripts, "review/prepare/formats/ListFileText.mjs"));
-const { listTracks } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
 const { collectLoopIndexNames, isAMadeUpValue } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/MatchingKeyLines.mjs"));
 
 test.after(() => removeScratchRepositories());
@@ -167,7 +166,7 @@ const matchingKeysOf = abstraction => abstraction.sameDecisionAt.filter(occurren
 
 const rolesOf = occurrence => occurrence.places.map(place => [place.role, place.member, path.basename(place.path), place.line]);
 
-const placeListOf = abstraction => formatPlaceListText({ track: "DECISION", sameDecisionAt: abstraction.sameDecisionAt, homeModule: abstraction.homeModule, searchScope: abstraction.searchScope });
+const planTheReviewOfTheYard = change => planTheReviewOfAChange(BASE, change);
 
 test("should list where a key made from a list position is made, carried across the api and matched back when a caller invents the key of each request", () => {
   // given
@@ -196,19 +195,19 @@ test("should judge the operation that takes the request for a decision in severa
   const change = KEY_FROM_A_LIST_POSITION;
 
   // when
-  const tree = walkedTreeOf(change);
+  const review = planTheReviewOfTheYard(change);
 
   // then
-  assert.ok(listTracks(methodNamed(tree, "PickupEstimationService#estimate")).includes("DECISION"));
-  assert.ok(listTracks(methodNamed(tree, "ApiForPickupEstimation#estimate")).includes("DECISION"));
+  assert.ok(review.listJudgeTypesAbout("PickupEstimationService#estimate").includes("judge-simplicity-decision"));
+  assert.ok(review.listJudgeTypesAbout("ApiForPickupEstimation#estimate").includes("judge-simplicity-decision"));
 });
 
 test("should write each place of the matching key under its role in the place list of the decision judge", () => {
   // given
-  const tree = walkedTreeOf(KEY_FROM_A_LIST_POSITION);
+  const review = planTheReviewOfTheYard(KEY_FROM_A_LIST_POSITION);
 
   // when
-  const text = placeListOf(methodNamed(tree, "PickupEstimationService#estimate"));
+  const { text } = review.findJudgeCall("judge-simplicity-decision", "PickupEstimationService#estimate");
 
   // then
   assert.match(text, /^Matching key `PickupRequest\.requestKey`:$/m);

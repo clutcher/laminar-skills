@@ -65,7 +65,7 @@ const SCRIPT_CASE = Object.freeze({
 
 const createShopModel = () => ({
   version: 1,
-  folders: [{ path: "src/main/java/com/example/shop/out", kind: "modified", children: [{ name: "ReservationStore.java", kind: "modified" }] }],
+  folders: [{ path: "src/main/java/com/example/shop/out", kind: "modified", innerAbstractions: [{ name: "ReservationStore.java", kind: "modified" }] }],
   classes: [{
     file: STORE_FILE, kindWord: "class", name: "ReservationStore",
     fields: [{ name: "DELETE_OPEN_SQL", type: "String", value: "\"with open_reservation as (select id, paid from reservation where order_id = ?) delete from reservation using open_reservation where reservation.id = open_reservation.id and open_reservation.paid = false\"" }],
@@ -548,11 +548,11 @@ test("should compare the removed method once when the class that takes its place
   const shop = createShop();
   const newFile = "src/main/java/com/example/shop/out/store/ReservationTable.java";
   changeShopModel(shop, given => {
-    given.folders[0].children[0].kind = "removed";
+    given.folders[0].innerAbstractions[0].kind = "removed";
     const [store] = given.classes;
     given.classes.push({ ...store, file: newFile, name: "ReservationTable", methods: [store.methods[0]], replacedBy: [{ removed: "ReservationStore#deleteOpen", by: "ReservationTable#deleteOpen" }] });
     store.methods = store.methods.map(({ body, ...method }) => ({ ...method, unchanged: true }));
-    given.folders.push({ path: path.dirname(newFile), kind: "created", children: [{ name: "ReservationTable.java", kind: "created" }] });
+    given.folders.push({ path: path.dirname(newFile), kind: "created", innerAbstractions: [{ name: "ReservationTable.java", kind: "created" }] });
   });
 
   // when
@@ -655,7 +655,7 @@ test("should list a modified file when the model gives no class of it", () => {
   const shop = createShop();
   writeFile(shop.repositoryRoot, CART_FILE, CART_TEXT);
   changeShopModel(shop, given => {
-    given.folders.push({ path: "src/shop", kind: "modified", children: [{ name: "cart.ts", kind: "modified" }] });
+    given.folders.push({ path: "src/shop", kind: "modified", innerAbstractions: [{ name: "cart.ts", kind: "modified" }] });
   });
 
   // when

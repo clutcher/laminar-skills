@@ -85,7 +85,7 @@ test("should keep the range of every local variable of a created method inside t
 
   // when
   const created = abstractionsOf(tree, LOCKER_REPORT_TEST).find(abstraction => abstraction.name === "shouldNotFlagLockerWhenParcelFitsButIsHeavy");
-  const locals = created.children.filter(abstraction => abstraction.scale === "VARIABLE");
+  const locals = created.innerAbstractions.filter(abstraction => abstraction.scale === "VARIABLE");
 
   // then
   assert.ok(locals.length > 0);

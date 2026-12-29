@@ -5,14 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { readAtListLinesOf } = await import(path.join(scripts, "review/prepare/formats/ListFileText.mjs"));
 
 const MAIN = "bikes/src/main/java/com/example/bikes";
 const TESTS = "bikes/src/test/java/com/example/bikes";
@@ -98,6 +97,8 @@ const CHANGE = {
   ],
 };
 
+const { NAMED_DECLARATIONS } = await import(path.join(scripts, "enrichments/declarations/NamedDeclarations.mjs"));
+
 const writeAll = (repository, files) => {
   for (const [given, lines] of Object.entries(files)) {
     fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
@@ -122,19 +123,16 @@ const repositoryOf = (base, change) => {
 };
 
 const bikes = repositoryOf(BASE, CHANGE);
-const runFolder = createTemporaryFolder("laminar-reading-lines-run-");
-const step = new WalkedExtract(ChangeReader.createFromRevisions(bikes, "main...change", [], []));
-const prepared = new PrepareStep(step.writeTo(runFolder, step.run())).run();
-prepared.writeTo(runFolder);
+const review = planTheReviewOfTheRepository(bikes);
 
 test.after(() => {
-  for (const folder of [bikes, runFolder]) fs.rmSync(folder, { recursive: true, force: true });
+  for (const folder of [bikes]) fs.rmSync(folder, { recursive: true, force: true });
 });
 
-const methodCodeUnderReview = prepared.codeUnderReview
+const methodCodeUnderReview = listCodeUnderReview(review)
   .find(codeUnderReview => codeUnderReview.displayName === "RideServiceTest#shouldGiveGraceMinutesWhenTheDockIsFull" && codeUnderReview.judgeType === "judge-correctness-simplicity-test-method");
 
-const readAtList = () => fs.readFileSync(path.join(runFolder, "code-under-review", `${methodCodeUnderReview.id}-judge-correctness-simplicity-test-method-read-at.md`), "utf8").split("\n").filter(Boolean);
+const readAtList = () => methodCodeUnderReview.filesBeside[0].split("\n").filter(Boolean);
 
 test("should list the reading lines of the test's own module before a nearer line of another module", () => {
   // given
@@ -148,7 +146,7 @@ test("should list the reading lines of the test's own module before a nearer lin
 
   // then
   assert.deepEqual(placeLines, expectedOrder);
-  assert.equal(methodCodeUnderReview.namedDeclarations.homeRoot, THE_RENTALS_MODULE);
+  assert.equal(methodCodeUnderReview.judgeCall.judged.listItems(NAMED_DECLARATIONS, "moduleRoot")[0].place.source, THE_RENTALS_MODULE);
 });
 
 test("should show the result a reading line leads to on the lines below it", () => {

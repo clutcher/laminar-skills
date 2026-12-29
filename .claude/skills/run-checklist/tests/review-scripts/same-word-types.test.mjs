@@ -1,15 +1,9 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { extractedChange, removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { buildScreenBatches } = await import(path.join(scripts, "review/prepare/agents/ScreenBatch.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { extractedChange, removeScratchRepositories } from "./scratch-change.mjs";
+import { readSliceSection, writeTextForTheChecks } from "./slices-of-the-judges.mjs";
 
 test.after(removeScratchRepositories);
 
@@ -133,50 +127,33 @@ test("should show an unchanged type of the same schema file and no type of anoth
 
 test("should give the section to both questions of the class judge and to no other judge and no screen", () => {
   // given
-  const { slice } = findClass(extractedChange(baseOf("Order"), { [PAID_ORDER]: recordOf("PaidOrder") }), "PaidOrder");
-  const readBy = (judgeType, checkId) => selectSectionsReadByTheChecks({ judgeType, checks: [{ id: checkId }], path: PAID_ORDER, slice }).slice.sections.some(section => section.section === SECTION);
+  const planned = planTheReviewOfAChange(baseOf("Order"), { [PAID_ORDER]: recordOf("PaidOrder") });
+  const readBy = (judgeType, checkId) => readSliceSection(writeTextForTheChecks(planned, "PaidOrder", judgeType, [checkId]), SECTION).length > 0;
 
   // when
   const readByTheJudges = [readBy("judge-simplicity-class", "S2"), readBy("judge-simplicity-class", "S5"), readBy("judge-performance-abstraction", "P2"), readBy("judge-correctness-prevention", "CP3")];
-  const [batch] = buildScreenBatches([{ abstractionId: "A1", displayName: "PaidOrder", scale: "CLASS", path: PAID_ORDER, checks: [{ id: "CP3", fields: ["asked"] }], slice }]);
+  const batches = planned.listTextsOfTheScreenBatches().join("\n");
 
   // then
   assert.deepEqual(readByTheJudges, [true, true, false, false]);
-  assert.equal(batch.abstractions[0].slice.some(section => section.section === SECTION), false);
+  assert.ok(batches.includes("PaidOrder"));
+  assert.equal(batches.includes(SECTION), false);
 });
 
-const prepareTheSchemaChange = () => {
-  const { repository } = scratchChange({ [SCHEMA]: SCHEMA_OF_THE_BASE }, { [SCHEMA]: SCHEMA_OF_THE_CHANGE });
-  const runFolder = createTemporaryFolder("laminar-same-word-types-run-");
-  const walked = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  walked.run();
-  const prepared = new PrepareStep(walked.writeTo(runFolder)).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, classCalls: prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-class") };
-};
-
-const mergeTheFinding = (runFolder, finding) => {
-  const findingsFile = path.join(runFolder, "returns", "possible-findings.json");
-  fs.writeFileSync(findingsFile, JSON.stringify({ findings: [finding], covered: [], notRun: [] }));
-  const merged = new MergeStep(runFolder, findingsFile).run();
-  merged.writeTo();
-  return merged;
-};
-
-test("should place a finding on the added type and show the unchanged type to the refuter and the verifier", () => {
+test("should place a finding on the added type and show the unchanged type to the refuter and the verifier", async () => {
   // given
-  const { runFolder, classCalls } = prepareTheSchemaChange();
-  const finding = { codeUnderReviewId: classCalls[0].id, check: "S2", summary: "PaidOrder names the order that Order already is.", confidence: "high", evidence: [{ file: SCHEMA, lines: [1, 6] }] };
+  const planned = planTheReviewOfAChange({ [SCHEMA]: SCHEMA_OF_THE_BASE }, { [SCHEMA]: SCHEMA_OF_THE_CHANGE });
+  const classCalls = planned.listJudgeCalls("judge-simplicity-class");
+  const finding = { judgeCallId: classCalls[0].id, check: "S2", summary: "PaidOrder names the order that Order already is.", confidence: "high", evidence: [{ file: SCHEMA, lines: [1, 6] }] };
 
   // when
-  const merged = mergeTheFinding(runFolder, finding);
+  const merged = await answerTheReview(planned, { findings: [finding], refutes: () => true });
 
   // then
-  assert.deepEqual(classCalls.map(codeUnderReview => codeUnderReview.name), ["PaidOrder"]);
-  assert.deepEqual(merged.possibleFindings.map(({ file, line }) => ({ file, line })), [{ file: SCHEMA, line: 6 }]);
-  for (const folder of ["refute", "verify"]) {
-    const [fileName] = fs.readdirSync(path.join(runFolder, folder));
-    const text = fs.readFileSync(path.join(runFolder, folder, fileName), "utf8");
+  assert.deepEqual(classCalls.map(({ name }) => name), ["PaidOrder"]);
+  assert.deepEqual(merged.groupsOfTheJudges.map(({ file, line }) => ({ file, line })), [{ file: SCHEMA, line: 6 }]);
+  for (const role of ["refuter", "verifier"]) {
+    const [text] = merged.listFilesOf(role);
     assert.ok(text.includes(["--- sameWordTypes", ...ORDER_LINES_OF_THE_SCHEMA].join("\n")));
   }
 });

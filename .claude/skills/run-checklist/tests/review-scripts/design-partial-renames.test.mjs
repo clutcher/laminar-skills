@@ -51,7 +51,7 @@ const createTheShipmentPlanner = folder => ({
 const createTheModel = classes => createDesignModel({
   version: 1,
   folders: [...new Set(classes.map(theClass => path.posix.dirname(theClass.file)))]
-    .map(folder => ({ path: folder, kind: "modified", children: classes.filter(theClass => path.posix.dirname(theClass.file) === folder).map(theClass => ({ name: path.posix.basename(theClass.file), kind: "modified" })) })),
+    .map(folder => ({ path: folder, kind: "modified", innerAbstractions: classes.filter(theClass => path.posix.dirname(theClass.file) === folder).map(theClass => ({ name: path.posix.basename(theClass.file), kind: "modified" })) })),
   classes,
   decisions: {},
 });

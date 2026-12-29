@@ -35,14 +35,14 @@ const createTree = documentTexts => {
 
 const createTheModel = ({ removed = ["findOpenOrders"], oldFieldName = "maxRetries", folders = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: "modified" }] }, ...folders],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderStore.java", kind: "modified" }] }, ...folders],
   classes: [{ file: `${ORDERS}/OrderStore.java`, kindWord: "class", name: "OrderStore", fields: [{ name: "retryLimit", oldName: oldFieldName, type: "int" }], methods: [{ visibility: "public", name: "total", parameters: [], returns: "int", body: "return 1;" }], removed }],
   decisions: {},
 });
 
 const createTheConfigModel = () => createDesignModel({
   version: 1,
-  folders: [{ path: CONFIG, kind: "modified", children: [{ name: "OrderProperties.java", kind: "modified" }] }],
+  folders: [{ path: CONFIG, kind: "modified", innerAbstractions: [{ name: "OrderProperties.java", kind: "modified" }] }],
   classes: [{ file: `${CONFIG}/OrderProperties.java`, kindWord: "record", name: "OrderProperties", zone: "config", fields: [{ name: "retryLimit", oldName: "maxRetries", type: "int" }], methods: [] }],
   decisions: {},
 });
@@ -99,7 +99,7 @@ test("should write no step for a key form of a field outside the configuration o
 test("should keep the names and the lines of a document that the model lists as modified", () => {
   // given
   const tree = createTree({ "docs/orders.md": "# Orders\nThe OrderStore has findOpenOrders.\n" });
-  const model = createTheModel({ folders: [{ path: "docs", kind: "modified", children: [{ name: "orders.md", kind: "modified" }] }] });
+  const model = createTheModel({ folders: [{ path: "docs", kind: "modified", innerAbstractions: [{ name: "orders.md", kind: "modified" }] }] });
 
   // when
   const texts = listDocumentTexts(model, tree);
@@ -159,9 +159,9 @@ test("should write no step when the group removes a plain word that a document h
   assert.deepEqual(texts, []);
 });
 
-const createTheModelOfARemovedClass = ({ childKind, removedClasses }) => createDesignModel({
+const createTheModelOfARemovedClass = ({ innerAbstractionKind, removedClasses }) => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: childKind, removedClasses }] }],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderStore.java", kind: innerAbstractionKind, removedClasses }] }],
   classes: [{ file: `${ORDERS}/OrderStore.java`, kindWord: "class", name: "OrderStore", fields: [], methods: [] }],
   decisions: {},
 });
@@ -169,7 +169,7 @@ const createTheModelOfARemovedClass = ({ childKind, removedClasses }) => createD
 test("should write the step for a removed class that the model still holds as an entry", () => {
   // given
   const tree = createTree({ "docs/orders.md": "# Orders\nThe OrderStore holds the orders.\n" });
-  const models = [createTheModelOfARemovedClass({ childKind: "removed" }), createTheModelOfARemovedClass({ childKind: "modified", removedClasses: ["OrderStore"] })];
+  const models = [createTheModelOfARemovedClass({ innerAbstractionKind: "removed" }), createTheModelOfARemovedClass({ innerAbstractionKind: "modified", removedClasses: ["OrderStore"] })];
 
   // when
   const texts = models.map(model => listDocumentTexts(model, tree));

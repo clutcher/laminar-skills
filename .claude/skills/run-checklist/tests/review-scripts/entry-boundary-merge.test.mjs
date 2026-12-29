@@ -1,188 +1,138 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { scripts } from "./scratch-change.mjs";
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
+import { formatEveryItem } from "./settled-findings-fixture.mjs";
 
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-const { formatEntryBoundaryText } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryText.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
+test.after(removeScratchRepositories);
 
 const SCHEMA = "fleet-api/src/main/resources/graphql/fleet.graphqls";
 const BIKE_FIELDS = "fleet-api/src/main/java/org/bikes/fleet/web/BikeFields.java";
 const BIKE_QUERY = "rider-web/src/bike/bikeQuery.graphql";
 const BIKE_CARD = "rider-web/src/bike/BikeCard.tsx";
 
-const folders = [];
+const createSchema = (bikeFields, stationFields) => ["type Query {", "  bike(id: ID!): Bike", "}", "", "type Bike {", "  model: String!", ...bikeFields, "}", "", "type Station {", "  regionCode: String!", ...stationFields, "}"];
 
-test.after(() => { for (const folder of folders) fs.rmSync(folder, { recursive: true, force: true }); });
+const createBikeFields = resolver => ["package org.bikes.fleet.web;", "", "@Controller", "public class BikeFields {", "", "    private final Catalogue catalogue;", "", "    public BikeFields(Catalogue catalogue) {", "        this.catalogue = catalogue;", "    }", "", ...resolver, "}"];
 
-const numbered = (from, texts) => texts.map((text, offset) => ({ line: from + offset, text }));
+const THE_ACCESSORIES_RESOLVER = ["    public List<Accessory> accessories(Bike bike) {", "        if (!\"ALP\".equals(bike.station().regionCode())) {", "            return List.of();", "        }", "        return catalogue.accessoriesFor(bike.id());", "    }"];
 
-const THE_SCHEMA_LINES = numbered(1, ["type Query {", "  bike(id: ID!): Bike", "}", "", "type Bike {", "  model: String!", "  accessories: [Accessory!]!", "  frameClass: String", "}"]);
+const createBikeQuery = fields => ["query BikeCard($id: ID!) {", "  bike(id: $id) {", "    id", "    model", ...fields, "  }", "}"];
 
-const THE_ACCESSORIES_FILL = numbered(12, ["    public List<Accessory> accessories(Bike bike) {", "        if (!\"ALP\".equals(bike.station().regionCode())) {", "            return List.of();", "        }", "        return catalogue.accessoriesFor(bike.id());", "    }"]);
+const createBikeCard = lines => ["const CARGO_FRAME = \"C\";", "const ALPINE_REGION = \"ALP\";", "", "export function BikeCard({ bike }) {", ...lines, "}"];
 
-const THE_CARD_LINES = numbered(4, ["export function BikeCard({ bike }) {", "  const isCargo = bike.frameClass === CARGO_FRAME;", "  const showsAccessories = bike.station.regionCode === ALPINE_REGION;", "  return <BikeView bike={bike} cargo={isCargo} accessories={showsAccessories} />;"]);
-
-const aCallerPlace = (filePath, line, lines, displayName, decision) => ({ path: filePath, line, text: lines.find(numberedLine => numberedLine.line === line).text, displayName, decision, lines });
-
-const aField = (name, line, given) => ({
-  kind: "GraphQL field", application: "fleet-api", displayName: `fleet-api:Bike#${name}`, name,
-  enclosingType: { displayName: "fleet-api:Bike", name: "Bike", path: SCHEMA, line: 5 },
-  path: SCHEMA, line, to: line, changeKind: "CREATED", lines: THE_SCHEMA_LINES.filter(schemaLine => schemaLine.line === line),
-  sameNameOnOtherTypes: [], fills: [], notSearched: "", stopped: [], abstractionIds: ["A1"], ...given,
-});
-
-const THE_ACCESSORIES = aField("accessories", 7, {
-  fills: [{ displayName: "BikeFields#accessories", path: BIKE_FIELDS, from: 12, to: 17, lines: THE_ACCESSORIES_FILL }],
-  callers: [{ application: "rider-web", reached: [aCallerPlace(BIKE_QUERY, 6, numbered(6, ["    accessories { label }"]), "", false)], readPlaces: [aCallerPlace(BIKE_CARD, 6, THE_CARD_LINES, "BikeCard", true)] }],
-});
-
-const THE_FRAME_CLASS = aField("frameClass", 8, {
-  callers: [{ application: "rider-web", reached: [aCallerPlace(BIKE_QUERY, 5, numbered(5, ["    frameClass"]), "", false)], readPlaces: [aCallerPlace(BIKE_CARD, 5, THE_CARD_LINES, "BikeCard", true)] }],
-});
-
-const THE_ENTRY_BOUNDARY_CALL = {
-  id: "U1", abstractionId: `entry:${SCHEMA}:5`, displayName: "fleet-api:Bike", name: "Bike", scale: "CLASS", track: "ENTRY_BOUNDARY", judgeType: "judge-design-entry-boundary",
-  checks: [{ id: "S1", name: "Incomplete Mental Model", fields: [] }, { id: "CP1", name: "Exclude Illegal States", fields: [] }],
-  isTest: false, path: SCHEMA, lines: { from: 5, to: 5 }, slice: null, kind: "GraphQL field", application: "fleet-api", callerApplications: ["rider-web"],
-  abstractionIds: ["A1"], boundaries: [THE_ACCESSORIES, THE_FRAME_CLASS],
+const THE_BASE = {
+  "fleet-api/build.gradle": ["plugins { id 'java' }"],
+  [SCHEMA]: createSchema([], []),
+  [BIKE_FIELDS]: createBikeFields([]),
+  "fleet-api/src/main/java/org/bikes/fleet/web/StationMap.java": ["package org.bikes.fleet.web;", "", "public class StationMap {", "    public boolean showsAccessories(Bike bike) {", "        return \"ALP\".equals(bike.station().regionCode());", "    }", "}"],
+  "rider-web/package.json": ["{ \"name\": \"rider-web\" }"],
+  [BIKE_QUERY]: createBikeQuery([]),
+  [BIKE_CARD]: createBikeCard(["  return <BikeView bike={bike} cargo={isCargo} accessories={showsAccessories} />;"]),
 };
 
-const THE_PREVENTION_CALL = {
-  id: "U2", abstractionId: "A1", displayName: "fleet-api:Bike", name: "fleet-api:Bike", enclosing: "", scale: "CLASS", track: "PREVENTION", judgeType: "judge-correctness-prevention",
-  checks: [{ id: "CP1", name: "Exclude Illegal States", fields: ["encodesCaseAsPrimitiveOrFallback"] }],
-  isTest: false, path: SCHEMA, lines: { from: 5, to: 9 },
-  slice: { sections: [{ section: "ownLines", lines: THE_SCHEMA_LINES.map(schemaLine => `${schemaLine.line}: ${schemaLine.text}`) }] },
+const THE_CHANGE = {
+  [SCHEMA]: createSchema(["  accessories: [Accessory!]!", "  frameClass: String"], ["  openingHours: String"]),
+  [BIKE_FIELDS]: createBikeFields(THE_ACCESSORIES_RESOLVER),
+  [BIKE_QUERY]: createBikeQuery(["    frameClass", "    accessories { label }"]),
+  [BIKE_CARD]: createBikeCard([
+    "  const isCargo = bike.frameClass === CARGO_FRAME;",
+    "  const showsAccessories = bike.station.regionCode === ALPINE_REGION && bike.accessories.length > 0;",
+    "  return <BikeView bike={bike} cargo={isCargo} accessories={showsAccessories} />;",
+  ]),
 };
 
-const THE_DECISION_CALL = {
-  id: "U3", abstractionId: "A2", displayName: "BikeFields#accessories", name: "accessories", enclosing: "BikeFields", scale: "METHOD", track: "DECISION", judgeType: "judge-simplicity-decision",
-  checks: [{ id: "S1", name: "Incomplete Mental Model", fields: [] }],
-  isTest: false, path: BIKE_FIELDS, lines: { from: 12, to: 17 },
-  slice: { sections: [{ section: "ownLines", lines: THE_ACCESSORIES_FILL.map(numberedLine => `${numberedLine.line}: ${numberedLine.text}`) }] },
-};
+const THE_ENTRY_BOUNDARY_CALL = ["judge-design-entry-boundary", "fleet-api:Bike#accessories, frameClass"];
 
-const THE_DECLARATIONS = [
-  { path: SCHEMA, from: 1, to: 3, scale: "CLASS", displayName: "fleet-api:Query" },
-  { path: SCHEMA, from: 2, to: 2, scale: "METHOD", displayName: "fleet-api:Query#bike" },
-  { path: SCHEMA, from: 5, to: 9, scale: "CLASS", displayName: "fleet-api:Bike" },
-  { path: SCHEMA, from: 7, to: 7, scale: "VARIABLE", displayName: "fleet-api:Bike#accessories" },
-  { path: SCHEMA, from: 8, to: 8, scale: "VARIABLE", displayName: "fleet-api:Bike#frameClass" },
-  { path: BIKE_FIELDS, from: 12, to: 17, scale: "METHOD", displayName: "BikeFields#accessories" },
-];
+const THE_PREVENTION_CALL = ["judge-correctness-prevention", "fleet-api:Bike"];
+
+const THE_DECISION_CALL = ["judge-simplicity-decision", "BikeFields#accessories"];
 
 const THE_COUNTS = { boundaries: 3, applications: 2, judged: 2, noCaller: 1, notJudged: 0 };
 
 const THE_REGION_COPY = {
-  codeUnderReviewId: "U1", check: "S1", abstractionPlace: { file: SCHEMA, line: 7 },
+  call: THE_ENTRY_BOUNDARY_CALL, check: "S1", abstractionPlace: { file: SCHEMA, line: 7 },
   alsoAt: [{ file: BIKE_FIELDS, line: 13, displayName: "BikeFields#accessories" }, { file: BIKE_CARD, line: 6, displayName: "BikeCard" }],
   evidence: [{ file: BIKE_FIELDS, lines: [13] }, { file: BIKE_CARD, lines: [6] }],
   summary: "The fleet fills accessories only for the alpine region and the rider card checks that region again.",
-  direction: "give the region rule 1 owner on the producing side", confidence: "high", inChange: true,
+  confidence: "high", inChange: true,
 };
 
 const THE_FREE_TEXT_CLASS = {
-  codeUnderReviewId: "U1", check: "CP1", abstractionPlace: { file: SCHEMA, line: 8 },
+  call: THE_ENTRY_BOUNDARY_CALL, check: "CP1", abstractionPlace: { file: SCHEMA, line: 8 },
   alsoAt: [{ file: BIKE_CARD, line: 5, displayName: "BikeCard" }],
   evidence: [{ file: SCHEMA, lines: [8] }, { file: BIKE_CARD, lines: [5] }],
   summary: "The rider card compares the free text frame class with a 1 letter code.",
-  direction: "hold the frame class as 1 closed set of named cases at the entry boundary", confidence: "high", inChange: true,
+  confidence: "high", inChange: true,
 };
 
 const THE_PREVENTION_CLASS = {
-  codeUnderReviewId: "U2", check: "CP1", decision: "Exclude Illegal States",
+  call: THE_PREVENTION_CALL, check: "CP1", decision: "Exclude Illegal States",
   evidence: [{ file: SCHEMA, lines: [8] }],
   summary: "The frame class is free text although its name predicts a fixed set of classes.",
-  direction: "hold the frame class as 1 closed set of named cases", confidence: "low", whatWouldConfirm: "the lines that read frameClass", inChange: true,
+  confidence: "low", whatWouldConfirm: "the lines that read frameClass", inChange: true,
 };
 
 const THE_DECISION_COPY = {
-  codeUnderReviewId: "U3", check: "S1", evidence: [{ file: BIKE_FIELDS, lines: [13] }],
+  call: THE_DECISION_CALL, check: "S1", evidence: [{ file: BIKE_FIELDS, lines: [13] }],
   places: [{ file: BIKE_FIELDS, lines: [13], sameDecision: true }], fact: "whether a bike offers accessories",
-  summary: "The region rule for accessories also lives in the rider card.", direction: "give the rule 1 owner", confidence: "moderate", inChange: true,
+  summary: "The region rule for accessories also lives in the rider card.", confidence: "moderate", inChange: true,
 };
 
-const writeJson = (file, value) => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(value, null, 1)); };
-
-const writeCodeUnderReview = runFolder => {
-  const fileOf = codeUnderReview => path.join(runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`);
-  fs.mkdirSync(path.join(runFolder, "code-under-review"), { recursive: true });
-  fs.writeFileSync(fileOf(THE_ENTRY_BOUNDARY_CALL), formatEntryBoundaryText(THE_ENTRY_BOUNDARY_CALL));
-  for (const codeUnderReview of [THE_PREVENTION_CALL, THE_DECISION_CALL]) fs.writeFileSync(fileOf(codeUnderReview), formatCodeUnderReviewText(codeUnderReview));
+const reviewOf = (findings, change = THE_CHANGE, given = {}) => {
+  const planned = planTheReviewOfAChange(THE_BASE, change);
+  const answers = findings.map(({ call, ...finding }) => ({ ...finding, judgeCallId: planned.findJudgeCall(...call).id }));
+  return answerTheReview(planned, { findings: answers, refutes: () => true, ...given });
 };
 
-const reviewOf = findings => {
-  const runFolder = createTemporaryFolder("laminar-entry-merge-");
-  folders.push(runFolder);
-  writeJson(path.join(runFolder, "review-abstractions.json"), {
-    mode: "REPOSITORY", modeReason: "the tree holds every path of the change", counts: { files: 3, abstractions: 3 }, excluded: [],
-    abstractions: [{ id: "A1", path: SCHEMA, slice: THE_PREVENTION_CALL.slice, children: [] }], abstractionsOfTheChange: THE_DECLARATIONS, changedLines: { [BIKE_CARD]: { lines: [[5, 6]], removedAfter: [] } },
-    entryBoundaries: [THE_ACCESSORIES, THE_FRAME_CLASS],
-  });
-  writeJson(path.join(runFolder, "prepare.json"), {
-    mode: "REPOSITORY", target: "", counts: { codeUnderReview: 3 }, codeUnderReview: [THE_ENTRY_BOUNDARY_CALL, THE_PREVENTION_CALL, THE_DECISION_CALL], entryBoundaries: THE_COUNTS,
-  });
-  writeCodeUnderReview(runFolder);
-  const judgeReturnFile = path.join(runFolder, "returns", "possible-findings.json");
-  writeJson(judgeReturnFile, { findings, notRun: [] });
-  const merged = new MergeStep(runFolder, judgeReturnFile).run().writeTo();
-  const verdicts = path.join(runFolder, "returns", "verdicts.json");
-  writeJson(verdicts, { verifierVerdict: "The change adds 2 fields to the bike. The rider card reads both.", verdicts: merged.groups.flatMap(group => group.possibleFindings.map(possibleFinding => ({ itemId: group.id, check: possibleFinding.check, decision: "keep" }))) });
-  const rendered = new RenderStep(runFolder, verdicts).run().writeTo();
-  const read = name => fs.readFileSync(path.join(runFolder, name), "utf8");
-  return { merged, draftLines: JSON.parse(read("merge.json")).draftLines, draft: read("draft.md"), review: read("review.md"), evidence: read("review-evidence.md"), sarif: JSON.parse(read("review.sarif")), rendered };
-};
-
-test("should join the 2 findings of Exclude Illegal States on 1 field into 1 item led by the field when both the entry boundary judge and the prevention judge raise it", () => {
+test("should join the 2 findings of Exclude Illegal States on 1 field into 1 item led by the field when both the entry boundary judge and the prevention judge raise it", async () => {
   // given
   const findings = [THE_FREE_TEXT_CLASS, THE_PREVENTION_CLASS];
 
   // when
-  const { merged } = reviewOf(findings);
+  const { groupsOfTheJudges } = await reviewOf(findings);
 
   // then
-  assert.equal(merged.groups.length, 1);
-  assert.deepEqual(merged.groups[0].possibleFindings.map(possibleFinding => possibleFinding.judgeType), ["judge-design-entry-boundary", "judge-correctness-prevention"]);
-  assert.equal(merged.groups[0].displayName, "fleet-api:Bike#frameClass");
+  assert.equal(groupsOfTheJudges.length, 1);
+  assert.deepEqual(groupsOfTheJudges[0].findings.map(({ judgeType }) => judgeType), ["judge-design-entry-boundary", "judge-correctness-prevention"]);
+  assert.equal(groupsOfTheJudges[0].shownName, "fleet-api:Bike#frameClass");
 });
 
-test("should keep an incomplete mental model of the entry boundary judge apart from the one the decision judge raises on the producer", () => {
+test("should keep an incomplete mental model of the entry boundary judge apart from the one the decision judge raises on the producer", async () => {
   // given
   const findings = [THE_REGION_COPY, THE_DECISION_COPY];
 
   // when
-  const { merged } = reviewOf(findings);
+  const { groupsOfTheJudges } = await reviewOf(findings);
 
   // then
-  assert.deepEqual(merged.groups.map(group => group.displayName).sort(), ["BikeFields#accessories", "fleet-api:Bike#accessories"]);
+  assert.deepEqual(groupsOfTheJudges.map(group => group.shownName).sort(), ["BikeFields#accessories", "fleet-api:Bike#accessories"]);
 });
 
-test("should give the caller lines to the item of the prevention judge and name the caller file to confirm when the entry boundary judge raised nothing on the field", () => {
+test("should give the caller lines to the item of the prevention judge and name the caller file to confirm when the entry boundary judge raised nothing on the field", async () => {
   // given
   const findings = [THE_PREVENTION_CLASS];
 
   // when
-  const { draftLines, draft, review } = reviewOf(findings);
+  const reviewed = await reviewOf(findings);
 
   // then
-  const [item] = draftLines.items;
+  const item = reviewed.findItem(reviewed.groupsOfTheJudges[0].shownName);
+  const draft = formatEveryItem(reviewed.groups);
   assert.deepEqual(item.callers.map(caller => `${caller.application} ${caller.file}:${caller.line}`), [`rider-web ${BIKE_CARD}:5`]);
   assert.ok(item.callers[0].context.length > 0);
   assert.ok(item.changedLines.includes(`${BIKE_CARD}:5-6`));
   assert.ok(draft.includes(`To confirm: the lines that read frameClass. Read ${BIKE_CARD}, in rider-web.`));
-  assert.ok(review.includes("   - Across applications: entry boundary of `fleet-api`, called by `rider-web`."));
+  assert.ok(reviewed.review.includes("   - Across applications: entry boundary of `fleet-api`, called by `rider-web`."));
 });
 
-test("should print the finding on the field as a variable with the applications it spans, the line of the entry boundaries under the banner and the same marks in the evidence and in SARIF", () => {
+test("should print the finding on the field as a variable with the applications it spans, the line of the entry boundaries under the banner and the same marks in the evidence and in SARIF", async () => {
   // given
   const findings = [THE_REGION_COPY];
 
   // when
-  const { review, evidence, sarif } = reviewOf(findings);
+  const { review, evidence, sarif } = await reviewOf(findings);
 
   // then
   const THE_LINE = "**Across applications** · 3 entry boundaries in 2 applications · 2 judged, 1 with no caller found · callers are searched in this repository only, and callers in other repositories are not seen";
@@ -196,27 +146,87 @@ test("should print the finding on the field as a variable with the applications 
   assert.deepEqual(sarif.runs[0].properties.entryBoundaries, THE_COUNTS);
 });
 
-test("should name a GraphQL field with no arguments a variable and a field with arguments a method", () => {
+test("should name a GraphQL field with no arguments a variable and a field with arguments a method", async () => {
   // given
-  const onTheQueryField = { ...THE_FREE_TEXT_CLASS, abstractionPlace: { file: SCHEMA, line: 2 }, evidence: [{ file: SCHEMA, lines: [2] }], alsoAt: [] };
+  const onTheQueryField = { ...THE_FREE_TEXT_CLASS, call: ["judge-design-entry-boundary", "fleet-api:Query#bike"], abstractionPlace: { file: SCHEMA, line: 2 }, evidence: [{ file: SCHEMA, lines: [2] }], alsoAt: [] };
   const findings = [THE_FREE_TEXT_CLASS, onTheQueryField];
+  const change = { ...THE_CHANGE, [SCHEMA]: THE_CHANGE[SCHEMA].map(line => line.replace("bike(id: ID!)", "bike(id: ID!, region: String)")) };
 
   // when
-  const { merged } = reviewOf(findings);
+  const { groupsOfTheJudges } = await reviewOf(findings, change);
 
   // then
-  assert.deepEqual(merged.groups.map(group => `${group.scale} ${group.displayName}`).sort(), ["METHOD fleet-api:Query#bike", "VARIABLE fleet-api:Bike#frameClass"]);
+  assert.deepEqual(groupsOfTheJudges.map(group => `${group.scale} ${group.shownName}`).sort(), ["method fleet-api:Query#bike", "variable fleet-api:Bike#frameClass"]);
 });
 
-test("should hand the verifier only the entry boundary rules of the check an item raised", () => {
+test("should hand the verifier only the entry boundary rules of the check an item raised", async () => {
   // given
   const findings = [THE_REGION_COPY];
 
   // when
-  const { draftLines } = reviewOf(findings);
+  const reviewed = await reviewOf(findings);
 
   // then
-  const ruleLines = draftLines.rules["judge-design-entry-boundary"].split("\n").filter(line => line.startsWith("- "));
+  const ruleLines = reviewed.listFilesOf("verifier")[0].split("Rules: judge-design-entry-boundary\n")[1].split("\nCode under review: ")[0].split("\n").filter(line => line.startsWith("- "));
   assert.ok(ruleLines.some(line => line.startsWith("- Incomplete Mental Model: ")));
   assert.equal(ruleLines.some(line => line.startsWith("- Exclude Illegal States: ")), false);
+});
+
+const readLineOfTheEntryBoundaries = ({ review }) => review.split("\n\n").find(paragraph => paragraph.startsWith("**Across applications**"));
+
+test("should count an entry boundary with no caller apart when the other one is judged", async () => {
+  // given
+  const change = { ...THE_CHANGE, [SCHEMA]: createSchema(["  frameClass: String"], ["  openingHours: String"]) };
+
+  // when
+  const { sarif } = await answerTheReview(planTheReviewOfAChange(THE_BASE, change));
+
+  // then
+  assert.deepEqual(sarif.runs[0].properties.entryBoundaries, { boundaries: 2, applications: 2, judged: 1, noCaller: 1, notJudged: 0 });
+});
+
+test("should count every entry boundary as not judged when the filter leaves out the entry boundary judge", async () => {
+  // given
+  const change = { ...THE_CHANGE, [SCHEMA]: createSchema(["  frameClass: String"], []) };
+
+  // when
+  const { sarif } = await answerTheReview(planTheReviewOfAChange(THE_BASE, change, { judges: ["judge-simplicity-class"] }));
+
+  // then
+  assert.deepEqual(sarif.runs[0].properties.entryBoundaries, { boundaries: 1, applications: 2, judged: 0, noCaller: 0, notJudged: 1 });
+});
+
+const MAX_ENTRY_BOUNDARY_JUDGE_CALLS = 12;
+
+test("should count the entry boundary past the most calls of a run as not judged", async () => {
+  // given
+  const numbers = Array.from({ length: MAX_ENTRY_BOUNDARY_JUDGE_CALLS + 1 }, (_, index) => index + 1);
+  const createDocks = isChanged => numbers.flatMap(number => [`type Dock${number} {`, "  id: ID!", ...(isChanged ? [`  bikeCount${number}: Int`] : []), "}", ""]);
+  const base = { ...THE_BASE, [SCHEMA]: createDocks(false) };
+  const change = {
+    [SCHEMA]: createDocks(true),
+    "rider-web/src/dock/dockQuery.graphql": ["query Docks {", ...numbers.map(number => `  dock${number} { bikeCount${number} }`), "}"],
+  };
+
+  // when
+  const reviewed = await answerTheReview(planTheReviewOfAChange(base, change));
+
+  // then
+  const { judged, notJudged } = reviewed.sarif.runs[0].properties.entryBoundaries;
+  assert.deepEqual([judged, notJudged], [MAX_ENTRY_BOUNDARY_JUDGE_CALLS, 1]);
+  assert.match(readLineOfTheEntryBoundaries(reviewed), /· 12 judged, 0 with no caller found, 1 not judged ·/);
+});
+
+test("should keep the copy of a caller a question to the author when lines prove that both applications decide it", () => {
+  // given
+  const question = { ...THE_REGION_COPY, confidence: "low", consider: "Must the rider card check the region again?" };
+  const createProvedCase = (name, file, line, text) => ({ case: name, asks: "what holds", proof: "constraint", result: "proved", line: { file, line, text } });
+  const cases = [createProvedCase("the fleet decides it", BIKE_FIELDS, 13, "if (!\"ALP\".equals(bike.station().regionCode())) {"), createProvedCase("the card decides it again", BIKE_CARD, 6, "bike.station.regionCode === ALPINE_REGION")];
+
+  // when
+  const { counts, evidence } = reviewOf([question], THE_CHANGE, { answers: [{ question: 1, cases, openQuestion: "" }] });
+
+  // then
+  assert.equal(counts.considered, 1);
+  assert.match(evidence, /^To consider: Must the rider card check the region again\?\nAnswer: answered, and a copy in another application stays a question to the author$/m);
 });

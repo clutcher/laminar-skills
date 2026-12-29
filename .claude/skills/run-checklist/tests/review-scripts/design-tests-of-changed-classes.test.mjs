@@ -26,7 +26,7 @@ const LOAN_DESK_CLOCK_TEST_FILE = `${LOAN_TESTS}/LoanDeskClockTest.java`;
 
 const LOAN_DESK_CLOCK_FILE = `${LOANS}/LoanDeskClock.java`;
 
-const UNCHANGED_TEST_MESSAGE_END = "and the model gives the file no place; list it as an `unchanged` child of its folder where every test in it still holds, or give it a class with its changed tests, or name its broken tests under `tests.removed`";
+const UNCHANGED_TEST_MESSAGE_END = "and the model gives the file no place; list it as an `unchanged` inner abstraction of its folder where every test in it still holds, or give it a class with its changed tests, or name its broken tests under `tests.removed`";
 
 const createTheTree = files => ({ describe: () => "a fake tree", listSourceFiles: () => [...files] });
 
@@ -36,11 +36,11 @@ const RENEW_LOAN = { visibility: "public", name: "renewLoan", parameters: [{ nam
 
 const BORROW_COPY = { visibility: "public", name: "borrowCopy", parameters: [{ name: "copyId", type: "CopyId" }], returns: "Loan", unchanged: true };
 
-const createTheModel = (classes, testChildren = [], tests = {}) => createDesignModel({
+const createTheModel = (classes, testInnerAbstractions = [], tests = {}) => createDesignModel({
   version: 1,
   folders: [
-    { path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }] },
-    ...(testChildren.length ? [{ path: LOAN_TESTS, kind: "modified", children: testChildren }] : []),
+    { path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }] },
+    ...(testInnerAbstractions.length ? [{ path: LOAN_TESTS, kind: "modified", innerAbstractions: testInnerAbstractions }] : []),
   ],
   classes,
   decisions: { tests },
@@ -63,7 +63,7 @@ test("should report a recheck case for each test file of a changed class that th
   ]);
 });
 
-test("should report nothing when the model lists the test file as an unchanged child of its folder", () => {
+test("should report nothing when the model lists the test file as an unchanged inner abstraction of its folder", () => {
   // given
   const model = createTheModel([createTheLoanDesk([RENEW_LOAN])], [{ name: "LoanDeskTest.java", kind: "unchanged" }]);
   const tree = createTheTree([LOAN_DESK_FILE, LOAN_DESK_TEST_FILE]);
@@ -128,7 +128,7 @@ test("should read a script test file that names its class before a dot", () => {
   // given
   const scriptFile = "src/loans/LoanDesk.ts";
   const scriptTestFile = "src/loans/LoanDesk.test.ts";
-  const model = createDesignModel({ version: 1, folders: [{ path: "src/loans", kind: "modified", children: [{ name: "LoanDesk.ts", kind: "modified" }] }], classes: [{ ...createTheLoanDesk([RENEW_LOAN]), file: scriptFile }], decisions: {} });
+  const model = createDesignModel({ version: 1, folders: [{ path: "src/loans", kind: "modified", innerAbstractions: [{ name: "LoanDesk.ts", kind: "modified" }] }], classes: [{ ...createTheLoanDesk([RENEW_LOAN]), file: scriptFile }], decisions: {} });
   const tree = createTheTree([scriptFile, scriptTestFile]);
 
   // when
@@ -148,7 +148,7 @@ const writeTheRepository = () => {
 };
 
 const writeTheModel = scriptCases => {
-  const model = { version: 1, folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }] }], classes: [{ ...createTheLoanDesk([RENEW_LOAN]), does: "computes", fields: [] }], decisions: { scriptCases } };
+  const model = { version: 1, folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }] }], classes: [{ ...createTheLoanDesk([RENEW_LOAN]), does: "computes", fields: [] }], decisions: { scriptCases } };
   const modelPath = path.join(createTemporaryFolder("tests-of-changed-classes-model-"), "design-model.json");
   fs.writeFileSync(modelPath, JSON.stringify(model));
   return modelPath;
@@ -193,8 +193,8 @@ const createTheHoldShelf = methods => ({ file: HOLD_SHELF_FILE, kindWord: "class
 const createTheModelWithTheHoldShelf = (classes, tests = {}, entries = []) => createDesignModel({
   version: 1,
   folders: [
-    { path: LOANS, kind: "modified", children: [{ name: "HoldShelf.java", kind: "created" }, { name: "LoanDesk.java", kind: "modified" }] },
-    { path: LOAN_TESTS, kind: "modified", children: [{ name: "HoldShelfTest.java", kind: "created" }] },
+    { path: LOANS, kind: "modified", innerAbstractions: [{ name: "HoldShelf.java", kind: "created" }, { name: "LoanDesk.java", kind: "modified" }] },
+    { path: LOAN_TESTS, kind: "modified", innerAbstractions: [{ name: "HoldShelfTest.java", kind: "created" }] },
   ],
   classes,
   decisions: { entries, tests },

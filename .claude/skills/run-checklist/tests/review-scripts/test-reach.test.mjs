@@ -7,13 +7,16 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfAPatch, planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { SliceLines } = await import(path.join(scripts, "review/merge/lines/SliceLines.mjs"));
+const { ShownLines } = await import(path.join(scripts, "review/findings/lines/ShownLines.mjs"));
+const { JudgedCode } = await import(path.join(scripts, "review/findings/JudgedCode.mjs"));
+const { listScreenFields } = await import(path.join(scripts, "review/judges/ScreenGates.mjs"));
 
 const MAIN = "greenhouse/src/main/java/com/example/greenhouse";
 const TESTS = "greenhouse/src/test/java/com/example/greenhouse";
@@ -261,14 +264,13 @@ const runOf = repository => {
   const runFolder = createTemporaryFolder("laminar-test-reach-run-");
   const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
   const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, extracted, prepared };
+  const review = planTheReviewOfTheRepository(repository);
+  return { runFolder, extracted, review, codeUnderReview: listCodeUnderReview(review) };
 };
 
 const everyAbstractionOf = run => {
   const found = [];
-  const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+  const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
   for (const root of run.extracted.abstractions) visit(root);
   return found;
 };
@@ -278,12 +280,15 @@ const boundaryAt = (run, displayName, pathEnding) => everyAbstractionOf(run)
 
 const boundaryOf = (run, displayName) => boundaryAt(run, displayName, "");
 
-const testPlanOf = (run, displayName) => run.prepared.codeUnderReview
+const testPlanOf = (run, displayName) => run.codeUnderReview
   .find(codeUnderReview => codeUnderReview.track === "TEST_PLAN" && codeUnderReview.boundaries.some(boundary => boundary.displayName === displayName));
 
-const testPlanFileOf = (testPlan, ending = "") => `${testPlan.id}-judge-correctness-test-plan${ending}.md`;
+// The message of a test plan and each list of it that stands in a file beside it, by the first line of that list.
+const HEAD_BY_LIST_MAP = new Map([["-tests", "Reaching tests outside the change:"], ["-tests-in-change", "Tests in the change:"], ["-test-names", "Names from the "]]);
 
-const readRunFile = (run, name) => fs.readFileSync(path.join(run.runFolder, "code-under-review", name), "utf8");
+const findListFile = (testPlan, ending) => testPlan.filesBeside.find(text => text.startsWith(HEAD_BY_LIST_MAP.get(ending)));
+
+const testPlanFileOf = (testPlan, ending = "") => (ending === "" ? testPlan.text : findListFile(testPlan, ending));
 
 const inlineListOf = (text, head) => {
   const from = text.indexOf(`\n${head}\n`) + 1;
@@ -524,12 +529,9 @@ test("should link no test written in another language even where it names the ch
 
 test("should give the test plan judge the changed tests and their names inline and the walked tests in a file of pages, with what the list cannot see", () => {
   // given
-  const text = readRunFile(greenhouseRun, testPlanFileOf(greenhousePlan));
-  const listFile = path.join(greenhouseRun.runFolder, "code-under-review", testPlanFileOf(greenhousePlan, "-tests"));
-  const changeFile = listFile.replace(/-tests\.md$/, "-tests-in-change.md");
-
+  const text = testPlanFileOf(greenhousePlan);
   // when
-  const list = fs.readFileSync(listFile, "utf8");
+  const list = testPlanFileOf(greenhousePlan, "-tests");
   const changed = text.slice(text.indexOf("Tests in the change:\n"));
   const names = text.slice(text.indexOf("Names from the change file:\n"));
   const pagingLine = text.split("\n").find(line => line.startsWith("Tests file: "));
@@ -538,8 +540,8 @@ test("should give the test plan judge the changed tests and their names inline a
 
   // then
   assert.equal(changeLine, undefined);
-  assert.equal(fs.existsSync(changeFile), false);
-  assert.equal(pagingLine, `Tests file: ${listFile} · ${list.trimEnd().split("\n").length} lines · 1 page · ${walked.length} tests`);
+  assert.equal(testPlanFileOf(greenhousePlan, "-tests-in-change"), undefined);
+  assert.equal(pagingLine, `Tests file: a file beside this one · ${list.trimEnd().split("\n").length} lines · 1 page · ${walked.length} tests`);
   assert.ok(!text.includes("Mode: patch"));
   assert.ok(text.includes("Stops:\n- minified skipped: 1\n"));
   assert.ok(text.includes("\n- names under 4 letters: `Tap`"));
@@ -555,14 +557,14 @@ test("should give the test plan judge the changed tests and their names inline a
 
 test("should read back a line of a listed test file for the test plan judge and no line of a test file the list does not hold", () => {
   // given
-  const prepared = JSON.parse(fs.readFileSync(path.join(greenhouseRun.runFolder, "prepare.json"), "utf8"));
-  const sliceLines = new SliceLines(greenhouseRun.runFolder, prepared);
+  const { given, judgeCalls } = greenhouseRun.review;
+  const shownLines = new ShownLines(given);
   const listed = reachingTestNamed("ScheduleControllerTest.java").path;
-  const otherCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.track !== "TEST_PLAN");
+  const readAt = judgeCall => shownLines.readTextShownToTheJudge(new JudgedCode(judgeCall.judgeCall, given), listed, 8);
 
   // when
-  const read = sliceLines.readTextOfTheCodeUnderReview(greenhousePlan.id, listed, 8);
-  const refused = sliceLines.readTextOfTheCodeUnderReview(otherCodeUnderReview.id, listed, 8);
+  const read = readAt(greenhousePlan.judgeCall);
+  const refused = readAt(judgeCalls.find(judgeCall => judgeCall.judgeType !== "judge-correctness-test-plan"));
 
   // then
   assert.equal(read, "subject.schedule(\"north\");");
@@ -579,33 +581,37 @@ test("should list every test past the old cap of twenty and stop at no line limi
   // then
   assert.equal(roomTests.length, TESTS_OF_A_BUSY_TYPE);
   assert.ok(!reach.stops.some(stop => stop.startsWith("line limit")));
-  assert.ok(!readRunFile(busyRun, testPlanFileOf(thermostatPlan)).includes("- line limit"));
+  assert.ok(!testPlanFileOf(thermostatPlan).includes("- line limit"));
 });
+
+const listScreenedIds = ({ review }) => review.listTextsOfTheScreenBatches().flatMap(text => JSON.parse(text).abstractions.map(screenAbstraction => screenAbstraction.abstractionId));
+
+const listScreenFieldsOf = ({ review }, codeUnderReview) => codeUnderReview.checks.map(check => [check.id, listScreenFields(check.id, codeUnderReview.judgeCall.judgeCall, review.given)]);
 
 test("should gate no check of the test plan, so the screen never closes it and never reads its application", () => {
   // given
-  const prepared = JSON.parse(fs.readFileSync(path.join(greenhouseRun.runFolder, "prepare.json"), "utf8"));
-  const screened = greenhouseRun.prepared.screenBatches.flatMap(batch => batch.abstractions.map(screenAbstraction => screenAbstraction.abstractionId));
+  const screened = listScreenedIds(greenhouseRun);
 
   // when
-  const gated = Object.keys(prepared.gate).filter(check => check.startsWith("CD"));
+  const gated = greenhouseRun.codeUnderReview.flatMap(codeUnderReview => listScreenFieldsOf(greenhouseRun, codeUnderReview))
+    .filter(([checkId, fields]) => checkId.startsWith("CD") && fields.length > 0);
 
   // then
   assert.deepEqual(gated, []);
-  assert.deepEqual(greenhousePlan.checks.map(check => [check.id, check.fields]), [["CD4", []], ["CD5", []], ["CD6", []], ["CD7", []]]);
+  assert.deepEqual(listScreenFieldsOf(greenhouseRun, greenhousePlan), [["CD4", []], ["CD5", []], ["CD6", []], ["CD7", []]]);
   assert.ok(!screened.includes(greenhousePlan.abstractionId));
 });
 
 test("should never screen a test class or a test method", () => {
   // given
-  const screened = greenhouseRun.prepared.screenBatches.flatMap(batch => batch.abstractions.map(screenAbstraction => screenAbstraction.abstractionId));
+  const screened = listScreenedIds(greenhouseRun);
 
   // when
-  const onTests = greenhouseRun.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.isTest);
+  const onTests = greenhouseRun.codeUnderReview.filter(codeUnderReview => codeUnderReview.isTest);
 
   // then
   assert.ok(onTests.length > 0);
-  assert.ok(onTests.every(testCodeUnderReview => testCodeUnderReview.checks.every(check => check.fields.length === 0)));
+  assert.ok(onTests.every(testCodeUnderReview => listScreenFieldsOf(greenhouseRun, testCodeUnderReview).every(([, fields]) => fields.length === 0)));
   assert.ok(onTests.every(testCodeUnderReview => !screened.includes(testCodeUnderReview.abstractionId)));
 });
 
@@ -647,35 +653,31 @@ const ORCHARD_CHANGE = {
   ["orchard-ui/src/harvest.spec.ts"]: ["it(\"shows the picked row\", () => {", "  render(\"HarvestService\");", "});"],
 };
 
-const orchardRunOf = extract => {
+const orchardRunOf = (extract, review) => {
   const runFolder = createTemporaryFolder("laminar-orchard-run-");
   const step = new WalkedExtract(extract);
   const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, extracted, prepared };
+  return { runFolder, extracted, review, codeUnderReview: listCodeUnderReview(review) };
 };
 
 const orchard = repositoryOf(ORCHARD_BASE, ORCHARD_CHANGE);
-const orchardRun = orchardRunOf(ChangeReader.createFromRevisions(orchard, "main...change", [], []));
+const orchardRun = orchardRunOf(ChangeReader.createFromRevisions(orchard, "main...change", [], []), planTheReviewOfTheRepository(orchard));
 const harvest = boundaryOf(orchardRun, "HarvestService");
 const harvestPlan = testPlanOf(orchardRun, "HarvestService");
-const harvestList = readRunFile(orchardRun, testPlanFileOf(harvestPlan, "-tests")).trimEnd().split("\n");
-const harvestText = readRunFile(orchardRun, testPlanFileOf(harvestPlan));
+const harvestList = testPlanFileOf(harvestPlan, "-tests").trimEnd().split("\n");
+const harvestText = testPlanFileOf(harvestPlan);
 const harvestChangeList = inlineListOf(harvestText, "Tests in the change:").split("\n");
 const harvestNameList = inlineListOf(harvestText, "Names from the change file:").split("\n");
 
 const orchardPatch = path.join(os.tmpdir(), `laminar-orchard-${process.pid}.diff`);
 fs.writeFileSync(orchardPatch, execFileSync("git", ["diff", "main...change"], { cwd: orchard, encoding: "utf8" }));
-const orchardPatchRun = orchardRunOf(ChangeReader.createFromPatch(orchardPatch, null, []));
+const orchardPatchRun = orchardRunOf(ChangeReader.createFromPatch(orchardPatch, null, []), planTheReviewOfAPatch(orchardPatch));
 const harvestFromThePatch = boundaryOf(orchardPatchRun, "HarvestService");
 const harvestPlanFromThePatch = testPlanOf(orchardPatchRun, "HarvestService");
 
 test.after(() => {
   for (const folder of [orchard, orchardRun.runFolder, orchardPatchRun.runFolder, orchardPatch]) fs.rmSync(folder, { recursive: true, force: true });
 });
-
-const codeUnderReviewFilesOf = run => fs.readdirSync(path.join(run.runFolder, "code-under-review"));
 
 test("should list first a test the change created even where the walk did not link it", () => {
   // given
@@ -703,8 +705,6 @@ test("should list no changed test of another language family at the top of the l
 
 test("should write the ranked tests of a test plan call in a file paged from line 1 and its test method names of 1 page inline", () => {
   // given
-  const namesFile = path.join(orchardRun.runFolder, "code-under-review", testPlanFileOf(harvestPlan, "-test-names"));
-
   // when
   const namesLine = harvestText.split("\n").find(line => line.startsWith("Names file: "));
 
@@ -712,7 +712,7 @@ test("should write the ranked tests of a test plan call in a file paged from lin
   assert.ok(harvestList.includes("Reaching tests outside the change:"));
   assert.ok(!harvestList.some(line => line.startsWith("    - ")));
   assert.equal(namesLine, undefined);
-  assert.equal(fs.existsSync(namesFile), false);
+  assert.equal(testPlanFileOf(harvestPlan, "-test-names"), undefined);
   assert.ok(!harvestText.includes("part 2"));
   assert.deepEqual(harvestNameList.slice(0, 5), [
     "Names from the change file:",
@@ -725,16 +725,16 @@ test("should write the ranked tests of a test plan call in a file paged from lin
 
 test("should write the test method names for the test plan call and for no call of a test method", () => {
   // given
-  const files = codeUnderReviewFilesOf(orchardRun);
+  const everyCodeUnderReview = orchardRun.codeUnderReview;
 
   // when
-  const withNames = orchardRun.prepared.codeUnderReview
-    .filter(codeUnderReview => files.some(name => name.startsWith(`${codeUnderReview.id}-`) && readRunFile(orchardRun, name).includes("\nNames from the change file:\n")))
+  const withNames = everyCodeUnderReview
+    .filter(codeUnderReview => [codeUnderReview.text, ...codeUnderReview.filesBeside].some(text => text.includes("\nNames from the change file:\n")))
     .map(codeUnderReview => codeUnderReview.judgeType);
 
   // then
   assert.deepEqual(withNames, ["judge-correctness-test-plan"]);
-  assert.ok(orchardRun.prepared.codeUnderReview.some(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-simplicity-test-method"));
+  assert.ok(orchardRun.codeUnderReview.some(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-simplicity-test-method"));
 });
 
 test("should list every test method name of a test file in the names file, with no cap", () => {
@@ -754,7 +754,7 @@ test("should list first a test the patch created even where the walk did not lin
   const rankedTests = harvestFromThePatch.reachingTests.ranked;
 
   // when
-  const text = readRunFile(orchardPatchRun, testPlanFileOf(harvestPlanFromThePatch));
+  const text = testPlanFileOf(harvestPlanFromThePatch);
 
   // then
   assert.equal(harvestFromThePatch.reachingTests.onlyThePatch, true);
@@ -766,13 +766,13 @@ test("should list first a test the patch created even where the walk did not lin
 
 test("should write the test method names for the test plan call that holds a test when only the patch was searched", () => {
   // given
-  const text = readRunFile(orchardPatchRun, testPlanFileOf(harvestPlanFromThePatch));
+  const text = testPlanFileOf(harvestPlanFromThePatch);
 
   // when
   const names = inlineListOf(text, "Names from the change file:").includes("    - shouldAnswerUnpickedForAnEmptyRow");
 
   // then
-  assert.equal(harvestPlanFromThePatch.onlyThePatch, true);
+  assert.ok(text.includes("Mode: patch"));
   assert.equal(names, true);
 });
 
@@ -812,7 +812,7 @@ test.after(() => {
 
 test("should order the changed tests by the word stems their file names share with the changed class, strongest first", () => {
   // given
-  const changeFile = inlineListOf(readRunFile(marketRun, testPlanFileOf(stallRentPlan)), "Tests in the change:").split("\n");
+  const changeFile = inlineListOf(testPlanFileOf(stallRentPlan), "Tests in the change:").split("\n");
 
   // when
   const order = changeFile.slice(1).map(line => line.split(" · ")[0]);
@@ -828,7 +828,7 @@ test("should order the changed tests by the word stems their file names share wi
 
 test("should keep every changed test out of the walked tests file, even a changed test the walk linked", () => {
   // given
-  const walkFile = readRunFile(marketRun, testPlanFileOf(stallRentPlan, "-tests"));
+  const walkFile = testPlanFileOf(stallRentPlan, "-tests");
 
   // when
   const walked = walkFile.split("\n").filter(line => /^W\d+\. /.test(line)).map(line => line.split(" · ")[0]);
@@ -839,7 +839,7 @@ test("should keep every changed test out of the walked tests file, even a change
 
 test("should number the test names by the file each test comes from", () => {
   // given
-  const names = inlineListOf(readRunFile(marketRun, testPlanFileOf(stallRentPlan)), "Names from the change file:").split("\n");
+  const names = inlineListOf(testPlanFileOf(stallRentPlan), "Names from the change file:").split("\n");
 
   // when
   const heads = names.filter(line => !line.startsWith("    - "));

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { matchesGlob, findRuleAnswer, collectRuleAnswers, parseRules, MIN_LITERAL_PREFIX } = await import(path.join(scripts, "review/prepare/io/IoRules.mjs"));
+const { matchesGlob, findRuleAnswer, parseRules, MIN_LITERAL_PREFIX } = await import(path.join(scripts, "review/judges/io/IoRules.mjs"));
 
 const STORE_RULES = [
   { on: "org.harbour.store.*", callee: ["find*", "save", "delete?y*"], answer: "io" },
@@ -15,6 +15,8 @@ const STORE_RULES = [
 ];
 
 const endCall = (id, callee, on) => ({ id, callee, on });
+
+const answerEach = (rules, endCalls) => endCalls.map(each => [each.id, findRuleAnswer(rules, each)]);
 
 test("should match a simple glob where a star stands for any text and a question mark for 1 character, and read every other character as itself", () => {
   // given
@@ -74,19 +76,20 @@ test("should answer io where an io rule and a not io rule both cover the same en
   const { rules } = parseRules(STORE_RULES);
 
   // when
-  const answers = collectRuleAnswers(rules, [{ id: "E1", calls: [
+  const answers = answerEach(rules, [
     endCall("E1.1", "findFreeBerth", ["org.harbour.store.MemoryBerths"]),
     endCall("E1.2", "count", ["org.harbour.store.MemoryBerths"]),
     endCall("E1.3", "save", ["org.harbour.store.jdbc.JdbcBerths", "berths.BerthRepository"]),
     endCall("E1.4", "count", ["org.harbour.store.jdbc.JdbcBerths"]),
     endCall("E1.5", "join", ["text.format"]),
-  ] }]);
+  ]);
 
   // then
-  assert.deepEqual([...answers], [
+  assert.deepEqual(answers, [
     ["E1.1", { answer: "io", rule: "R1" }],
     ["E1.2", { answer: "not_io", rule: "R2" }],
     ["E1.3", { answer: "io", rule: "R1" }],
+    ["E1.4", null],
     ["E1.5", { answer: "not_io", rule: "R3" }],
   ]);
 });
@@ -110,17 +113,19 @@ test("should apply a rule on the bare group of a language family like a rule on 
   ]);
 
   // when
-  const answers = collectRuleAnswers(rules, [{ id: "E1", calls: [
+  const answers = answerEach(rules, [
     endCall("E1.1", "len", ["bare:python"]),
     endCall("E1.2", "open", ["bare:python"]),
     endCall("E1.3", "open", ["bare:golang"]),
     endCall("E1.4", "refresh_docks", ["bare:python"]),
-  ] }]);
+  ]);
 
   // then
   assert.deepEqual(dropped, []);
-  assert.deepEqual([...answers], [
+  assert.deepEqual(answers, [
     ["E1.1", { answer: "not_io", rule: "R1" }],
     ["E1.2", { answer: "io", rule: "R2" }],
+    ["E1.3", null],
+    ["E1.4", null],
   ]);
 });

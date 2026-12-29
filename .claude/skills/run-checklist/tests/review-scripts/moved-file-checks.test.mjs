@@ -1,12 +1,8 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
+import { removeScratchRepositories, scratchChange } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
 
 test.after(removeScratchRepositories);
 
@@ -58,38 +54,16 @@ const BASE = {
 
 const movedTo = (target, tariff) => ({ [INTERNAL_TARIFF_JAVA]: null, [target]: tariffJava({ packageName: "com.example.bikeshare.pricing", ...tariff }) });
 
-const writtenExtractOf = change => {
-  const step = new WalkedExtract(change);
-  const tree = step.run();
-  const folder = createTemporaryFolder("laminar-moved-file-run-");
-  const written = step.writeTo(folder, tree);
-  fs.rmSync(folder, { recursive: true, force: true });
-  return written;
-};
+const reviewedRepository = change => planTheReviewOfAChange(BASE, change);
 
-const reviewedRepository = change => {
-  const { repository } = scratchChange(BASE, change);
-  return writtenExtractOf(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-};
+const reviewedPatch = change => planTheReviewOfAPatch(scratchChange(BASE, change, PATCH_WITHOUT_RENAMES).diff);
 
-const reviewedPatch = change => {
-  const { diff } = scratchChange(BASE, change, PATCH_WITHOUT_RENAMES);
-  const patchFile = path.join(createTemporaryFolder("laminar-moved-file-patch-"), "change.diff");
-  fs.writeFileSync(patchFile, diff);
-  const extracted = writtenExtractOf(ChangeReader.createFromPatch(patchFile, null, []));
-  fs.rmSync(path.dirname(patchFile), { recursive: true, force: true });
-  return extracted;
-};
-
-const scheduledChecksOf = extracted => new PrepareStep(extracted).run().codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.judgeType !== "judge-correctness-test-plan")
-  .map(codeUnderReview => `${codeUnderReview.judgeType} ${codeUnderReview.displayName} ${codeUnderReview.checks.map(check => check.id).join(",")}`)
+const scheduledChecksOf = review => review.judgeCalls
+  .filter(({ judgeType }) => judgeType !== "judge-correctness-test-plan")
+  .map(({ judgeType, shownName, checkIds }) => `${judgeType} ${shownName} ${checkIds.join(",")}`)
   .sort();
 
-const codeUnderReviewNamed = (extracted, displayName) => new PrepareStep(extracted).run().codeUnderReview
-  .find(codeUnderReview => codeUnderReview.displayName === displayName);
-
-const ownLinesOf = codeUnderReview => codeUnderReview.slice.sections.find(section => section.section === "ownLines").lines;
+const readOwnLines = (review, shownName) => readSliceSection(review.judgeCalls.find(call => call.shownName === shownName).text, "ownLines");
 
 const DESTINATION_MODULE_CHECKS = [
   `judge-correctness-prevention ${PRICING} CP1,CP3,CP4,CP7`,
@@ -134,7 +108,7 @@ test("should show the body of the renamed class to the judge of its name when a 
   const change = movedTo(RIDE_TARIFF_JAVA, { name: "RideTariff" });
 
   // when
-  const shown = ownLinesOf(codeUnderReviewNamed(reviewedRepository(change), "RideTariff"));
+  const shown = readOwnLines(reviewedRepository(change), "RideTariff");
 
   // then
   assert.ok(shown.includes("8:     public RideTariff(int pencePerMinute) {"), shown.join("\n"));
@@ -199,7 +173,7 @@ test("should show the body of the renamed class from a patch that names no move"
   const change = movedTo(RIDE_TARIFF_JAVA, { name: "RideTariff" });
 
   // when
-  const shown = ownLinesOf(codeUnderReviewNamed(reviewedPatch(change), "RideTariff"));
+  const shown = readOwnLines(reviewedPatch(change), "RideTariff");
 
   // then
   assert.ok(shown.includes("13:         return minutes * pencePerMinute;"), shown.join("\n"));

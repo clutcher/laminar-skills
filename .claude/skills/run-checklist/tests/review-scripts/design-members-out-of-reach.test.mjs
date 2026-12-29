@@ -57,7 +57,7 @@ const writeTheTree = (otherFiles = {}) => {
 
 const createTheModel = ({ folder = ARCHIVE, body = "return null;", theClass = {}, otherClasses = [], otherFolders = [] }) => createDesignModel({
   version: 1,
-  folders: [{ path: folder, kind: "created", children: [{ name: "OrderArchive.java", kind: "created" }] }, ...otherFolders],
+  folders: [{ path: folder, kind: "created", innerAbstractions: [{ name: "OrderArchive.java", kind: "created" }] }, ...otherFolders],
   classes: [
     { file: `${folder}/OrderArchive.java`, kindWord: "class", name: "OrderArchive", fields: [{ name: "orderClock", type: "OrderClock" }], methods: [{ visibility: "public", name: "findEnd", parameters: [], returns: "Instant", body }], ...theClass },
     ...otherClasses,
@@ -103,7 +103,7 @@ for (const [subject, given, read] of CLOSED_READS) {
 test("should report an unchanged body when the move of its class cuts it off from a constant", () => {
   // given
   const movedStore = {
-    otherFolders: [{ path: ARCHIVE, kind: "created", children: [{ name: "OrderStore.java", kind: "moved", oldPath: `${ORDERS}/OrderStore.java` }] }],
+    otherFolders: [{ path: ARCHIVE, kind: "created", innerAbstractions: [{ name: "OrderStore.java", kind: "moved", oldPath: `${ORDERS}/OrderStore.java` }] }],
     otherClasses: [{ file: `${ARCHIVE}/OrderStore.java`, kindWord: "class", name: "OrderStore", fields: [], methods: [{ visibility: "public", name: "findEnd", parameters: [], returns: "Instant", unchanged: true }] }],
   };
 
@@ -117,7 +117,7 @@ test("should report an unchanged body when the move of its class cuts it off fro
 const FAR_FUTURE_BODY = "return OrderClock.FAR_FUTURE;";
 
 const createClockInTheModel = fields => ({
-  otherFolders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderClock.java", kind: "modified" }] }],
+  otherFolders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderClock.java", kind: "modified" }] }],
   otherClasses: [{ file: `${ORDERS}/OrderClock.java`, kindWord: "class", name: "OrderClock", fields, methods: [] }],
 });
 

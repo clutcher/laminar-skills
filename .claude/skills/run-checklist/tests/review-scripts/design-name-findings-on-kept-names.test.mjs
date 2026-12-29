@@ -20,7 +20,7 @@ const COUNT_OPEN_LOANS = { visibility: "private", name: "countOpenLoans", parame
 
 const createTheModel = (methods, extra = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: "src/test/java/library/loans", kind: "modified", children: [{ name: "LoanDeskTest.java", kind: "modified" }] }],
+  folders: [{ path: "src/test/java/library/loans", kind: "modified", innerAbstractions: [{ name: "LoanDeskTest.java", kind: "modified" }] }],
   classes: [{ file: LOAN_DESK_TEST_FILE, kindWord: "class", name: "LoanDeskTest", exposed: false, methods, ...extra }],
   decisions: {},
 });
@@ -129,7 +129,7 @@ const writeTheRunFolder = () => {
 
 const writeTheModel = () => {
   const modelPath = path.join(createTemporaryFolder("design-name-findings-on-kept-names-model-"), "design-model.json");
-  fs.writeFileSync(modelPath, JSON.stringify({ version: 1, folders: [{ path: "src/test/java/library/loans", kind: "modified", children: [{ name: "LoanDeskTest.java", kind: "modified" }] }], classes: [{ file: LOAN_DESK_TEST_FILE, kindWord: "class", name: "LoanDeskTest", exposed: false, does: "computes", fields: [], methods: [COUNT_OPEN_LOANS] }], decisions: {} }));
+  fs.writeFileSync(modelPath, JSON.stringify({ version: 1, folders: [{ path: "src/test/java/library/loans", kind: "modified", innerAbstractions: [{ name: "LoanDeskTest.java", kind: "modified" }] }], classes: [{ file: LOAN_DESK_TEST_FILE, kindWord: "class", name: "LoanDeskTest", exposed: false, does: "computes", fields: [], methods: [COUNT_OPEN_LOANS] }], decisions: {} }));
   return modelPath;
 };
 

@@ -2,14 +2,14 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGroupOfEach, NO_CHANGE_KINDS, settleTheFindings } from "./settled-findings-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { SettledFindings } = await import(path.join(scripts, "review/render/verdicts/SettledFindings.mjs"));
 const { buildReaderReport } = await import(path.join(scripts, "review/render/reports/ReaderReport.mjs"));
 const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
-const { buildScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
+const { createScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
 
 const DOCK_SCHEDULE = "harbour/src/main/java/org/harbour/dock/DockSchedule.java";
 const DOCK_SCHEDULE_TEST = "harbour/src/test/java/org/harbour/dock/DockScheduleTest.java";
@@ -17,33 +17,28 @@ const DOCK_SCHEDULE_TEST = "harbour/src/test/java/org/harbour/dock/DockScheduleT
 const SCALES_RUN = ["APPLICATION", "MODULE", "CLASS"];
 
 const classThatMispredicts = {
-  check: "S2", file: DOCK_SCHEDULE, line: 9, displayName: "DockSchedule", scale: "CLASS",
-  abstraction: { scale: "CLASS", name: "DockSchedule", displayName: "DockSchedule", enclosing: "" },
+  checkId: "S2", file: DOCK_SCHEDULE, line: 9, shownName: "DockSchedule", scale: "class",
   summary: "The class books berths while its name promises a schedule to read.",
   confidence: "high", inChange: true,
 };
 
 const unitTestToRemove = {
-  check: "CD6", file: DOCK_SCHEDULE_TEST, line: 21, displayName: "DockScheduleTest#shouldBookTheBerthWhenItIsFree", scale: "METHOD", isTest: true,
-  abstraction: { scale: "METHOD", name: "shouldBookTheBerthWhenItIsFree", displayName: "DockScheduleTest#shouldBookTheBerthWhenItIsFree", enclosing: "DockScheduleTest" },
+  checkId: "CD6", file: DOCK_SCHEDULE_TEST, line: 21, shownName: "DockScheduleTest#shouldBookTheBerthWhenItIsFree", scale: "method", isTest: true,
   summary: "The integration test of the berth booking already runs this path.",
   confidence: "high", inChange: true,
 };
 
 const methodQuestionToConsider = {
-  check: "S1", file: DOCK_SCHEDULE, line: 30, displayName: "DockSchedule#isBerthFree", scale: "METHOD",
-  abstraction: { scale: "METHOD", name: "isBerthFree", displayName: "DockSchedule#isBerthFree", enclosing: "DockSchedule" },
+  checkId: "S1", file: DOCK_SCHEDULE, line: 30, shownName: "DockSchedule#isBerthFree", scale: "method",
   summary: "The free berth rule lives in the schedule and in the harbour master service.",
   confidence: "high", consider: "Must both services always give the same answer, or is the copy kept on purpose?", inChange: true,
 };
 
-const groupsOf = (...findings) => findings.map((finding, order) => ({ id: `G${order + 1}`, file: finding.file, line: finding.line, displayName: finding.displayName, scale: finding.scale, inChange: finding.inChange, possibleFindings: [finding] }));
-
-const settledAtTheScales = scales => new SettledFindings(groupsOf(classThatMispredicts, unitTestToRemove, methodQuestionToConsider), new Map(), [], [], scales);
+const settledAtTheScales = scales => settleTheFindings(createGroupOfEach(classThatMispredicts, unitTestToRemove, methodQuestionToConsider), { scales });
 
 const THE_WHOLE_PLAN_ABOVE_THE_THRESHOLD = { passesThreshold: true };
 
-const scopeOf = settled => buildScope({ filter: { judges: [], paths: [], scales: SCALES_RUN } }, null, THE_WHOLE_PLAN_ABOVE_THE_THRESHOLD, settled.countLeftOutByScale());
+const scopeOf = settled => createScope({ filter: { judges: [], paths: [], scales: SCALES_RUN } }, { costPlan: null, fullCostPlan: THE_WHOLE_PLAN_ABOVE_THE_THRESHOLD, leftOutCountByScaleMap: settled.countLeftOutByScale() });
 
 test("should leave out the findings and the questions to consider at a scale the run did not ask for", () => {
   // given
@@ -53,7 +48,7 @@ test("should leave out the findings and the questions to consider at a scale the
   const review = buildReaderReport({ banner: "**Run**", changeSummary: "The change created class `DockSchedule`.", settled, covered: [] });
 
   // then
-  assert.deepEqual(settled.kept.map(finding => finding.displayName), ["DockSchedule"]);
+  assert.deepEqual(settled.kept.map(finding => finding.shownName), ["DockSchedule"]);
   assert.deepEqual([settled.considered.length, settled.considerations.length], [0, 0]);
   assert.doesNotMatch(review, /shouldBookTheBerthWhenItIsFree|isBerthFree|## To consider/);
 });
@@ -74,7 +69,7 @@ test("should record the findings left out per scale in the SARIF run properties"
   const settled = settledAtTheScales(SCALES_RUN);
 
   // when
-  const sarif = JSON.parse(buildSarifReport(settled.kept, "0.0.0", scopeOf(settled), null, settled.considered));
+  const sarif = JSON.parse(buildSarifReport({ kept: settled.kept, considered: settled.considered, version: "0.0.0", scope: scopeOf(settled), changeKinds: NO_CHANGE_KINDS }));
 
   // then
   assert.deepEqual(sarif.runs[0].results.map(result => result.properties.scale), ["CLASS"]);

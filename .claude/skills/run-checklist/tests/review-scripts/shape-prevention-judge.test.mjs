@@ -3,11 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const SHOP = "src/main/kotlin/org/shop";
 const ORDERING = `${SHOP}/ordering`;
@@ -22,7 +18,7 @@ const REQUIRE_PAYABLE_BODY = "private fun requirePayable() {\n    if (status != 
 
 const THE_ORDERING_SHAPE = {
   version: 1,
-  folders: [{ path: ORDERING, kind: "created", children: [{ name: "Order.kt", kind: "created" }] }],
+  folders: [{ path: ORDERING, kind: "created", innerAbstractions: [{ name: "Order.kt", kind: "created" }] }],
   classes: [{
     file: ORDER_FILE,
     kindWord: "class",
@@ -42,51 +38,37 @@ const writeTheShopRepository = () => {
   return repository;
 };
 
-const prepareTheOrderingRun = () => {
-  const repository = writeTheShopRepository();
-  const shapeModelPath = path.join(createTemporaryFolder("shape-model-"), "ordering.json");
-  fs.writeFileSync(shapeModelPath, JSON.stringify(THE_ORDERING_SHAPE));
-  const runFolder = path.join(createTemporaryFolder("shape-run-"), "run");
-  execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder, "--repo", repository, "--shape", shapeModelPath], { encoding: "utf8" });
-  return { runFolder, prepared: JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8")) };
-};
+const reviewTheOrderingShape = () => planTheReviewOfAShape(THE_ORDERING_SHAPE, { repository: writeTheShopRepository() });
 
-const listDisplayNamesJudgedBy = (prepared, judgeType) => prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === judgeType).map(codeUnderReview => `${codeUnderReview.scale} ${codeUnderReview.displayName}`).sort();
+const listNamesJudgedBy = (review, judgeType) => review.listJudgeCalls(judgeType).map(judgeCall => `${judgeCall.judged.scaleWord} ${judgeCall.shownName}`).sort();
 
-const readTheItemText = (runFolder, prepared, displayName, judgeType) => {
-  const codeUnderReview = prepared.codeUnderReview.find(candidate => candidate.displayName === displayName && candidate.judgeType === judgeType);
-  return fs.readFileSync(path.join(runFolder, "code-under-review", `${codeUnderReview.id}-${judgeType}.md`), "utf8");
-};
-
-const readTheScreenedSectionsOf = (runFolder, displayName) => {
-  const screenFolder = path.join(runFolder, "screen-batches");
-  const screened = fs.readdirSync(screenFolder).flatMap(file => JSON.parse(fs.readFileSync(path.join(screenFolder, file), "utf8")).abstractions);
-  return screened.find(abstraction => abstraction.displayName === displayName).slice.map(section => section.section);
-};
+const readTheScreenedSectionsOf = (review, shownName) => review.listTextsOfTheScreenBatches()
+  .flatMap(text => JSON.parse(text).abstractions)
+  .find(abstraction => abstraction.displayName === shownName).slice.map(section => section.section);
 
 test("should give the prevention judge each class and each method with a body of a shape, and no folder", () => {
-  const { prepared } = prepareTheOrderingRun();
+  const review = reviewTheOrderingShape();
 
-  assert.deepEqual(listDisplayNamesJudgedBy(prepared, PREVENTION_JUDGE), ["CLASS Order", "METHOD Order#pay", "METHOD Order#requirePayable"]);
+  assert.deepEqual(listNamesJudgedBy(review, PREVENTION_JUDGE), ["CLASS Order", "METHOD Order#pay", "METHOD Order#requirePayable"]);
 });
 
 test("should show the prevention judge of a shape method the body of each method of its class that it calls", () => {
-  const { runFolder, prepared } = prepareTheOrderingRun();
+  const review = reviewTheOrderingShape();
 
-  const itemText = readTheItemText(runFolder, prepared, "Order#pay", PREVENTION_JUDGE);
+  const itemText = review.findJudgeCall(PREVENTION_JUDGE, "Order#pay").text;
 
   assert.ok(itemText.includes(SHAPE_CALLED_BODIES_HEADING));
   assert.ok(itemText.includes(`${ORDER_FILE}:11: if (status != "PLACED") throw IllegalStateException(status)`));
 });
 
 test("should keep the called bodies of a shape method out of the method judge where no other place holds its decision", () => {
-  const { runFolder, prepared } = prepareTheOrderingRun();
+  const review = reviewTheOrderingShape();
 
-  assert.equal(readTheItemText(runFolder, prepared, "Order#pay", METHOD_JUDGE).includes(SHAPE_CALLED_BODIES_HEADING), false);
+  assert.equal(review.findJudgeCall(METHOD_JUDGE, "Order#pay").text.includes(SHAPE_CALLED_BODIES_HEADING), false);
 });
 
 test("should keep the called bodies of a shape method out of the screen", () => {
-  const { runFolder } = prepareTheOrderingRun();
+  const review = reviewTheOrderingShape();
 
-  assert.equal(readTheScreenedSectionsOf(runFolder, "Order#pay").includes("shapeCalledBodies"), false);
+  assert.equal(readTheScreenedSectionsOf(review, "Order#pay").includes("shapeCalledBodies"), false);
 });

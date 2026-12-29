@@ -53,12 +53,12 @@ const DISCOUNT_POLICY = { file: DISCOUNT_POLICY_FILE, kindWord: "class", name: "
 const createCartPricing = methods => ({ file: CART_PRICING_FILE, kindWord: "class", name: "CartPricing", zone: "domain", does: "coordinates", fields: [{ visibility: "private", name: "discountPolicy", type: "DiscountPolicy" }], methods });
 
 // A shop whose discount rule moves from OldDiscountRule into a new DiscountPolicy, and whose cart pricing, the only caller of the old rule, now calls the new one.
-const createShopModel = ({ extraChildren = [], extraClasses = [], cartPricingMethods = [PRICE_CART], entries = [] } = {}) => createDesignModel({
+const createShopModel = ({ extraInnerAbstractions = [], extraClasses = [], cartPricingMethods = [PRICE_CART], entries = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: SHOP, kind: "modified", children: [
+  folders: [{ path: SHOP, kind: "modified", innerAbstractions: [
     { name: "DiscountPolicy.java", kind: "created" },
     { name: "CartPricing.java", kind: "modified" },
-    ...extraChildren,
+    ...extraInnerAbstractions,
   ] }],
   classes: [DISCOUNT_POLICY, createCartPricing(cartPricingMethods), ...extraClasses],
   decisions: { entries },
@@ -80,7 +80,7 @@ test("should report a recheck case when the model changes the only caller of an 
 test("should report nothing when the model marks the old class removed", () => {
   // given
   const tree = readShopTree({ [OLD_DISCOUNT_RULE_FILE]: OLD_DISCOUNT_RULE_TEXT, [CART_PRICING_FILE]: CART_PRICING_TEXT });
-  const model = createShopModel({ extraChildren: [{ name: "OldDiscountRule.java", kind: "removed" }] });
+  const model = createShopModel({ extraInnerAbstractions: [{ name: "OldDiscountRule.java", kind: "removed" }] });
 
   // when
   const defects = findClassLeftWithoutCallerDefects(model, tree);
@@ -118,7 +118,7 @@ test("should report nothing on a class whose method is an entry the framework ca
   const couponEndpoint = { file: COUPON_ENDPOINT_FILE, kindWord: "class", name: "CouponEndpoint", zone: "in",
     methods: [{ visibility: "public", name: "redeemCoupon", unchanged: true, parameters: [{ name: "code", type: "String" }], returns: "Response" }] };
   const model = createShopModel({
-    extraChildren: [{ name: "CouponEndpoint.java", kind: "unchanged" }],
+    extraInnerAbstractions: [{ name: "CouponEndpoint.java", kind: "unchanged" }],
     extraClasses: [couponEndpoint],
     entries: [{ entry: "CouponEndpoint#redeemCoupon", changed: false, reads: ["code"], validates: [] }],
   });
@@ -135,7 +135,7 @@ test("should report the same framework class when no entry names it", () => {
   const tree = readShopTree({ [COUPON_ENDPOINT_FILE]: COUPON_ENDPOINT_TEXT, [CART_PRICING_FILE]: CART_PRICING_CALLING_THE_ENDPOINT_TEXT });
   const couponEndpoint = { file: COUPON_ENDPOINT_FILE, kindWord: "class", name: "CouponEndpoint", zone: "in",
     methods: [{ visibility: "public", name: "redeemCoupon", unchanged: true, parameters: [{ name: "code", type: "String" }], returns: "Response" }] };
-  const model = createShopModel({ extraChildren: [{ name: "CouponEndpoint.java", kind: "unchanged" }], extraClasses: [couponEndpoint] });
+  const model = createShopModel({ extraInnerAbstractions: [{ name: "CouponEndpoint.java", kind: "unchanged" }], extraClasses: [couponEndpoint] });
 
   // when
   const defects = findClassLeftWithoutCallerDefects(model, tree);

@@ -1,19 +1,14 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { WalkedExtract, extractedChange, abstractionsOf, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { extractedChange, abstractionsOf, removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const runFolder of runFolders) fs.rmSync(runFolder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const PARCEL_SCHEMA = "parcels/src/main/resources/graphql/schema.graphqls";
 const SHIPMENT_JAVA = "parcels/src/main/java/com/example/parcels/Shipment.java";
@@ -77,20 +72,10 @@ const rentalJava = fields => [
 const variableNamed = (tree, filePath, displayName) => abstractionsOf(tree, filePath)
   .find(abstraction => abstraction.scale === "VARIABLE" && abstraction.displayName.endsWith(displayName));
 
-const preparedReviewOf = (base, change) => {
-  const { repository } = scratchChange(base, change);
-  const runFolder = createTemporaryFolder("laminar-variable-type-heads-run-");
-  runFolders.push(runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const prepared = new PrepareStep(step.writeTo(runFolder, step.run())).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared };
-};
-
-const variableJudgeTextOf = ({ runFolder, prepared }, displayName) => {
-  const codeUnderReview = prepared.codeUnderReview.find(given => given.displayName.endsWith(displayName) && given.judgeType === "judge-simplicity-variable");
+const variableJudgeTextOf = (review, displayName) => {
+  const codeUnderReview = listCodeUnderReview(review).find(given => given.displayName.endsWith(displayName) && given.judgeType === "judge-simplicity-variable");
   assert.ok(codeUnderReview, `no variable judge call on ${displayName}`);
-  return fs.readFileSync(path.join(runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8");
+  return codeUnderReview.text;
 };
 
 const typeHeadsOf = abstraction => (abstraction.slice.sections.find(section => section.section === "typeHeads") || { lines: [] }).lines;
@@ -144,7 +129,7 @@ test("should give the variable judge the head of the type a new list field holds
   const change = { [PARCEL_SCHEMA]: parcelSchema({ withDropOffs: true }) };
 
   // when
-  const written = variableJudgeTextOf(preparedReviewOf(base, change), "Shipment#lockerDropOffs");
+  const written = variableJudgeTextOf(planTheReviewOfAChange(base, change), "Shipment#lockerDropOffs");
 
   // then
   assert.match(written, /^--- typeHeads\n11: type DropOff \{\n12: lockerId: ID!\n13: openedAt: String\n14: signedBy: String$/m);

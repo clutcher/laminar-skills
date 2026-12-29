@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheCallsOfTheEntryBoundaries } from "./planned-relations-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { findDeclarationsReadByTheLine, MAX_CONDITION_CALLS, MAX_DECLARED_LINES } = await import(path.join(scripts, "review/prepare/abstractions/walks/entryBoundaries/ConditionReading.mjs"));
@@ -19,8 +20,6 @@ const referencesOfLines = (filePath, lines) => {
   const graph = new AbstractionWalker(new CodeGraph()).walk([{ path: filePath, declarations: readDeclarations(source), references: referencesIn(source) }]).graph;
   return new ReferencePlaces(graph, () => lines);
 };
-const { buildEntryBoundaryCodeUnderReview } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryCodeUnderReview.mjs"));
-const { formatEntryBoundaryText } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryText.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -191,17 +190,16 @@ test("should write the condition call and the declarations above under the label
   const boundary = {
     kind: "GraphQL field", application: "fleet-api", displayName: "fleet-api:Bike#accessoryLabels", name: "accessoryLabels",
     enclosingType: { displayName: "fleet-api:Bike", name: "Bike", path: SCHEMA, line: 5 }, path: SCHEMA, line: 7, to: 7, changeKind: "CREATED",
-    lines: [{ line: 7, text: "  accessoryLabels: [String!]!" }], sameNameOnOtherTypes: [], notSearched: "", stopped: [], abstractionIds: [],
+    lines: [{ line: 7, text: "  accessoryLabels: [String!]!" }], sameNameOnOtherTypes: [], notSearched: "", stopped: [], abstractionIds: ["A7"],
     fills: [{ displayName: "BikeView#from", path: BIKE_VIEW, from: 8, to: 8, lines: [{ line: 8, text: "            .accessoryLabels(includesAccessories(row) ? row.accessoryLabels() : List.of())" }],
       conditionCalls: [{ displayName: "BikeView#includesAccessories", path: BIKE_VIEW, from: 13, to: 13, lines: [{ line: 13, text: "    static boolean includesAccessories(BikeRow row) { return ALPINE_REGION.equals(row.regionCode()); }" }],
         declaredInTheFile: [{ line: 5, text: "    static final String ALPINE_REGION = \"ALP\";" }] }] }],
     callers: [{ application: "rider-web", reached: [], readPlaces: [{ path: BIKE_CARD, line: 9, text: "  const labels = isAlpine ? bike.accessoryLabels : [];", displayName: "BikeCard", decision: true,
       lines: [{ line: 9, text: "  const labels = isAlpine ? bike.accessoryLabels : [];" }], declaredAbove: [{ line: 4, text: "  const isAlpine = useStationRegion() === ALPINE_REGION;" }] }] }],
   };
-  const [call] = buildEntryBoundaryCodeUnderReview({ entryBoundaries: [boundary] }, { keeps: () => true, firstNumber: 1 }).judgeCalls;
 
   // when
-  const blocks = formatEntryBoundaryText(call).split("\n\n");
+  const blocks = planTheCallsOfTheEntryBoundaries([boundary]).judgeCalls[0].text.split("\n\n");
 
   // then
   assert.ok(blocks.includes(`Condition call: \`BikeView#includesAccessories\` · ${BIKE_VIEW}:13\n\`\`\`\n13:     static boolean includesAccessories(BikeRow row) { return ALPINE_REGION.equals(row.regionCode()); }\n\`\`\`\nDeclared in the file: ${BIKE_VIEW}\n\`\`\`\n5:     static final String ALPINE_REGION = "ALP";\n\`\`\``));

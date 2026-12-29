@@ -4,11 +4,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
-const { AbstractionsAtPlaces } = await import(path.join(scripts, "review/merge/abstractions/AbstractionsAtPlaces.mjs"));
+
+const { NamesOfLines } = await import(path.join(scripts, "review/findings/names/NamesOfLines.mjs"));
 
 const SHELF = "library/src/main/java/org/library/Shelf.java";
 const SHELF_TEST = "library/src/test/java/org/library/ShelfTest.java";
@@ -115,16 +116,13 @@ const extractedInto = (runFolder, base, change) => {
   return { repository, extracted: step.writeTo(runFolder, step.run()) };
 };
 
-const preparedOf = (base, change) => {
-  const { extracted } = extractedInto(scratch("laminar-test-marks-extract-"), base, change);
-  return new PrepareStep(extracted, { ruleCache: new IoRuleCache(scratch("laminar-test-marks-rules-")) }).run();
-};
+const preparedOf = (base, change) => ({ codeUnderReview: listCodeUnderReview(planTheReviewOfAChange(base, change)) });
 
 const selectedTestCodeOf = prepared => prepared.codeUnderReview
   .filter(codeUnderReview => codeUnderReview.isTest && codeUnderReview.scale === "METHOD")
   .map(codeUnderReview => `${codeUnderReview.track} ${codeUnderReview.displayName} ${codeUnderReview.checks.map(check => check.id).join(",")}`);
 
-const everyAbstractionOf = abstractions => abstractions.flatMap(abstraction => [abstraction, ...everyAbstractionOf(abstraction.children || [])]);
+const everyAbstractionOf = abstractions => abstractions.flatMap(abstraction => [abstraction, ...everyAbstractionOf(abstraction.innerAbstractions || [])]);
 
 test.after(removeScratchRepositories);
 
@@ -169,7 +167,7 @@ test("should list only the marked tests of a test file that reaches the changed 
   const prepared = preparedOf(base, change);
 
   // then
-  const shelf = everyAbstractionOf(prepared.extracted.abstractions).find(abstraction => abstraction.displayName === "Shelf");
+  const shelf = everyAbstractionOf(extractedInto(scratch("laminar-test-marks-extract-"), base, change).extracted.abstractions).find(abstraction => abstraction.displayName === "Shelf");
   const shelfTest = shelf.reachingTests.ranked.find(reachingTest => reachingTest.path === SHELF_TEST);
   assert.deepEqual(shelfTest.methods, ["shouldPlaceBookWhenShelfHasRoom", "shouldRejectBookWhenShelfIsFull"]);
 });
@@ -179,13 +177,13 @@ test("should keep the helper as the covering test with both tests that call it w
   const runFolder = scratch("laminar-test-marks-run-");
   const base = { [POM]: POM_LINES, [SHELF]: shelfSource("books >= capacity"), [SHELF_TEST]: SHELF_TESTS };
   const change = { [SHELF]: shelfSource("books + 1 > capacity") };
-  const { repository, extracted } = extractedInto(runFolder, base, change);
-  const places = new AbstractionsAtPlaces(runFolder, repository, extracted.abstractionsOfTheChange);
+  const review = planTheReviewOfTheRepository(extractedInto(runFolder, base, change).repository);
+  const names = new NamesOfLines(review.runFolder, review);
 
   // when
-  const covering = places.resolveCoveringTestPlace({ file: SHELF_TEST, line: 18 });
+  const covering = names.nameTheCoveringTest({ file: SHELF_TEST, line: 18 });
 
   // then
-  assert.equal(covering.displayName, "ShelfTest#placeDune");
-  assert.deepEqual(covering.calledByTests, ["ShelfTest#shouldPlaceBookWhenShelfHasRoom", "ShelfTest#shouldRejectBookWhenShelfIsFull"]);
+  assert.equal(covering.shownName, "ShelfTest#placeDune");
+  assert.deepEqual(covering.callingTestNames, ["ShelfTest#shouldPlaceBookWhenShelfHasRoom", "ShelfTest#shouldRejectBookWhenShelfIsFull"]);
 });

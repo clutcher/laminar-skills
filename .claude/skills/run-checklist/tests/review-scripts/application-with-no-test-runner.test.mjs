@@ -1,16 +1,8 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
-const { ReviewFilter, NO_FILTER } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
 
 test.after(removeScratchRepositories);
 
@@ -53,24 +45,7 @@ const BOTH_APPLICATIONS_CHANGED = {
   "orchard-api/src/harvest-planner.ts": harvestPlanner(3),
 };
 
-const reviewedWithNoJudgeFinding = (base, change, filter = NO_FILTER) => {
-  const { repository } = scratchChange(base, change);
-  const runFolder = createTemporaryFolder("laminar-no-test-runner-run-");
-  const walked = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  walked.run();
-  const written = walked.writeTo(runFolder);
-  const prepared = new PrepareStep(written, { ruleCache: new IoRuleCache(path.join(runFolder, "rules")), filter }).run();
-  prepared.writeTo(runFolder);
-  fs.writeFileSync(path.join(runFolder, "returns", "possible-findings.json"), JSON.stringify({ findings: [], covered: [], notRun: [] }));
-  fs.writeFileSync(path.join(runFolder, "returns", "verdicts.json"), JSON.stringify({ verifierVerdict: "", verdicts: [] }));
-  const merged = new MergeStep(runFolder, path.join(runFolder, "returns", "possible-findings.json"), { ruleCache: new IoRuleCache(path.join(runFolder, "rules")) }).run();
-  merged.writeTo();
-  new RenderStep(runFolder, path.join(runFolder, "returns", "verdicts.json")).run().writeTo();
-  const read = name => fs.readFileSync(path.join(runFolder, name), "utf8");
-  const reported = { review: read("review.md"), sarif: JSON.parse(read("review.sarif")), itemsForTheRefuter: merged.items.length, testPlans: prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "TEST_PLAN").map(codeUnderReview => codeUnderReview.name) };
-  fs.rmSync(runFolder, { recursive: true, force: true });
-  return reported;
-};
+const reviewedWithNoJudgeFinding = (base, change, filter) => answerTheReview(planTheReviewOfAChange(base, change, filter));
 
 const listIntegrationTestResults = sarif => sarif.runs[0].results.filter(result => result.ruleId === "CD4");
 
@@ -78,12 +53,12 @@ const NO_TEST_RUNNER_PATTERN = /has no test runner and no test/g;
 
 const countNoTestRunnerFindings = review => (review.match(NO_TEST_RUNNER_PATTERN) || []).length;
 
-test("should report the frontend application once at application scale when it has no test runner and no test", () => {
+test("should report the frontend application once at application scale when it has no test runner and no test", async () => {
   // given
   const base = ORCHARD_BASE;
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, BOTH_APPLICATIONS_CHANGED);
+  const reported = await reviewedWithNoJudgeFinding(base, BOTH_APPLICATIONS_CHANGED);
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 1);
@@ -95,32 +70,34 @@ test("should report the frontend application once at application scale when it h
   assert.equal(results[0].properties.test_code, false);
   assert.equal(results[0].baselineState, "new");
   assert.equal(results[0].locations[0].physicalLocation.artifactLocation.uri, "orchard-web");
-  assert.equal(reported.itemsForTheRefuter, 0);
+  assert.equal(reported.countCallsOf("refuter"), 0);
 });
+
+const APPLICATION_OF_THE_TEST_PLAN = /^### U\d+ · application `(.*)`/;
 
 test("should plan no test plan for the application with no test runner while it plans one for the application with tests", () => {
   // given
   const base = ORCHARD_BASE;
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, BOTH_APPLICATIONS_CHANGED);
+  const planned = planTheReviewOfAChange(base, BOTH_APPLICATIONS_CHANGED);
 
   // then
-  assert.deepEqual(reported.testPlans, ["orchard-api"]);
+  assert.deepEqual(planned.listJudgeCalls("judge-correctness-test-plan").map(({ text }) => APPLICATION_OF_THE_TEST_PLAN.exec(text)[1]), ["orchard-api"]);
 });
 
-test("should not report an npm application with a test runner when it holds no test file yet", () => {
+test("should not report an npm application with a test runner when it holds no test file yet", async () => {
   // given
   const base = { "orchard-web/package.json": packageJson(JEST_SETUP), "orchard-web/src/crate-label.ts": crateLabel(12) };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
+  const reported = await reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report an application with no declared test runner when it holds a test file", () => {
+test("should not report an application with no declared test runner when it holds a test file", async () => {
   // given
   const base = {
     "orchard-web/package.json": packageJson(NPM_INIT_SCRIPTS),
@@ -129,18 +106,18 @@ test("should not report an application with no declared test runner when it hold
   };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
+  const reported = await reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report an npm application whose test script runs the tests of the platform when it holds no test file", () => {
+test("should not report an npm application whose test script runs the tests of the platform when it holds no test file", async () => {
   // given
   const base = { "orchard-web/package.json": packageJson({ scripts: { test: "node --test" } }), "orchard-web/src/crate-label.ts": crateLabel(12) };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
+  const reported = await reviewedWithNoJudgeFinding(base, { "orchard-web/src/crate-label.ts": crateLabel(15) });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
@@ -163,29 +140,29 @@ const pomXml = dependencies => ["<project>", "  <artifactId>orchard-roster</arti
 
 const JUNIT_DEPENDENCY = ["    <dependency>", "      <groupId>org.junit.jupiter</groupId>", "      <artifactId>junit-jupiter</artifactId>", "      <scope>test</scope>", "    </dependency>"];
 
-test("should report a Maven application when its build file declares no test dependency and it holds no test file", () => {
+test("should report a Maven application when its build file declares no test dependency and it holds no test file", async () => {
   // given
   const base = { "orchard-roster/pom.xml": pomXml([]), [PICKING_ROSTER]: pickingRoster(8) };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { [PICKING_ROSTER]: pickingRoster(9) });
+  const reported = await reviewedWithNoJudgeFinding(base, { [PICKING_ROSTER]: pickingRoster(9) });
 
   // then
   assert.match(reported.review, /`orchard-roster` has no test runner and no test/);
 });
 
-test("should not report a Maven application when its build file declares JUnit and it holds no test file yet", () => {
+test("should not report a Maven application when its build file declares JUnit and it holds no test file yet", async () => {
   // given
   const base = { "orchard-roster/pom.xml": pomXml(JUNIT_DEPENDENCY), [PICKING_ROSTER]: pickingRoster(8) };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { [PICKING_ROSTER]: pickingRoster(9) });
+  const reported = await reviewedWithNoJudgeFinding(base, { [PICKING_ROSTER]: pickingRoster(9) });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report a Go application with no test file because its language runs tests with no declared runner", () => {
+test("should not report a Go application with no test file because its language runs tests with no declared runner", async () => {
   // given
   const base = {
     "orchard-ledger/go.mod": ["module example.com/orchard/ledger", "", "go 1.22"],
@@ -193,62 +170,62 @@ test("should not report a Go application with no test file because its language 
   };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { "orchard-ledger/ledger/crates.go": ["package ledger", "", "func CountCrates(rows int) int {", "\treturn rows * 5", "}"] });
+  const reported = await reviewedWithNoJudgeFinding(base, { "orchard-ledger/ledger/crates.go": ["package ledger", "", "func CountCrates(rows int) int {", "\treturn rows * 5", "}"] });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report the application with no test runner when the change does not touch it", () => {
+test("should not report the application with no test runner when the change does not touch it", async () => {
   // given
   const base = ORCHARD_BASE;
 
   // when
-  const reported = reviewedWithNoJudgeFinding(base, { "orchard-api/src/harvest-planner.ts": harvestPlanner(3) });
+  const reported = await reviewedWithNoJudgeFinding(base, { "orchard-api/src/harvest-planner.ts": harvestPlanner(3) });
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report the application with no test runner when the run leaves out the application scale", () => {
+test("should not report the application with no test runner when the run leaves out the application scale", async () => {
   // given
-  const filter = new ReviewFilter({ scales: ["module", "class"] });
+  const filter = { scales: ["module", "class"] };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
+  const reported = await reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should not report the application with no test runner when the run leaves out the test plan judge", () => {
+test("should not report the application with no test runner when the run leaves out the test plan judge", async () => {
   // given
-  const filter = new ReviewFilter({ judges: ["judge-simplicity-method"] });
+  const filter = { judges: ["judge-simplicity-method"] };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
+  const reported = await reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);
 });
 
-test("should report the application with no test runner when the run keeps only the test plan judge", () => {
+test("should report the application with no test runner when the run keeps only the test plan judge", async () => {
   // given
-  const filter = new ReviewFilter({ judges: ["judge-correctness-test-plan"] });
+  const filter = { judges: ["judge-correctness-test-plan"] };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
+  const reported = await reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 1);
 });
 
-test("should not report the application with no test runner when the run keeps only the folder of another application", () => {
+test("should not report the application with no test runner when the run keeps only the folder of another application", async () => {
   // given
-  const filter = new ReviewFilter({ paths: ["orchard-api"] });
+  const filter = { paths: ["orchard-api"] };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
+  const reported = await reviewedWithNoJudgeFinding(ORCHARD_BASE, BOTH_APPLICATIONS_CHANGED, filter);
 
   // then
   assert.equal(countNoTestRunnerFindings(reported.review), 0);

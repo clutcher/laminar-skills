@@ -1,14 +1,14 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync, spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
+import { execFileSync } from "node:child_process";
+import { runReviewCommand } from "./answered-review-fixture.mjs";
+import { readPlannedReview } from "./review-of-a-change-fixture.mjs";
+import { scripts } from "./scratch-change.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
+import { createTemporaryFolder } from "./temporary-folders.mjs";
 
 const { buildWorktreeKey } = await import(path.join(scripts, "code/inputs/worktree/ReviewWorktree.mjs"));
 const { LAST_USED_FILE } = await import(path.join(scripts, "code/inputs/worktree/LastUsedMarker.mjs"));
@@ -19,9 +19,6 @@ const leftovers = [];
 test.after(() => {
   for (const folder of leftovers) fs.rmSync(folder, { recursive: true, force: true });
 });
-
-const cacheHome = temporaryFolder("laminar-worktree-cache-");
-leftovers.push(cacheHome);
 
 const FARES_MAIN = "ferries/src/main/java/com/example/ferries";
 const FARE_CALCULATOR = `${FARES_MAIN}/FareCalculator.java`;
@@ -100,32 +97,15 @@ const ferryRepository = () => {
   return { repository, git };
 };
 
-const extractOf = (repository, revisions) => {
-  const runFolder = temporaryFolder("laminar-worktree-run-");
-  leftovers.push(runFolder);
-  const finished = spawnSync("node", [path.join(scripts, "runReview.mjs"), "extract", "--run", runFolder, "--repo", repository, "--range", revisions],
-    { encoding: "utf8", env: { ...process.env, XDG_CACHE_HOME: cacheHome } });
-  if (finished.status === 0) spawnSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder], { encoding: "utf8", env: { ...process.env, XDG_CACHE_HOME: cacheHome } });
-  const treeFile = path.join(runFolder, "review-abstractions.json");
-  const tree = fs.existsSync(treeFile) ? JSON.parse(fs.readFileSync(treeFile, "utf8")) : null;
-  return { status: finished.status, stdout: finished.stdout, stderr: finished.stderr, tree };
+const extractOf = async (repository, revisions) => {
+  const runFolder = path.join(temporaryFolder("laminar-worktree-run-"), "run");
+  leftovers.push(path.dirname(runFolder));
+  const { exitCode, errorLines } = await runReviewCommand(["extract", "--run", runFolder, "--repo", repository, "--range", revisions], repository);
+  if (exitCode === 0) await runReviewCommand(["plan", "--run", runFolder], repository);
+  return { status: exitCode, stderr: errorLines.join("\n"), planned: exitCode === 0 ? readPlannedReview(runFolder) : null };
 };
 
-const namesOf = tree => {
-  const found = [];
-  const visit = abstraction => { found.push(abstraction.name); for (const child of abstraction.children) visit(child); };
-  for (const root of tree.abstractions) visit(root);
-  return found;
-};
-
-const abstractionNamed = (tree, name) => {
-  let found = null;
-  const visit = abstraction => { if (abstraction.name === name) found = abstraction; for (const child of abstraction.children) visit(child); };
-  for (const root of tree.abstractions) visit(root);
-  return found;
-};
-
-const ownLinesOf = abstraction => (abstraction.slice.sections.find(section => section.section === "ownLines") || { lines: [] }).lines;
+const namesOf = planned => planned.listJudgedAbstractions().map(({ name }) => name);
 
 const shortHashOf = text => crypto.createHash("sha256").update(text).digest("hex").slice(0, 6);
 
@@ -143,49 +123,49 @@ const setLastUsedBack = (worktree, days) => {
   fs.utimesSync(adminFolder, before, before);
 };
 
-test("should read the branch head from its own worktree when the checkout sits on another branch", () => {
+test("should read the branch head from its own worktree when the checkout sits on another branch", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "surcharges");
 
   // when
-  const extracted = extractOf(repository, "main...feature/Discounted-Fares");
+  const extracted = await extractOf(repository, "main...feature/Discounted-Fares");
 
   // then
   const worktree = worktreeFolderOf(repository, "feature/Discounted-Fares");
   assert.equal(extracted.status, 0, extracted.stderr);
-  assert.equal(extracted.tree.target, worktree.split(path.sep).join("/"));
-  assert.match(extracted.tree.modeReason, /^the worktree \.claude\/worktrees\/laminar-review-feature-discounted-fares-[0-9a-f]{6} at [0-9a-f]{12}$/);
-  assert.ok(namesOf(extracted.tree).includes("discountedFare"));
-  assert.ok(!namesOf(extracted.tree).includes("seasonalSurcharge"));
-  assert.equal(ownLinesOf(abstractionNamed(extracted.tree, "discountedFare"))[0], "9:     public int discountedFare(int crossingMinutes, int passengerAge) {");
+  assert.equal(extracted.planned.runFacts.target, worktree.split(path.sep).join("/"));
+  assert.match(extracted.planned.runFacts.modeReason, /^the worktree \.claude\/worktrees\/laminar-review-feature-discounted-fares-[0-9a-f]{6} at [0-9a-f]{12}$/);
+  assert.ok(namesOf(extracted.planned).includes("discountedFare"));
+  assert.ok(!namesOf(extracted.planned).includes("seasonalSurcharge"));
+  assert.equal(readSliceSection(extracted.planned.findJudgeCall("judge-simplicity-method", "FareCalculator#discountedFare").text, "ownLines")[0], "9:     public int discountedFare(int crossingMinutes, int passengerAge) {");
 });
 
-test("should move the same worktree to the new head when the branch gains a commit", () => {
+test("should move the same worktree to the new head when the branch gains a commit", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "surcharges");
-  extractOf(repository, "main...feature/Discounted-Fares");
+  await extractOf(repository, "main...feature/Discounted-Fares");
   commitOn(git, repository, "feature/Discounted-Fares", { [FARE_CALCULATOR]: fareCalculatorOf([...DISCOUNTED_FARE, ...FAMILY_FARE]) }, "a family fare");
   git("checkout", "--quiet", "surcharges");
   const newHead = git("rev-parse", "feature/Discounted-Fares");
 
   // when
-  const extracted = extractOf(repository, "main...feature/Discounted-Fares");
+  const extracted = await extractOf(repository, "main...feature/Discounted-Fares");
 
   // then
   const worktree = worktreeFolderOf(repository, "feature/Discounted-Fares");
   assert.equal(extracted.status, 0, extracted.stderr);
   assert.equal(gitIn(worktree)("rev-parse", "HEAD"), newHead);
   assert.deepEqual(reviewWorktreesOf(repository), [path.basename(worktree)]);
-  assert.ok(namesOf(extracted.tree).includes("familyFare"));
+  assert.ok(namesOf(extracted.planned).includes("familyFare"));
 });
 
-test("should remove an old review worktree and keep an old worktree of another owner when the sweep runs", () => {
+test("should remove an old review worktree and keep an old worktree of another owner when the sweep runs", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "surcharges");
-  extractOf(repository, "main...release/Summer");
+  await extractOf(repository, "main...release/Summer");
   const oldReviewWorktree = worktreeFolderOf(repository, "release/Summer");
   const otherWorktree = path.join(repository, ".claude", "worktrees", "tidy-imports");
   git("worktree", "add", "--quiet", "--detach", otherWorktree, "main");
@@ -193,7 +173,7 @@ test("should remove an old review worktree and keep an old worktree of another o
   setLastUsedBack(otherWorktree, 15);
 
   // when
-  const extracted = extractOf(repository, "main...feature/Discounted-Fares");
+  const extracted = await extractOf(repository, "main...feature/Discounted-Fares");
 
   // then
   assert.equal(extracted.status, 0, extracted.stderr);
@@ -202,29 +182,29 @@ test("should remove an old review worktree and keep an old worktree of another o
   assert.deepEqual(reviewWorktreesOf(repository), [path.basename(worktreeFolderOf(repository, "feature/Discounted-Fares"))]);
 });
 
-test("should keep a review worktree used within the last days when the sweep runs", () => {
+test("should keep a review worktree used within the last days when the sweep runs", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "surcharges");
-  extractOf(repository, "main...release/Summer");
+  await extractOf(repository, "main...release/Summer");
   const recentReviewWorktree = worktreeFolderOf(repository, "release/Summer");
   setLastUsedBack(recentReviewWorktree, 13);
 
   // when
-  extractOf(repository, "main...feature/Discounted-Fares");
+  await extractOf(repository, "main...feature/Discounted-Fares");
 
   // then
   assert.ok(fs.existsSync(recentReviewWorktree));
 });
 
-test("should add the worktrees folder to the local exclude file and leave the checkout clean when the folder is not ignored", () => {
+test("should add the worktrees folder to the local exclude file and leave the checkout clean when the folder is not ignored", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "surcharges");
 
   // when
-  extractOf(repository, "main...feature/Discounted-Fares");
-  extractOf(repository, "main...release/Summer");
+  await extractOf(repository, "main...feature/Discounted-Fares");
+  await extractOf(repository, "main...release/Summer");
 
   // then
   const exclude = fs.readFileSync(path.join(repository, ".git", "info", "exclude"), "utf8");
@@ -233,48 +213,48 @@ test("should add the worktrees folder to the local exclude file and leave the ch
   assert.equal(git("status", "--porcelain"), "");
 });
 
-test("should stop with exit code 2 and make no worktree when the head commit is not in the repository", () => {
+test("should stop with exit code 1 and make no worktree when the head commit is not in the repository", async () => {
   // given
   const { repository } = ferryRepository();
 
   // when
-  const extracted = extractOf(repository, "main...origin/fare-caps");
+  const extracted = await extractOf(repository, "main...origin/fare-caps");
 
   // then
-  assert.equal(extracted.status, 2);
+  assert.equal(extracted.status, 1);
   assert.match(extracted.stderr, /the head commit origin\/fare-caps is not in the repository .*fetch it first/);
   assert.deepEqual(reviewWorktreesOf(repository), []);
 });
 
-test("should stop with exit code 2 and keep the folder when a folder of that name is not a worktree", () => {
+test("should stop with exit code 1 and keep the folder when a folder of that name is not a worktree", async () => {
   // given
   const { repository } = ferryRepository();
   const strayFolder = worktreeFolderOf(repository, "feature/Discounted-Fares");
   writeAll(strayFolder, { "notes.txt": ["crossing times for the summer timetable"] });
 
   // when
-  const extracted = extractOf(repository, "main...feature/Discounted-Fares");
+  const extracted = await extractOf(repository, "main...feature/Discounted-Fares");
 
   // then
-  assert.equal(extracted.status, 2);
+  assert.equal(extracted.status, 1);
   assert.match(extracted.stderr, /exists but is not a worktree/);
   assert.ok(fs.existsSync(path.join(strayFolder, "notes.txt")));
 });
 
-test("should read the checkout when the range has one end", () => {
+test("should read the checkout when the range has one end", async () => {
   // given
   const { repository, git } = ferryRepository();
   git("checkout", "--quiet", "feature/Discounted-Fares");
 
   // when
-  const extracted = extractOf(repository, "main");
+  const extracted = await extractOf(repository, "main");
 
   // then
   assert.equal(extracted.status, 0, extracted.stderr);
-  assert.equal(extracted.tree.target, repository.split(path.sep).join("/"));
-  assert.equal(extracted.tree.modeReason, "the tree holds every path of the change");
+  assert.equal(extracted.planned.runFacts.target, repository.split(path.sep).join("/"));
+  assert.equal(extracted.planned.runFacts.modeReason, "the tree holds every path of the change");
   assert.deepEqual(reviewWorktreesOf(repository), []);
-  assert.ok(namesOf(extracted.tree).includes("discountedFare"));
+  assert.ok(namesOf(extracted.planned).includes("discountedFare"));
 });
 
 test("should name the worktree by a lower case slug and a hash of the ref when the head is a ref with slashes and capitals", () => {

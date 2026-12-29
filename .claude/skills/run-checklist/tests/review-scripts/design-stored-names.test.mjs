@@ -22,7 +22,7 @@ const LABEL_RESOURCE_FILE = "src/main/resources/parcel-labels.json";
 
 const createTheModel = fieldName => createDesignModel({
   version: 1,
-  folders: [{ path: PARCELS, kind: "modified", children: [{ name: "ParcelLabel.java", kind: "modified" }] }],
+  folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [{ name: "ParcelLabel.java", kind: "modified" }] }],
   classes: [{ file: PARCEL_FILE, kindWord: "class", name: "ParcelLabel", fields: [{ visibility: "private", name: fieldName, type: "String", oldName: "text" }] }],
   decisions: {},
 });
@@ -89,7 +89,7 @@ const SETTINGS_FILE = `${SHIPPING_SETTINGS}/DispatchSettings.java`;
 
 const createTheSettingsModel = (oldName, fieldName) => createDesignModel({
   version: 1,
-  folders: [{ path: SHIPPING_SETTINGS, kind: "modified", children: [{ name: "DispatchSettings.java", kind: "modified" }] }],
+  folders: [{ path: SHIPPING_SETTINGS, kind: "modified", innerAbstractions: [{ name: "DispatchSettings.java", kind: "modified" }] }],
   classes: [{ file: SETTINGS_FILE, kindWord: "class", name: "DispatchSettings", fields: [{ visibility: "private", name: fieldName, type: "String", oldName }] }],
   decisions: {},
 });

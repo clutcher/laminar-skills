@@ -1,22 +1,16 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { findDriver } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 const { MAX_KEY_CLASSES_PER_FILE } = await import(path.join(scripts, "code/inputs/change/KeyTreeChange.mjs"));
 const { buildReaderReport } = await import(path.join(scripts, "review/render/reports/ReaderReport.mjs"));
 
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const folder of runFolders) fs.rmSync(folder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const LENDING_SETTINGS = "lending/src/main/resources/application.yml";
 const CATALOGUE_SETTINGS = "catalogue/src/main/resources/application.properties";
@@ -66,25 +60,19 @@ const GROUPED_REINDEXING_SETTINGS = [
 
 const reviewOf = change => {
   const { repository } = scratchChange(LIBRARY_BASE, change);
-  const runFolder = createTemporaryFolder("laminar-key-trees-run-");
-  runFolders.push(runFolder);
   const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { step, prepared };
+  step.run();
+  return { step, planned: planTheReviewOfTheRepository(repository) };
 };
 
 const keyAbstractionsOf = (review, filePath) => review.step.tree.listEveryAbstraction()
   .filter(abstraction => abstraction.path === filePath)
   .map(abstraction => `${abstraction.scale} ${abstraction.displayName} · ${abstraction.changeKind}`);
 
-const codeUnderReviewNamed = (review, displayName) => review.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === displayName);
-
-const sectionOf = (codeUnderReview, name) => (codeUnderReview.slice.sections.find(section => section.section === name) || { lines: [] }).lines;
+const listCallsAbout = (review, shownName) => review.planned.judgeCalls.filter(call => call.shownName === shownName);
 
 const keysOf = (filePath, lines) => findDriver(filePath).readKeyTree(lines).listKeys()
-  .map(key => `${key.path} · ${key.line} · ${key.holdsChildren ? "children" : `value ${key.value}`}`);
+  .map(key => `${key.path} · ${key.line} · ${key.holdsInnerAbstractions ? "inner abstractions" : `value ${key.value}`}`);
 
 test("should read nested maps, dotted keys, flow maps, lists of maps and every document of a YAML file into 1 tree of dotted key paths", () => {
   // given
@@ -110,24 +98,24 @@ test("should read nested maps, dotted keys, flow maps, lists of maps and every d
 
   // then
   assert.deepEqual(keys, [
-    "lending · 1 · children",
-    "lending.reminders · 2 · children",
+    "lending · 1 · inner abstractions",
+    "lending.reminders · 2 · inner abstractions",
     "lending.reminders.days-before-due · 3 · value 3",
     "lending.reminders.channels · 4 · value [email, sms]",
-    "lending.fines · 5 · children",
+    "lending.fines · 5 · inner abstractions",
     "lending.fines.daily-rate · 5 · value 0.25",
-    "lending.branches · 6 · children",
-    "lending.branches[0] · 7 · children",
+    "lending.branches · 6 · inner abstractions",
+    "lending.branches[0] · 7 · inner abstractions",
     "lending.branches[0].code · 7 · value north",
     "lending.branches[0].opening-hour · 8 · value 9",
-    "lending.branches[1] · 9 · children",
+    "lending.branches[1] · 9 · inner abstractions",
     "lending.branches[1].code · 9 · value south",
     "lending.branches[1].opening-hour · 9 · value 10",
     "lending.notice · 10 · value ",
-    "catalogue · 13 · children",
-    "catalogue.search · 14 · children",
+    "catalogue · 13 · inner abstractions",
+    "catalogue.search · 14 · inner abstractions",
     "catalogue.search.page-size · 14 · value 20",
-    "catalogue.search.ranking · 14 · children",
+    "catalogue.search.ranking · 14 · inner abstractions",
     "catalogue.search.ranking.boost-new · 14 · value true",
   ]);
 });
@@ -148,12 +136,12 @@ test("should read the dotted keys of a properties file with either separator and
 
   // then
   assert.deepEqual(keys, [
-    "lending · 2 · children",
-    "lending.reminders · 2 · children",
+    "lending · 2 · inner abstractions",
+    "lending.reminders · 2 · inner abstractions",
     "lending.reminders.days-before-due · 2 · value 3",
     "lending.reminders.email-subject · 3 · value Your loan is due",
-    "lending.branches · 6 · children",
-    "lending.branches[0] · 6 · children",
+    "lending.branches · 6 · inner abstractions",
+    "lending.branches[0] · 6 · inner abstractions",
     "lending.branches[0].code · 6 · value north",
   ]);
 });
@@ -180,11 +168,11 @@ test("should give the class judge the whole key subtree of the mixed reminder ke
   const change = { [LENDING_SETTINGS]: MIXED_REMINDER_SETTINGS };
 
   // when
-  const [classCodeUnderReview] = codeUnderReviewNamed(reviewOf(change), "lending.reminders");
+  const [classCall] = listCallsAbout(reviewOf(change), "lending.reminders");
 
   // then
-  assert.equal(classCodeUnderReview.judgeType, "judge-simplicity-class");
-  assert.deepEqual(sectionOf(classCodeUnderReview, "ownLines"), [
+  assert.equal(classCall.judgeType, "judge-simplicity-class");
+  assert.deepEqual(readSliceSection(classCall.text, "ownLines"), [
     "8:   reminders:",
     "9:     days-before-due: 3",
     "10:     email-template: renewal-reminder",
@@ -196,17 +184,17 @@ test("should give the class judge the whole key subtree of the mixed reminder ke
   ]);
 });
 
-test("should give the variable judge the batch size beside the executor settings it sits among, with the lines of its parent key", () => {
+test("should give the variable judge the batch size beside the executor settings it sits among, with the lines of the key that holds it", () => {
   // given
   const change = { [LENDING_SETTINGS]: MIXED_REMINDER_SETTINGS };
 
   // when
-  const [variableCodeUnderReview] = codeUnderReviewNamed(reviewOf(change), "lending.reminders.execution#thread-name-prefix, batch-size");
+  const [variableCall] = listCallsAbout(reviewOf(change), "lending.reminders.execution#thread-name-prefix, batch-size");
 
   // then
-  assert.equal(variableCodeUnderReview.judgeType, "judge-simplicity-variable");
-  assert.deepEqual(sectionOf(variableCodeUnderReview, "ownLines"), ["14:       thread-name-prefix: reminder-", "15:       batch-size: 200"]);
-  assert.deepEqual(sectionOf(variableCodeUnderReview, "typeHeads"), ["13:     execution:"]);
+  assert.equal(variableCall.judgeType, "judge-simplicity-variable");
+  assert.deepEqual(readSliceSection(variableCall.text, "ownLines"), ["14:       thread-name-prefix: reminder-", "15:       batch-size: 200"]);
+  assert.deepEqual(readSliceSection(variableCall.text, "typeHeads"), ["13:     execution:"]);
 });
 
 test("should read the clean twin grouped by module, then concept, then execution as 3 classes of a properties file", () => {
@@ -224,7 +212,7 @@ test("should read the clean twin grouped by module, then concept, then execution
     "CLASS catalogue.reindexing.execution · CREATED",
     "VARIABLE catalogue.reindexing.execution#pool-size, queue-capacity, thread-name-prefix · CREATED",
   ]);
-  assert.deepEqual(sectionOf(codeUnderReviewNamed(review, "catalogue.reindexing.execution")[0], "ownLines"), [
+  assert.deepEqual(readSliceSection(listCallsAbout(review, "catalogue.reindexing.execution")[0].text, "ownLines"), [
     "3: catalogue.reindexing.execution.pool-size=4",
     "4: catalogue.reindexing.execution.queue-capacity=50",
     "5: catalogue.reindexing.execution.thread-name-prefix=reindexing-",
@@ -239,7 +227,7 @@ test("should judge the keys of a configuration file for simplicity only, with no
   const review = reviewOf(change);
 
   // then
-  assert.deepEqual([...new Set(review.prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.judgeType))].sort(), ["judge-simplicity-class", "judge-simplicity-class-inner-abstractions", "judge-simplicity-variable"]);
+  assert.deepEqual([...new Set(review.planned.judgeCalls.map(({ judgeType }) => judgeType))].sort(), ["judge-simplicity-class", "judge-simplicity-class-inner-abstractions", "judge-simplicity-variable"]);
 });
 
 test("should keep a renewal limit whose value alone changed out of the judges, because neither its name nor the keys beside it changed", () => {
@@ -254,7 +242,7 @@ test("should keep a renewal limit whose value alone changed out of the judges, b
     "CLASS lending.renewals · INTERNALS_CHANGED",
     "VARIABLE lending.renewals#max-renewals · INTERNALS_CHANGED",
   ]);
-  assert.deepEqual(review.prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.displayName), []);
+  assert.deepEqual(review.planned.judgeCalls.map(({ shownName }) => shownName), []);
 });
 
 test("should judge the renewals key as a changed boundary when the change removes its grace days", () => {
@@ -268,7 +256,7 @@ test("should judge the renewals key as a changed boundary when the change remove
   assert.deepEqual(keyAbstractionsOf(review, LENDING_SETTINGS), ["CLASS lending.renewals · BOUNDARY_CHANGED"]);
 });
 
-test("should give 1 configuration file at most the cap of keys with children and note the keys left out", () => {
+test("should give 1 configuration file at most the cap of keys with inner abstractions and note the keys left out", () => {
   // given
   const branchCount = MAX_KEY_CLASSES_PER_FILE + 3;
   const branches = Array.from({ length: branchCount }, (unused, at) => `catalogue.branches.branch-${at + 1}.opening-hour=9`);

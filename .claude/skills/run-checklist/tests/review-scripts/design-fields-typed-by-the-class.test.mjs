@@ -15,7 +15,7 @@ const createMethod = (name, more = {}) => ({ visibility: "public", name, paramet
 
 const createTheModel = interfaceMethodNames => createDesignModel({
   version: 1,
-  folders: [{ path: SHIPMENTS, kind: "modified", children: [{ name: "ShipmentDesk.java", kind: "modified" }, { name: "ShipmentStore.java", kind: "created" }, { name: "JdbcShipmentStore.java", kind: "created" }] }],
+  folders: [{ path: SHIPMENTS, kind: "modified", innerAbstractions: [{ name: "ShipmentDesk.java", kind: "modified" }, { name: "ShipmentStore.java", kind: "created" }, { name: "JdbcShipmentStore.java", kind: "created" }] }],
   classes: [
     { file: `${SHIPMENTS}/ShipmentDesk.java`, kindWord: "class", name: "ShipmentDesk", fields: [{ name: "store", type: "JdbcShipmentStore" }], methods: [createMethod("dispatchShipment", { calls: ["JdbcShipmentStore#saveShipment", "JdbcShipmentStore#findShipment"], body: "store.saveShipment(store.findShipment());" })] },
     { file: `${SHIPMENTS}/ShipmentStore.java`, kindWord: "interface", name: "ShipmentStore", methods: interfaceMethodNames.map(name => createMethod(name)) },

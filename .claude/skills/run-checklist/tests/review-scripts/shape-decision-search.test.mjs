@@ -3,8 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
@@ -32,7 +32,7 @@ const THE_TWO_TIER_RULES_SHAPE = {
   ],
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children)]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions)]);
 
 const findNamed = (reviewAbstractions, displayName) => listEveryAbstraction(reviewAbstractions.abstractions).find(abstraction => abstraction.displayName === displayName);
 
@@ -56,13 +56,27 @@ test("should give a method with a same decision its module and the language fami
 });
 
 test("should write a decision judge call in a shape run for each method whose decision another method of the shape holds", () => {
-  const shapeModelPath = path.join(createTemporaryFolder("shape-model-"), "tiers.json");
-  fs.writeFileSync(shapeModelPath, JSON.stringify(THE_TWO_TIER_RULES_SHAPE));
-  const runFolder = path.join(createTemporaryFolder("shape-run-"), "run");
+  const review = planTheReviewOfAShape(THE_TWO_TIER_RULES_SHAPE, { repository: createTemporaryFolder("shape-tiers-") });
 
-  execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder, "--repo", createTemporaryFolder("shape-tiers-"), "--shape", shapeModelPath], { encoding: "utf8" });
-
-  const decisionFiles = fs.readdirSync(path.join(runFolder, "code-under-review")).filter(name => name.endsWith("-judge-simplicity-decision.md"));
-  const judgedMethods = decisionFiles.map(name => /### U\d+ · method `([^`]+)`/.exec(fs.readFileSync(path.join(runFolder, "code-under-review", name), "utf8"))[1]).sort();
+  const judgedMethods = review.listJudgeCalls("judge-simplicity-decision").map(judgeCall => /### U\d+ · method `([^`]+)`/.exec(judgeCall.text)[1]).sort();
   assert.deepEqual(judgedMethods, ["LateFee#isCharged", "RenewalPolicy#isRenewable"]);
+});
+
+const createDeskThatChecksAndRecords = (name, methodName, parameterName) => ({
+  file: `${LOANS}/${name}.kt`, name, fields: [],
+  methods: [
+    { name: methodName, visibility: "public", parameters: [{ name: parameterName, type: "String" }], returns: "String", uses: [], body: `fun ${methodName}(${parameterName}: String): String {\n    check(${parameterName})\n    record(${parameterName})\n    return ${parameterName}.toString()\n}` },
+    ...["check", "record"].map(ownStep => ({ name: ownStep, visibility: "private", parameters: [{ name: "number", type: "String" }], returns: "Unit", uses: [] })),
+  ],
+});
+
+test("should write no decision judge call in a shape run when 2 methods call only steps of their own class that have the same names", () => {
+  // given
+  const twoDesks = { version: 1, folders: [], classes: [createDeskThatChecksAndRecords("LoanDesk", "lendBook", "book"), createDeskThatChecksAndRecords("ReturnDesk", "takeBack", "copy")] };
+
+  // when
+  const review = planTheReviewOfAShape(twoDesks);
+
+  // then
+  assert.deepEqual(review.listJudgeCalls("judge-simplicity-decision").map(({ shownName }) => shownName), []);
 });

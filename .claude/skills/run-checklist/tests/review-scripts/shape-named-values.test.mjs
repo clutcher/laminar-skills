@@ -4,15 +4,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { listWhatTheShapeShows, readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
 const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { buildCostPlan, formatCostPlanLine } = await import(path.join(scripts, "review/prepare/agents/CostPlan.mjs"));
+const { ReviewFilter } = await import(path.join(scripts, "review/prepare/ReviewFilter.mjs"));
+const { writeCostPlanOfTheReview } = await import(path.join(scripts, "review/judges/CostOfTheReview.mjs"));
+const { buildCostPlan, COST_PLAN_FILE, formatCostPlanLine } = await import(path.join(scripts, "review/judges/cost/CostPlan.mjs"));
 
 const GREENHOUSE = "src/main/kotlin/org/greenhouse";
 const WATERING = `${GREENHOUSE}/watering`;
@@ -31,7 +32,7 @@ const THE_WATERING_SHAPE = {
   version: 1,
   folders: [{
     path: WATERING, kind: "created",
-    children: ["Watering.kt", "WateringPlanner.kt", "WaterNeeds.kt", "WateringOutcome.kt"].map(name => ({ name, kind: "created" })),
+    innerAbstractions: ["Watering.kt", "WateringPlanner.kt", "WaterNeeds.kt", "WateringOutcome.kt"].map(name => ({ name, kind: "created" })),
   }],
   classes: [
     { file: `${WATERING}/Watering.kt`, kindWord: "data class", name: "Watering", fields: [{ name: "bed", type: "Bed" }, { name: "litres", type: "Int" }, { name: "startAt", type: "Instant" }], methods: [] },
@@ -57,7 +58,7 @@ const buildTheWateringRun = () => {
   return { shapeModel, reviewAbstractions: new ShapeAbstractions(shapeModel, writeTheGreenhouseRepository(), "watering.json").buildReviewAbstractions() };
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children)]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions)]);
 
 const listNamedValues = reviewAbstractions => listEveryAbstraction(reviewAbstractions.abstractions).filter(abstraction => abstraction.scale === "VARIABLE");
 
@@ -65,9 +66,12 @@ const findNamed = (reviewAbstractions, displayName) => listEveryAbstraction(revi
 
 const readSectionLines = (abstraction, sectionName) => (abstraction.slice.sections.find(section => section.section === sectionName) || { lines: null }).lines;
 
-const prepareTheWateringRun = () => {
-  const { shapeModel, reviewAbstractions } = buildTheWateringRun();
-  return new PrepareStep(reviewAbstractions, { filter: ReviewFilter.createForAShapeRun({}, listWhatTheShapeShows(shapeModel)), ioCachedRules: null }).run();
+const reviewTheWateringShape = () => planTheReviewOfAShape(THE_WATERING_SHAPE, { repository: writeTheGreenhouseRepository() });
+
+const readTheCostPlanOfTheShape = () => {
+  const review = reviewTheWateringShape();
+  writeCostPlanOfTheReview(review.runFolder, { ...review.built, runFacts: review.runFacts });
+  return JSON.parse(fs.readFileSync(path.join(review.runFolder, COST_PLAN_FILE), "utf8"));
 };
 
 test("should plan 1 field group for the fields of 1 class, with the declaring line of each field", () => {
@@ -102,9 +106,9 @@ test("should plan each variable that a body declares, with the lines of its meth
   const { reviewAbstractions } = buildTheWateringRun();
   const schedule = findNamed(reviewAbstractions, "WateringPlanner#schedule");
 
-  assert.deepEqual(schedule.children.map(local => local.displayName), ["litres in WateringPlanner#schedule", "startAt in WateringPlanner#schedule"]);
-  assert.deepEqual(schedule.children.map(local => local.lines), [schedule.lines, schedule.lines]);
-  assert.deepEqual(readSectionLines(schedule.children[0], "ownLines"), readSectionLines(schedule, "ownLines"));
+  assert.deepEqual(schedule.innerAbstractions.map(local => local.displayName), ["litres in WateringPlanner#schedule", "startAt in WateringPlanner#schedule"]);
+  assert.deepEqual(schedule.innerAbstractions.map(local => local.lines), [schedule.lines, schedule.lines]);
+  assert.deepEqual(readSectionLines(schedule.innerAbstractions[0], "ownLines"), readSectionLines(schedule, "ownLines"));
 });
 
 test("should plan no field group and no variable of the body for a class of a test file", () => {
@@ -114,12 +118,12 @@ test("should plan no field group and no variable of the body for a class of a te
 });
 
 test("should judge the field groups and the variables of a body with the variable judge", () => {
-  const prepared = prepareTheWateringRun();
-  const judgedValues = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-variable");
+  const review = reviewTheWateringShape();
+  const judgedValues = review.listJudgeCalls("judge-simplicity-variable");
 
-  assert.deepEqual(judgedValues.map(codeUnderReview => codeUnderReview.displayName), ["Watering#litres, startAt", "WateringPlanner#needs", "litres in WateringPlanner#schedule", "startAt in WateringPlanner#schedule", "WateringOutcome#bedRow", "WateringOutcome.Skipped#reason"]);
-  assert.deepEqual(judgedValues[0].fields.map(field => field.name), ["litres", "startAt"]);
-  assert.deepEqual([...new Set(judgedValues.flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id)))], ["S2"]);
+  assert.deepEqual(judgedValues.map(judgeCall => judgeCall.shownName), ["Watering#litres, startAt", "WateringPlanner#needs", "litres in WateringPlanner#schedule", "startAt in WateringPlanner#schedule", "WateringOutcome#bedRow", "WateringOutcome.Skipped#reason"]);
+  assert.deepEqual(review.abstractionsFile.listAbstractionsAndDecisionsOfTheIds(judgedValues[0].target.ids).map(field => field.name), ["litres", "startAt"]);
+  assert.deepEqual([...new Set(judgedValues.flatMap(judgeCall => judgeCall.checkIds))], ["S2"]);
 });
 
 test("should let the caller narrow a shape run to the variable judge", () => {
@@ -129,14 +133,14 @@ test("should let the caller narrow a shape run to the variable judge", () => {
 });
 
 test("should state on the cost plan line of a shape run the judge calls and the dollars of the variable judge", () => {
-  const plan = prepareTheWateringRun().createCostPlan();
+  const plan = readTheCostPlanOfTheShape();
 
   assert.equal(plan.variableJudge.judgeCalls, 6);
   assert.match(formatCostPlanLine(plan), / · variable judge: judge calls 6 up to · dollars about \$\d+\.\d\d up to · threshold /);
 });
 
 test("should state no variable judge on the cost plan line of a run that gives no variable judge share", () => {
-  const plan = buildCostPlan({ codeUnderReview: [], screens: { presence: [], ioRules: [] } });
+  const plan = buildCostPlan({ plannedCalls: [], screens: { presence: [], ioRules: [] } });
 
   assert.equal("variableJudge" in plan, false);
   assert.equal(formatCostPlanLine(plan).includes("variable judge"), false);

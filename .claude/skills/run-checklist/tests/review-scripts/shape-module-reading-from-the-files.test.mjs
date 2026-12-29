@@ -27,7 +27,7 @@ const BASE_FILES = {
 
 const THE_ORDER_SHAPE = {
   version: 1,
-  folders: [{ path: MODEL, kind: "modified", children: [{ name: "Cart.java", kind: "unchanged" }, { name: "Order.java", kind: "created" }, { name: "OrderNotFoundException.java", kind: "created" }] }],
+  folders: [{ path: MODEL, kind: "modified", innerAbstractions: [{ name: "Cart.java", kind: "unchanged" }, { name: "Order.java", kind: "created" }, { name: "OrderNotFoundException.java", kind: "created" }] }],
   classes: [
     { file: `${MODEL}/Order.java`, kindWord: "record", name: "Order", fields: [{ name: "MAXIMUM_LINE_COUNT", type: "int" }, { name: "orderId", type: "String" }, { name: "total", type: "BigDecimal" }], methods: [] },
     { file: `${MODEL}/OrderNotFoundException.java`, kindWord: "class", name: "OrderNotFoundException", extends: ["RuntimeException"], fields: [], methods: [] },

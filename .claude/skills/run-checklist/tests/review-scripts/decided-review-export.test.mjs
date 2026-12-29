@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeFingerprintOfAnEarlierItem, readFingerprintsOfAnEarlierRun } from "./decided-run-fixture.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createTemporaryFolder } from "./temporary-folders.mjs";
+import { writeReportWithDecisions } from "./decided-report-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const designScripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
@@ -13,7 +15,6 @@ const FIXTURE = path.join(here, "fixtures/design/repair-jobs-design-model.json")
 
 const { buildDecidedReview, DECIDED_BY_THE_DESIGNER } = await import(path.join(designScripts, "plan/DecidedReview.mjs"));
 const { createDesignModel } = await import(path.join(designScripts, "model/DesignModel.mjs"));
-const { LinesFingerprintsOfTheRun, computeLinesFingerprint } = await import(path.resolve(designScripts, "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs"));
 
 const DESK_FILE = "src/main/java/com/example/workshop/repair/RepairDesk.java";
 const JOB_FILE = "src/main/java/com/example/workshop/repair/RepairJob.java";
@@ -143,7 +144,7 @@ test("should keep a decision of an earlier plan under the name a later plan rena
 test("should drop a decision of an earlier plan with its line when the later model removes its class", () => {
   // given
   const earlierModel = createModel(() => {});
-  const model = createModel(given => { given.folders[1].children.find(child => child.name === "RepairJob.java").kind = "removed"; });
+  const model = createModel(given => { given.folders[1].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "RepairJob.java").kind = "removed"; });
   const earlier = { model: earlierModel, decided: [{ check: "S2", scale: "class", displayName: "RepairJob", formerNames: [], file: JOB_FILE, reason: "outside the change", says: "untouched", decidedBy: "designer", plan: 1, source: "findings.json", plannedKind: "unchanged" }] };
 
   // when
@@ -237,7 +238,7 @@ const OPEN_JOB = reviewedCode("RepairDesk#openJob", "openJob", "METHOD", DESK_FI
 
 const REPAIR_DESK = reviewedCode("RepairDesk", "RepairDesk", "CLASS", DESK_FILE, ["public class RepairDesk {", "    private final Jobs jobs;", "}"]);
 
-const readFingerprintsOfTheInputRun = () => new LinesFingerprintsOfTheRun({ codeUnderReview: [REPAIR_DESK, OPEN_JOB] }, null);
+const readFingerprintsOfTheInputRun = () => readFingerprintsOfAnEarlierRun([REPAIR_DESK, OPEN_JOB]);
 
 test("should write the lines fingerprint of the abstraction of an input run item from the input run folder", () => {
   // given
@@ -250,7 +251,7 @@ test("should write the lines fingerprint of the abstraction of an input run item
   const { decidedReview } = exportThePlan(model, { inputRun, linesFingerprints: readFingerprintsOfTheInputRun() });
 
   // then
-  assert.equal(decidedReview.decided[0].linesFingerprint, computeLinesFingerprint(REPAIR_DESK));
+  assert.equal(decidedReview.decided[0].linesFingerprint, computeFingerprintOfAnEarlierItem(REPAIR_DESK));
   assert.equal(Object.keys(decidedReview.decided[0]).at(-1), "linesFingerprint");
 });
 
@@ -266,7 +267,7 @@ test("should write the lines fingerprint of an existing method of a shape run it
   const { decidedReview } = exportThePlan(model, { readShapeRun: run => (run === 2 ? shapeRun : null), linesFingerprints: readFingerprintsOfTheInputRun() });
 
   // then
-  assert.equal(decidedReview.decided[0].linesFingerprint, computeLinesFingerprint(OPEN_JOB));
+  assert.equal(decidedReview.decided[0].linesFingerprint, computeFingerprintOfAnEarlierItem(OPEN_JOB));
 });
 
 test("should write no lines fingerprint for a class the input run folder does not hold, such as one the plan creates", () => {
@@ -282,7 +283,7 @@ test("should write no lines fingerprint for a class the input run folder does no
   assert.ok(!("linesFingerprint" in decidedReview.decided[0]));
 });
 
-test("should write the fingerprint of the child names of a folder for a decision on the folder", () => {
+test("should write the fingerprint of the names of the inner abstractions of a folder for a decision on the folder", () => {
   // given
   const model = createModel(given => {
     given.decisions.findings = [{ number: 2, reason: "exempt by the book", says: "the folder holds the job and its parts" }];
@@ -291,10 +292,10 @@ test("should write the fingerprint of the child names of a folder for a decision
   const folderCode = { displayName: REPAIR_FOLDER, name: REPAIR_FOLDER, scale: "MODULE", path: REPAIR_FOLDER, lines: null, slice: { need: "THE_MODULE_TREE", sections: [{ section: "moduleTree", lines: [DESK_FILE, JOB_FILE] }] } };
 
   // when
-  const { decidedReview } = exportThePlan(model, { inputRun, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [folderCode] }, null) });
+  const { decidedReview } = exportThePlan(model, { inputRun, linesFingerprints: readFingerprintsOfAnEarlierRun([folderCode]) });
 
   // then
-  assert.equal(decidedReview.decided[0].linesFingerprint, computeLinesFingerprint(folderCode));
+  assert.equal(decidedReview.decided[0].linesFingerprint, computeFingerprintOfAnEarlierItem(folderCode));
   assert.match(decidedReview.decided[0].linesFingerprint, /^[0-9a-f]{12}$/);
 });
 
@@ -305,9 +306,88 @@ test("should keep the lines fingerprint of a decision of an earlier plan through
   const earlier = { model: earlierModel, decided: [{ check: "S1", scale: "class", displayName: "RepairDesk", formerNames: [], file: DESK_FILE, reason: "question to the author", says: "keep it", decidedBy: "user", plan: 1, source: "input run item 1", plannedKind: "modified", linesFingerprint: "0a1b2c3d4e5f" }] };
 
   // when
-  const { decidedReview } = exportThePlan(model, { plan: 2, earlier, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [] }, null) });
+  const { decidedReview } = exportThePlan(model, { plan: 2, earlier, linesFingerprints: readFingerprintsOfAnEarlierRun([]) });
 
   // then
   assert.equal(decidedReview.decided[0].displayName, "RepairCounter");
   assert.equal(decidedReview.decided[0].linesFingerprint, "0a1b2c3d4e5f");
 });
+
+const DESK_CODE = { displayName: "RepairDesk", name: "RepairDesk", scale: "CLASS", path: DESK_FILE, lines: { from: 12, to: 13 }, slice: { need: "THE_ABSTRACTION", sections: [{ section: "ownLines", lines: ["12: class RepairDesk {", "13: }"] }] } };
+
+const STAYS_DECIDED = "stays decided also when the code changes, because the decision has no lines fingerprint";
+
+// A finish with a review asks a recheck for each rename with no finding, so the model renames nothing.
+const writeTheFinishOfAnEarlierInputRun = ({ codeUnderReview = [], stored, heading = "Class", displayName = "RepairDesk", scale = "class", file = DESK_FILE }) => {
+  const given = writeModelIntoResults(fixture => {
+    answerEveryQuestion(fixture);
+    for (const member of fixture.classes.flatMap(theClass => [theClass, ...(theClass.fields || []), ...(theClass.methods || [])])) delete member.oldName;
+    fixture.decisions.findings = [{ number: 1, check: "S5", reason: "question to the author", says: "the user keeps the desk as 1 class" }];
+  });
+  const runFolder = path.join(given.resultsFolder, "input-run");
+  fs.mkdirSync(runFolder);
+  fs.writeFileSync(path.join(runFolder, "prepare.json"), JSON.stringify({ codeUnderReview }));
+  fs.writeFileSync(path.join(runFolder, "review.md"), ["**Run** · repository mode", "## Simplicity", "### Production code", `1. ${heading} \`${displayName}\``, "   - Unnamed Part Failure: a part has no name.", "## Limits", ""].join("\n"));
+  const result = { ruleId: "S5", level: "warning", message: { text: "a part has no name." }, locations: [{ physicalLocation: { artifactLocation: { uri: file }, region: { startLine: 12 } } }], properties: { abstraction: displayName, scale, check: "S5", test_code: false } };
+  fs.writeFileSync(path.join(runFolder, "review.sarif"), JSON.stringify({ runs: [{ results: [result] }] }));
+  if (stored !== null) fs.writeFileSync(path.join(runFolder, "review-abstractions.json"), JSON.stringify(stored));
+  const finish = spawnSync(process.execPath, [FINISH_SCRIPT, "--model", given.modelPath, "--results", given.resultsFolder, "--review", path.join(runFolder, "review.md")], { encoding: "utf8" });
+  const exportPath = path.join(given.resultsFolder, "plans", "1", "decided-review.json");
+  assert.equal(finish.stderr, "");
+  return { finish, exportPath, decided: JSON.parse(fs.readFileSync(exportPath, "utf8")).decided };
+};
+
+const EARLIER_FORMS = [["nested", "innerAbstractions"], ["children", "children"]];
+
+const storeInTheEarlierForm = (innerKey, abstraction) => ({ abstractions: [{ ...abstraction, [innerKey]: [] }] });
+
+for (const [form, innerKey] of EARLIER_FORMS) {
+  test(`should export the decision of an input run of an earlier ${form} version with the lines fingerprint of its own file of the abstractions`, () => {
+    // given
+    const parts = { id: "A1", [innerKey]: [{ ...DESK_CODE, id: "A2", [innerKey]: [] }] };
+
+    // when
+    const { finish, decided } = writeTheFinishOfAnEarlierInputRun({ stored: { abstractions: [parts] } });
+
+    // then
+    assert.match(computeFingerprintOfAnEarlierItem(DESK_CODE), /^[0-9a-f]{12}$/);
+    assert.deepEqual(decided.map(decision => [decision.displayName, decision.linesFingerprint]), [["RepairDesk", computeFingerprintOfAnEarlierItem(DESK_CODE)]]);
+    assert.doesNotMatch(finish.stdout, /prepare\.json only|stays decided/);
+  });
+}
+
+for (const [given, stored] of [["no file of the abstractions", null], ["a file of an earlier version with no lines of the class", { abstractions: [] }]]) {
+  test(`should say in 1 line that a decision stays decided when the input run holds ${given}`, () => {
+    // when
+    const { finish, decided } = writeTheFinishOfAnEarlierInputRun({ stored });
+
+    // then
+    assert.deepEqual(decided.map(decision => [decision.displayName, "linesFingerprint" in decision]), [["RepairDesk", false]]);
+    assert.ok(finish.stdout.split("\n").includes(`decided: RepairDesk (S5) ${STAYS_DECIDED}`), finish.stdout);
+  });
+}
+
+const createApplication = folders => ({ id: "A1", displayName: "workshop", name: "workshop", scale: "APPLICATION", path: "", slice: { need: "THE_ABSTRACTION", sections: [{ section: "moduleTree", lines: folders }] } });
+
+const reviewALaterRun = (folders, exportPath) => {
+  const application = { id: "A1", scale: "system", name: "workshop", file: ".", listedFiles: folders };
+  const finding = { code: application, shownName: "workshop", checkId: "S5", text: folders[0], summary: "A part has no name." };
+  const { decided, ...fileFields } = JSON.parse(fs.readFileSync(exportPath, "utf8"));
+  return writeReportWithDecisions({ codes: [application], findings: [finding], decided, fileFields }).written.counts;
+};
+
+for (const [form, innerKey] of EARLIER_FORMS) {
+  for (const [state, folders, expected] of [["a folder was added", ["orders/", "parts/", "billing/"], [0, 1]], ["nothing changed", ["orders/", "parts/"], [1, 0]]]) {
+    test(`should read the decision on the application from an input run of an earlier ${form} version as it stands when ${state}`, () => {
+      // given
+      const stored = storeInTheEarlierForm(innerKey, createApplication(["orders/", "parts/"]));
+      const { exportPath } = writeTheFinishOfAnEarlierInputRun({ stored, heading: "Application", displayName: "workshop", scale: "application", file: "" });
+
+      // when
+      const counts = reviewALaterRun(folders, exportPath);
+
+      // then
+      assert.deepEqual([counts.decided, counts.decidedChangedSince], expected);
+    });
+  }
+}

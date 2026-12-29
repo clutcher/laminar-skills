@@ -11,8 +11,6 @@ const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/Cha
 const { ExtractStep } = await import(path.join(scripts, "code/extract/ExtractStep.mjs"));
 const { ExtractOutput } = await import(path.join(scripts, "code/extract/ExtractOutput.mjs"));
 const { CodeGraphWalks } = await import(path.join(scripts, "review/prepare/abstractions/CodeGraphWalks.mjs"));
-const { REVIEW_ABSTRACTIONS_FILE } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { writeJsonFile } = await import(path.join(scripts, "files/jsonFile.mjs"));
 const { walkFiles } = await import(path.join(scripts, "code/extract/walk/RepositoryWalk.mjs"));
 const { AbstractionWalker } = await import(path.join(scripts, "code/extract/walk/AbstractionWalker.mjs"));
 const { resolveTheWalkedReferences } = await import(path.join(scripts, "code/extract/walk/WalkedReferenceResolution.mjs"));
@@ -71,11 +69,10 @@ export class WalkedExtract {
 
   codeGraphOf() { return this.output.getOrBuildCodeGraph(); }
 
+  // Writes the code graph as the extract does, and gives what the walks found.
   writeTo(runFolder) {
     this.output.writeCodeGraphFile(runFolder);
-    const written = this.walks.buildReviewAbstractions();
-    writeJsonFile(path.join(runFolder, REVIEW_ABSTRACTIONS_FILE), written);
-    return written;
+    return this.walks.buildReviewAbstractions();
   }
 }
 

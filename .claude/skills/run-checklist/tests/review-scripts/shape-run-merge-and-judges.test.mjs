@@ -6,38 +6,38 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { markTheFindingsInTheChange } = await import(path.join(scripts, "review/merge/returns/PossibleFindings.mjs"));
+const { markWhetherItIsInTheChange } = await import(path.join(scripts, "review/findings/marks/ChangeMark.mjs"));
 const { ChangedLines } = await import(path.join(scripts, "code/inputs/change/ChangedLines.mjs"));
-const { FilterStop, ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
+const { PublicChangeKinds } = await import(path.join(scripts, "code/inputs/change/PublicChangeKinds.mjs"));
+const { FilterStop, ReviewFilter } = await import(path.join(scripts, "review/prepare/ReviewFilter.mjs"));
 const { SHAPE_SHOWS } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
 const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
-const { buildScope } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
+const { createScope } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
 
 const LENDING = "src/lending";
 
-const theLendingFolder = { id: "U1", scale: "MODULE", path: LENDING, lines: null, changeKind: "BOUNDARY_CHANGED" };
-const theLoanDesk = { id: "U2", scale: "CLASS", path: `${LENDING}/LoanDesk.kt`, lines: { from: 1, to: 9 }, changeKind: "BOUNDARY_CHANGED" };
+const theLendingFolder = { scale: "module", isAModule: true, isCreatedInTheChange: false, path: LENDING, lines: null };
+const theLoanDesk = { scale: "class", isAModule: false, isCreatedInTheChange: false, path: `${LENDING}/LoanDesk.kt`, lines: { from: 1, to: 9 } };
 
-const aFindingOn = (codeUnderReview, inChange) => ({
-  codeUnderReviewId: codeUnderReview.id, check: "S5", confidence: "moderate", inChange,
-  evidence: [{ file: codeUnderReview.path, line: 3 }],
+const aFindingOn = (code, inChange) => ({
+  check: "S5", confidence: "moderate", inChange,
+  evidence: [{ file: code.path, line: 3 }],
   summary: "The lending folder holds the shelf labels beside the loans.",
 });
 
+const markEach = (findings, isWhollyNew) => findings
+  .map(({ code, finding }) => markWhetherItIsInTheChange(finding, code, { isWhollyNew, changedLines: new ChangedLines({}), publicChangeKinds: new PublicChangeKinds() }).inChange);
+
 test("should put every finding of a shape run in the change, also one the judge marked as existing code", () => {
-  const findings = [aFindingOn(theLendingFolder, false), aFindingOn(theLoanDesk, undefined)];
+  const findings = [{ code: theLendingFolder, finding: aFindingOn(theLendingFolder, false) }, { code: theLoanDesk, finding: aFindingOn(theLoanDesk, undefined) }];
 
-  const marked = markTheFindingsInTheChange(findings, new ChangedLines({}), [theLendingFolder, theLoanDesk], undefined, { isAShapeRun: true });
-
-  assert.deepEqual(marked.map(finding => finding.inChange), [true, true]);
+  assert.deepEqual(markEach(findings, true), [true, true]);
 });
 
 test("should keep the mark of a review of code where no line changed", () => {
-  const findings = [aFindingOn(theLoanDesk, false)];
+  const findings = [{ code: theLoanDesk, finding: aFindingOn(theLoanDesk, false) }];
 
-  const marked = markTheFindingsInTheChange(findings, new ChangedLines({}), [theLoanDesk]);
-
-  assert.deepEqual(marked.map(finding => finding.inChange), [false]);
+  assert.deepEqual(markEach(findings, false), [false]);
 });
 
 test("should allow the module, class, variable, performance and prevention judges on a shape of folders and classes", () => {
@@ -77,7 +77,9 @@ test("should stop where the caller names a judge the shape does not allow", () =
   assert.throws(() => ReviewFilter.createForAShapeRun({ judges: ["correctness-validate-at-the-boundary"] }, [SHAPE_SHOWS.CLASSES, SHAPE_SHOWS.BODIES]), FilterStop);
 });
 
-const readTheScopeOfTheSarif = prepared => JSON.parse(buildSarifReport([], "0.0.0", buildScope(prepared, null, null))).runs[0].properties.scope;
+const NO_COST_PLAN = { costPlan: null, fullCostPlan: null, leftOutCountByScaleMap: null };
+
+const readTheScopeOfTheSarif = runFacts => JSON.parse(buildSarifReport({ kept: [], version: "0.0.0", scope: createScope(runFacts, NO_COST_PLAN) })).runs[0].properties.scope;
 
 const theShapeFilter = { judges: ["judge-simplicity-module", "judge-simplicity-class"], paths: [], scales: [] };
 

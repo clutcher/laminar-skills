@@ -65,7 +65,7 @@ const createTheCharter = methods => ({
 
 const createTheModel = (methods, scriptCases = []) => createDesignModel({
   version: 1,
-  folders: [{ path: CHARTERS, kind: "modified", children: [{ name: "Charter.java", kind: "modified" }] }],
+  folders: [{ path: CHARTERS, kind: "modified", innerAbstractions: [{ name: "Charter.java", kind: "modified" }] }],
   classes: [createTheCharter(methods)],
   decisions: { scriptCases },
 });
@@ -83,7 +83,7 @@ test("should report a recheck case when 2 bodies test the same conditions and ne
 
   // then
   assert.deepEqual(listTheCases(model), [`${CODE} true classes[0].methods[0]`]);
-  assert.equal(defects[0].sentence, "Charter#start and Charter#isStartable test the same 2 conditions, `docked`, `hasEnoughCrew(crewOnBoard)`, and neither calls the other, so 1 business rule can stand in 2 bodies: let 1 body call the other, or move the conditions into 1 named part that both call, or answer under scriptCases with businessRules, the 2 business rules, and a reason that says why the 2 bodies only look alike");
+  assert.equal(defects[0].sentence, "Charter#start and Charter#isStartable test the same 2 conditions, `docked`, `hasEnoughCrew(crewOnBoard)`, and neither calls the other, so 1 business rule can stand in 2 bodies: let 1 body call the other, or move the conditions into 1 method that both call, or answer under scriptCases with businessRules, the 2 business rules, and a reason that says why the 2 bodies only look alike");
 });
 
 test("should report no case when 1 body calls the other", () => {
@@ -97,7 +97,7 @@ test("should report no case when 1 body calls the other", () => {
   assert.deepEqual(cases, []);
 });
 
-test("should report no case when both bodies call 1 named part that tests the same conditions", () => {
+test("should report no case when both bodies call 1 method that tests the same conditions", () => {
   // given
   const start = { ...START, body: START_WITH_GUARDS.replace("return new Charter", "checkStart(crewOnBoard);\n    return new Charter") };
   const model = createTheModel([start, createTheMethod("isStartable", "boolean", IS_STARTABLE_BY_THE_PART), CHECK_START, HAS_ENOUGH_CREW]);

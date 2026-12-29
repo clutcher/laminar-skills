@@ -19,7 +19,7 @@ const TROPICAL_HOUSE = { file: `${GREENHOUSE}/TropicalHouse.java`, kindWord: "cl
 
 const createTheClimateModel = classes => createDesignModel({
   version: 1,
-  folders: [{ path: GREENHOUSE, kind: "modified", children: classes.map(theClass => ({ name: path.basename(theClass.file), kind: "modified" })) }],
+  folders: [{ path: GREENHOUSE, kind: "modified", innerAbstractions: classes.map(theClass => ({ name: path.basename(theClass.file), kind: "modified" })) }],
   classes,
   decisions: {},
 });

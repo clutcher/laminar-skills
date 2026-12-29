@@ -5,13 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const FARES = "trams/src/fares.rs";
 const TICKETS = "trams/src/tickets.rs";
@@ -104,23 +102,20 @@ const repositoryOf = (base, change) => {
 };
 
 const trams = repositoryOf(BASE, CHANGE);
-const runFolder = createTemporaryFolder("laminar-rust-test-methods-run-");
-const step = new WalkedExtract(ChangeReader.createFromRevisions(trams, "main...change", [], []));
-const extracted = step.writeTo(runFolder, step.run());
-const prepared = new PrepareStep(extracted).run();
-prepared.writeTo(runFolder);
+const review = planTheReviewOfTheRepository(trams);
+const codeUnderReviewOfTheRun = listCodeUnderReview(review);
 
 test.after(() => {
-  for (const folder of [trams, runFolder]) fs.rmSync(folder, { recursive: true, force: true });
+  for (const folder of [trams]) fs.rmSync(folder, { recursive: true, force: true });
 });
 
-const codeUnderReviewOf = displayName => prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === displayName);
+const codeUnderReviewOf = displayName => codeUnderReviewOfTheRun.filter(codeUnderReview => codeUnderReview.displayName === displayName);
 
 const checksOf = displayName => codeUnderReviewOf(displayName).flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id)).sort();
 
 const testMethodCodeUnderReviewText = () => {
   const testMethodCodeUnderReview = codeUnderReviewOf(TEST_FUNCTION).find(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-simplicity-test-method");
-  return fs.readFileSync(path.join(runFolder, "code-under-review", `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`), "utf8");
+  return testMethodCodeUnderReview.text;
 };
 
 test("should judge a changed Rust test function as test code on the checks a test method gets", () => {
@@ -144,20 +139,19 @@ test("should list the enum value a Rust test function names under its declaratio
   const listed = text.split("\n").filter(line => line.startsWith("- `"));
 
   // then
-  assert.ok(text.includes(`Repository root: ${trams}\nDeclarations:\n- `));
+  assert.ok(text.includes(`Repository root: ${review.runFacts.target}\nDeclarations:\n- `));
   assert.ok(listed.includes(`- \`Outer\` · ${FARES}:3: Outer,`));
 });
 
 test("should list the production line that reads the enum value and no line of the test module", () => {
   // given
   const testMethodCodeUnderReview = codeUnderReviewOf(TEST_FUNCTION).find(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-simplicity-test-method");
-  const readAtFile = path.join(runFolder, "code-under-review", `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method-read-at.md`);
 
   // when
-  const readAt = fs.readFileSync(readAtFile, "utf8");
+  const [readAt] = testMethodCodeUnderReview.filesBeside;
 
   // then
-  assert.match(testMethodCodeUnderReviewText(), /\nRead at: .*-read-at\.md · \d+ lines? · 1 page\n/);
+  assert.match(testMethodCodeUnderReviewText(), /\nRead at: a file beside this one · \d+ lines? · 1 page\n/);
   assert.ok(readAt.includes(`${FARES}:9: FareZone::Outer => 4,`));
   assert.ok(readAt.includes(`${TICKETS}:4: matches!(zone, FareZone::Outer)`));
   assert.ok(!readAt.includes(`${FARES}:20:`));

@@ -1,13 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatBoundaryPathText } = await import(path.join(scripts, "review/prepare/relations/BoundaryPathText.mjs"));
 
 test.after(removeScratchRepositories);
 
@@ -224,52 +221,26 @@ test("should read a changed handler with the query it reaches when the handler i
 });
 
 test("should schedule validate at the boundary only on the boundary path and not on the prevention judge of the order service", () => {
-  // given
-  const { step, tree } = pathsOf(THE_BASE, theJavaShop);
-  const extracted = { ...step.writeTo(createTemporaryFolder("laminar-boundary-"), tree) };
-
   // when
-  const prepared = new PrepareStep(extracted).run();
-  const everyBoundaryCodeUnderReview = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-validate-at-the-boundary");
-  const preventionChecks = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-prevention").flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const review = planTheReviewOfAChange(THE_BASE, theJavaShop);
+  const boundaryCalls = review.listJudgeCalls("judge-correctness-validate-at-the-boundary");
+  const preventionChecks = review.listJudgeCalls("judge-correctness-prevention").flatMap(({ checkIds }) => checkIds);
 
   // then
-  assert.deepEqual(everyBoundaryCodeUnderReview.map(boundaryCodeUnderReview => [boundaryCodeUnderReview.displayName, boundaryCodeUnderReview.checks.map(check => check.id)]), [["OrderPlacementService#placeOrder", ["CP6"]]]);
+  assert.deepEqual(boundaryCalls.map(({ shownName, checkIds }) => [shownName, checkIds]), [["OrderPlacementService#placeOrder", ["CP6"]]]);
   assert.ok(!preventionChecks.includes("CP6"));
-  assert.ok(prepared.screenBatches.every(batch => batch.abstractions.every(abstraction => !abstraction.slice.some(section => section.section === "entryCallers"))));
-});
-
-test("should list each boundary path with its entry, its exit and whether it is judged in the prepared fields", () => {
-  // given
-  const { step, tree } = pathsOf(THE_BASE, theJavaShop);
-  const extracted = { ...step.writeTo(createTemporaryFolder("laminar-boundary-"), tree) };
-
-  // when
-  const { boundaryPaths } = new PrepareStep(extracted).run().buildPreparedFields();
-
-  // then
-  assert.equal(boundaryPaths.paths, boundaryPaths.list.length);
-  assert.deepEqual(boundaryPaths.list.find(listed => listed.displayName === "OrderPlacementService#placeOrder"), {
-    displayName: "OrderPlacementService#placeOrder",
-    kind: "inner",
-    path: SERVICE_JAVA,
-    entry: ["OrderController#placeOrder"],
-    exit: [],
-    judged: true,
-  });
+  assert.ok(review.listTextsOfTheScreenBatches().every(text => !text.includes("entryCallers")));
 });
 
 test("should write the entry, the call and the lines of the order service into the code under review of the boundary judge", () => {
   // given
-  const { step, tree } = pathsOf(THE_BASE, theJavaShop);
-  const extracted = step.writeTo(createTemporaryFolder("laminar-boundary-"), tree);
-  const [boundaryCodeUnderReview] = new PrepareStep(extracted).run().codeUnderReview.filter(given => given.judgeType === "judge-correctness-validate-at-the-boundary");
+  const [boundaryCall] = planTheReviewOfAChange(THE_BASE, theJavaShop).listJudgeCalls("judge-correctness-validate-at-the-boundary");
 
   // when
-  const text = formatBoundaryPathText(boundaryCodeUnderReview);
+  const { text } = boundaryCall;
 
   // then
-  assert.match(text, /^### U\d+ · boundary path `OrderPlacementService#placeOrder`\nMode: patch\nKind: inner · Entry methods: 1 · Sinks: 0\n/);
+  assert.match(text, /^### U\d+ · boundary path `OrderPlacementService#placeOrder`\nRepository root: .+\nKind: inner · Entry methods: 1 · Sinks: 0\n/);
   assert.ok(text.includes(`Under review: \`OrderPlacementService#placeOrder\` · method · ${SERVICE_JAVA}:8-13 · created\n`));
   assert.ok(text.includes(`Entry: \`OrderController#placeOrder\` · ${CONTROLLER_JAVA}:18-23 · lines to the call\n`));
   assert.ok(text.includes("Calls below the entry: none\n"));

@@ -5,13 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const MAIN = "berth-booking/src/main/java/org/harbour/berthing";
 const TESTS = "berth-booking/src/test/java/org/harbour/berthing";
@@ -67,16 +66,9 @@ const repositoryWith = (base, change) => {
   return repository;
 };
 
-const extractedFrom = repository => {
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const tree = step.run();
-  const folder = createTemporaryFolder("laminar-test-folder-modules-run-");
-  const written = step.writeTo(folder, tree);
-  fs.rmSync(folder, { recursive: true, force: true });
-  return written;
-};
+const reviewedFrom = repository => listCodeUnderReview(planTheReviewOfTheRepository(repository));
 
-const moduleJudgeCallsAt = (extracted, folder) => new PrepareStep(extracted).run().codeUnderReview
+const moduleJudgeCallsAt = (codeUnderReviewOfTheRun, folder) => codeUnderReviewOfTheRun
   .filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-module" && codeUnderReview.path === folder);
 
 test("should send a created test folder to the module judge when it holds tests beside their support", () => {
@@ -91,7 +83,7 @@ test("should send a created test folder to the module judge when it holds tests 
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), booking);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), booking);
 
   // then
   assert.deepEqual(judgeCalls.map(codeUnderReview => codeUnderReview.checks.map(check => check.id).join(",")), ["S2,S5"]);
@@ -129,7 +121,7 @@ test("should not send a test folder to the module judge when its tests mirror th
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -143,7 +135,7 @@ test("should not send a folder to the module judge when a Go test is added besid
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), TIDE_SCHEDULE);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), TIDE_SCHEDULE);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -157,7 +149,7 @@ test("should not send a folder to the module judge when a TypeScript spec is add
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), QUAY_TIDES);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), QUAY_TIDES);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -172,7 +164,7 @@ test("should not send a test folder to the module judge when several test files 
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -187,7 +179,7 @@ test("should send a test folder to the module judge when a test names no class o
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.equal(judgeCalls.length, 1);
@@ -202,7 +194,7 @@ test("should send a test folder to the module judge when a builder lies loose be
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.equal(judgeCalls.length, 1);
@@ -217,7 +209,7 @@ test("should not send a test folder to the module judge when its builder sits in
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -241,7 +233,7 @@ test("should not send a test folder to the module judge when it only gains a cre
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -257,7 +249,7 @@ test("should send a test folder to the module judge when its created subfolder h
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.equal(judgeCalls.length, 1);
@@ -272,7 +264,7 @@ test("should send a test folder to the module judge when its created subfolder n
   });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), BOOKING_TESTS);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), BOOKING_TESTS);
 
   // then
   assert.equal(judgeCalls.length, 1);
@@ -284,7 +276,7 @@ test("should not send a test folder to the module judge when the change does not
   const repository = repositoryWith(BERTHING_BASE, { [`${MAIN}/BerthBooking.java`]: javaClass("org.harbour.berthing", "BerthBooking") });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), `${TESTS}/calendar`);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), `${TESTS}/calendar`);
 
   // then
   assert.deepEqual(judgeCalls, []);
@@ -297,17 +289,17 @@ test("should not send a test folder to the module judge when the change only edi
   const repository = repositoryWith(BERTHING_BASE, { [`${calendar}/BerthCalendarTest.java`]: javaTest("org.harbour.berthing.calendar", "BerthCalendarTest", 9) });
 
   // when
-  const judgeCalls = moduleJudgeCallsAt(extractedFrom(repository), calendar);
+  const judgeCalls = moduleJudgeCallsAt(reviewedFrom(repository), calendar);
 
   // then
   assert.deepEqual(judgeCalls, []);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
-const moduleJudgeFileListAt = (extracted, folder) => moduleJudgeCallsAt(extracted, folder)
-  .flatMap(codeUnderReview => codeUnderReview.slice.sections)
-  .filter(section => section.section === "fileList" || section.section === "childCount")
-  .flatMap(section => section.lines);
+const moduleJudgeFileListAt = (codeUnderReviewOfTheRun, folder) => moduleJudgeCallsAt(codeUnderReviewOfTheRun, folder)
+  .flatMap(codeUnderReview => codeUnderReview.judgeCall.judged.listSections())
+  .filter(section => section.name === "fileList" || section.name === "innerAbstractionCount")
+  .flatMap(section => section.lines.map(({ text }) => text));
 
 test("should leave a test beside the file it tests out of the module judge's view of a production folder", () => {
   // given
@@ -318,10 +310,10 @@ test("should leave a test beside the file it tests out of the module judge's vie
   });
 
   // when
-  const fileList = moduleJudgeFileListAt(extractedFrom(repository), QUAY_TIDES);
+  const fileList = moduleJudgeFileListAt(reviewedFrom(repository), QUAY_TIDES);
 
   // then
-  assert.deepEqual(fileList, ["children: 2 · files: 2 · folders: 0", `${QUAY_TIDES}/tide-alarm.ts`, `${QUAY_TIDES}/tide-table.ts`]);
+  assert.deepEqual(fileList, ["inner abstractions: 2 · files: 2 · folders: 0", `${QUAY_TIDES}/tide-alarm.ts`, `${QUAY_TIDES}/tide-table.ts`]);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -333,7 +325,7 @@ test("should keep a test that names no file of its folder in the module judge's 
   });
 
   // when
-  const fileList = moduleJudgeFileListAt(extractedFrom(repository), QUAY_TIDES);
+  const fileList = moduleJudgeFileListAt(reviewedFrom(repository), QUAY_TIDES);
 
   // then
   assert.ok(fileList.includes(`${QUAY_TIDES}/harbour-closing.spec.ts`));

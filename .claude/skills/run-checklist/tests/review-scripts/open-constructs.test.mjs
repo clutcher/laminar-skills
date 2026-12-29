@@ -1,18 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { findOpenConstructsAndCallArgumentFunctions } = await import(path.join(scripts, "code/extract/abstractions/method/generic/measures/OpenConstructs.mjs"));
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const numbered = lines => lines.map((text, offset) => ({ line: offset + 1, text }));
 
@@ -528,62 +520,18 @@ const TEST_FOUR_DEEP = [
   "    }",
 ];
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
-
-const repositoryOf = change => {
-  const repository = createTemporaryFolder("laminar-open-constructs-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, { "shop/README.md": ["# shop"] });
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
-
-const foldersToRemove = [];
-
-test.after(() => {
-  for (const folder of foldersToRemove) fs.rmSync(folder, { recursive: true, force: true });
+const theReview = planTheReviewOfAChange({ "shop/README.md": ["# shop"] }, {
+  [PROCESSING_SERVICE]: classOf("OrderProcessingService", PROCESS_ORDER_WRAPPED),
+  [BACKORDER_SERVICE]: classOf("BackorderService", BACKORDERS_THREE_DEEP),
+  [PROCESSING_TEST]: classOf("OrderProcessingServiceTest", TEST_FOUR_DEEP),
+  [QUOTE_SERVICE]: classOf("QuoteService", UNPRICED_LINES_ADDED),
 });
 
-const reviewOfTheOrderSteps = () => {
-  const repository = repositoryOf({
-    [PROCESSING_SERVICE]: classOf("OrderProcessingService", PROCESS_ORDER_WRAPPED),
-    [BACKORDER_SERVICE]: classOf("BackorderService", BACKORDERS_THREE_DEEP),
-    [PROCESSING_TEST]: classOf("OrderProcessingServiceTest", TEST_FOUR_DEEP),
-    [QUOTE_SERVICE]: classOf("QuoteService", UNPRICED_LINES_ADDED),
-  });
-  const runFolder = createTemporaryFolder("laminar-open-constructs-run-");
-  foldersToRemove.push(repository, runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared };
-};
+test.after(removeScratchRepositories);
 
-const theReview = reviewOfTheOrderSteps();
+const checksOn = shownName => theReview.judgeCalls.filter(call => call.shownName === shownName).flatMap(({ checkIds }) => checkIds);
 
-const checksOn = displayName => theReview.prepared.codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.displayName === displayName)
-  .flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
-
-const writtenFor = (displayName, judgeType) => {
-  const codeUnderReview = theReview.prepared.codeUnderReview.find(given => given.displayName === displayName && given.judgeType === judgeType);
-  assert.ok(codeUnderReview, `no ${judgeType} call on ${displayName}`);
-  return fs.readFileSync(path.join(theReview.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8");
-};
+const writtenFor = (shownName, judgeType) => theReview.findJudgeCall(judgeType, shownName).text;
 
 test("should ask the method judge about open construct overload when a production method holds 4 open constructs at 1 line", () => {
   // given
@@ -594,7 +542,7 @@ test("should ask the method judge about open construct overload when a productio
 
   // then
   assert.ok(checks.includes("S6"));
-  assert.equal(theReview.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === displayName && codeUnderReview.judgeType === "judge-simplicity-method").length, 1);
+  assert.equal(theReview.listJudgeTypesAbout(displayName).filter(judgeType => judgeType === "judge-simplicity-method").length, 1);
 });
 
 test("should not ask about open construct overload when a production method holds only 3 open constructs", () => {

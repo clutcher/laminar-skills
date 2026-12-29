@@ -13,7 +13,7 @@ const PARCELS = "src/main/java/parcels";
 
 const createTheModel = ({ fields = [], methods = [] }) => createDesignModel({
   version: 1,
-  folders: [{ path: PARCELS, kind: "modified", children: [{ name: "ParcelStore.java", kind: "created" }] }],
+  folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [{ name: "ParcelStore.java", kind: "created" }] }],
   classes: [{ file: `${PARCELS}/ParcelStore.java`, kindWord: "class", name: "ParcelStore", fields, methods }],
   decisions: {},
 });

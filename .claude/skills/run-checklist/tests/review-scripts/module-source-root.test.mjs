@@ -1,65 +1,26 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
+import { checkTheLinesOfAFinding, findPlaceInTheJudgeFile } from "./lines-of-a-finding.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { SourceRoots } = await import(path.join(scripts, "review/prepare/abstractions/slices/SourceRoots.mjs"));
-const { SliceLines } = await import(path.join(scripts, "review/merge/lines/SliceLines.mjs"));
-const { CodeUnderReviewPlaces } = await import(path.join(scripts, "review/merge/abstractions/CodeUnderReviewPlaces.mjs"));
-const { checkLines } = await import(path.join(scripts, "review/merge/lines/LineCheck.mjs"));
 
-const runFolders = [];
-
-after(() => {
-  removeScratchRepositories();
-  for (const folder of runFolders) fs.rmSync(folder, { recursive: true, force: true });
-});
+after(removeScratchRepositories);
 
 const MODULE_JUDGE = "judge-simplicity-module";
 
 const PATH_FROM_THE_SOURCE_ROOT_PATTERN = /^Path from the source root: (.*)$/m;
 
-const runTheReview = changeReader => {
-  const runFolder = createTemporaryFolder("laminar-module-source-root-run-");
-  runFolders.push(runFolder);
-  const step = new WalkedExtract(changeReader);
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared, written: JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8")) };
-};
+const planTheReviewOfThePatch = (base, change) => planTheReviewOfAPatch(scratchChange(base, change).diff);
 
-const runOf = (base, change) => runTheReview(ChangeReader.createFromRevisions(scratchChange(base, change).repository, "main...change", [], []));
+const findModuleCall = (review, folder) => review.findJudgeCall(MODULE_JUDGE, folder);
 
-const runOfThePatch = (base, change) => {
-  const patchFolder = createTemporaryFolder("laminar-module-source-root-patch-");
-  runFolders.push(patchFolder);
-  const patchFile = path.join(patchFolder, "change.diff");
-  fs.writeFileSync(patchFile, scratchChange(base, change).diff);
-  return runTheReview(ChangeReader.createFromPatch(patchFile, null, []));
-};
-
-const moduleCodeUnderReviewOf = (run, folder) => run.written.codeUnderReview.find(codeUnderReview => codeUnderReview.judgeType === MODULE_JUDGE && codeUnderReview.path === folder);
-
-const moduleTextOf = (run, folder) => {
-  const moduleCodeUnderReview = moduleCodeUnderReviewOf(run, folder);
-  return moduleCodeUnderReview ? fs.readFileSync(path.join(run.runFolder, "code-under-review", `${moduleCodeUnderReview.id}-${moduleCodeUnderReview.judgeType}.md`), "utf8") : "";
-};
+const moduleTextOf = (review, folder) => findModuleCall(review, folder)?.text ?? "";
 
 const pathFromTheSourceRootOf = text => (PATH_FROM_THE_SOURCE_ROOT_PATTERN.exec(text) || [])[1];
-
-const sectionOf = (text, sectionName) => {
-  const lines = text.split("\n");
-  const from = lines.indexOf(`--- ${sectionName}`);
-  if (from < 0) return [];
-  const rest = lines.slice(from + 1);
-  const to = rest.findIndex(line => line.startsWith("--- ") || line === "```");
-  return to < 0 ? rest : rest.slice(0, to);
-};
 
 const javaClass = (packageName, name) => [`package ${packageName};`, "", `public class ${name} {`, "  public int count() {", "    return 3;", "  }", "}"];
 
@@ -83,8 +44,8 @@ test("should read the path of a Java folder from the source root that its packag
   const change = { [`${JAVA_ROOT}/com/example/parcel/booking/labels/LabelPrinter.java`]: javaClass("com.example.parcel.booking.labels", "LabelPrinter") };
 
   // when
-  const run = runOf(JAVA_BASE, change);
-  const text = moduleTextOf(run, `${JAVA_ROOT}/com/example/parcel/booking/labels`);
+  const review = planTheReviewOfAChange(JAVA_BASE, change);
+  const text = moduleTextOf(review, `${JAVA_ROOT}/com/example/parcel/booking/labels`);
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "com/example/parcel/booking/labels");
@@ -99,8 +60,8 @@ test("should read the path of a Kotlin folder from the source root that its pack
   const change = { "parcel-desk/src/main/kotlin/com/example/parcel/booking/fees/FeeTable.kt": kotlinClass("com.example.parcel.booking.fees", "FeeTable") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "parcel-desk/src/main/kotlin/com/example/parcel/booking/fees");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "parcel-desk/src/main/kotlin/com/example/parcel/booking/fees");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "com/example/parcel/booking/fees");
@@ -112,8 +73,8 @@ test("should strip only the folders above the part of the package path that the 
   const change = { "harbour-desk/booking/app/spi/BerthRepository.java": javaClass("com.example.harbour.booking.app.spi", "BerthRepository") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "harbour-desk/booking/app/spi");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "harbour-desk/booking/app/spi");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "booking/app/spi");
@@ -137,8 +98,8 @@ test("should read the path of a TypeScript folder from the root folder its compi
   const change = LABELS_CHANGE;
 
   // when
-  const run = runOf(COURIER_BASE, change);
-  const text = moduleTextOf(run, LABELS);
+  const review = planTheReviewOfAChange(COURIER_BASE, change);
+  const text = moduleTextOf(review, LABELS);
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "dispatch/labels");
@@ -149,9 +110,9 @@ test("should list the entries of a folder by their paths from the source root wh
   const change = LABELS_CHANGE;
 
   // when
-  const run = runOf(COURIER_BASE, change);
-  const text = moduleTextOf(run, LABELS);
-  const listed = [...sectionOf(text, "fileList"), ...sectionOf(text, "moduleTree")];
+  const review = planTheReviewOfAChange(COURIER_BASE, change);
+  const text = moduleTextOf(review, LABELS);
+  const listed = [...readSliceSection(text, "fileList"), ...readSliceSection(text, "moduleTree")];
 
   // then
   assert.ok(text.includes(`path: ${LABELS}`));
@@ -169,8 +130,8 @@ test("should read the folder an include pattern names as the source root of a Ty
   const change = { "kennel-desk/app/boarding/vaccinations/VaccinationCheck.ts": typeScriptClass("VaccinationCheck") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "kennel-desk/app/boarding/vaccinations");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "kennel-desk/app/boarding/vaccinations");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "boarding/vaccinations");
@@ -189,8 +150,8 @@ test("should read the path of a Python package from the source folder of a proje
   };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "greenhouse/src/greenhouse/sensors");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "greenhouse/src/greenhouse/sensors");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "greenhouse/sensors");
@@ -205,8 +166,8 @@ test("should read the path of a Go package from the folder of its module file", 
   const change = { "fleet/internal/routing/planner.go": goFunction("routing", "PlanTheRoute") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "fleet/internal/routing");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "fleet/internal/routing");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "internal/routing");
@@ -218,8 +179,8 @@ test("should read the path from the deepest folder that holds every source file 
   const change = { "courier-desk/src/handover/HandoverStep.ts": typeScriptClass("HandoverStep") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "courier-desk/src/handover");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "courier-desk/src/handover");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "handover");
@@ -231,8 +192,8 @@ test("should keep the folder's own name in its path when every source file of th
   const change = { "courier-desk/src/handover/HandoverStep.ts": typeScriptClass("HandoverStep"), "courier-desk/src/handover/SafePlaceChoice.ts": typeScriptClass("SafePlaceChoice") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "courier-desk/src/handover");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "courier-desk/src/handover");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "handover");
@@ -256,8 +217,8 @@ test("should read the path of a nested folder in a patch from the source folder 
   const change = CLUSTERING_CHANGE;
 
   // when
-  const run = runOfThePatch(ROUTE_PLANNING_BASE, change);
-  const text = moduleTextOf(run, `${ROUTE_PLANNING}/planning/clustering`);
+  const review = planTheReviewOfThePatch(ROUTE_PLANNING_BASE, change);
+  const text = moduleTextOf(review, `${ROUTE_PLANNING}/planning/clustering`);
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "route-planning/planning/clustering");
@@ -268,8 +229,8 @@ test("should read the path of a nested folder in a repository from above the fol
   const change = CLUSTERING_CHANGE;
 
   // when
-  const run = runOf(ROUTE_PLANNING_BASE, change);
-  const text = moduleTextOf(run, `${ROUTE_PLANNING}/planning/clustering`);
+  const review = planTheReviewOfAChange(ROUTE_PLANNING_BASE, change);
+  const text = moduleTextOf(review, `${ROUTE_PLANNING}/planning/clustering`);
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "route-planning/planning/clustering");
@@ -292,8 +253,8 @@ test("should read a folder and its subfolders from the same source root when no 
   };
 
   // when
-  const run = runOf(base, change);
-  const shownPaths = [DISPATCH_ROUTE_PLANNING, `${DISPATCH_ROUTE_PLANNING}/planning/clustering`].map(folder => pathFromTheSourceRootOf(moduleTextOf(run, folder)));
+  const review = planTheReviewOfAChange(base, change);
+  const shownPaths = [DISPATCH_ROUTE_PLANNING, `${DISPATCH_ROUTE_PLANNING}/planning/clustering`].map(folder => pathFromTheSourceRootOf(moduleTextOf(review, folder)));
 
   // then
   assert.deepEqual(shownPaths, ["route-planning", "route-planning/planning/clustering"]);
@@ -310,8 +271,8 @@ test("should read the path of a PHP folder from the namespace root its Composer 
   const change = { "kennel/lib/Boarding/App/Spi/StayRepository.php": phpClass("Kennel\\Boarding\\App\\Spi", "StayRepository") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "kennel/lib/Boarding/App/Spi");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "kennel/lib/Boarding/App/Spi");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "Boarding/App/Spi");
@@ -371,8 +332,8 @@ test("should read the path of a Java folder in a patch from below the source fol
   const change = { [`${SETTLEMENT}/NettingSchedule.java`]: nettingSchedule(90), [`${SETTLEMENT}/NettingRun.java`]: ["public class NettingRun {}"] };
 
   // when
-  const run = runOfThePatch(base, change);
-  const text = moduleTextOf(run, SETTLEMENT);
+  const review = planTheReviewOfThePatch(base, change);
+  const text = moduleTextOf(review, SETTLEMENT);
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "com/example/ledger/settlement");
@@ -416,8 +377,8 @@ test("should read the path of a Kotlin folder from the source folders its Gradle
   const change = { "ledger/src/main/kotlin/settlement/netting/NettingRun.kt": kotlinClass("com.example.ledger", "NettingRun") };
 
   // when
-  const run = runOf(base, change);
-  const text = moduleTextOf(run, "ledger/src/main/kotlin/settlement/netting");
+  const review = planTheReviewOfAChange(base, change);
+  const text = moduleTextOf(review, "ledger/src/main/kotlin/settlement/netting");
 
   // then
   assert.equal(pathFromTheSourceRootOf(text), "settlement/netting");
@@ -486,28 +447,27 @@ test("should take the source folder beside a Cargo manifest as the source root",
 
 test("should resolve a listing entry a judge names by its path from the source root to the repository path", () => {
   // given
-  const run = runOf(COURIER_BASE, LABELS_CHANGE);
-  const labelsCodeUnderReview = moduleCodeUnderReviewOf(run, LABELS);
-  const sliceLines = new SliceLines(run.runFolder, run.written);
-  const finding = { codeUnderReviewId: labelsCodeUnderReview.id, evidence: [{ file: "dispatch/labels/LabelPrinter.ts" }] };
+  const review = planTheReviewOfAChange(COURIER_BASE, LABELS_CHANGE);
+  const labelsCall = findModuleCall(review, LABELS);
+  const finding = { evidence: [{ file: "dispatch/labels/LabelPrinter.ts" }] };
 
   // when
-  const checked = checkLines(finding, sliceLines, new CodeUnderReviewPlaces(run.runFolder, run.written.codeUnderReview));
+  const checked = checkTheLinesOfAFinding({ review, call: labelsCall, finding });
 
   // then
-  assert.equal(checked.dropped, false);
-  assert.equal(checked.confirmedLines[0].file, `${LABELS}/LabelPrinter.ts`);
+  assert.equal(checked.isDropped, false);
+  assert.equal(checked.finding.citedLines[0].file, `${LABELS}/LabelPrinter.ts`);
 });
 
 test("should resolve a reading line number of a listing entry to the repository path", () => {
   // given
-  const run = runOf(COURIER_BASE, LABELS_CHANGE);
-  const labelsCodeUnderReview = moduleCodeUnderReviewOf(run, LABELS);
-  const codeUnderReviewLines = moduleTextOf(run, LABELS).split("\n");
-  const codeUnderReviewLine = codeUnderReviewLines.findIndex(line => line.startsWith("dispatch/labels/LabelLayout.ts")) + 1;
+  const review = planTheReviewOfAChange(COURIER_BASE, LABELS_CHANGE);
+  const labelsCall = findModuleCall(review, LABELS);
+  const judgeFileLines = moduleTextOf(review, LABELS).split("\n");
+  const lineOfTheLayoutEntry = judgeFileLines.findIndex(line => line.startsWith("dispatch/labels/LabelLayout.ts")) + 1;
 
   // when
-  const place = new CodeUnderReviewPlaces(run.runFolder, run.written.codeUnderReview).findPlace(labelsCodeUnderReview.id, codeUnderReviewLine);
+  const place = findPlaceInTheJudgeFile({ review, call: labelsCall, line: lineOfTheLayoutEntry });
 
   // then
   assert.ok(place.file.startsWith(`${LABELS}/LabelLayout.ts`));
@@ -515,17 +475,36 @@ test("should resolve a reading line number of a listing entry to the repository 
 
 test("should keep the listed file a judge names when its line number lands on another listed file of the code under review", () => {
   // given
-  const run = runOf(COURIER_BASE, LABELS_CHANGE);
-  const labelsCodeUnderReview = moduleCodeUnderReviewOf(run, LABELS);
-  const codeUnderReviewLines = moduleTextOf(run, LABELS).split("\n");
-  const lineOfTheLayoutEntry = codeUnderReviewLines.findIndex(line => line.startsWith("dispatch/labels/LabelLayout.ts")) + 1;
-  const sliceLines = new SliceLines(run.runFolder, run.written);
-  const finding = { codeUnderReviewId: labelsCodeUnderReview.id, evidence: [{ file: `${LABELS}/LabelPrinter.ts`, lines: [lineOfTheLayoutEntry] }] };
+  const review = planTheReviewOfAChange(COURIER_BASE, LABELS_CHANGE);
+  const labelsCall = findModuleCall(review, LABELS);
+  const judgeFileLines = moduleTextOf(review, LABELS).split("\n");
+  const lineOfTheLayoutEntry = judgeFileLines.findIndex(line => line.startsWith("dispatch/labels/LabelLayout.ts")) + 1;
+  const finding = { evidence: [{ file: `${LABELS}/LabelPrinter.ts`, lines: [lineOfTheLayoutEntry] }] };
 
   // when
-  const checked = checkLines(finding, sliceLines, new CodeUnderReviewPlaces(run.runFolder, run.written.codeUnderReview));
+  const checked = checkTheLinesOfAFinding({ review, call: labelsCall, finding });
 
   // then
-  assert.equal(checked.dropped, false);
-  assert.equal(checked.confirmedLines[0].file, `${LABELS}/LabelPrinter.ts`);
+  assert.equal(checked.isDropped, false);
+  assert.equal(checked.finding.citedLines[0].file, `${LABELS}/LabelPrinter.ts`);
 });
+
+const TILL_AT_THE_TOP = {
+  "package.json": ['{ "name": "till" }'],
+  "src/Drawer.ts": typeScriptClass("Drawer"),
+};
+
+for (const namedFolder of [".", "./"]) {
+  test(`should keep a finding on the folder at the top whose only evidence names that folder as ${namedFolder}`, () => {
+    // given
+    const review = planTheReviewOfAChange(TILL_AT_THE_TOP, { "Receipt.ts": typeScriptClass("Receipt") });
+    const finding = { evidence: [{ file: namedFolder }] };
+
+    // when
+    const checked = checkTheLinesOfAFinding({ review, call: findModuleCall(review, ""), finding });
+
+    // then
+    assert.equal(checked.isDropped, false);
+    assert.equal(checked.finding.citedLines[0].file, ".");
+  });
+}

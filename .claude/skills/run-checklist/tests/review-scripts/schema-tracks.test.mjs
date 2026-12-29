@@ -1,48 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-const { listTracks } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
-const { TRACKS } = await import(path.join(scripts, "checks/CheckCatalog.mjs"));
-const { Scale } = await import(path.join(scripts, "code/graph/abstractions/Scale.mjs"));
-const { CHANGE_KINDS } = await import(path.join(scripts, "code/inputs/change/AbstractionChange.mjs"));
+test.after(removeScratchRepositories);
 
-const classAt = filePath => ({ scale: Scale.CLASS.name, changeKind: CHANGE_KINDS.CREATED, isTest: false, path: filePath, sameDecisionAt: [], comments: [] });
+const PREVENTION_JUDGE = "judge-correctness-prevention";
+
+const PERFORMANCE_JUDGE = "judge-performance-abstraction";
+
+const TICKETING = "ticketing/src/main";
+
+const listJudgeTypesAboutTheAddedClass = (name, filePath, lines) => planTheReviewOfAChange({ "README.md": ["ticketing"] }, { [filePath]: lines }).listJudgeTypesAbout(name);
 
 test("should schedule no waste check on a schema type because it holds no behavior", () => {
   // given
-  const sailing = classAt("ticketing/src/main/resources/graphql/ticketing.graphqls");
+  const sailing = ["type Sailing {", "  id: ID!", "}"];
 
   // when
-  const tracks = listTracks(sailing);
+  const judgeTypes = listJudgeTypesAboutTheAddedClass("Sailing", `${TICKETING}/resources/graphql/ticketing.graphqls`, sailing);
 
   // then
-  assert.ok(!tracks.includes(TRACKS.PERFORMANCE));
-  assert.ok(tracks.includes(TRACKS.PREVENTION));
+  assert.ok(!judgeTypes.includes(PERFORMANCE_JUDGE));
+  assert.ok(judgeTypes.includes(PREVENTION_JUDGE));
 });
 
 test("should keep the waste check on a class that holds behavior", () => {
   // given
-  const fareTable = classAt("ticketing/src/main/java/com/example/ticketing/FareTable.java");
+  const fareTable = ["package com.example.ticketing;", "", "public class FareTable {", "    public int fareOf(int km) {", "        return km * 2;", "    }", "}"];
 
   // when
-  const tracks = listTracks(fareTable);
+  const judgeTypes = listJudgeTypesAboutTheAddedClass("FareTable", `${TICKETING}/java/com/example/ticketing/FareTable.java`, fareTable);
 
   // then
-  assert.ok(tracks.includes(TRACKS.PERFORMANCE));
-});
-
-test("should keep the waste check on a walked class, which carries no mark of a method body", () => {
-  // given
-  const fareTable = classAt("ticketing/src/main/java/com/example/ticketing/FareTable.java");
-
-  // when
-  const tracks = listTracks(fareTable);
-
-  // then
-  assert.equal("holdsAMethodBody" in fareTable, false);
-  assert.ok(tracks.includes(TRACKS.PERFORMANCE));
+  assert.ok(judgeTypes.includes(PERFORMANCE_JUDGE));
 });

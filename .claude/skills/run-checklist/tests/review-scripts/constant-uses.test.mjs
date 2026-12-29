@@ -1,19 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { removeScratchRepositories, scratchChange } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const folder of runFolders) fs.rmSync(folder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const ORDER_RULES_JAVA = "shop/src/main/java/com/example/shop/order/OrderRules.java";
 const ORDER_EXPIRY_JAVA = "shop/src/main/java/com/example/shop/order/OrderExpiry.java";
@@ -65,35 +56,9 @@ const warningRules = count => Array.from({ length: count }, (_, rule) => [
   "    }",
 ]).flat();
 
-const reviewedStep = changeReader => {
-  const runFolder = createTemporaryFolder("laminar-constant-uses-run-");
-  runFolders.push(runFolder);
-  const extract = new WalkedExtract(changeReader);
-  extract.writeTo(runFolder, extract.run());
-  const step = new PrepareStep(JSON.parse(fs.readFileSync(path.join(runFolder, "review-abstractions.json"), "utf8"))).run();
-  step.writeTo(runFolder);
-  return { runFolder, step };
-};
+const reviewedPatch = (base, change) => planTheReviewOfAPatch(scratchChange(base, change).diff);
 
-const reviewedPatch = (base, change) => {
-  const patchFile = path.join(createTemporaryFolder("laminar-constant-uses-patch-"), "change.diff");
-  runFolders.push(path.dirname(patchFile));
-  fs.writeFileSync(patchFile, scratchChange(base, change).diff);
-  return reviewedStep(ChangeReader.createFromPatch(patchFile, null, []));
-};
-
-const reviewedRepository = (base, change) => reviewedStep(ChangeReader.createFromRevisions(scratchChange(base, change).repository, "main...change", [], []));
-
-const sliceSectionOf = (reviewed, displayName, sectionName) => {
-  const codeUnderReview = reviewed.step.codeUnderReview.find(listedCodeUnderReview => listedCodeUnderReview.displayName === displayName && listedCodeUnderReview.judgeType === VARIABLE_JUDGE);
-  assert.ok(codeUnderReview, `no variable call for ${displayName}`);
-  const text = fs.readFileSync(path.join(reviewed.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8");
-  const section = text.split(/^--- /m).find(sectionText => sectionText.startsWith(`${sectionName}\n`));
-  if (!section) return [];
-  const lines = section.split("\n").slice(1);
-  const fence = lines.findIndex(line => line.startsWith("```"));
-  return lines.slice(0, fence < 0 ? lines.length : fence).filter(Boolean);
-};
+const sliceSectionOf = (review, shownName, sectionName) => readSliceSection(review.findJudgeCall(VARIABLE_JUDGE, shownName).text, sectionName);
 
 test("should give the variable judge the lines that use a constant over a literal", () => {
   // given
@@ -144,9 +109,9 @@ test("should make no item of a field named for its own type", () => {
   const reviewed = reviewedPatch(base, change);
 
   // then
-  const variableCodeUnderReviewDisplayNames = reviewed.step.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === VARIABLE_JUDGE).map(codeUnderReview => codeUnderReview.displayName);
-  assert.ok(!variableCodeUnderReviewDisplayNames.some(displayName => displayName.includes("orderLifecycle")), variableCodeUnderReviewDisplayNames.join("\n"));
-  assert.ok(variableCodeUnderReviewDisplayNames.includes("OrderRules#ORDER_EXPIRATION_DAYS"), variableCodeUnderReviewDisplayNames.join("\n"));
+  const shownNames = reviewed.listJudgeCalls(VARIABLE_JUDGE).map(({ shownName }) => shownName);
+  assert.ok(!shownNames.some(displayName => displayName.includes("orderLifecycle")), shownNames.join("\n"));
+  assert.ok(shownNames.includes("OrderRules#ORDER_EXPIRATION_DAYS"), shownNames.join("\n"));
 });
 
 test("should take the uses of the constants of 1 item in turn so a constant used once keeps its line", () => {
@@ -169,7 +134,7 @@ test("should list the uses the change makes before the uses it left alone when t
   const change = { [ORDER_RULES_JAVA]: orderRulesJava({ expirationDays: "45", extraRules: remindRule }) };
 
   // when
-  const reviewed = reviewedRepository(base, change);
+  const reviewed = planTheReviewOfAChange(base, change);
 
   // then
   assert.deepEqual(sliceSectionOf(reviewed, "OrderRules#ORDER_EXPIRATION_DAYS", "references"), [

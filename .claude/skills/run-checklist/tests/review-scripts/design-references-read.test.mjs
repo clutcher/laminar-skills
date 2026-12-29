@@ -26,7 +26,7 @@ const SCHEDULE_THE_BAKE = { visibility: "public", name: "scheduleBake", paramete
 
 const createTheOvenModel = ({ ovenFileKind = "modified", scheduleBake = SCHEDULE_THE_BAKE, referencesRead } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: BAKERY, kind: "modified", children: [{ name: "OvenPlanner.ts", kind: ovenFileKind }] }],
+  folders: [{ path: BAKERY, kind: "modified", innerAbstractions: [{ name: "OvenPlanner.ts", kind: ovenFileKind }] }],
   classes: [{ file: `${BAKERY}/OvenPlanner.ts`, kindWord: "class", name: "OvenPlanner", exposed: true, does: "computes", fields: [], methods: [scheduleBake] }],
   decisions: referencesRead === undefined ? {} : { referencesRead },
 });

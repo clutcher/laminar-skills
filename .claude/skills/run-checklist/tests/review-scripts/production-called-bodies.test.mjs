@@ -1,10 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { extractedChange, removeScratchRepositories, scripts } from "./scratch-change.mjs";
-
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
-const { buildScreenBatches } = await import(path.join(scripts, "review/prepare/agents/ScreenBatch.mjs"));
+import { extractedChange, removeScratchRepositories } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listLinesOfTheWholeSlice, listSliceSectionNames, writeTextForTheChecks } from "./slices-of-the-judges.mjs";
 
 test.after(removeScratchRepositories);
 
@@ -198,15 +197,13 @@ test("should show no called body when the builder method calls only methods of i
 
 test("should give the called bodies of production code only to the prevention judge answering protect the state", () => {
   // given
-  const tree = extractedChange(THE_BASE, { [INVOICE_JAVA]: invoiceWithABuilder });
-  const builder = abstractionNamed(tree, INVOICE_JAVA, "Builder");
-  const codeUnderReviewFor = (judgeType, ...checkIds) => ({ judgeType, checks: checkIds.map(id => ({ id })), slice: builder.slice });
-  const holdsCalledBodies = codeUnderReview => selectSectionsReadByTheChecks(codeUnderReview).slice.sections.some(section => section.section === "calledBodies");
+  const review = planTheReviewOfAChange(THE_BASE, { [INVOICE_JAVA]: invoiceWithABuilder });
+  const readsCalledBodies = (judgeType, ...checkIds) => listSliceSectionNames(writeTextForTheChecks(review, "Invoice.Builder", judgeType, checkIds)).includes("calledBodies");
 
   // when
-  const readByProtectTheState = holdsCalledBodies(codeUnderReviewFor("judge-correctness-prevention", "CP3"));
-  const readByExcludeIllegalStates = holdsCalledBodies(codeUnderReviewFor("judge-correctness-prevention", "CP1"));
-  const readByTheClassJudge = holdsCalledBodies(codeUnderReviewFor("judge-simplicity-class", "S2", "S5"));
+  const readByProtectTheState = readsCalledBodies("judge-correctness-prevention", "CP3");
+  const readByExcludeIllegalStates = readsCalledBodies("judge-correctness-prevention", "CP1");
+  const readByTheClassJudge = readsCalledBodies("judge-simplicity-class", "S2", "S5");
 
   // then
   assert.equal(readByProtectTheState, true);
@@ -216,16 +213,14 @@ test("should give the called bodies of production code only to the prevention ju
 
 test("should keep the called bodies out of the screen batch of the builder", () => {
   // given
-  const tree = extractedChange(THE_BASE, { [INVOICE_JAVA]: invoiceWithABuilder });
-  const builder = abstractionNamed(tree, INVOICE_JAVA, "Builder");
-  const codeUnderReview = { abstractionId: builder.id, displayName: "Invoice.Builder", scale: builder.scale, path: builder.path, checks: [{ id: "CP3", fields: ["changesStateBeyondTheCall"] }], slice: builder.slice };
+  const review = planTheReviewOfAChange(THE_BASE, { [INVOICE_JAVA]: invoiceWithABuilder });
 
   // when
-  const [batch] = buildScreenBatches([codeUnderReview]);
+  const screened = review.listTextsOfTheScreenBatches().flatMap(text => JSON.parse(text).abstractions).find(({ displayName }) => displayName === "Invoice.Builder");
 
   // then
-  assert.ok(calledBodiesOf(builder).length > 0);
-  assert.ok(!batch.abstractions[0].slice.some(section => section.section === "calledBodies"));
+  assert.ok(listLinesOfTheWholeSlice(review.findJudgedAbstraction("Invoice.Builder"), "calledBodies").length > 0);
+  assert.ok(!screened.slice.some(({ section }) => section === "calledBodies"));
 });
 
 test("should show the catch of the price lookup when the rows reach it through a private row method", () => {

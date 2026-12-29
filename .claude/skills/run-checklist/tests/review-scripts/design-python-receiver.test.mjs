@@ -73,7 +73,7 @@ test("should keep a first parameter named self in a file of another language", (
 
 const createGitModel = () => ({
   version: 1,
-  folders: [{ path: "src/main/vcs", kind: "modified", children: [{ name: "git.py", kind: "modified" }, { name: "sync.py", kind: "modified" }] }],
+  folders: [{ path: "src/main/vcs", kind: "modified", innerAbstractions: [{ name: "git.py", kind: "modified" }, { name: "sync.py", kind: "modified" }] }],
   classes: [
     { file: GIT_FILE, kindWord: "class", name: "Git", zone: "out", exposed: false, group: 1,
       methods: [{ visibility: "public", name: "fetch", parameters: [{ name: "remote", type: "str" }], returns: "None", body: "self.client.fetch(remote)" }] },

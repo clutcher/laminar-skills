@@ -1,13 +1,13 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
+const { IoRuleCache } = await import(path.join(scripts, "review/judges/io/IoRuleCache.mjs"));
 const { countPhaseMarks } = await import(path.join(scripts, "code/index.mjs"));
 
 const POM = "harbour/pom.xml";
@@ -83,16 +83,9 @@ const MOORING_TS_TESTS = [
 
 const numbered = lines => lines.map((text, offset) => ({ line: offset + 1, text }));
 
-const scratch = prefix => createTemporaryFolder(prefix);
+const preparedOf = (base, change) => listCodeUnderReview(planTheReviewOfAChange(base, change));
 
-const preparedOf = (base, change) => {
-  const { repository } = scratchChange(base, change);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(scratch("laminar-test-schema-extract-"), step.run());
-  return new PrepareStep(extracted, { ruleCache: new IoRuleCache(scratch("laminar-test-schema-rules-")) }).run();
-};
-
-const selectedTestMethodsOf = prepared => prepared.codeUnderReview
+const selectedTestMethodsOf = prepared => prepared
   .filter(codeUnderReview => codeUnderReview.track === "TEST_METHOD")
   .map(codeUnderReview => `${codeUnderReview.displayName} ${codeUnderReview.checks.map(check => check.id).join(",")}`);
 

@@ -5,15 +5,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract, fileReadingOf } from "./scratch-change.mjs";
+import { fileReadingOf } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
+import { writeTextOfAHandMadeAbstraction } from "./text-of-a-hand-made-abstraction.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 const MAIN = "library/src/main/java/com/example/library/loan";
 const TEST = "library/src/test/java/com/example/library/loan";
@@ -150,21 +150,16 @@ const reviewOfTheLateFee = () => {
     { [LEDGER]: LEDGER_BEFORE },
     { [LEDGER]: LEDGER_AFTER, [`${MAIN}/ReturnDesk.java`]: RETURN_DESK, [LEDGER_TEST]: LEDGER_TEST_LINES, [OVERDUE_SCENARIOS_TEST]: OVERDUE_SCENARIOS_TEST_LINES },
   );
-  const runFolder = createTemporaryFolder("laminar-parts-by-check-run-");
-  foldersToRemove.push(repository, runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared };
+  foldersToRemove.push(repository);
+  return listCodeUnderReview(planTheReviewOfTheRepository(repository));
 };
 
-const theReview = reviewOfTheLateFee();
+const theCodeUnderReview = reviewOfTheLateFee();
 
 const writtenFor = (displayName, judgeType) => {
-  const codeUnderReview = theReview.prepared.codeUnderReview.find(given => given.displayName === displayName && given.judgeType === judgeType);
+  const codeUnderReview = theCodeUnderReview.find(given => given.displayName === displayName && given.judgeType === judgeType);
   assert.ok(codeUnderReview, `no ${judgeType} call on ${displayName}`);
-  return fs.readFileSync(path.join(theReview.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8");
+  return codeUnderReview.text;
 };
 
 const sectionOf = (written, sectionName) => {
@@ -176,10 +171,7 @@ const sectionOf = (written, sectionName) => {
   return end < 0 ? rest : rest.slice(0, end);
 };
 
-const everyWrittenFile = () => {
-  const folder = path.join(theReview.runFolder, "code-under-review");
-  return fs.readdirSync(folder).map(name => fs.readFileSync(path.join(folder, name), "utf8"));
-};
+const everyWrittenFile = () => theCodeUnderReview.map(codeUnderReview => codeUnderReview.text);
 
 test("should write the heads of the production class a test method tests, never the heads of the test's own file", () => {
   // given
@@ -244,7 +236,7 @@ test("should write the call sites of a created method for the method judge and t
 
   // when
   const referencesByJudge = Object.fromEntries(["judge-simplicity-method", "judge-correctness-prevention", "judge-performance-abstraction", "judge-simplicity-decision"]
-    .filter(judgeType => theReview.prepared.codeUnderReview.some(codeUnderReview => codeUnderReview.displayName === "LoanLedger#lateFeeFor" && codeUnderReview.judgeType === judgeType))
+    .filter(judgeType => theCodeUnderReview.some(codeUnderReview => codeUnderReview.displayName === "LoanLedger#lateFeeFor" && codeUnderReview.judgeType === judgeType))
     .map(judgeType => [judgeType, sectionOf(writtenFor("LoanLedger#lateFeeFor", judgeType), "references")]));
 
   // then
@@ -297,22 +289,24 @@ test("should write no head line of a class that its own lines already hold", () 
 test("should keep the uses of a removed method for every judge, because they are the only code the judge has", () => {
   // given
   const removed = {
+    name: "LoanLedger#lateFeeFor",
+    path: LEDGER,
     judgeType: "judge-performance-abstraction",
-    checks: [{ id: "P3" }],
-    facts: {},
-    openConstructs: { deepestLine: { line: 20, text: "reserve(line);" }, constructs: [{ line: 16, text: "for (Order order : orders) {" }] },
-    slice: { need: "THE_REFERENCES_AND_TYPE_HEADS", sections: [
-      { section: "references", lines: [`${MAIN}/ReturnDesk.java:13: return ledger.lateFeeFor(loan);`] },
-      { section: "typeHeads", lines: ["6: public class LoanLedger {"] },
-    ] },
+    checkIds: ["P3"],
+    isRemoved: true,
+    openConstructs: [{ place: { source: LEDGER, fromLine: 16 }, text: "for (Order order : orders) {" }],
+    sections: [
+      { name: "references", lines: [`${MAIN}/ReturnDesk.java:13: return ledger.lateFeeFor(loan);`] },
+      { name: "typeHeads", lines: ["6: public class LoanLedger {"] },
+    ],
   };
 
   // when
-  const written = selectSectionsReadByTheChecks(removed);
+  const written = writeTextOfAHandMadeAbstraction(removed);
 
   // then
-  assert.deepEqual(written.slice.sections.map(section => section.section), ["references", "typeHeads"]);
-  assert.equal(written.openConstructs, null);
+  assert.deepEqual(written.split("\n").filter(line => line.startsWith("--- ")), ["--- references", "--- typeHeads"]);
+  assert.ok(!written.includes("Open constructs:"));
 });
 
 const LEDGER_FRICTION = [
@@ -320,15 +314,12 @@ const LEDGER_FRICTION = [
   { kind: "PRIVATE_METHOD_REACHED", path: LEDGER_TEST, line: 30, text: "Method days = LoanLedger.class.getDeclaredMethod(\"daysLate\", Loan.class);" },
 ];
 
-const ledgerCodeUnderReviewOf = (judgeType, ...checks) => ({
-  id: "U3",
-  displayName: "LoanLedger",
-  scale: "CLASS",
+const ledgerCodeUnderReviewOf = (judgeType, ...checkIds) => ({
+  name: "LoanLedger",
+  path: LEDGER,
   judgeType,
-  checks: checks.map(id => ({ id })),
-  facts: {},
-  testFriction: LEDGER_FRICTION,
-  slice: { need: "THE_MEMBER_AND_ITS_TYPE_HEADS", sections: [] },
+  checkIds,
+  friction: LEDGER_FRICTION,
 });
 
 test("should write the test friction of a production class for the class judge and the method judge that answer Unnamed Part Failure, and for no other judge", () => {
@@ -343,8 +334,8 @@ test("should write the test friction of a production class for the class judge a
 
   // when
   const withFriction = everyLedgerCodeUnderReview
-    .filter(ledgerCodeUnderReview => formatCodeUnderReviewText(selectSectionsReadByTheChecks(ledgerCodeUnderReview)).includes("Test friction:"))
-    .map(ledgerCodeUnderReview => `${ledgerCodeUnderReview.judgeType} ${ledgerCodeUnderReview.checks.map(check => check.id).join(",")}`);
+    .filter(ledgerCodeUnderReview => writeTextOfAHandMadeAbstraction(ledgerCodeUnderReview).includes("Test friction:"))
+    .map(ledgerCodeUnderReview => `${ledgerCodeUnderReview.judgeType} ${ledgerCodeUnderReview.checkIds.join(",")}`);
 
   // then
   assert.deepEqual(withFriction, ["judge-simplicity-class S2,S5", "judge-simplicity-method S2,S5"]);
@@ -355,7 +346,7 @@ test("should write each test friction line with its kind, its test file, its lin
   const ledgerCodeUnderReview = ledgerCodeUnderReviewOf("judge-simplicity-class", "S2", "S5");
 
   // when
-  const written = formatCodeUnderReviewText(selectSectionsReadByTheChecks(ledgerCodeUnderReview));
+  const written = writeTextOfAHandMadeAbstraction(ledgerCodeUnderReview);
 
   // then
   assert.ok(written.includes([
@@ -367,10 +358,10 @@ test("should write each test friction line with its kind, its test file, its lin
 
 test("should write no test friction line where the tests of the class hold none", () => {
   // given
-  const ledgerCodeUnderReview = { ...ledgerCodeUnderReviewOf("judge-simplicity-class", "S2", "S5"), testFriction: [] };
+  const ledgerCodeUnderReview = { ...ledgerCodeUnderReviewOf("judge-simplicity-class", "S2", "S5"), friction: [] };
 
   // when
-  const written = formatCodeUnderReviewText(selectSectionsReadByTheChecks(ledgerCodeUnderReview));
+  const written = writeTextOfAHandMadeAbstraction(ledgerCodeUnderReview);
 
   // then
   assert.ok(!written.includes("Test friction"));

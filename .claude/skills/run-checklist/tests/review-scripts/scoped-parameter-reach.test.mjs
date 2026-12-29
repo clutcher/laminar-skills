@@ -2,13 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { findDriver } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 const { findParameterOfType, findTheEnclosingConstruction } = await import(path.join(scripts, "review/prepare/abstractions/walks/parameters/ParameterReads.mjs"));
 const { MAX_OPERATIONS_SHOWN } = await import(path.join(scripts, "review/prepare/abstractions/walks/parameters/ScopedParameterRelationsWalk.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -141,6 +140,8 @@ const extractedOf = (base, change) => {
   return { step, tree };
 };
 
+const findTheParameterCall = (review, filePath) => review.listJudgeCalls("judge-design-scoped-parameters").find(judgeCall => judgeCall.path === filePath);
+
 const doughBatchRelationOf = step => step.relations.parameterRelations.find(relation => relation.name === "Batch" && relation.path === `${BAKERY}/dough/Batch.java`);
 
 const readsByOperationOf = relation => relation.operations.map(operation => [operation.displayName, operation.reads]);
@@ -212,12 +213,10 @@ test("should carry an added member into the type a builder chain builds", () => 
 
 test("should write the builder carrier into the relation text", () => {
   // given
-  const { step, tree } = extractedOf(BAKERY_BASE, PROOF_TIME_CHANGE);
-  const prepared = new PrepareStep({ mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations }).run();
-  const relationCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.relation === "parameter type" && codeUnderReview.path === `${BAKERY}/dough/Batch.java`);
+  const review = planTheReviewOfAChange(BAKERY_BASE, PROOF_TIME_CHANGE);
 
   // when
-  const text = formatDesignRelationText(relationCodeUnderReview);
+  const { text } = findTheParameterCall(review, `${BAKERY}/dough/Batch.java`);
 
   // then
   assert.ok(text.includes(`Carried into: \`BakeTicket\` · ${BAKERY}/dough/BakeTicket.java:3-27`));
@@ -238,16 +237,12 @@ const ovenShiftWith = operationCount => javaFileOf("dough", [], [
 test("should show at most the cap of operations in 1 relation and count the operations left out", () => {
   // given
   const base = { [`${BAKERY}/dough/Batch.java`]: DOUGH_BATCH_BEFORE, [`${BAKERY}/dough/OvenShift.java`]: ovenShiftWith(MAX_OPERATIONS_SHOWN + 2) };
-  const { step, tree } = extractedOf(base, { [`${BAKERY}/dough/Batch.java`]: DOUGH_BATCH_AFTER });
-  const prepared = new PrepareStep({ mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations }).run();
-  const relationCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.relation === "parameter type");
+  const review = planTheReviewOfAChange(base, { [`${BAKERY}/dough/Batch.java`]: DOUGH_BATCH_AFTER });
 
   // when
-  const text = formatDesignRelationText(relationCodeUnderReview);
+  const { text } = findTheParameterCall(review, `${BAKERY}/dough/Batch.java`);
 
   // then
-  assert.equal(relationCodeUnderReview.operations.length, MAX_OPERATIONS_SHOWN);
-  assert.equal(relationCodeUnderReview.operationsLeftOut, 2);
   assert.ok(text.includes(`Operations of \`Batch\`: ${MAX_OPERATIONS_SHOWN + 2} · left out: 2`));
   assert.equal(text.split("\n").filter(line => line.startsWith("Operation: ")).length, MAX_OPERATIONS_SHOWN);
 });

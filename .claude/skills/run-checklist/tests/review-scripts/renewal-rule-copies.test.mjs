@@ -4,12 +4,14 @@ import path from "node:path";
 import { extractedChange, removeScratchRepositories, scripts } from "./scratch-change.mjs";
 import { CATALOG_LOAN_MAPPER, CATALOG_REMINDER_MAPPER, LOAN_STATISTICS, LOAN_TERMS, REMINDER_PLANNER, REMINDERS_THAT_ASK_THE_TERMS, REMINDERS_THAT_RESTATE_THE_RULES, THE_LOANS_MODULE } from "./library-renewal-fixture.mjs";
 
-const { collectIdentifiersReadInDecisions, derivesTheValue } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/SameDecisionWalk.mjs"));
+const { collectReadsInDecisions, derivesTheValue } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/SameDecisionWalk.mjs"));
 const { joinStatementTexts } = await import(path.join(scripts, "code/index.mjs"));
-const { findDecisionPlaces } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
-const { formatPlaceListText } = await import(path.join(scripts, "review/prepare/formats/ListFileText.mjs"));
+
+const { formatPlaceList } = await import(path.join(scripts, "review/judges/messages/PlaceList.mjs"));
 
 test.after(removeScratchRepositories);
+
+const findDecisionPlaces = abstraction => abstraction.sameDecisionAt ?? [];
 
 const methodNamed = (tree, filePath, name) => tree.listEveryAbstraction().find(abstraction => abstraction.path === filePath && abstraction.name === name);
 
@@ -115,7 +117,7 @@ test("should read a value through a call with no argument and leave out a call t
   const lines = ["        boolean overdue = loan.returnedOn() == null && loan.daysLate(today) > graceDays;"];
 
   // when
-  const read = collectIdentifiersReadInDecisions(lines, "isOverdue", word => word === "graceDays");
+  const read = collectReadsInDecisions(lines, "isOverdue", word => word === "graceDays").map(({ identifier }) => identifier);
 
   // then
   assert.ok(read.includes("returnedOn"));
@@ -151,19 +153,23 @@ test("should take no line that passes the renewal code on as it is or under a na
 
 test("should print the places found by the values read together and by the derived value under their own heads", () => {
   // given
-  const place = { path: LOAN_TERMS, line: 11, text: "return renewalAllowed ? requestedDays : grantedDays;", moduleRoot: "" };
-  const codeUnderReview = {
-    track: "DECISION",
-    path: REMINDER_PLANNER,
-    homeModule: { root: "" },
-    sameDecisionAt: [
-      { key: "renewalAllowed, requestedDays, grantedDays", kind: "SHARED_READS", places: [place] },
-      { key: "renewalCode", kind: "DERIVED_VALUE", places: [{ ...place, path: CATALOG_LOAN_MAPPER, line: 8 }] },
-    ],
-  };
+  const place = { path: LOAN_TERMS, line: 11, text: "return renewalAllowed ? requestedDays : grantedDays;" };
+  const createItems = items => ({
+    listByRole: role => items.filter(item => item.role === role),
+    findByRole: role => items.find(item => item.role === role),
+  });
+  const createFoundPlace = ({ path: source, line, text }) => ({ role: "foundPlace", place: { source, fromLine: line }, text, items: createItems([]) });
+  const createSameWords = (kind, name, places) => ({ role: "sameWords", kind, name, items: createItems(places.map(createFoundPlace)) });
+  const sameWordsOfTheRule = [
+    createSameWords("SHARED_READS", "renewalAllowed, requestedDays, grantedDays", [place]),
+    createSameWords("DERIVED_VALUE", "renewalCode", [{ ...place, path: CATALOG_LOAN_MAPPER, line: 8 }]),
+  ];
+  const judged = { path: REMINDER_PLANNER, isAClass: false, listItems: (declaration, role) => (role === "sameWords" ? sameWordsOfTheRule : []), findEnrichment: () => undefined };
 
   // when
-  const text = formatPlaceListText(codeUnderReview);
+  const filesBeside = [];
+  const { placeList } = formatPlaceList(judged, { runFacts: {}, writeFileBeside: written => filesBeside.push(written) });
+  const text = [placeList, ...filesBeside].join("\n");
 
   // then
   assert.match(text, /^Shared reads `renewalAllowed, requestedDays, grantedDays`/m);
@@ -318,7 +324,7 @@ test("should read no value from the package words of a qualified type name and s
   const lines = ["        if (com.example.library.loans.LoanTerms.MAX_DAYS > terms.grantedDays()) {"];
 
   // when
-  const read = collectIdentifiersReadInDecisions(lines, "isTooLong");
+  const read = collectReadsInDecisions(lines, "isTooLong").map(({ identifier }) => identifier);
 
   // then
   assert.deepEqual(read, ["MAX_DAYS", "grantedDays"]);

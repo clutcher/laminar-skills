@@ -10,8 +10,11 @@ const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { ChangedLines, readChangedLinesOfTheChange } = await import(path.join(scripts, "code/inputs/change/ChangedLines.mjs"));
-const { markTheFindingsInTheChange } = await import(path.join(scripts, "review/merge/returns/PossibleFindings.mjs"));
-const { PreparedRun } = await import(path.join(scripts, "review/merge/PreparedRun.mjs"));
+const { markWhetherItIsInTheChange } = await import(path.join(scripts, "review/findings/marks/ChangeMark.mjs"));
+const { PublicChangeKinds } = await import(path.join(scripts, "code/inputs/change/PublicChangeKinds.mjs"));
+const { readFactsOfTheRun } = await import(path.join(scripts, "review/findings/FactsOfTheRun.mjs"));
+const { EnrichmentsFile } = await import(path.join(scripts, "enrichments/file/EnrichmentsFile.mjs"));
+const { AbstractionsFile } = await import(path.join(scripts, "abstractions/file/AbstractionsFile.mjs"));
 
 const FIRST_CHANGED_LINE = 20;
 
@@ -243,11 +246,11 @@ test("should leave a finding that quotes only receiver-only lines in existing co
   const removed = ["        orderBoard.clearTable(table);", "        Ticket ticket = orderBoard.printTicket(orderBoard.readCourse(order), servedAt);"];
   const added = ["        tablePlan.clearTable(table);", "        Ticket ticket = ticketPrinter.printTicket(courseRegistry.readCourse(order), servedAt);"];
   const changedLines = new ChangedLines({ [KITCHEN_JAVA]: readChangesOf(KITCHEN_JAVA, removed, added) }).leaveOutTheReceiverOnlyLines();
-  const servingMethod = { id: "U1", scale: "METHOD", path: KITCHEN_JAVA, lines: { from: 18, to: 24 }, changeKind: "INTERNALS_CHANGED" };
-  const finding = { codeUnderReviewId: "U1", check: "S5", confidence: "moderate", summary: "The course read is a detail of the ticket.", evidence: [{ file: KITCHEN_JAVA, lines: [20, 21, 22] }] };
+  const servingMethod = { scale: "method", path: KITCHEN_JAVA, lines: { from: 18, to: 24 }, isAModule: false, isCreatedInTheChange: false };
+  const finding = { check: "S5", confidence: "moderate", summary: "The course read is a detail of the ticket.", evidence: [{ file: KITCHEN_JAVA, lines: [20, 21, 22] }] };
 
   // when
-  const [marked] = markTheFindingsInTheChange([finding], changedLines, [servingMethod]);
+  const marked = markWhetherItIsInTheChange(finding, servingMethod, { isWhollyNew: false, changedLines, publicChangeKinds: new PublicChangeKinds() });
 
   // then
   assert.equal(marked.inChange, false);
@@ -446,36 +449,23 @@ test("should read a hunk of 40000 changed lines within the time bound", () => {
   assert.deepEqual(changes.receiverOnlyLines, [[FIRST_CHANGED_LINE, FIRST_CHANGED_LINE + lineCount - 1]]);
 });
 
-const writeTheRunFolder = reviewed => {
+const readTheMark = extractedReview => {
   const runFolder = createTemporaryFolder("laminar-receiver-only-");
-  fs.writeFileSync(path.join(runFolder, "prepare.json"), JSON.stringify({ mode: "PATCH", target: "change.diff", codeUnderReview: [] }));
-  fs.writeFileSync(path.join(runFolder, "review-abstractions.json"), JSON.stringify(reviewed));
-  return runFolder;
+  fs.writeFileSync(path.join(runFolder, "code-graph.json"), JSON.stringify({ extractedReview }));
+  return readFactsOfTheRun({ runFolder, runFacts: { mode: "PATCH", target: "change.diff" }, abstractionsFile: new AbstractionsFile({ sources: [], abstractions: [], changes: [] }), enrichments: new EnrichmentsFile() }).changedLines;
 };
 
 const RECEIVER_ONLY_CHANGES = { lines: [[20, 21]], removedAfter: [], added: false, receiverOnlyLines: [[20, 20]] };
 
-test("should leave the receiver-only lines out of the changed lines of the mark of a prepared run", () => {
-  // given
-  const runFolder = writeTheRunFolder({ changedLines: { [KITCHEN_JAVA]: RECEIVER_ONLY_CHANGES } });
+for (const { words, extractedReview } of [
+  { words: "the changed lines", extractedReview: { changedLinesOfTheChange: { [KITCHEN_JAVA]: RECEIVER_ONLY_CHANGES } } },
+  { words: "the changed lines of the kind base where the run has them", extractedReview: { changedLinesOfTheChange: { [KITCHEN_JAVA]: { lines: [[20, 21]], removedAfter: [], added: false } }, changedLinesOfTheKindBase: { [KITCHEN_JAVA]: RECEIVER_ONLY_CHANGES } } },
+]) {
+  test(`should leave the receiver-only lines out of ${words} when a finding is marked`, () => {
+    // when
+    const changedLines = readTheMark(extractedReview);
 
-  // when
-  const preparedRun = new PreparedRun(runFolder);
-
-  // then
-  assert.deepEqual([20, 21].map(line => preparedRun.changedLinesOfTheMark.isChanged(KITCHEN_JAVA, line)), [false, true]);
-});
-
-test("should leave the receiver-only lines out of the changed lines of the kind base where the run has them", () => {
-  // given
-  const runFolder = writeTheRunFolder({
-    changedLines: { [KITCHEN_JAVA]: { lines: [[20, 21]], removedAfter: [], added: false } },
-    changedLinesOfTheKindBase: { [KITCHEN_JAVA]: RECEIVER_ONLY_CHANGES },
+    // then
+    assert.deepEqual([20, 21].map(line => changedLines.isChanged(KITCHEN_JAVA, line)), [false, true]);
   });
-
-  // when
-  const preparedRun = new PreparedRun(runFolder);
-
-  // then
-  assert.deepEqual([20, 21].map(line => preparedRun.changedLinesOfTheMark.isChanged(KITCHEN_JAVA, line)), [false, true]);
-});
+}

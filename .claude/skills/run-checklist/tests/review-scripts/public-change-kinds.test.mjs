@@ -5,9 +5,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { extractedPatch, removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { isImportLine } = await import(path.join(scripts, "code/inputs/source/lines/ImportLines.mjs"));
 const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
 const { ChangeKindsOfTheReport } = await import(path.join(scripts, "review/render/reports/ChangeKindsOfTheReport.mjs"));
@@ -40,10 +41,10 @@ const writtenExtractOf = (change, options = {}) => {
 
 const reviewedChange = (base, change) => {
   const { repository } = scratchChange(base, change);
-  return writtenExtractOf(ChangeReader.createFromRevisions(repository, "main...change", [], []));
+  return { base, change, ...writtenExtractOf(ChangeReader.createFromRevisions(repository, "main...change", [], [])) };
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children || [])]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions || [])]);
 
 const kindsOf = ({ written }) => Object.fromEntries(listEveryAbstraction(written.abstractions)
   .filter(abstraction => abstraction.publicChangeKind)
@@ -55,7 +56,7 @@ const fileKindsOf = ({ codeGraph }) => Object.fromEntries(codeGraph.extractedRev
 
 const folderKindsOf = ({ codeGraph }) => Object.fromEntries(codeGraph.extractedReview.publicChangeKinds.folders.map(folder => [folder.path, folder.kind]));
 
-const judgedAtTheScale = ({ written }, scale) => new PrepareStep(written).run().codeUnderReview
+const judgedAtTheScale = ({ base, change }, scale) => listCodeUnderReview(planTheReviewOfAChange(base, change))
   .filter(codeUnderReview => codeUnderReview.scale === scale)
   .map(codeUnderReview => codeUnderReview.displayName);
 
@@ -296,10 +297,10 @@ test("should give the finding on a removed class the kind of the folder that hel
   const change = { [`${SHOP}/order/Discount.java`]: null };
   const reviewed = reviewedChange(base, change);
   const removed = listEveryAbstraction(reviewed.written.abstractions).find(abstraction => abstraction.changeKind === "REMOVED");
-  const changeKinds = new ChangeKindsOfTheReport({ publicChangeKinds: reviewed.written.publicChangeKinds, abstractions: reviewed.written.abstractions, codeUnderReview: [{ id: "C1", abstractionId: removed.id }] });
+  const changeKinds = new ChangeKindsOfTheReport(new PublicChangeKinds(reviewed.written.publicChangeKinds), { findChange: id => (id === "A7" ? { kind: "removed" } : undefined), findAbstractionOrDecision: () => ({ enclosingAbstractionId: "A6" }) });
 
   // when
-  const sarif = JSON.parse(buildSarifReport([findingOn({ codeUnderReviewId: "C1", file: removed.path, line: 3, scale: "CLASS", displayName: removed.displayName })], "0.0.0", null, null, [], changeKinds));
+  const sarif = JSON.parse(buildSarifReport({ kept: [findingOn({ recordId: "A7", file: removed.path, line: 3, scale: "class", shownName: removed.displayName })], version: "0.0.0", changeKinds }));
 
   // then
   assert.equal(removed.publicChangeKind, "modified");
@@ -397,18 +398,20 @@ const PUBLIC_CHANGE_KINDS_OF_A_RUN = {
   applications: [],
 };
 
-const findingOn = fields => ({ check: "S1", confidence: "high", summary: "the same rule in 2 places", inChange: true, ...fields });
+const NO_CHANGES = { findChange: () => undefined };
+
+const findingOn = fields => ({ checkId: "S1", confidence: "high", summary: "the same rule in 2 places", inChange: true, ...fields });
 
 test("should give each finding of review.sarif the kind of its abstraction and each related place and related abstraction its own kind", () => {
   // given
-  const changeKinds = new ChangeKindsOfTheReport({ publicChangeKinds: PUBLIC_CHANGE_KINDS_OF_A_RUN, abstractions: [{ id: "A7", publicChangeKind: "created", children: [] }], codeUnderReview: [{ id: "C1", abstractionId: "A7" }] });
+  const changeKinds = new ChangeKindsOfTheReport(new PublicChangeKinds(PUBLIC_CHANGE_KINDS_OF_A_RUN), { findChange: () => ({ kind: "created", kindByItsLines: "created" }) });
   const kept = [
-    findingOn({ codeUnderReviewId: "C1", file: "shop/TaxRules.java", line: 8, scale: "METHOD", displayName: "TaxRules#roundTax", alsoAt: [{ file: "shop/TaxRules.java", line: 5, displayName: "TaxRules#computeTax" }, { file: "shop/Orders.java", line: 3, displayName: "Orders#total" }] }),
-    findingOn({ file: "shop", line: 0, scale: "MODULE", displayName: "shop", inChange: false }),
+    findingOn({ recordId: "A7", file: "shop/TaxRules.java", line: 8, scale: "method", shownName: "TaxRules#roundTax", alsoAt: [{ file: "shop/TaxRules.java", line: 5, shownName: "TaxRules#computeTax" }, { file: "shop/Orders.java", line: 3, shownName: "Orders#total" }] }),
+    findingOn({ file: "shop", line: 0, scale: "module", shownName: "shop", inChange: false }),
   ];
 
   // when
-  const sarif = JSON.parse(buildSarifReport(kept, "0.0.0", null, null, [], changeKinds));
+  const sarif = JSON.parse(buildSarifReport({ kept: kept, version: "0.0.0", changeKinds }));
 
   // then
   const [method, module] = sarif.runs[0].results;
@@ -426,16 +429,16 @@ test("should give each finding of review.sarif the kind of its abstraction and e
 
 test("should list the abstractions on the path of a test plan item as related abstractions with their kinds", () => {
   // given
-  const changeKinds = new ChangeKindsOfTheReport({ publicChangeKinds: PUBLIC_CHANGE_KINDS_OF_A_RUN });
+  const changeKinds = new ChangeKindsOfTheReport(new PublicChangeKinds(PUBLIC_CHANGE_KINDS_OF_A_RUN), NO_CHANGES);
   const testPlanItem = findingOn({
-    check: "CD4", file: "shop/TaxRules.java", line: 4, scale: "METHOD", displayName: "TaxRules#computeTax",
-    entry: { file: "shop/TaxRules.java", line: 4, displayName: "TaxRules#computeTax" },
-    exit: { file: "shop/TaxRules.java", line: 9, displayName: "TaxRules#roundTax" },
-    takenBy: [{ file: "shop/Orders.java", line: 3, displayName: "Orders#total" }],
+    checkId: "CD4", file: "shop/TaxRules.java", line: 4, scale: "method", shownName: "TaxRules#computeTax",
+    entry: { file: "shop/TaxRules.java", line: 4, shownName: "TaxRules#computeTax" },
+    exit: { file: "shop/TaxRules.java", line: 9, shownName: "TaxRules#roundTax" },
+    takenBy: [{ file: "shop/Orders.java", line: 3, shownName: "Orders#total" }],
   });
 
   // when
-  const sarif = JSON.parse(buildSarifReport([testPlanItem], "0.0.0", null, null, [], changeKinds));
+  const sarif = JSON.parse(buildSarifReport({ kept: [testPlanItem], version: "0.0.0", changeKinds }));
 
   // then
   assert.deepEqual(sarif.runs[0].results[0].properties.related_abstractions, [
@@ -448,11 +451,11 @@ test("should list the abstractions on the path of a test plan item as related ab
 
 test("should give a related place that is a folder the kind of that folder in review.sarif", () => {
   // given
-  const changeKinds = new ChangeKindsOfTheReport({ publicChangeKinds: PUBLIC_CHANGE_KINDS_OF_A_RUN });
-  const joinedModuleFinding = findingOn({ check: "S5", file: "billing", line: 0, scale: "MODULE", displayName: "billing", alsoAt: [{ file: "shop", line: 0, displayName: "shop" }, { file: "archive", line: 0, displayName: "archive" }] });
+  const changeKinds = new ChangeKindsOfTheReport(new PublicChangeKinds(PUBLIC_CHANGE_KINDS_OF_A_RUN), NO_CHANGES);
+  const joinedModuleFinding = findingOn({ checkId: "S5", file: "billing", line: 0, scale: "module", shownName: "billing", alsoAt: [{ file: "shop", line: 0, shownName: "shop" }, { file: "archive", line: 0, shownName: "archive" }] });
 
   // when
-  const sarif = JSON.parse(buildSarifReport([joinedModuleFinding], "0.0.0", null, null, [], changeKinds));
+  const sarif = JSON.parse(buildSarifReport({ kept: [joinedModuleFinding], version: "0.0.0", changeKinds }));
 
   // then
   const [module] = sarif.runs[0].results;
@@ -472,7 +475,7 @@ test("should read a file of the folder as unchanged when only a file of the same
   const theOrderTotalOfTheFolder = "OrderTotal.java";
 
   // when
-  const kind = kindsOfAnEditedArchive.readKindOfTheChildOfTheFolder(ORDER_FOLDER, theOrderTotalOfTheFolder);
+  const kind = kindsOfAnEditedArchive.readKindOfTheInnerAbstractionOfTheFolder(ORDER_FOLDER, theOrderTotalOfTheFolder);
 
   // then
   assert.equal(kind, "unchanged");
@@ -480,10 +483,10 @@ test("should read a file of the folder as unchanged when only a file of the same
 
 test("should read the kind of a file or a subfolder directly inside the folder by its name, its path or the end of its path", () => {
   // given
-  const namedChildren = ["OrderDiscount.java", `${ORDER_FOLDER}/OrderDiscount.java`, "order/OrderDiscount.java", "archive/"];
+  const namedInnerAbstractions = ["OrderDiscount.java", `${ORDER_FOLDER}/OrderDiscount.java`, "order/OrderDiscount.java", "archive/"];
 
   // when
-  const kinds = namedChildren.map(named => kindsOfAnEditedArchive.readKindOfTheChildOfTheFolder(ORDER_FOLDER, named));
+  const kinds = namedInnerAbstractions.map(named => kindsOfAnEditedArchive.readKindOfTheInnerAbstractionOfTheFolder(ORDER_FOLDER, named));
 
   // then
   assert.deepEqual(kinds, ["created", "created", "created", "modified"]);

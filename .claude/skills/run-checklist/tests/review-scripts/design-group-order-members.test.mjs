@@ -48,9 +48,9 @@ const readShopTree = () => {
 
 const createMethod = (name, calls = []) => ({ visibility: "public", name, parameters: [{ name: "code", type: "String" }], returns: "int", body: "return 0;", calls });
 
-const createModel = (folderChildren, classes) => createDesignModel({
+const createModel = (folderInnerAbstractions, classes) => createDesignModel({
   version: 1,
-  folders: [{ path: SHOP, kind: "modified", children: folderChildren }],
+  folders: [{ path: SHOP, kind: "modified", innerAbstractions: folderInnerAbstractions }],
   classes,
   decisions: {},
 });

@@ -18,7 +18,7 @@ const LAST_WATERING_OF_BED_FIELD = { name: "lastWateringOfBedMap", type: "Map<St
 
 const createTheWateringPlanner = (kind, methods) => createDesignModel({
   version: 1,
-  folders: [{ path: GREENHOUSE, kind: "modified", children: [{ name: "WateringPlanner.java", kind }] }],
+  folders: [{ path: GREENHOUSE, kind: "modified", innerAbstractions: [{ name: "WateringPlanner.java", kind }] }],
   classes: [{ file: `${GREENHOUSE}/WateringPlanner.java`, kindWord: "class", name: "WateringPlanner", zone: "domain", does: "computes", exposed: true, fields: [LAST_WATERING_OF_BED_FIELD], methods }],
   decisions: {},
 });
@@ -63,7 +63,7 @@ const SEED_TRAYS_FIELD = { name: "seedTrays", type: "List<SeedTray>" };
 
 const createTheBench = (represents, methods) => createDesignModel({
   version: 1,
-  folders: [{ path: GREENHOUSE, kind: "modified", children: [{ name: "PottingBench.java", kind: "created" }] }],
+  folders: [{ path: GREENHOUSE, kind: "modified", innerAbstractions: [{ name: "PottingBench.java", kind: "created" }] }],
   classes: [{ file: `${GREENHOUSE}/PottingBench.java`, kindWord: "class", name: "PottingBench", zone: "domain", does: "computes", represents, exposed: true, fields: [SEED_TRAYS_FIELD], methods }],
   decisions: {},
 });
@@ -129,7 +129,7 @@ const createStockTree = () => {
 
 const createMovedStockLedger = methods => createDesignModel({
   version: 1,
-  folders: [{ path: MOVED_STOCK_FOLDER, kind: "modified", children: [{ name: "StockLedger.java", kind: "moved", oldPath: `${STOCK_FOLDER}/StockLedger.java` }] }],
+  folders: [{ path: MOVED_STOCK_FOLDER, kind: "modified", innerAbstractions: [{ name: "StockLedger.java", kind: "moved", oldPath: `${STOCK_FOLDER}/StockLedger.java` }] }],
   classes: [{ file: `${MOVED_STOCK_FOLDER}/StockLedger.java`, kindWord: "class", name: "StockLedger", zone: "domain", does: "computes", exposed: true, fields: [{ name: "stockOfProductMap", type: "Map<String, Integer>" }], methods }],
   decisions: {},
 });

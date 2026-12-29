@@ -3,11 +3,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
+import { listEveryScriptFinding } from "./script-findings-of-a-review.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
+const { isAboutAFile } = await import(path.join(scripts, "review/findings/ScriptChecks.mjs"));
 
 test.after(removeScratchRepositories);
 
@@ -95,43 +95,30 @@ function writeTheBaseFolder() {
   return repository;
 }
 
-const formatScheduledCheck = codeUnderReview => `${codeUnderReview.judgeType} ${codeUnderReview.displayName} ${codeUnderReview.checks.map(check => check.id).join(",")}`;
+const formatScheduledCheck = judgeCall => `${judgeCall.judgeType} ${judgeCall.shownName} ${judgeCall.checkIds.join(",")}`;
 
-const formatScriptCheck = scriptFinding => `script ${scriptFinding.codeUnderReview.displayName} ${scriptFinding.finding.check} ${scriptFinding.codeUnderReview.slice.sections.map(section => section.section).join(",")}`;
+// A check about a file is named by the file it cites, and the other checks by the abstraction they are about.
+const readWhatIsFound = finding => (isAboutAFile(finding.scriptCheck) ? path.basename(finding.evidence[0].file) : finding.shownName);
 
-const listTheChecksOf = prepared => [
-  ...prepared.codeUnderReview.filter(codeUnderReview => JUDGES_A_SHAPE_ALLOWS.has(codeUnderReview.judgeType)).map(formatScheduledCheck),
-  ...(prepared.scriptFindings || []).map(formatScriptCheck),
+const formatScriptCheck = finding => `script ${readWhatIsFound(finding)} ${finding.checkId} ${finding.scriptCheck}`;
+
+const listTheChecksOf = review => [
+  ...review.judgeCalls.filter(judgeCall => JUDGES_A_SHAPE_ALLOWS.has(judgeCall.judgeType)).map(formatScheduledCheck),
+  ...listEveryScriptFinding(review).map(formatScriptCheck),
 ].sort();
 
-function listTheChecksOfTheShape(shapeModel) {
-  const repository = writeTheBaseFolder();
-  const shapeModelPath = path.join(createTemporaryFolder("shape-moves-model-"), "shape.json");
-  fs.writeFileSync(shapeModelPath, JSON.stringify({ version: 1, ...shapeModel }));
-  const runFolder = path.join(createTemporaryFolder("shape-moves-run-"), "run");
-  execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder, "--repo", repository, "--shape", shapeModelPath], { encoding: "utf8" });
-  return listTheChecksOf(JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8")));
-}
+const listTheChecksOfTheShape = shapeModel => listTheChecksOf(planTheReviewOfAShape({ version: 1, ...shapeModel }, { repository: writeTheBaseFolder() }));
 
-function listTheChecksOfTheRangeReview(change) {
-  const { repository } = scratchChange(BASE, change);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  step.run();
-  const runFolder = createTemporaryFolder("shape-moves-range-");
-  const extracted = step.writeTo(runFolder);
-  const prepareStep = new PrepareStep(extracted);
-  const { codeUnderReview } = prepareStep.run();
-  return listTheChecksOf({ codeUnderReview, scriptFindings: prepareStep.scriptFindings });
-}
+const listTheChecksOfTheRangeReview = change => listTheChecksOf(planTheReviewOfAChange(BASE, change));
 
-const movedChild = (name, oldPath) => ({ name, kind: "moved", oldPath });
+const movedInnerAbstraction = (name, oldPath) => ({ name, kind: "moved", oldPath });
 
-test("should judge the folder a file moved out of also where the folder keeps a changed file and the shape lists no removed child", () => {
+test("should judge the folder a file moved out of also where the folder keeps a changed file and the shape lists no removed inner abstraction", () => {
   // given
   const shapeModel = {
     folders: [
-      { path: LENDING, kind: "modified", children: [movedChild("LoanPolicy.java", `${CATALOG}/LoanPolicy.java`)] },
-      { path: CATALOG, kind: "modified", children: [{ name: "Book.java", kind: "modified" }] },
+      { path: LENDING, kind: "modified", innerAbstractions: [movedInnerAbstraction("LoanPolicy.java", `${CATALOG}/LoanPolicy.java`)] },
+      { path: CATALOG, kind: "modified", innerAbstractions: [{ name: "Book.java", kind: "modified" }] },
     ],
   };
 
@@ -145,7 +132,7 @@ test("should judge the folder a file moved out of also where the folder keeps a 
 test("should give no class check to a moved class whose path alone changes, as a review of code gives none", () => {
   // given
   const shapeModel = {
-    folders: [{ path: LENDING, kind: "modified", children: [movedChild("LoanPolicy.java", `${CATALOG}/LoanPolicy.java`)] }],
+    folders: [{ path: LENDING, kind: "modified", innerAbstractions: [movedInnerAbstraction("LoanPolicy.java", `${CATALOG}/LoanPolicy.java`)] }],
     classes: [loanPolicyClass(`${LENDING}/LoanPolicy.java`)],
   };
   const change = { [`${CATALOG}/LoanPolicy.java`]: null, [`${LENDING}/LoanPolicy.java`]: loanPolicyJava({ packageName: "com.example.library.lending" }) };
@@ -162,7 +149,7 @@ test("should give no class check to a moved class whose path alone changes, as a
 test("should give a moved and renamed class the name check alone, as a review of code gives a renamed class", () => {
   // given
   const shapeModel = {
-    folders: [{ path: LENDING, kind: "modified", children: [movedChild("LendingPolicy.java", `${CATALOG}/LoanPolicy.java`)] }],
+    folders: [{ path: LENDING, kind: "modified", innerAbstractions: [movedInnerAbstraction("LendingPolicy.java", `${CATALOG}/LoanPolicy.java`)] }],
     classes: [loanPolicyClass(`${LENDING}/LendingPolicy.java`, "LendingPolicy")],
   };
   const change = { [`${CATALOG}/LoanPolicy.java`]: null, [`${LENDING}/LendingPolicy.java`]: loanPolicyJava({ packageName: "com.example.library.lending", name: "LendingPolicy" }) };
@@ -180,8 +167,8 @@ test("should judge a moved class by every class check where the shape gives it a
   // given
   const shapeModel = {
     folders: [
-      { path: LENDING, kind: "modified", children: [{ name: "LoanPolicy.java", kind: "created" }] },
-      { path: CATALOG, kind: "modified", children: [{ name: "LoanPolicy.java", kind: "removed" }] },
+      { path: LENDING, kind: "modified", innerAbstractions: [{ name: "LoanPolicy.java", kind: "created" }] },
+      { path: CATALOG, kind: "modified", innerAbstractions: [{ name: "LoanPolicy.java", kind: "removed" }] },
     ],
     classes: [{ ...loanPolicyClass(`${LENDING}/LoanPolicy.java`), methods: [{ name: "allowedDays", returns: "int" }, { name: "renewalDays", returns: "int" }] }],
   };
@@ -196,7 +183,7 @@ test("should judge a moved class by every class check where the shape gives it a
 test("should give a renamed test file the test file name check of its folder and no class check, as a review of code gives it", () => {
   // given
   const shapeModel = {
-    folders: [{ path: CATALOG_TESTS, kind: "modified", children: [movedChild("LendingRulesTest.java", `${CATALOG_TESTS}/LoanPolicyTest.java`)] }],
+    folders: [{ path: CATALOG_TESTS, kind: "modified", innerAbstractions: [movedInnerAbstraction("LendingRulesTest.java", `${CATALOG_TESTS}/LoanPolicyTest.java`)] }],
     classes: [loanPolicyTestClass(`${CATALOG_TESTS}/LendingRulesTest.java`, "LendingRulesTest")],
   };
   const change = { [`${CATALOG_TESTS}/LoanPolicyTest.java`]: null, [`${CATALOG_TESTS}/LendingRulesTest.java`]: loanPolicyTestJava("LendingRulesTest") };
@@ -214,7 +201,7 @@ test("should give a renamed test file the test file name check of its folder and
 test("should give no check to a renamed test file whose name starts with the file it tests in a mirror tree, as a review of code gives none", () => {
   // given
   const shapeModel = {
-    folders: [{ path: CATALOG_TESTS, kind: "modified", children: [movedChild("LoanPolicyRenewalTest.java", `${CATALOG_TESTS}/LoanPolicyTest.java`)] }],
+    folders: [{ path: CATALOG_TESTS, kind: "modified", innerAbstractions: [movedInnerAbstraction("LoanPolicyRenewalTest.java", `${CATALOG_TESTS}/LoanPolicyTest.java`)] }],
     classes: [loanPolicyTestClass(`${CATALOG_TESTS}/LoanPolicyRenewalTest.java`, "LoanPolicyRenewalTest")],
   };
   const change = { [`${CATALOG_TESTS}/LoanPolicyTest.java`]: null, [`${CATALOG_TESTS}/LoanPolicyRenewalTest.java`]: loanPolicyTestJava("LoanPolicyRenewalTest") };

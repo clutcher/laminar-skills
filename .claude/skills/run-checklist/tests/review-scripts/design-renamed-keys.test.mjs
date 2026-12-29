@@ -53,7 +53,7 @@ const CHECK_DELAY = { oldKey: "shop.orders.check-delay", newKey: "shop.orders.ch
 
 const createTheModel = (renamedKeys, folders = []) => createDesignModel({
   version: 1,
-  folders: [{ path: "src/main/resources", kind: "modified", children: [{ name: "application.yml", kind: "modified", group: 2 }] }, ...folders],
+  folders: [{ path: "src/main/resources", kind: "modified", innerAbstractions: [{ name: "application.yml", kind: "modified", group: 2 }] }, ...folders],
   classes: [],
   decisions: { renamedKeys },
 });

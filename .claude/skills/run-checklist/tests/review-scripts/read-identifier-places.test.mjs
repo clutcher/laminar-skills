@@ -1,10 +1,10 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 import { extractedChange, extractedPatch, removeScratchRepositories, scripts } from "./scratch-change.mjs";
 
-const { collectIdentifiersReadInDecisions, limitPlaces, MAX_SEARCHED_PLACES } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/SameDecisionWalk.mjs"));
-const { formatPlaceListText } = await import(path.join(scripts, "review/prepare/formats/ListFileText.mjs"));
+const { collectReadsInDecisions, limitPlaces, MAX_SEARCHED_PLACES } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/SameDecisionWalk.mjs"));
 
 after(removeScratchRepositories);
 
@@ -109,13 +109,12 @@ test("should head the lines of a read field as an identifier in the place list o
   // given
   const base = { [VESSEL]: vesselWith(), [STATUS_BADGE]: STATUS_BADGE_LINES };
   const change = { [VESSEL]: vesselWith(BARRED_FROM_SAILING) };
-  const abstraction = theChangedMethodOf(extractedChange(base, change));
 
   // when
-  const text = formatPlaceListText({ track: "DECISION", sameDecisionAt: abstraction.sameDecisionAt, homeModule: { root: "" }, searchScope: { family: "jvm", minifiedSkipped: 0 } });
+  const planned = planTheReviewOfAChange(base, change, { judges: ["judge-simplicity-decision"] });
 
   // then
-  assert.match(text, /^Identifier `safetyInspectionPassed`:\n- no module found · harbour-console\/src\/app\/vessels\/vessel-status-badge\.component\.ts:3: if \(vessel\.safetyInspectionPassed === false\) \{$/m);
+  assert.match(planned.findJudgeCall("judge-simplicity-decision", "Vessel#isBarredFromSailing").text, /^Identifier `safetyInspectionPassed`:\n- no module found · harbour-console\/src\/app\/vessels\/vessel-status-badge\.component\.ts:3: if \(vessel\.safetyInspectionPassed === false\) \{$/m);
 });
 
 test("should list no place when another line reads the same field only to copy it and decides nothing", () => {
@@ -223,10 +222,10 @@ test("should read the fields and members of a decision line and leave out the pa
   const vesselFields = new Set(["safetyInspectionPassed", "passengers", "seatLimit"]);
 
   // when
-  const read = collectIdentifiersReadInDecisions(decisionLines, "isBarredFromSailing", word => vesselFields.has(word));
+  const read = collectReadsInDecisions(decisionLines, "isBarredFromSailing", word => vesselFields.has(word));
 
   // then
-  assert.deepEqual(read, ["safetyInspectionPassed", "status", "DIVERTED", "passengers", "seatLimit"]);
+  assert.deepEqual(read.map(({ identifier }) => identifier), ["safetyInspectionPassed", "status", "DIVERTED", "passengers", "seatLimit"]);
 });
 
 test("should read nothing from a line that decides nothing", () => {
@@ -234,7 +233,7 @@ test("should read nothing from a line that decides nothing", () => {
   const lines = ["String label = vessel.name;", "// if the vessel is barred, the badge says so"];
 
   // when
-  const read = collectIdentifiersReadInDecisions(lines, "labelFor");
+  const read = collectReadsInDecisions(lines, "labelFor");
 
   // then
   assert.deepEqual(read, []);

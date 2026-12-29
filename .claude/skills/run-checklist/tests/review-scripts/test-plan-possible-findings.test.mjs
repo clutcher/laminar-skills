@@ -1,15 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { answerTheReview, createFileWithLinesAt } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { formatTestPlanText } = await import(path.join(scripts, "review/prepare/relations/TestPlanText.mjs"));
+test.after(removeScratchRepositories);
 
 const SOURCE = "parcel-locker/src/main/java/com/example/lockerpost/shipment";
 const TEST_SOURCE = "parcel-locker/src/test/java/com/example/lockerpost/shipment";
@@ -56,155 +51,52 @@ const CONTROLLER_TEST_LINES = [
   "33: }",
 ];
 
-const PARTIAL_SUBSTITUTE = {
-  kind: "PARTIAL_SUBSTITUTE",
-  path: CALCULATOR_TEST_FILE,
-  line: 31,
-  text: "ShipmentPricingCalculator calculator = spy(new ShipmentPricingCalculator(table));",
-};
+const PARTIAL_SUBSTITUTE_LINE = "31: ShipmentPricingCalculator calculator = spy(new ShipmentPricingCalculator(table));";
 
 const ASSIGNMENT_FILE = `${SOURCE}/domain/LockerAssignment.java`;
 
-const DECLARATIONS = [
-  { path: ASSIGNMENT_FILE, from: 7, to: 40, displayName: "LockerAssignment" },
-  { path: ASSIGNMENT_FILE, from: 31, to: 35, displayName: "LockerAssignment#sizeFor" },
-  { path: CONTROLLER_FILE, from: 10, to: 40, displayName: "ShipmentBookingController" },
-  { path: CONTROLLER_FILE, from: 20, to: 24, displayName: "ShipmentBookingController#book" },
-  { path: REPOSITORY_FILE, from: 5, to: 20, displayName: "ShipmentRepository" },
-  { path: REPOSITORY_FILE, from: 12, to: 12, displayName: "ShipmentRepository#save" },
-  { path: CALCULATOR_FILE, from: 120, to: 140, displayName: "ShipmentPricingCalculator" },
-  { path: CALCULATOR_FILE, from: 122, to: 128, displayName: "ShipmentPricingCalculator#priceOf" },
-  { path: CALCULATOR_TEST_FILE, from: 8, to: 60, displayName: "ShipmentPricingCalculatorTest" },
-  { path: CALCULATOR_TEST_FILE, from: 15, to: 19, displayName: "ShipmentPricingCalculatorTest#shouldChargeTheExpressFeeWhenTheParcelShipsExpress" },
-  { path: CONTROLLER_TEST_FILE, from: 10, to: 80, displayName: "ShipmentBookingControllerTest" },
-  { path: CONTROLLER_TEST_FILE, from: 30, to: 33, displayName: "ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode" },
-];
+const BOOKING_FILE = `${SOURCE}/domain/ShipmentBooking.java`;
 
-const abstractionOf = (id, filePath, lines, fields) => ({ id, path: filePath, children: [], slice: { need: "OWN", sections: [{ section: "ownLines", lines }] }, ...fields });
+const createSourceFile = (packageName, ...lines) => createFileWithLinesAt(`1: package com.example.lockerpost.shipment.${packageName};`, ...lines);
 
-const THE_ABSTRACTIONS = [
-  abstractionOf("A1", CONTROLLER_FILE, CONTROLLER_LINES),
-  abstractionOf("A2", REPOSITORY_FILE, REPOSITORY_LINES),
-  abstractionOf("A3", CALCULATOR_FILE, CALCULATOR_LINES, { testFriction: [PARTIAL_SUBSTITUTE] }),
-  abstractionOf("A4", CALCULATOR_TEST_FILE, CALCULATOR_TEST_LINES),
-  abstractionOf("A5", CONTROLLER_TEST_FILE, CONTROLLER_TEST_LINES),
-];
+const createController = (...furtherLines) => createSourceFile("web", "9: @RestController", "10: public class ShipmentBookingController {", "12: private final ShipmentBooking booking;", "14: public ShipmentBookingController(ShipmentBooking booking) {", "15: this.booking = booking;", "16: }", ...CONTROLLER_LINES, ...furtherLines, "40: }");
 
-const TEST_PLAN_CHECKS = ["CD4", "CD5", "CD6", "CD7"].map(id => ({ id, name: id, fields: [] }));
+const createLockerAssignment = height => createSourceFile("domain", "7: public class LockerAssignment {", "31: LockerSize sizeFor(Parcel parcel) {", `32: if (parcel.heightMm() > ${height}) return LockerSize.LARGE;`, `33: return parcel.widthMm() > ${height - 100} ? LockerSize.MEDIUM : LockerSize.SMALL;`, "34: }", "40: }");
 
-const THE_TEST_PLAN = {
-  id: "U12",
-  abstractionId: "application:parcel-locker",
-  displayName: "parcel-locker",
-  name: "parcel-locker",
-  scale: "APPLICATION",
-  track: "TEST_PLAN",
-  judgeType: "judge-correctness-test-plan",
-  checks: TEST_PLAN_CHECKS,
-  isTest: false,
-  path: "parcel-locker",
-  lines: null,
-  slice: null,
-  application: { key: "parcel-locker", root: "parcel-locker", family: "jvm", part: 1, parts: 1, modules: ["shipment"] },
-  boundaries: [{
-    mark: "B1",
-    abstractionId: "A3",
-    displayName: "ShipmentPricingCalculator",
-    changeKind: "CREATED",
-    path: CALCULATOR_FILE,
-    lines: { from: 120, to: 140 },
-    changedBranches: { count: 2, lines: [124, 127] },
-    methods: [{ name: "priceOf", changeKind: "CREATED" }],
-    reach: { known: true, reason: "", testedTypeName: "ShipmentPricingCalculator", supertypes: [], implementations: [], topClasses: [{ name: "ShipmentBookingController", path: CONTROLLER_FILE, line: 10, chain: ["ShipmentBookingController", "ShipmentPricingCalculator"], steps: 1 }] },
-    testMarks: ["T1"],
-    sliceLines: CALCULATOR_LINES,
-  }],
-  tests: [{ mark: "T1", path: CALCULATOR_TEST_FILE, kind: "by name", chain: [], changedInTheChange: true, exactFileName: true, sharedStems: [], fileNameStems: [], hops: 0, methods: [], boundaries: ["B1"] }],
-  stops: [],
-  minifiedSkipped: 0,
-  onlyThePatch: false,
+const THE_BASE = {
+  "parcel-locker/pom.xml": ["<project><artifactId>parcel-locker</artifactId><dependencies><dependency><groupId>org.junit.jupiter</groupId><artifactId>junit-jupiter</artifactId><scope>test</scope></dependency></dependencies></project>"],
+  [CONTROLLER_FILE]: createController(),
+  [REPOSITORY_FILE]: createSourceFile("domain", "5: public interface ShipmentRepository {", ...REPOSITORY_LINES, "20: }"),
+  [BOOKING_FILE]: createSourceFile("domain", "5: public class ShipmentBooking {", "6: private final ShipmentRepository repository;", "8: public ShipmentBooking(ShipmentRepository repository) {", "9: this.repository = repository;", "10: }", "12: public Shipment book(ShipmentRequest request) {", "13: return repository.save(new Shipment(request.parcel()));", "14: }", "15: }"),
+  [ASSIGNMENT_FILE]: createLockerAssignment(500),
+  [CONTROLLER_TEST_FILE]: createSourceFile("web", "10: class ShipmentBookingControllerTest {", "12: private ShipmentBookingController controller;", "29: @Test", ...CONTROLLER_TEST_LINES, "80: }"),
 };
 
-const THE_CLASS_JUDGE_CALL = {
-  id: "U3",
-  abstractionId: "A3",
-  displayName: "ShipmentPricingCalculator",
-  name: "ShipmentPricingCalculator",
-  enclosing: "",
-  path: CALCULATOR_FILE,
-  lines: { from: 120, to: 140 },
-  scale: "CLASS",
-  track: "SIMPLICITY",
-  judgeType: "judge-simplicity-class",
-  isTest: false,
-  checks: [{ id: "S5", name: "S5", fields: [] }],
+const THE_CALCULATOR_CHANGE = {
+  [CALCULATOR_FILE]: createSourceFile("domain", ...CALCULATOR_LINES, "140: }"),
+  [CALCULATOR_TEST_FILE]: createSourceFile("domain", "8: class ShipmentPricingCalculatorTest {", "10: private ShipmentPricingCalculator calculator;", "14: @Test", ...CALCULATOR_TEST_LINES, "28: @Test", "29: void shouldChargeTheBaseFeeWhenTheParcelIsLight() {", PARTIAL_SUBSTITUTE_LINE, "32: assertThat(calculator.priceOf(Parcel.of(900, false), ServiceLevel.STANDARD)).isEqualTo(600);", "33: }", "60: }"),
+  [BOOKING_FILE]: createSourceFile("domain", "5: public class ShipmentBooking {", "6: private final ShipmentRepository repository;", "7: private final ShipmentPricingCalculator calculator;", "8: public ShipmentBooking(ShipmentRepository repository, ShipmentPricingCalculator calculator) {", "9: this.repository = repository;", "10: this.calculator = calculator;", "11: }", "12: public Shipment book(ShipmentRequest request) {", "13: return repository.save(new Shipment(request.parcel(), calculator.priceOf(request.parcel(), request.level())));", "14: }", "15: }"),
 };
 
-const THE_TEST_PLAN_FILE = "code-under-review/U12-judge-correctness-test-plan.md";
+const TEST_PLAN_JUDGE = "judge-correctness-test-plan";
 
-const THE_TEST_PLAN_TEXT = [
-  "### U12 · application `parcel-locker`",
-  "Application: parcel-locker · Language family: jvm",
-  "Repository root: /tmp/laminar-review/target",
-  "Change file: none",
-  "Tests file: none",
-  "Stops: none",
-  "",
-  "#### B1 · class `ShipmentPricingCalculator` · created",
-  "Branches on changed lines: 2 of 2 · lines: 124, 127",
-  "Tests: T1",
-  `path: ${CALCULATOR_FILE}`,
-  "Slice:",
-  "```",
-  ...CALCULATOR_LINES,
-  "```",
-  "",
-];
+const planTheReviewOfTheCalculator = ({ base = THE_BASE, change = THE_CALCULATOR_CHANGE, judges = [TEST_PLAN_JUDGE] } = {}) => planTheReviewOfAChange(base, change, { judges });
 
-const codeUnderReviewLineOf = text => THE_TEST_PLAN_TEXT.indexOf(text) + 1;
-
-const runFolderWith = ({ codeUnderReview, findings, covered, target }) => {
-  const folder = createTemporaryFolder("laminar-test-plan-rows-");
-  fs.mkdirSync(path.join(folder, "returns"), { recursive: true });
-  fs.mkdirSync(path.join(folder, "code-under-review"), { recursive: true });
-  fs.writeFileSync(path.join(folder, "review-abstractions.json"), JSON.stringify({ mode: "REPOSITORY", counts: { files: 5, abstractions: 5 }, abstractions: THE_ABSTRACTIONS, abstractionsOfTheChange: DECLARATIONS }));
-  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify({ mode: "REPOSITORY", target: target || "/tmp/laminar-review/target-that-holds-no-file", counts: {}, codeUnderReview: codeUnderReview || [THE_TEST_PLAN] }));
-  fs.writeFileSync(path.join(folder, "returns", "possible-findings.json"), JSON.stringify({ findings: findings || [], covered: covered || [], notRun: [] }));
-  fs.writeFileSync(path.join(folder, THE_TEST_PLAN_FILE), THE_TEST_PLAN_TEXT.join("\n"));
-  return folder;
+const merged = ({ findings = [], covered = [], planned = planTheReviewOfTheCalculator() }) => {
+  const [{ id: judgeCallId }] = planned.listJudgeCalls(TEST_PLAN_JUDGE);
+  return answerTheReview(planned, { findings: findings.map(finding => ({ judgeCallId, ...finding })), coveredPaths: covered.map(coveredPath => ({ judgeCallId, ...coveredPath })) });
 };
 
-const repositoryWith = (file, lines) => {
-  const repository = createTemporaryFolder("laminar-test-plan-repository-");
-  fs.mkdirSync(path.join(repository, path.dirname(file)), { recursive: true });
-  fs.writeFileSync(path.join(repository, file), lines.join("\n"));
-  return repository;
-};
+const listItems = ({ groupsOfTheJudges }) => groupsOfTheJudges;
 
-const readHandedOffFiles = folder => Object.fromEntries(["refute", "verify"]
-  .filter(handOffFolder => fs.existsSync(path.join(folder, handOffFolder)))
-  .flatMap(handOffFolder => fs.readdirSync(path.join(folder, handOffFolder)).map(name => [`${handOffFolder}/${name}`, fs.readFileSync(path.join(folder, handOffFolder, name), "utf8")])));
+const listQuotedPlaces = citedLines => citedLines.map(({ file, line }) => `${file}:${line}`);
 
-const merged = given => {
-  const folder = runFolderWith(given);
-  const written = new MergeStep(folder, path.join(folder, "returns", "possible-findings.json")).run().writeTo();
-  const result = {
-    written,
-    draft: fs.readFileSync(path.join(folder, "draft.md"), "utf8"),
-    draftLines: JSON.parse(fs.readFileSync(path.join(folder, "merge.json"), "utf8")).draftLines,
-    mergeFile: JSON.parse(fs.readFileSync(path.join(folder, "merge.json"), "utf8")),
-    handedOff: readHandedOffFiles(folder),
-  };
-  fs.rmSync(folder, { recursive: true, force: true });
-  return result;
-};
+const readDroppedSection = ({ evidence }) => evidence.split("## Dropped\n\n")[1].split("\n\n## ")[0];
 
 const place = (file, line) => ({ file, line });
 
 const testPlanItem = fields => ({
-  codeUnderReviewId: "U12",
   summary: "No test books a parcel through the booking endpoint and checks the locker it gets.",
-  direction: "add an integration test that enters at the booking endpoint",
   confidence: "moderate",
   whatWouldConfirm: "1 of 1 test read; a requirement for the booking outcome would close it",
   evidence: [],
@@ -236,47 +128,43 @@ const needlessUnitTestItem = testPlanItem({
 });
 
 const coveredBookingPath = test => ({
-  codeUnderReviewId: "U12",
   abstractionPlace: place(CONTROLLER_FILE, 21),
   test,
   outcome: "a light parcel is booked into a small locker",
 });
 
-test("should name an integration test item by its entry method and file it as production code when its subject is a controller method", () => {
+test("should name an integration test item by its entry method and file it as production code when its subject is a controller method", async () => {
   // given
   const findings = [bookingPathItem("a light parcel is booked into a small locker")];
 
   // when
-  const { mergeFile } = merged({ findings });
+  const reviewed = await merged({ findings });
 
   // then
-  const [item] = mergeFile.items;
-  assert.equal(item.displayName, "ShipmentBookingController#book");
-  assert.equal(item.scale, "METHOD");
-  assert.equal(item.file, CONTROLLER_FILE);
-  assert.equal(item.line, 21);
-  assert.equal(mergeFile.groups[0].possibleFindings[0].isTest, false);
-  assert.deepEqual(mergeFile.groups[0].possibleFindings[0].abstraction, { scale: "METHOD", name: "book", displayName: "ShipmentBookingController#book", enclosing: "ShipmentBookingController", usedIn: "" });
-  assert.equal(mergeFile.groups[0].possibleFindings[0].entry.displayName, "ShipmentBookingController#book");
-  assert.equal(mergeFile.groups[0].possibleFindings[0].exit.displayName, "ShipmentRepository#save");
+  const [{ shownName, scale, file, line, findings: [bookingPath] }] = listItems(reviewed);
+  assert.deepEqual({ shownName, scale, file, line }, { shownName: "ShipmentBookingController#book", scale: "method", file: CONTROLLER_FILE, line: 21 });
+  assert.equal(bookingPath.isTest, false);
+  assert.equal(bookingPath.enclosingName, "ShipmentBookingController");
+  assert.equal(bookingPath.entry.shownName, "ShipmentBookingController#book");
+  assert.equal(bookingPath.exit.shownName, "ShipmentRepository#save");
 });
 
-test("should file a unit test to remove as test code when its abstraction place is a test class", () => {
+test("should file a unit test to remove as test code when its abstraction place is a test class", async () => {
   // given
   const findings = [needlessUnitTestItem];
 
   // when
-  const { mergeFile } = merged({ findings });
+  const reviewed = await merged({ findings });
 
   // then
-  const [member] = mergeFile.groups[0].possibleFindings;
-  assert.equal(member.displayName, "ShipmentPricingCalculatorTest");
-  assert.equal(member.scale, "CLASS");
-  assert.equal(member.isTest, true);
-  assert.equal(member.takenBy[0].displayName, "ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode");
+  const [{ findings: [needlessTest] }] = listItems(reviewed);
+  assert.equal(needlessTest.shownName, "ShipmentPricingCalculatorTest");
+  assert.equal(needlessTest.scale, "class");
+  assert.equal(needlessTest.isTest, true);
+  assert.equal(needlessTest.takenBy[0].shownName, "ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode");
 });
 
-test("should keep two integration test items as two items when both name one entry method", () => {
+test("should keep two integration test items as two items when both name one entry method", async () => {
   // given
   const findings = [
     bookingPathItem("a light parcel is booked into a small locker"),
@@ -284,38 +172,23 @@ test("should keep two integration test items as two items when both name one ent
   ];
 
   // when
-  const { mergeFile } = merged({ findings });
+  const reviewed = await merged({ findings });
 
   // then
-  assert.equal(mergeFile.groups.length, 2);
-  assert.deepEqual(mergeFile.groups.map(group => group.leadPossibleFindingId), ["U12|CD4|1", "U12|CD4|2"]);
+  assert.deepEqual(listItems(reviewed).map(({ findings: [lead] }) => lead.outcome), ["a light parcel is booked into a small locker", "an oversized parcel is refused with the reason"]);
 });
 
-const THE_TEST_METHOD_CALL = {
-  id: "U4",
-  abstractionId: "A4",
-  displayName: "ShipmentPricingCalculatorTest#shouldChargeTheExpressFeeWhenTheParcelShipsExpress",
-  name: "shouldChargeTheExpressFeeWhenTheParcelShipsExpress",
-  enclosing: "ShipmentPricingCalculatorTest",
-  path: CALCULATOR_TEST_FILE,
-  lines: { from: 15, to: 19 },
-  scale: "METHOD",
-  track: "TEST_METHOD",
-  judgeType: "judge-correctness-simplicity-test-method",
-  isTest: true,
-  checks: ["S2", "S4", "S5", "CD2"].map(id => ({ id, name: id, fields: [] })),
+const TEST_METHOD_JUDGE = "judge-correctness-simplicity-test-method";
+
+const testMethodFinding = (check, summary) => ({ check, summary, confidence: "high", evidence: [{ file: CALCULATOR_TEST_FILE, lines: [18] }] });
+
+const reviewTheTestMethod = findings => {
+  const planned = planTheReviewOfTheCalculator({ judges: [TEST_METHOD_JUDGE] });
+  const { id: judgeCallId } = planned.findJudgeCall(TEST_METHOD_JUDGE, "ShipmentPricingCalculatorTest#shouldChargeTheExpressFeeWhenTheParcelShipsExpress");
+  return answerTheReview(planned, { findings: findings.map(finding => ({ ...finding, judgeCallId })) });
 };
 
-const testMethodFinding = (check, summary) => ({
-  codeUnderReviewId: "U4",
-  check,
-  summary,
-  direction: "state the outcome the test checks",
-  confidence: "high",
-  evidence: [{ file: CALCULATOR_TEST_FILE, lines: [18] }],
-});
-
-test("should keep a test behavior finding apart from the naming finding of the same test method when 1 judge answers both", () => {
+test("should keep a test behavior finding apart from the naming finding of the same test method when 1 judge answers both", async () => {
   // given
   const findings = [
     testMethodFinding("S2", "The name states an express fee while the body checks the whole price."),
@@ -323,14 +196,13 @@ test("should keep a test behavior finding apart from the naming finding of the s
   ];
 
   // when
-  const { mergeFile } = merged({ codeUnderReview: [THE_TEST_METHOD_CALL], findings });
+  const reviewed = await reviewTheTestMethod(findings);
 
   // then
-  assert.equal(mergeFile.groups.length, 2);
-  assert.deepEqual(mergeFile.groups.map(group => group.possibleFindings.map(member => member.check).join(",")), ["S2", "CD2"]);
+  assert.deepEqual(listItems(reviewed).map(group => group.findings.map(({ checkId }) => checkId).join(",")), ["S2", "CD2"]);
 });
 
-test("should keep the naming finding and the belonging finding of 1 test method in 1 group when both answer Simplicity", () => {
+test("should keep the naming finding and the belonging finding of 1 test method in 1 group when both answer Simplicity", async () => {
   // given
   const findings = [
     testMethodFinding("S2", "The name states an express fee while the body checks the whole price."),
@@ -338,26 +210,13 @@ test("should keep the naming finding and the belonging finding of 1 test method 
   ];
 
   // when
-  const { mergeFile } = merged({ codeUnderReview: [THE_TEST_METHOD_CALL], findings });
+  const reviewed = await reviewTheTestMethod(findings);
 
   // then
-  assert.equal(mergeFile.groups.length, 1);
-  assert.deepEqual(mergeFile.groups[0].possibleFindings.map(member => member.check), ["S2", "S5"]);
+  assert.deepEqual(listItems(reviewed).map(group => group.findings.map(({ checkId }) => checkId)), [["S2", "S5"]]);
 });
 
-test("should number the items of one test plan call in the order the judge returned them when the call returns items of two checks", () => {
-  // given
-  const findings = [expressFeeItem, bookingPathItem("a light parcel is booked into a small locker")];
-
-  // when
-  const { mergeFile } = merged({ findings });
-
-  // then
-  const leadPossibleFindingIds = mergeFile.groups.map(group => group.leadPossibleFindingId).sort();
-  assert.deepEqual(leadPossibleFindingIds, ["U12|CD4|2", "U12|CD5|1"]);
-});
-
-test("should keep an item when its entry is its only line in the code and drop an item when none of its lines is", () => {
+test("should keep an item when its entry is its only line in the code and drop an item when none of its lines is", async () => {
   // given
   const enteredOnly = testPlanItem({
     check: "CD7",
@@ -377,94 +236,102 @@ test("should keep an item when its entry is its only line in the code and drop a
   });
 
   // when
-  const { mergeFile } = merged({ findings: [enteredOnly, nowhere] });
+  const reviewed = await merged({ findings: [enteredOnly, nowhere] });
 
   // then
-  assert.equal(mergeFile.items.length, 1);
-  assert.deepEqual(mergeFile.items[0].quotedLines.map(quoted => `${quoted.file}:${quoted.line}`), [`${CONTROLLER_FILE}:21`]);
-  assert.equal(mergeFile.dropped.length, 1);
-  assert.equal(mergeFile.dropped[0].abstractionPlace.line, 500);
+  const items = listItems(reviewed);
+  assert.equal(items.length, 1);
+  assert.deepEqual(listQuotedPlaces(items[0].findings[0].citedLines), [`${CONTROLLER_FILE}:21`]);
+  assert.deepEqual(readDroppedSection(reviewed).split("\n").filter(line => line.startsWith("- ")), [`- \`${CONTROLLER_TEST_FILE}:500\`, CD7: no line it names is in the code`]);
 });
 
-test("should number a covered path after the possible findings and list it in the draft beside the items and never as an item when its lines are in the code", () => {
+test("should number a covered path after the possible findings and never list it as an item when its lines are in the code", async () => {
   // given
   const covered = [coveredBookingPath(place(CONTROLLER_TEST_FILE, 31))];
 
   // when
-  const { mergeFile, draft, draftLines } = merged({ findings: [expressFeeItem], covered });
+  const reviewed = await merged({ findings: [expressFeeItem], covered });
 
   // then
-  assert.equal(mergeFile.items.length, 1);
-  assert.equal(mergeFile.coveredPaths.length, 1);
-  assert.equal(mergeFile.counts.coveredPaths, 1);
-  const [bookingPath] = mergeFile.coveredPaths;
-  assert.equal(bookingPath.id, "P1");
-  assert.equal(bookingPath.abstractionPlace.displayName, "ShipmentBookingController#book");
-  assert.equal(bookingPath.test.displayName, "ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode");
-  assert.ok(draft.includes("## Covered paths"));
+  assert.equal(listItems(reviewed).length, 1);
+  const { coveredPaths: [bookingPath, ...otherPaths] } = reviewed.grouped;
+  assert.deepEqual(otherPaths, []);
   assert.equal(bookingPath.number, 2);
-  assert.ok(draft.includes("2. [P1] `ShipmentBookingController#book` by `ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode`"));
-  assert.ok(draft.includes("   - Outcome: a light parcel is booked into a small locker."));
-  assert.equal(draftLines.items.length, 1);
-  assert.deepEqual(draftLines.coveredPaths[0].quotedLines.map(quoted => `${quoted.file}:${quoted.line}`), [`${CONTROLLER_FILE}:21`, `${CONTROLLER_TEST_FILE}:31`]);
-  assert.ok(Object.keys(draftLines.rules).includes("judge-correctness-test-plan"));
+  assert.equal(bookingPath.shownName, "ShipmentBookingController#book");
+  assert.equal(bookingPath.test.shownName, "ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode");
+  assert.equal(bookingPath.outcome, "a light parcel is booked into a small locker");
+  assert.deepEqual(listQuotedPlaces(bookingPath.citedLines), [`${CONTROLLER_FILE}:21`, `${CONTROLLER_TEST_FILE}:31`]);
 });
 
-test("should send a covered path to the refuter with its claim, the lines it rests on, the rules of its check and its code under review", () => {
+test("should send a covered path to the refuter with its claim, the lines it rests on, the rules of its check and its code under review", async () => {
   // given
   const covered = [coveredBookingPath(place(CONTROLLER_TEST_FILE, 31))];
 
   // when
-  const { written, handedOff } = merged({ findings: [expressFeeItem], covered });
+  const reviewed = await merged({ findings: [expressFeeItem], covered });
 
   // then
-  assert.deepEqual(written.verify.list, [[2, [2]]]);
-  assert.equal(written.counts.refuterCalls, 1);
-  assert.equal(written.counts.excludedFromRefutation, 1);
-  const refuteFile = handedOff["refute/2.md"];
-  assert.match(refuteFile, /^Covered path: 2 · CD4 · ShipmentBookingController#book\nCheck: CD4 · Integration Test Needed\nEntry: [^\n]+ShipmentBookingController\.java:21 · ShipmentBookingController#book\nTest: [^\n]+ShipmentBookingControllerTest\.java:31 · ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode\nOutcome: a light parcel is booked into a small locker\nPlaces:\n- [^\n]+ShipmentBookingController\.java:21 · [^\n]+\n- [^\n]+ShipmentBookingControllerTest\.java:31 · /);
+  const [refuteFile, ...otherFiles] = reviewed.listFilesOf("refuter");
+  assert.deepEqual(otherFiles, []);
+  assert.match(refuteFile, /^Covered path: 2 · CD4 · ShipmentBookingController#book\nCheck: CD4 · Integration Test Needed\nEntry: [^\n]+ShipmentBookingController\.java:21 · ShipmentBookingController#book\nTest: [^\n]+ShipmentBookingControllerTest\.java:31 · ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode\nOutcome: a light parcel is booked into a small locker\n/);
   assert.match(refuteFile, /\n\nRules: judge-correctness-test-plan\n\n## [^\n]+ rules\n/);
   assert.match(refuteFile, /\n\nCode under review: [^\n]+\n\n/);
-  assert.equal(handedOff["verify/2.md"], refuteFile);
-  assert.equal(handedOff["refute/1.md"], undefined);
 });
 
-test("should drop a covered path when neither its entry line nor its test line is in the code", () => {
+test("should read a covered path as the test plan found it when another judge is asked about the same class", async () => {
+  // given
+  const planned = planTheReviewOfTheCalculator({ change: { [CALCULATOR_FILE]: THE_CALCULATOR_CHANGE[CALCULATOR_FILE] }, judges: ["judge-simplicity-class", TEST_PLAN_JUDGE] });
+  const [{ id: judgeCallId, target }] = planned.listJudgeCalls(TEST_PLAN_JUDGE);
+  const coveredPaths = [{ ...coveredBookingPath(place(CONTROLLER_TEST_FILE, 31)), judgeCallId, abstractionPlace: place(CALCULATOR_FILE, 122) }];
+
+  // when
+  const reviewed = await answerTheReview(planned, { coveredPaths, verdicts: [{ possibleFinding: 1, decision: "reject", fact: "the test books no express parcel" }] });
+
+  // then
+  assert.deepEqual(planned.findJudgeCall("judge-simplicity-class", "ShipmentPricingCalculator").target, target);
+  assert.match(reviewed.listFilesOf("refuter")[0], /\n\nRules: judge-correctness-test-plan\n/);
+  assert.match(reviewed.evidence, /CD4 Integration Test Needed/);
+  assert.doesNotMatch(reviewed.evidence.split("## No finding, by a judge")[1], /: CD4$/m);
+  assert.doesNotMatch(reviewed.evidence.split("## Rejected")[0], /^Refutation: /m);
+});
+
+test("should drop a covered path when neither its entry line nor its test line is in the code", async () => {
   // given
   const covered = [{ ...coveredBookingPath(place(CONTROLLER_TEST_FILE, 700)), abstractionPlace: place(CONTROLLER_FILE, 800) }];
 
   // when
-  const { mergeFile, draft, draftLines } = merged({ covered });
+  const reviewed = await merged({ covered });
 
   // then
-  assert.equal(mergeFile.coveredPaths.length, 0);
-  assert.equal(mergeFile.dropped.length, 1);
-  assert.equal(mergeFile.dropped[0].possibleFindingId, "U12|covered|1");
-  assert.ok(!draft.includes("## Covered paths"));
-  assert.deepEqual(draftLines.coveredPaths, []);
+  assert.deepEqual(reviewed.grouped.coveredPaths, []);
+  assert.match(reviewed.banner, /, 1 dropped by the line check/);
+  assert.match(readDroppedSection(reviewed), /^- `[^`]+:800`, CD4: no line it names is in the code/);
+  assert.equal(reviewed.countCallsOf("refuter"), 0);
 });
 
-test("should hold a test friction line when a class finding cites it as evidence", () => {
+test("should hold a test friction line when a class finding cites it as evidence", async () => {
   // given
+  const planned = planTheReviewOfTheCalculator({ judges: ["judge-simplicity-class"] });
   const classFinding = {
-    codeUnderReviewId: "U3",
+    judgeCallId: planned.findJudgeCall("judge-simplicity-class", "ShipmentPricingCalculator").id,
     check: "S5",
     summary: "The calculator holds the service fee rule its name does not name.",
-    direction: "give the service fee rule its own part",
     confidence: "high",
     evidence: [{ file: CALCULATOR_TEST_FILE, lines: [31] }],
   };
 
   // when
-  const { mergeFile } = merged({ codeUnderReview: [THE_CLASS_JUDGE_CALL], findings: [classFinding] });
+  const reviewed = await answerTheReview(planned, { findings: [classFinding] });
 
   // then
-  assert.equal(mergeFile.items.length, 1);
-  assert.equal(mergeFile.items[0].quotedLines[0].text, PARTIAL_SUBSTITUTE.text);
+  assert.deepEqual(listItems(reviewed).map(({ findings: [lead] }) => lead.citedLines[0].text), ["ShipmentPricingCalculator calculator = spy(new ShipmentPricingCalculator(table));"]);
 });
 
-test("should repair a bare slice line to the file of the path line above its fence when a judge names its reading number", () => {
+test("should repair a bare slice line to the file of the path line above its fence when a judge names its reading number", async () => {
   // given
+  const planned = planTheReviewOfTheCalculator();
+  const linesOfTheText = planned.listJudgeCalls(TEST_PLAN_JUDGE)[0].text.split("\n");
+  const codeUnderReviewLineOf = numberedLine => linesOfTheText.findIndex(line => line.replace(/ +/g, " ") === numberedLine) + 1;
   const namedByCodeUnderReviewLine = testPlanItem({
     check: "CD5",
     abstractionPlace: place(CALCULATOR_FILE, codeUnderReviewLineOf("120: public class ShipmentPricingCalculator {")),
@@ -474,18 +341,18 @@ test("should repair a bare slice line to the file of the path line above its fen
   });
 
   // when
-  const { mergeFile } = merged({ findings: [namedByCodeUnderReviewLine] });
+  const reviewed = await merged({ findings: [namedByCodeUnderReviewLine], planned });
 
   // then
-  const [member] = mergeFile.groups[0].possibleFindings;
-  assert.deepEqual([member.file, member.line], [CALCULATOR_FILE, 120]);
-  assert.equal(member.displayName, "ShipmentPricingCalculator");
-  assert.equal(member.scale, "CLASS");
-  assert.deepEqual([member.branches[0].file, member.branches[0].line], [CALCULATOR_FILE, 127]);
-  assert.equal(mergeFile.repaired.length, 2);
+  const [{ findings: [untestedBranch] }] = listItems(reviewed);
+  assert.deepEqual([untestedBranch.file, untestedBranch.line], [CALCULATOR_FILE, 120]);
+  assert.equal(untestedBranch.shownName, "ShipmentPricingCalculator");
+  assert.equal(untestedBranch.scale, "class");
+  assert.deepEqual([untestedBranch.branches[0].file, untestedBranch.branches[0].line], [CALCULATOR_FILE, 127]);
+  assert.match(reviewed.banner, /, 2 repaired from the numbering of the code under review/);
 });
 
-test("should count each of the four test plan checks in the sweep when one call answers them", () => {
+test("should count each of the four test plan checks in the sweep when one call answers them", async () => {
   // given
   const findings = [
     expressFeeItem,
@@ -494,20 +361,17 @@ test("should count each of the four test plan checks in the sweep when one call 
   ];
 
   // when
-  const { mergeFile } = merged({ findings });
+  const { banner, evidence } = await merged({ findings });
 
   // then
-  assert.equal(mergeFile.sweep.selected, 4);
-  assert.equal(mergeFile.sweep.withAFinding, 2);
-  assert.equal(mergeFile.sweep.noFindingByAJudge, 2);
-  assert.deepEqual(mergeFile.sweep.noFindingByAJudgeChecks.map(sweptCheck => sweptCheck.check), ["CD4", "CD7"]);
+  assert.match(banner, /, 4 check\(s\), 2 finished with a finding, 2 finished with no finding \(2 by a judge, /);
+  assert.deepEqual(evidence.split("## No finding, by a judge\n\n")[1].split("\n\n## ")[0].match(/CD\d/g), ["CD4", "CD7"]);
 });
 
-test("should read a line of a listed test back from the repository when the judge opened that test", () => {
+test("should read a line of a listed test back from the repository when the judge opened that test", async () => {
   // given
-  const openedTestLines = Array.from({ length: 44 }, () => "");
-  openedTestLines.push("when(bookingService.book(any())).thenReturn(BOOKED_SHIPMENT);");
-  const repository = repositoryWith(CALCULATOR_TEST_FILE, openedTestLines);
+  const OPENED_LINE = "when(bookingService.book(any())).thenReturn(BOOKED_SHIPMENT);";
+  const planned = planTheReviewOfTheCalculator({ change: { ...THE_CALCULATOR_CHANGE, [CALCULATOR_TEST_FILE]: THE_CALCULATOR_CHANGE[CALCULATOR_TEST_FILE].with(44, OPENED_LINE) } });
   const partialPath = testPlanItem({
     check: "CD7",
     abstractionPlace: place(CALCULATOR_TEST_FILE, 45),
@@ -517,36 +381,13 @@ test("should read a line of a listed test back from the repository when the judg
   });
 
   // when
-  const { mergeFile } = merged({ findings: [partialPath], target: repository });
+  const reviewed = await merged({ findings: [partialPath], planned });
 
   // then
-  fs.rmSync(repository, { recursive: true, force: true });
-  assert.equal(mergeFile.items.length, 1);
-  assert.equal(mergeFile.items[0].quotedLines[0].text, "when(bookingService.book(any())).thenReturn(BOOKED_SHIPMENT);");
+  assert.deepEqual(listItems(reviewed).map(({ findings: [lead] }) => lead.citedLines[0].text), [OPENED_LINE]);
 });
 
-const THE_ASSIGNMENT_SLICE = [
-  "7: public class LockerAssignment {",
-  "31: LockerSize sizeFor(Parcel parcel) {",
-  "32: if (parcel.heightMm() > 400) return LockerSize.LARGE;",
-  "33: return parcel.widthMm() > 300 ? LockerSize.MEDIUM : LockerSize.SMALL;",
-  "34: }",
-];
-
-const theTestPlanOfAnExistingClass = () => ({
-  ...THE_TEST_PLAN,
-  boundaries: [{
-    ...THE_TEST_PLAN.boundaries[0],
-    abstractionId: "A9",
-    displayName: "LockerAssignment",
-    changeKind: "INTERNALS_CHANGED",
-    path: ASSIGNMENT_FILE,
-    lines: { from: 7, to: 40 },
-    changedBranches: { counted: 2, onChangedLines: 2, lines: [32, 33] },
-    methods: [{ name: "sizeFor", changeKind: "INTERNALS_CHANGED" }],
-    sliceLines: THE_ASSIGNMENT_SLICE,
-  }],
-});
+const planTheReviewOfTheAssignment = () => planTheReviewOfTheCalculator({ change: { [ASSIGNMENT_FILE]: createLockerAssignment(400) } });
 
 const lockerSizeItem = abstractionLine => testPlanItem({
   check: "CD5",
@@ -556,97 +397,86 @@ const lockerSizeItem = abstractionLine => testPlanItem({
   evidence: [{ file: ASSIGNMENT_FILE, lines: [33] }],
 });
 
-test("should read back the declaration line of an existing class from the test plan slice when a unit test needed names it as its subject", () => {
+test("should read back the declaration line of an existing class from the test plan slice when a unit test needed names it as its subject", async () => {
   // given
-  const codeUnderReview = [theTestPlanOfAnExistingClass()];
+  const planned = planTheReviewOfTheAssignment();
 
   // when
-  const { mergeFile } = merged({ codeUnderReview, findings: [lockerSizeItem(7)] });
+  const reviewed = await merged({ planned, findings: [lockerSizeItem(7)] });
 
   // then
-  const [lockerSize] = mergeFile.groups[0].possibleFindings;
-  assert.equal(mergeFile.counts.linesNotInTheCode, 0);
-  assert.deepEqual(lockerSize.linesNotInTheCode, []);
-  assert.deepEqual(lockerSize.quotes.map(quoted => `${quoted.line}: ${quoted.text}`).sort(), ["33: return parcel.widthMm() > 300 ? LockerSize.MEDIUM : LockerSize.SMALL;", "7: public class LockerAssignment {"]);
-  assert.equal(lockerSize.displayName, "LockerAssignment");
+  const [{ findings: [lockerSize] }] = listItems(reviewed);
+  assert.deepEqual(lockerSize.linesNotInTheCode ?? [], []);
+  assert.deepEqual(lockerSize.citedLines.map(({ line, text }) => `${line}: ${text}`).sort(), ["33: return parcel.widthMm() > 300 ? LockerSize.MEDIUM : LockerSize.SMALL;", "7: public class LockerAssignment {"]);
+  assert.equal(lockerSize.shownName, "LockerAssignment");
 });
 
-test("should report an abstraction place line as not in the code when neither the test plan slice nor the repository holds it", () => {
+const A_LINE_PAST_THE_END = 900;
+
+test("should report an abstraction place line as not in the code when neither the test plan slice nor the repository holds it", async () => {
   // given
-  const codeUnderReview = [theTestPlanOfAnExistingClass()];
+  const planned = planTheReviewOfTheAssignment();
 
   // when
-  const { mergeFile } = merged({ codeUnderReview, findings: [lockerSizeItem(5)] });
+  const reviewed = await merged({ planned, findings: [lockerSizeItem(A_LINE_PAST_THE_END)] });
 
   // then
-  assert.equal(mergeFile.counts.linesNotInTheCode, 1);
-  assert.deepEqual(mergeFile.groups[0].possibleFindings[0].linesNotInTheCode.map(named => `${named.file}:${named.line}`), [`${ASSIGNMENT_FILE}:5`]);
+  const [{ findings: [lockerSize] }] = listItems(reviewed);
+  assert.deepEqual(listQuotedPlaces(lockerSize.linesNotInTheCode), [`${ASSIGNMENT_FILE}:${A_LINE_PAST_THE_END}`]);
+  assert.match(reviewed.banner, /, 1 named line\(s\) not in the code/);
 });
 
-const testPlanWithEntryMethods = methods => ({
-  ...THE_TEST_PLAN,
-  boundaries: THE_TEST_PLAN.boundaries.map(boundary => ({
-    ...boundary,
-    reach: { ...boundary.reach, topClasses: boundary.reach.topClasses.map(topClass => ({ ...topClass, methods })) },
-  })),
-});
+const REBOOK_LINES = ["30: @PostMapping(\"/shipments/rebook\")", "31: ResponseEntity<ShipmentBooked> rebook(@RequestBody ShipmentRequest request) {", "32: return ResponseEntity.ok(ShipmentBooked.of(booking.book(request)));", "33: }"];
 
-const coveredFromTheControllerClass = () => ({ ...coveredBookingPath(place(CONTROLLER_TEST_FILE, 31)), abstractionPlace: place(CONTROLLER_FILE, 10) });
+const planWithASecondEntryMethod = () => planTheReviewOfTheCalculator({ base: { ...THE_BASE, [CONTROLLER_FILE]: createController(...REBOOK_LINES) } });
 
-test("should name the entry method of a covered path when the judge named the line of the entry class and that class has 1 entry method", () => {
-  // given
-  const codeUnderReview = [testPlanWithEntryMethods([{ name: "book", line: 20 }])];
+const coveredFromTheControllerClass = { ...coveredBookingPath(place(CONTROLLER_TEST_FILE, 31)), abstractionPlace: place(CONTROLLER_FILE, 10) };
 
+test("should name the entry method of a covered path when the judge named the line of the entry class and that class has 1 entry method", async () => {
   // when
-  const { mergeFile, draft } = merged({ codeUnderReview, covered: [coveredFromTheControllerClass()] });
+  const { grouped } = await merged({ covered: [coveredFromTheControllerClass] });
 
   // then
-  assert.equal(mergeFile.coveredPaths[0].abstractionPlace.displayName, "ShipmentBookingController#book");
-  assert.ok(draft.includes("1. [P1] `ShipmentBookingController#book` by `ShipmentBookingControllerTest#shouldBookALightParcelIntoASmallLockerOpenedByCode`"));
+  assert.deepEqual(grouped.coveredPaths.map(({ shownName }) => shownName), ["ShipmentBookingController#book"]);
 });
 
-test("should name the entry method of a missing integration test when the judge named the line of the entry class", () => {
+test("should name the entry method of a missing integration test when the judge named the line of the entry class", async () => {
   // given
-  const codeUnderReview = [testPlanWithEntryMethods([{ name: "book", line: 20 }])];
   const fromTheClass = { ...bookingPathItem("a light parcel is booked into a small locker"), abstractionPlace: place(CONTROLLER_FILE, 10) };
 
   // when
-  const { mergeFile } = merged({ codeUnderReview, findings: [fromTheClass] });
+  const reviewed = await merged({ findings: [fromTheClass] });
 
   // then
-  assert.equal(mergeFile.items[0].displayName, "ShipmentBookingController#book");
+  assert.deepEqual(listItems(reviewed).map(({ shownName }) => shownName), ["ShipmentBookingController#book"]);
 });
 
-test("should keep the class of a covered path when the entry class has 2 entry methods and the judge named neither", () => {
+test("should keep the class of a covered path when the entry class has 2 entry methods and the judge named neither", async () => {
   // given
-  const codeUnderReview = [testPlanWithEntryMethods([{ name: "book", line: 20 }, { name: "rebook", line: 30 }])];
+  const planned = planWithASecondEntryMethod();
 
   // when
-  const { mergeFile } = merged({ codeUnderReview, covered: [coveredFromTheControllerClass()] });
+  const { grouped } = await merged({ planned, covered: [coveredFromTheControllerClass] });
 
   // then
-  assert.equal(mergeFile.coveredPaths[0].abstractionPlace.displayName, "ShipmentBookingController");
+  assert.deepEqual(grouped.coveredPaths.map(({ shownName }) => shownName), ["ShipmentBookingController"]);
 });
 
-test("should keep the production class of an untested branch item when that class is also the top of a search", () => {
+test("should keep the production class of an untested branch item when that class is also the top of a search", async () => {
   // given
-  const codeUnderReview = [testPlanWithEntryMethods([{ name: "book", line: 20 }])];
   const onTheControllerClass = { ...expressFeeItem, abstractionPlace: place(CONTROLLER_FILE, 10), evidence: [{ file: CONTROLLER_FILE, lines: [22] }] };
 
   // when
-  const { mergeFile } = merged({ codeUnderReview, findings: [onTheControllerClass] });
+  const reviewed = await merged({ findings: [onTheControllerClass] });
 
   // then
-  assert.equal(mergeFile.items[0].displayName, "ShipmentBookingController");
+  assert.deepEqual(listItems(reviewed).map(({ shownName }) => shownName), ["ShipmentBookingController"]);
 });
 
 test("should write the entry methods of a top with their declaration lines into the entry line of the test plan", () => {
-  // given
-  const plan = testPlanWithEntryMethods([{ name: "book", line: 20 }, { name: "rebook", line: 30 }]);
-
   // when
-  const text = formatTestPlanText(plan, { repositoryRoot: "", changedTestListFile: "", testListFile: "", testNameListFile: "" });
+  const [{ text }] = planWithASecondEntryMethod().listJudgeCalls(TEST_PLAN_JUDGE);
 
   // then
-  assert.ok(text.includes(`- \`ShipmentBookingController\` · ${CONTROLLER_FILE}:10 · entry methods: \`book\`:20, \`rebook\`:30 · ShipmentBookingController → ShipmentPricingCalculator`));
+  assert.ok(text.includes(`- \`ShipmentBookingController\` · ${CONTROLLER_FILE}:10 · entry methods: \`book\`:21, \`rebook\`:31 · ShipmentBookingController → ShipmentBooking → ShipmentPricingCalculator`), text);
 });

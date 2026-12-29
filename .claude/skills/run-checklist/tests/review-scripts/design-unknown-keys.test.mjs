@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
-const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
+const { createDesignModel, DesignModelStop } = await import(path.join(scripts, "model/DesignModel.mjs"));
 const { findUnknownKeyDefects } = await import(path.join(scripts, "check/UnknownKeys.mjs"));
 const { checkDesignModel } = await import(path.join(scripts, "check/DesignDefects.mjs"));
 
@@ -19,7 +19,7 @@ const UNKNOWN_KEY = "noteOfTheDesigner";
 
 const createTheLoanModel = () => ({
   version: 1,
-  folders: [{ path: `${LOANS}/domain`, kind: "modified", children: [{ name: "Loan.java", kind: "created" }] }],
+  folders: [{ path: `${LOANS}/domain`, kind: "modified", innerAbstractions: [{ name: "Loan.java", kind: "created" }] }],
   classes: [{
     file: `${LOANS}/domain/Loan.java`, kindWord: "class", name: "Loan", zone: "domain", does: "computes", exposed: true,
     represents: "domain object", madeWhen: "a member borrows a copy",
@@ -48,7 +48,7 @@ const OBJECT_OF_PATH_LIST = [
   ["classes[0].methods[0]", "a method"],
   ["classes[0].methods[0].parameters[0]", "a parameter"],
   ["folders[0]", "a folder"],
-  ["folders[0].children[0]", "a child of a folder"],
+  ["folders[0].innerAbstractions[0]", "an inner abstraction of a folder"],
   ["decisions", "an object of decisions"],
   ["decisions.conventions", "an object of decisions.conventions"],
   ["decisions.conventions.overrides[0]", "an object of decisions.conventions.overrides[]"],
@@ -136,6 +136,21 @@ test("should stop on a malformed model when a class lists its type parameters as
 
   // then
   assert.throws(createTheModel, /classes\[0\]\.typeParameters: "E", where a list is expected/);
+});
+
+test("should stop on a malformed model that names the retired key when a folder lists its files under children", () => {
+  // given
+  const given = createTheLoanModel();
+  given.folders[0].children = given.folders[0].innerAbstractions;
+  delete given.folders[0].innerAbstractions;
+
+  // when
+  const createTheModel = () => createDesignModel(given);
+
+  // then
+  assert.throws(createTheModel, error => error instanceof DesignModelStop
+    && error.message.startsWith("design model: the design model is malformed:")
+    && error.message.includes("folders[0].children: the key children is retired, as a design model of 0.80.2 or earlier writes it; write it as innerAbstractions"));
 });
 
 test("should report nothing when a method states that it is static", () => {

@@ -16,9 +16,9 @@ const CHECK_OF_THE_NOTE = "OrderNoteChecks#refuseMalformedNote";
 const createTheModel = ({ updateCalls = [CHECK_OF_THE_NOTE, "OrderRepository#save"], updateBody, checkReturns = "void", checkRepresents = "work", checkFields = [], implementsTheApi = true } = {}) => createDesignModel({
   version: 1,
   folders: [
-    { path: `${ORDER}/api`, kind: "modified", children: [{ name: "ApiForOrderUpdate.java", kind: "modified" }] },
-    { path: `${ORDER}/domain/services`, kind: "modified", children: ["OrderUpdateService", "OrderNoteChecks"].map(name => ({ name: `${name}.java`, kind: "modified" })) },
-    { path: `${ORDER}/spi`, kind: "modified", children: [{ name: "OrderRepository.java", kind: "modified" }] },
+    { path: `${ORDER}/api`, kind: "modified", innerAbstractions: [{ name: "ApiForOrderUpdate.java", kind: "modified" }] },
+    { path: `${ORDER}/domain/services`, kind: "modified", innerAbstractions: ["OrderUpdateService", "OrderNoteChecks"].map(name => ({ name: `${name}.java`, kind: "modified" })) },
+    { path: `${ORDER}/spi`, kind: "modified", innerAbstractions: [{ name: "OrderRepository.java", kind: "modified" }] },
   ],
   classes: [
     { file: `${ORDER}/api/ApiForOrderUpdate.java`, kindWord: "interface", name: "ApiForOrderUpdate", zone: "api", represents: "contract", methods: [{ visibility: "public", name: "updateNote", parameters: [{ name: "note", type: "String" }], returns: "void" }] },

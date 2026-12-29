@@ -92,7 +92,7 @@ test("should relate the checkout to both payment gateways that implement the int
     ["CardPaymentGateway#charge", "DECLARED"],
     ["WalletPaymentGateway#charge", "DECLARED"],
   ]);
-  assert.deepEqual(chains.map(chain => chain.listAbstractions().map(abstraction => abstraction.qualifiedName).join(" > ")).sort(), [
+  assert.deepEqual(chains.map(chain => [chain.start, ...chain.relations.map(relation => relation.to)].map(abstraction => abstraction.qualifiedName).join(" > ")).sort(), [
     "OrderService#placeOrder > CardPaymentGateway#charge",
     "OrderService#placeOrder > WalletPaymentGateway#charge",
   ]);
@@ -106,8 +106,8 @@ test("should hold each payment gateway class inside the payments folder of the s
   const card = graph.listAbstractionsAt(Scale.CLASS).find(abstraction => abstraction.name === "CardPaymentGateway");
 
   // then
-  assert.equal(card.parent.qualifiedName, `${SHOP}/payments`);
-  assert.equal(card.parent.kind, "FOLDER");
+  assert.equal(card.enclosingAbstraction.qualifiedName, `${SHOP}/payments`);
+  assert.equal(card.enclosingAbstraction.kind, "FOLDER");
   assert.deepEqual(graph.findRelationsFrom(card).map(relation => [relation.kind, relation.to.name]), [["IMPLEMENTS", "PaymentGateway"], ["USES_TYPE", "PaymentGateway"]]);
 });
 
@@ -132,7 +132,7 @@ test("should keep the charge declaration of the payment gateway on its interface
   const targets = graph.findRelationsFrom(placeOrderOf(graph)).map(relation => relation.to);
 
   // then
-  assert.equal(declaredCharge.parent.name, "PaymentGateway");
+  assert.equal(declaredCharge.enclosingAbstraction.name, "PaymentGateway");
   assert.equal(targets.includes(declaredCharge), false);
 });
 

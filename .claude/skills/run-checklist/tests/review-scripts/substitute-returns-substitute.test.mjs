@@ -2,14 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { writeTextOfAHandMadeAbstraction } from "./text-of-a-hand-made-abstraction.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const { graphOfFiles, referencePlacesOfFiles } = await import("./scratch-change.mjs");
 
 const { TestFrictionWalk, selectMethodFriction } = await import(path.join(scripts, "review/prepare/abstractions/walks/testing/TestFrictionWalk.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 const JAVA_CLASS = "harbour-ferry/src/main/java/com/example/ferry/boarding/BoardingGate.java";
 const JAVA_TEST = "harbour-ferry/src/test/java/com/example/ferry/boarding/BoardingGateTest.java";
@@ -121,18 +120,14 @@ test("should give the method judge the substitutes that return substitutes besid
 test("should write a substitute that returns a substitute under the words substitute returns substitute", () => {
   // given
   const codeUnderReview = {
-    id: "U4",
-    displayName: "BoardingGate#admits",
-    scale: "METHOD",
+    name: "BoardingGate#admits",
     judgeType: "judge-simplicity-method",
-    checks: [{ id: "S2" }, { id: "S5" }],
-    facts: {},
-    testFriction: [{ kind: "SUBSTITUTE_RETURNS_SUBSTITUTE", path: JAVA_TEST, line: 9, text: "when(ticket.getSailing().getVessel().getCapacity()).thenReturn(120);" }],
-    slice: { need: "THE_MEMBER_AND_ITS_TYPE_HEADS", sections: [] },
+    checkIds: ["S2", "S5"],
+    friction: [{ kind: "SUBSTITUTE_RETURNS_SUBSTITUTE", path: JAVA_TEST, line: 9, text: "when(ticket.getSailing().getVessel().getCapacity()).thenReturn(120);" }],
   };
 
   // when
-  const written = formatCodeUnderReviewText(selectSectionsReadByTheChecks(codeUnderReview));
+  const written = writeTextOfAHandMadeAbstraction(codeUnderReview);
 
   // then
   assert.ok(written.includes([

@@ -43,7 +43,7 @@ const COPY_ID = { name: "copyId", type: "CopyId" };
 
 const createTheModel = methods => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }] }],
   classes: [{ file: LOAN_DESK_FILE, kindWord: "class", name: "LoanDesk", methods }],
   decisions: {},
 });

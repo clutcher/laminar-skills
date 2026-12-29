@@ -1,14 +1,11 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories, scratchChange } from "./scratch-change.mjs";
 
 after(removeScratchRepositories);
-
-const REVIEW = path.join(scripts, "runReview.mjs");
 
 const HARBOUR = "harbour-office";
 
@@ -16,64 +13,25 @@ const A_LINE_PAST_THE_END = 40;
 
 const javaClass = (name, berths = 12) => [`public class ${name} {`, "", "    public int berths() {", `        return ${berths};`, "    }", "}"];
 
-const runFolders = [];
+const preparedRunFromPatch = (base, change) => planTheReviewOfAPatch(scratchChange(base, change).diff);
 
-after(() => { for (const folder of runFolders) fs.rmSync(folder, { recursive: true, force: true }); });
-
-const review = (...args) => execFileSync("node", [REVIEW, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
-
-const newRunFolder = () => {
-  const folder = createTemporaryFolder("laminar-module-listing-run-");
-  runFolders.push(folder);
-  return folder;
-};
-
-const preparedRunFromPatch = (base, change) => {
-  const run = newRunFolder();
-  const patchFile = path.join(run, "change.diff");
-  fs.writeFileSync(patchFile, scratchChange(base, change).diff);
-  review("extract", "--run", run, "--diff", patchFile);
-  review("prepare", "--run", run);
-  return run;
-};
-
-const preparedRunFromRepository = (base, change) => {
-  const run = newRunFolder();
-  const { repository } = scratchChange(base, change);
-  review("extract", "--run", run, "--repo", repository, "--range", "main...change");
-  review("prepare", "--run", run);
-  return run;
-};
-
-const readJson = file => JSON.parse(fs.readFileSync(file, "utf8"));
-
-const codeUnderReviewOf = (run, judgeType, folder) => readJson(path.join(run, "prepare.json")).codeUnderReview
-  .find(codeUnderReview => codeUnderReview.judgeType === judgeType && codeUnderReview.path === folder);
+const codeUnderReviewOf = (run, judgeType, about) => run.findJudgeCall(judgeType, about);
 
 const moduleFinding = (moduleCodeUnderReview, files) => ({
   check: "S5",
-  codeUnderReviewId: moduleCodeUnderReview.id,
+  judgeCallId: moduleCodeUnderReview.id,
   summary: "The folder holds controller, service and repository files as peers with no folder naming which part each belongs to.",
-  direction: "Group the files into folders named for each part.",
   confidence: "moderate",
   inChange: true,
   evidence: files.map(file => ({ file, lines: [A_LINE_PAST_THE_END] })),
   belongingAnswers: files.map(file => `${path.basename(file)}: a peer with no named part`),
 });
 
-const mergedDraftLines = (run, findings) => {
-  const judgeReturnFile = path.join(run, "possible-findings.json");
-  fs.writeFileSync(judgeReturnFile, JSON.stringify({ findings, covered: [], notRun: [] }));
-  review("merge", "--run", run, "--findings", judgeReturnFile);
-  return readJson(path.join(run, "merge.json")).draftLines;
-};
+const changedLinesLineOf = text => text.split("\n").find(line => line.startsWith("Changed lines: ")) ?? "";
 
-const changedLinesLineOf = file => fs.readFileSync(file, "utf8").split("\n").find(line => line.startsWith("Changed lines: ")) || "";
+const listChangedLinesLines = run => run.judgeCalls.map(({ text }) => changedLinesLineOf(text)).filter(Boolean);
 
-const moduleItemTextOf = (run, folder) => {
-  const codeUnderReview = codeUnderReviewOf(run, "judge-simplicity-module", folder);
-  return codeUnderReview ? changedLinesLineOf(path.join(run, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`)) : "";
-};
+const moduleItemTextOf = (run, folder) => changedLinesLineOf(codeUnderReviewOf(run, "judge-simplicity-module", folder).text);
 
 const TWO_FOLDERS_OF_MIXED_KINDS = {
   [`${HARBOUR}/berth/internal/BerthController.java`]: javaClass("BerthController"),
@@ -82,55 +40,54 @@ const TWO_FOLDERS_OF_MIXED_KINDS = {
   [`${HARBOUR}/pilot/internal/PilotRepository.java`]: javaClass("PilotRepository"),
 };
 
-test("should keep a module finding when it names a line of a file its folder listing shows only by name", () => {
+test("should keep a module finding when it names a line of a file its folder listing shows only by name", async () => {
   // given
   const run = preparedRunFromPatch({ "README.md": ["harbour"] }, TWO_FOLDERS_OF_MIXED_KINDS);
   const pilots = codeUnderReviewOf(run, "judge-simplicity-module", `${HARBOUR}/pilot/internal`);
 
   // when
-  const draftLines = mergedDraftLines(run, [moduleFinding(pilots, [`${HARBOUR}/pilot/internal/PilotController.java`, `${HARBOUR}/pilot/internal/PilotRepository.java`])]);
+  const merged = await answerTheReview(run, { findings: [moduleFinding(pilots, [`${HARBOUR}/pilot/internal/PilotController.java`, `${HARBOUR}/pilot/internal/PilotRepository.java`])] });
 
   // then
-  assert.deepEqual(draftLines.items.map(item => item.displayName), [`${HARBOUR}/pilot/internal`]);
-  assert.deepEqual(draftLines.items[0].quotedLines.map(quoted => `${quoted.file}:${quoted.line}`),
+  assert.deepEqual(merged.groupsOfTheJudges.map(item => item.shownName), [`${HARBOUR}/pilot/internal`]);
+  assert.deepEqual(merged.findItem(`${HARBOUR}/pilot/internal`).quotedLines.map(quoted => `${quoted.file}:${quoted.line}`),
     [`${HARBOUR}/pilot/internal/PilotController.java:0`, `${HARBOUR}/pilot/internal/PilotRepository.java:0`]);
 });
 
-test("should report 2 items when the same check finds the same failure in 2 different folders", () => {
+test("should report 2 items when the same check finds the same failure in 2 different folders", async () => {
   // given
   const run = preparedRunFromPatch({ "README.md": ["harbour"] }, TWO_FOLDERS_OF_MIXED_KINDS);
   const berths = codeUnderReviewOf(run, "judge-simplicity-module", `${HARBOUR}/berth/internal`);
   const pilots = codeUnderReviewOf(run, "judge-simplicity-module", `${HARBOUR}/pilot/internal`);
 
   // when
-  const draftLines = mergedDraftLines(run, [
+  const merged = await answerTheReview(run, { findings: [
     { ...moduleFinding(berths, [`${HARBOUR}/berth/internal/BerthController.java`]), evidence: [{ file: `${HARBOUR}/berth/internal/BerthController.java` }] },
     moduleFinding(pilots, [`${HARBOUR}/pilot/internal/PilotController.java`]),
-  ]);
+  ] });
 
   // then
-  assert.deepEqual(draftLines.items.map(item => item.displayName).sort(), [`${HARBOUR}/berth/internal`, `${HARBOUR}/pilot/internal`]);
+  assert.deepEqual(merged.groupsOfTheJudges.map(item => item.shownName).sort(), [`${HARBOUR}/berth/internal`, `${HARBOUR}/pilot/internal`]);
 });
 
-test("should drop a class finding that names a line its code under review does not show", () => {
+test("should drop a class finding that names a line its code under review does not show", async () => {
   // given
   const run = preparedRunFromPatch({ "README.md": ["harbour"] }, TWO_FOLDERS_OF_MIXED_KINDS);
   const controller = codeUnderReviewOf(run, "judge-simplicity-class", `${HARBOUR}/pilot/internal/PilotController.java`);
 
   // when
-  const draftLines = mergedDraftLines(run, [{
+  const merged = await answerTheReview(run, { findings: [{
     check: "S5",
-    codeUnderReviewId: controller.id,
+    judgeCallId: controller.id,
     summary: "The controller holds a berth count that serves the berth part.",
-    direction: "Move the berth count to the berth part.",
     confidence: "moderate",
     inChange: true,
     evidence: [{ file: `${HARBOUR}/pilot/internal/PilotController.java`, lines: [40] }],
     belongingAnswers: ["berths: serves the berth part"],
-  }]);
+  }] });
 
   // then
-  assert.deepEqual(draftLines.items, []);
+  assert.deepEqual(merged.groupsOfTheJudges, []);
 });
 
 test("should mark every file the patch adds as added in the module item", () => {
@@ -150,7 +107,7 @@ test("should mark the added file and leave the altered file unmarked when the ch
   const change = { [`${HARBOUR}/Tide.java`]: javaClass("Tide", 14), [`${HARBOUR}/Pilot.java`]: javaClass("Pilot") };
 
   // when
-  const run = preparedRunFromRepository(base, change);
+  const run = planTheReviewOfAChange(base, change);
 
   // then
   const changedLines = moduleItemTextOf(run, HARBOUR);
@@ -168,36 +125,31 @@ test("should mark no file when the patch only alters files that already exist", 
   const run = preparedRunFromPatch(base, change);
 
   // then
-  const everyChangedLine = fs.readdirSync(path.join(run, "code-under-review"))
-    .map(file => changedLinesLineOf(path.join(run, "code-under-review", file)))
-    .filter(Boolean);
+  const everyChangedLine = listChangedLinesLines(run);
   assert.ok(everyChangedLine.length > 0);
   assert.equal(everyChangedLine.some(line => / added\b/.test(line)), false);
 });
 
-test("should mark the added file in the draft line of a module finding that quotes a numbered line of it", () => {
+test("should mark the added file in the draft line of a module finding that quotes a numbered line of it", async () => {
   // given
   const run = preparedRunFromPatch({ "README.md": ["harbour"] }, TWO_FOLDERS_OF_MIXED_KINDS);
   const pilots = codeUnderReviewOf(run, "judge-simplicity-module", `${HARBOUR}/pilot/internal`);
 
   // when
-  const draftLines = mergedDraftLines(run, [{ ...moduleFinding(pilots, [`${HARBOUR}/pilot/internal/PilotController.java`]), evidence: [{ file: `${HARBOUR}/pilot/internal/PilotController.java`, lines: [3] }] }]);
+  const merged = await answerTheReview(run, { findings: [{ ...moduleFinding(pilots, [`${HARBOUR}/pilot/internal/PilotController.java`]), evidence: [{ file: `${HARBOUR}/pilot/internal/PilotController.java`, lines: [3] }] }] });
 
   // then
-  assert.deepEqual(draftLines.items[0].quotedLines.map(quoted => quoted.line), [3]);
-  assert.ok(draftLines.items[0].changedLines.split(", ").includes(`${HARBOUR}/pilot/internal/PilotController.java added`));
+  assert.deepEqual(merged.findItem(`${HARBOUR}/pilot/internal`).quotedLines.map(quoted => quoted.line), [3]);
+  assert.ok(merged.findItem(`${HARBOUR}/pilot/internal`).changedLines.split(", ").includes(`${HARBOUR}/pilot/internal/PilotController.java added`));
 });
 
 test("should mark the added file when the patch names it only by an empty old side", () => {
   // given
-  const run = newRunFolder();
-  const patchFile = path.join(run, "change.diff");
   const diff = scratchChange({ "README.md": ["harbour"] }, { [`${HARBOUR}/Berth.java`]: javaClass("Berth") }).diff;
-  fs.writeFileSync(patchFile, diff.split("\n").filter(line => !line.startsWith("new file mode")).join("\n"));
+  const patch = diff.split("\n").filter(line => !line.startsWith("new file mode")).join("\n");
 
   // when
-  review("extract", "--run", run, "--diff", patchFile);
-  review("prepare", "--run", run);
+  const run = planTheReviewOfAPatch(patch);
 
   // then
   assert.equal(moduleItemTextOf(run, HARBOUR), `Changed lines: ${HARBOUR}/Berth.java added`);
@@ -205,16 +157,12 @@ test("should mark the added file when the patch names it only by an empty old si
 
 test("should mark no file as added when the review names whole files of the repository", () => {
   // given
-  const run = newRunFolder();
-  const { repository } = scratchChange({ "README.md": ["harbour"] }, { [`${HARBOUR}/Berth.java`]: javaClass("Berth"), [`${HARBOUR}/BerthRepository.java`]: javaClass("BerthRepository") });
+  const change = [{ "README.md": ["harbour"] }, { [`${HARBOUR}/Berth.java`]: javaClass("Berth"), [`${HARBOUR}/BerthRepository.java`]: javaClass("BerthRepository") }];
 
   // when
-  review("extract", "--run", run, "--repo", repository, "--files", HARBOUR);
-  review("prepare", "--run", run);
+  const run = planTheReviewOfAChange(...change, { source: { files: [HARBOUR] } });
 
   // then
-  const everyChangedLine = fs.readdirSync(path.join(run, "code-under-review"))
-    .map(file => changedLinesLineOf(path.join(run, "code-under-review", file)))
-    .filter(Boolean);
+  const everyChangedLine = listChangedLinesLines(run);
   assert.equal(everyChangedLine.some(line => / added\b/.test(line)), false);
 });

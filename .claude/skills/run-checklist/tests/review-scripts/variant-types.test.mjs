@@ -2,11 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { listNameKeys, readNameWords } = await import(path.join(scripts, "review/prepare/abstractions/walks/variantTypes/VariantNames.mjs"));
-const { buildVariantTypesCodeUnderReview } = await import(path.join(scripts, "review/prepare/relations/DesignRelationCodeUnderReview.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -133,10 +132,10 @@ test("should write the head of each type with its variant word, its members and 
   // given
   const base = { [`${HIRE}/KayakHireQuote.kt`]: KAYAK_HIRE_QUOTE };
   const change = { [`${HIRE}/PaddleboardHireQuote.kt`]: PADDLEBOARD_HIRE_QUOTE };
-  const [codeUnderReview] = buildVariantTypesCodeUnderReview({ variantTypes: variantTypesOf(base, change) });
+  const review = planTheReviewOfAChange({ ...BUILD_FILE, ...base }, change);
 
   // when
-  const text = formatDesignRelationText(codeUnderReview, { repositoryRoot: "/repo" });
+  const [{ text }] = review.listJudgeCalls("judge-design-type-per-variant");
 
   // then
   assert.deepEqual(text.split("\n").filter(line => /^(Path|Name pattern|Type|Members|Named together):/.test(line)), [

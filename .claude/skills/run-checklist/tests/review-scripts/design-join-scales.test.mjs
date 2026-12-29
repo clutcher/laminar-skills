@@ -98,7 +98,7 @@ const readNumberOfFindingMap = run => new Map(run.items.flatMap(item => item.fin
 
 const APIARY_MODEL = {
   version: 1,
-  folders: [{ path: APIARY_FOLDER, kind: "modified", children: [{ name: "HiveLog.java", kind: "modified" }] }],
+  folders: [{ path: APIARY_FOLDER, kind: "modified", innerAbstractions: [{ name: "HiveLog.java", kind: "modified" }] }],
   classes: [{ file: HIVE_LOG_FILE, name: "HiveLog", methods: [{ name: "setQueenStatus", parameters: [], returns: "void", body: "same body" }] }],
   decisions: { findings: [] },
 };

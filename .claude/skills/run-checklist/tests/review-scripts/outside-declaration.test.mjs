@@ -1,22 +1,12 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { resolvedGraphOfFiles, WalkedExtract } from "./scratch-change.mjs";
+import { removeScratchRepositories, resolvedGraphOfFiles, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { readTextShownToTheJudge } from "./lines-of-a-finding.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { ChangeReader, CHANGE_MODES } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { RepositoryText } = await import(path.join(scripts, "code/index.mjs"));
 const { OutsideDeclarations } = await import(path.join(scripts, "review/prepare/abstractions/OutsideDeclarations.mjs"));
 const { ReferencePlaces } = await import(path.join(scripts, "review/prepare/abstractions/references/ReferencePlaces.mjs"));
-const { CodeGraph } = await import(path.join(scripts, "code/graph/CodeGraph.mjs"));
-const { SliceLines } = await import(path.join(scripts, "review/merge/lines/SliceLines.mjs"));
 
 const JAVA = "bikes/src/main/java/com/example/bikes";
 
@@ -230,54 +220,13 @@ const CHANGE = {
   "Bikes/Rides/Ride.cs": RIDE_CS_CHANGED,
 };
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
+const bikesReview = planTheReviewOfAChange(BASE, CHANGE);
 
-const repositoryOf = (base, change) => {
-  const repository = createTemporaryFolder("laminar-outside-declaration-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, base);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
+test.after(removeScratchRepositories);
 
-const runOf = extract => {
-  const runFolder = createTemporaryFolder("laminar-outside-declaration-run-");
-  const step = new WalkedExtract(extract);
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, extracted, prepared };
-};
+const findClassCall = (review, shownName) => review.findJudgeCall("judge-simplicity-class", shownName);
 
-const bikes = repositoryOf(BASE, CHANGE);
-const bikesRun = runOf(ChangeReader.createFromRevisions(bikes, "main...change", [], []));
-const bikesGraph = CodeGraph.createFromJSON(JSON.parse(fs.readFileSync(path.join(bikesRun.runFolder, "code-graph.json"), "utf8")));
-const bikesSearch = new RepositoryText(bikes, CHANGE_MODES.REPOSITORY, [], { graph: bikesGraph });
-
-test.after(() => {
-  for (const folder of [bikes, bikesRun.runFolder]) fs.rmSync(folder, { recursive: true, force: true });
-});
-
-const classCodeUnderReviewOf = (run, displayName) => run.prepared.codeUnderReview
-  .find(codeUnderReview => codeUnderReview.displayName === displayName && codeUnderReview.judgeType === "judge-simplicity-class");
-
-const inputOf = (run, displayName) => {
-  const classCodeUnderReview = classCodeUnderReviewOf(run, displayName);
-  return fs.readFileSync(path.join(run.runFolder, "code-under-review", `${classCodeUnderReview.id}-judge-simplicity-class.md`), "utf8");
-};
+const inputOf = (review, shownName) => findClassCall(review, shownName).text;
 
 const declarationBlockOf = text => {
   const lines = text.split("\n");
@@ -288,10 +237,9 @@ const declarationBlockOf = text => {
   return block;
 };
 
-
 test("should list the declaring line and the head of the enclosing type when the change uses a nested Java record by its bare name", () => {
   // given
-  const input = inputOf(bikesRun, "DockNotice.DockFull");
+  const input = inputOf(bikesReview, "DockNotice.DockFull");
 
   // when
   const block = declarationBlockOf(input);
@@ -306,7 +254,7 @@ test("should list the declaring line and the head of the enclosing type when the
 
 test("should list every enclosing type outermost first when the Java type sits two types deep", () => {
   // given
-  const input = inputOf(bikesRun, "Bay.Slot");
+  const input = inputOf(bikesReview, "Bay.Slot");
 
   // when
   const block = declarationBlockOf(input);
@@ -322,7 +270,7 @@ test("should list every enclosing type outermost first when the Java type sits t
 
 test("should list the declaring line and the enclosing interface when the change uses a nested Kotlin class by its bare name", () => {
   // given
-  const input = inputOf(bikesRun, "DockWarning.DockJammed");
+  const input = inputOf(bikesReview, "DockWarning.DockJammed");
 
   // when
   const block = declarationBlockOf(input);
@@ -337,7 +285,7 @@ test("should list the declaring line and the enclosing interface when the change
 
 test("should list the declaring line and the enclosing type and no namespace line when the change uses a nested C# record by its bare name", () => {
   // given
-  const input = inputOf(bikesRun, "DockAlert.DockOffline");
+  const input = inputOf(bikesReview, "DockAlert.DockOffline");
 
   // when
   const block = declarationBlockOf(input);
@@ -352,7 +300,7 @@ test("should list the declaring line and the enclosing type and no namespace lin
 
 test("should list only the declaring line when the change imports a top-level TypeScript class by name", () => {
   // given
-  const input = inputOf(bikesRun, "RentalPlan.DayPass");
+  const input = inputOf(bikesReview, "RentalPlan.DayPass");
 
   // when
   const block = declarationBlockOf(input);
@@ -363,7 +311,7 @@ test("should list only the declaring line when the change imports a top-level Ty
 
 test("should list only the declaring line when the change imports a top-level Python class by name", () => {
   // given
-  const input = inputOf(bikesRun, "Tariffs.NightTariff");
+  const input = inputOf(bikesReview, "Tariffs.NightTariff");
 
   // when
   const block = declarationBlockOf(input);
@@ -374,15 +322,13 @@ test("should list only the declaring line when the change imports a top-level Py
 
 test("should read a listed declaration line back for the call that holds it and for no other call", () => {
   // given
-  const prepared = JSON.parse(fs.readFileSync(path.join(bikesRun.runFolder, "prepare.json"), "utf8"));
-  const sliceLines = new SliceLines(bikesRun.runFolder, prepared);
-  const classCodeUnderReview = classCodeUnderReviewOf(bikesRun, "DockNotice.DockFull");
-  const otherCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.id !== classCodeUnderReview.id && !(codeUnderReview.outsideDeclaration && codeUnderReview.outsideDeclaration.lines.length));
   const noticeFile = `${JAVA}/notice/DockNotice.java`;
+  const classCall = findClassCall(bikesReview, "DockNotice.DockFull");
+  const otherCall = bikesReview.judgeCalls.find(({ id, text }) => id !== classCall.id && !text.includes("Declaration:"));
 
   // when
-  const read = sliceLines.readTextOfTheCodeUnderReview(classCodeUnderReview.id, noticeFile, 6);
-  const refused = sliceLines.readTextOfTheCodeUnderReview(otherCodeUnderReview.id, noticeFile, 6);
+  const read = readTextShownToTheJudge({ review: bikesReview, call: classCall, file: noticeFile, line: 6 });
+  const refused = readTextShownToTheJudge({ review: bikesReview, call: otherCall, file: noticeFile, line: 6 });
 
   // then
   assert.equal(read, "implements DockNotice {}");
@@ -391,45 +337,42 @@ test("should read a listed declaration line back for the call that holds it and 
 
 test("should write no declaration label for any call on a class the change itself declares", () => {
   // given
-  const everyCodeUnderReview = bikesRun.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.changeKind !== "REFERENCE");
+  const callsOnTheChange = bikesReview.judgeCalls.filter(({ judged }) => judged.changeWord !== "REFERENCE");
 
   // when
-  const labelled = everyCodeUnderReview.filter(codeUnderReview => fs.readFileSync(path.join(bikesRun.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8").includes("Declaration:"));
+  const labelled = callsOnTheChange.filter(({ text }) => text.includes("Declaration:"));
 
   // then
-  assert.deepEqual(labelled.map(codeUnderReview => codeUnderReview.displayName), []);
+  assert.ok(callsOnTheChange.length > 0);
+  assert.deepEqual(labelled.map(({ shownName }) => shownName), []);
 });
 
 test("should write that no declaration was found when the repository declares no type of the used name", () => {
   // given
-  const repository = repositoryOf(
+  const review = planTheReviewOfAChange(
     { [`${JAVA}/ride/RideService.java`]: RIDE_SERVICE_JAVA_BASE },
     { [`${JAVA}/ride/RideService.java`]: RIDE_SERVICE_JAVA_CHANGED },
   );
-  const run = runOf(ChangeReader.createFromRevisions(repository, "main...change", [], []));
 
   // when
-  const block = declarationBlockOf(inputOf(run, "DockNotice.DockFull"));
+  const block = declarationBlockOf(inputOf(review, "DockNotice.DockFull"));
 
   // then
   assert.deepEqual(block, ["Declaration: none"]);
-  for (const folder of [repository, run.runFolder]) fs.rmSync(folder, { recursive: true, force: true });
 });
 
 test("should write no declaration label when the used type is declared in a file the change touches", () => {
   // given
-  const repository = repositoryOf(
+  const review = planTheReviewOfAChange(
     { [`${JAVA}/ride/RideService.java`]: RIDE_SERVICE_JAVA_BASE, [`${JAVA}/notice/DockNotice.java`]: DOCK_NOTICE_JAVA },
     { [`${JAVA}/ride/RideService.java`]: RIDE_SERVICE_JAVA_CHANGED, [`${JAVA}/notice/DockNotice.java`]: [...DOCK_NOTICE_JAVA.slice(0, -1), "", "    record DockRepaired(String dockId)", "        implements DockNotice {}", "}"] },
   );
-  const run = runOf(ChangeReader.createFromRevisions(repository, "main...change", [], []));
 
   // when
-  const block = declarationBlockOf(inputOf(run, "DockNotice.DockFull"));
+  const block = declarationBlockOf(inputOf(review, "DockNotice.DockFull"));
 
   // then
   assert.deepEqual(block, []);
-  for (const folder of [repository, run.runFolder]) fs.rmSync(folder, { recursive: true, force: true });
 });
 
 const DECLARED_IN_EVERY_LANGUAGE = {

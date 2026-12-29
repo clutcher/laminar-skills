@@ -33,7 +33,7 @@ const createTheMethod = (name, returns, more = {}) => ({ visibility: "public", n
 
 const createTheModel = (method, pageMethods = null) => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }, { name: "Renewal.java", kind: "modified" }, ...(pageMethods ? [{ name: "LoanPage.java", kind: "modified" }] : [])] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }, { name: "Renewal.java", kind: "modified" }, ...(pageMethods ? [{ name: "LoanPage.java", kind: "modified" }] : [])] }],
   classes: [
     { file: `${LOANS}/LoanDesk.java`, kindWord: "class", name: "LoanDesk", methods: [method] },
     { file: `${LOANS}/Renewal.java`, kindWord: "enum", name: "Renewal", fields: [{ name: "DONE", type: "Renewal" }, { name: "REFUSED", type: "Renewal" }], methods: [] },

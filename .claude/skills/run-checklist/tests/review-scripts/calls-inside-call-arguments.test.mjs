@@ -1,18 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
 
 const { findCallsInsideCallArguments } = await import(path.join(scripts, "code/extract/abstractions/method/generic/measures/CallArgumentCalls.mjs"));
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const numbered = lines => lines.map((text, offset) => ({ line: offset + 1, text }));
 
@@ -200,60 +192,16 @@ const SHIPPING_QUOTE_SERVICE = [
   "}",
 ];
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
+const theReview = planTheReviewOfAChange({ "parcels/README.md": ["# parcels"] }, { [`${MAIN}/ShippingQuoteService.java`]: SHIPPING_QUOTE_SERVICE });
 
-const repositoryOf = change => {
-  const repository = createTemporaryFolder("laminar-call-arguments-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, { "parcels/README.md": ["# parcels"] });
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
-
-const foldersToRemove = [];
-
-test.after(() => {
-  for (const folder of foldersToRemove) fs.rmSync(folder, { recursive: true, force: true });
-});
-
-const reviewOfTheShippingQuote = () => {
-  const repository = repositoryOf({ [`${MAIN}/ShippingQuoteService.java`]: SHIPPING_QUOTE_SERVICE });
-  const runFolder = createTemporaryFolder("laminar-call-arguments-run-");
-  foldersToRemove.push(repository, runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared };
-};
-
-const theReview = reviewOfTheShippingQuote();
-
-const writtenFor = (displayName, judgeType) => {
-  const codeUnderReview = theReview.prepared.codeUnderReview.find(given => given.displayName === displayName && given.judgeType === judgeType);
-  assert.ok(codeUnderReview, `no ${judgeType} call on ${displayName}`);
-  return fs.readFileSync(path.join(theReview.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8");
-};
+test.after(removeScratchRepositories);
 
 test("should write each call inside a call argument for the method judge", () => {
   // given
   const displayName = "ShippingQuoteService#quote";
 
   // when
-  const forTheMethodJudge = writtenFor(displayName, "judge-simplicity-method");
+  const forTheMethodJudge = theReview.findJudgeCall("judge-simplicity-method", displayName).text;
 
   // then
   assert.ok(forTheMethodJudge.includes([
@@ -267,7 +215,7 @@ test("should write no call list for a judge other than the method judge", () => 
   const displayName = "ShippingQuoteService#quote";
 
   // when
-  const forThePreventionJudge = writtenFor(displayName, "judge-correctness-prevention");
+  const forThePreventionJudge = theReview.findJudgeCall("judge-correctness-prevention", displayName).text;
 
   // then
   assert.ok(!/^Calls inside call arguments/m.test(forThePreventionJudge));

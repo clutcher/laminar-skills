@@ -1,19 +1,8 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { SliceLines } = await import(path.join(scripts, "review/merge/lines/SliceLines.mjs"));
+import { removeScratchRepositories, scratchChange } from "./scratch-change.mjs";
+import { planTheReviewOfAPatch, planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { readTextShownToTheJudge } from "./lines-of-a-finding.mjs";
 
 const MAIN = "lockers/src/main/java/com/example/lockers";
 const TESTS = "lockers/src/test/java/com/example/lockers";
@@ -137,66 +126,26 @@ const BASE = {
 
 const CHANGE = { [`${TESTS}/app/LockerServiceTest.java`]: LOCKER_SERVICE_TEST_CHANGED };
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
-
-const repositoryOf = (base, change) => {
-  const repository = createTemporaryFolder("laminar-named-declarations-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, base);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
-
-const runOf = extract => {
-  const runFolder = createTemporaryFolder("laminar-named-declarations-run-");
-  const step = new WalkedExtract(extract);
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, extracted, prepared };
-};
-
 const TEST_METHOD = "LockerServiceTest#shouldAssignTheWallLockerWhenTheParcelIsLarge";
 
-const testMethodCodeUnderReviewOf = run => run.prepared.codeUnderReview
-  .find(codeUnderReview => codeUnderReview.displayName === TEST_METHOD && codeUnderReview.judgeType === "judge-correctness-simplicity-test-method");
+const TEST_METHOD_JUDGE = "judge-correctness-simplicity-test-method";
 
-const readRunFile = (run, name) => fs.readFileSync(path.join(run.runFolder, "code-under-review", name), "utf8");
+const lockers = scratchChange(BASE, CHANGE);
+const lockersReview = planTheReviewOfTheRepository(lockers.repository);
+const lockersPatchReview = planTheReviewOfAPatch(lockers.diff);
 
-const lockers = repositoryOf(BASE, CHANGE);
-const lockersRun = runOf(ChangeReader.createFromRevisions(lockers, "main...change", [], []));
-const lockersPatch = path.join(os.tmpdir(), `laminar-lockers-${process.pid}.diff`);
-fs.writeFileSync(lockersPatch, execFileSync("git", ["diff", "main...change"], { cwd: lockers, encoding: "utf8" }));
-const lockersPatchRun = runOf(ChangeReader.createFromPatch(lockersPatch, null, []));
+test.after(removeScratchRepositories);
 
-test.after(() => {
-  for (const folder of [lockers, lockersRun.runFolder, lockersPatchRun.runFolder, lockersPatch]) fs.rmSync(folder, { recursive: true, force: true });
-});
+const findTestMethodCall = review => review.findJudgeCall(TEST_METHOD_JUDGE, TEST_METHOD);
 
-const listedLinesOf = run => {
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(run);
-  return readRunFile(run, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`).split("\n").filter(line => line.startsWith("- `"));
-};
+const listedLinesOf = review => findTestMethodCall(review).text.split("\n").filter(line => line.startsWith("- `"));
 
 test("should list the declaration of every constant, enum value and helper method a test body names, in the order the body names them", () => {
   // given
-  const run = lockersRun;
+  const review = lockersReview;
 
   // when
-  const listed = listedLinesOf(run);
+  const listed = listedLinesOf(review);
 
   // then
   assert.deepEqual(listed, [
@@ -210,10 +159,10 @@ test("should list the declaration of every constant, enum value and helper metho
 
 test("should list no declaration for a call the test file imports from a library outside the repository", () => {
   // given
-  const run = lockersRun;
+  const review = lockersReview;
 
   // when
-  const listed = listedLinesOf(run);
+  const listed = listedLinesOf(review);
 
   // then
   assert.ok(!listed.some(line => line.startsWith("- `assertThat`")));
@@ -221,22 +170,19 @@ test("should list no declaration for a call the test file imports from a library
 });
 
 test("should say the list is part of the code under review and give the repository root to open a declaration", () => {
-  // given
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(lockersRun);
-
   // when
-  const text = readRunFile(lockersRun, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`);
+  const { text } = findTestMethodCall(lockersReview);
 
   // then
-  assert.ok(text.includes(`Repository root: ${lockers}\nDeclarations:\n- `));
+  assert.ok(text.includes(`Repository root: ${lockersReview.runFacts.target}\nDeclarations:\n- `));
 });
 
 test("should give the list only to the judge of a test method", () => {
   // given
-  const everyCodeUnderReview = lockersRun.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType !== "judge-correctness-simplicity-test-method" || codeUnderReview.displayName !== TEST_METHOD);
+  const otherCalls = lockersReview.judgeCalls.filter(({ judgeType, shownName }) => judgeType !== TEST_METHOD_JUDGE || shownName !== TEST_METHOD);
 
   // when
-  const withAList = everyCodeUnderReview.filter(codeUnderReview => readRunFile(lockersRun, `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`).includes("Declarations:"));
+  const withAList = otherCalls.filter(({ text }) => text.includes("Declarations:"));
 
   // then
   assert.deepEqual(withAList, []);
@@ -244,15 +190,12 @@ test("should give the list only to the judge of a test method", () => {
 
 test("should read back a line of a listed declaration file for the call that holds the list and for no other call", () => {
   // given
-  const prepared = JSON.parse(fs.readFileSync(path.join(lockersRun.runFolder, "prepare.json"), "utf8"));
-  const sliceLines = new SliceLines(lockersRun.runFolder, prepared);
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(lockersRun);
-  const otherCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.id !== testMethodCodeUnderReview.id);
   const enumFile = `${MAIN}/app/CompartmentSize.java`;
+  const otherCall = lockersReview.judgeCalls.find(({ id }) => id !== findTestMethodCall(lockersReview).id);
 
   // when
-  const read = sliceLines.readTextOfTheCodeUnderReview(testMethodCodeUnderReview.id, enumFile, 7);
-  const refused = sliceLines.readTextOfTheCodeUnderReview(otherCodeUnderReview.id, enumFile, 7);
+  const read = readTextShownToTheJudge({ review: lockersReview, call: findTestMethodCall(lockersReview), file: enumFile, line: 7 });
+  const refused = readTextShownToTheJudge({ review: lockersReview, call: otherCall, file: enumFile, line: 7 });
 
   // then
   assert.equal(read, "CompartmentSize(int heightInCentimetres) {");
@@ -261,30 +204,30 @@ test("should read back a line of a listed declaration file for the call that hol
 
 test("should list only the declarations the patch holds and open no repository when the change came as a patch", () => {
   // given
-  const run = lockersPatchRun;
+  const review = lockersPatchReview;
 
   // when
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(run);
-  const text = readRunFile(run, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`);
+  const { text } = findTestMethodCall(review);
 
   // then
   assert.ok(text.includes("Mode: patch\nDeclarations:\n- "));
-  assert.deepEqual(listedLinesOf(run), [
+  assert.deepEqual(listedLinesOf(review), [
     `- \`WALL\` · ${TESTS}/app/LockerServiceTest.java:9: private static final String WALL = "wall";`,
   ]);
 });
 
-const readAtListOf = run => {
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(run);
-  return readRunFile(run, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method-read-at.md`).split("\n").filter(Boolean);
+const readAtListOf = review => {
+  const call = findTestMethodCall(review);
+  assert.ok(call.text);
+  return call.filesBeside[0].split("\n").filter(Boolean);
 };
 
 test("should list the production lines that compare or branch on an enum value the test names, nearest to the test first, each with the lines below it", () => {
   // given
-  const run = lockersRun;
+  const review = lockersReview;
 
   // when
-  const readAt = readAtListOf(run);
+  const readAt = readAtListOf(review);
 
   // then
   assert.deepEqual(readAt, [
@@ -301,10 +244,10 @@ test("should list the production lines that compare or branch on an enum value t
 
 test("should leave out a line that only hands the value back and every line of test code", () => {
   // given
-  const run = lockersRun;
+  const review = lockersReview;
 
   // when
-  const readAt = readAtListOf(run).join("\n");
+  const readAt = readAtListOf(review).join("\n");
 
   // then
   assert.ok(!readAt.includes("return CompartmentSize.LARGE;"));
@@ -313,29 +256,23 @@ test("should leave out a line that only hands the value back and every line of t
 });
 
 test("should point to the list of reading lines under the declarations with its line count and page count", () => {
-  // given
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(lockersRun);
-
   // when
-  const text = readRunFile(lockersRun, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`);
+  const { text } = findTestMethodCall(lockersReview);
 
   // then
-  const readAtFile = path.join(lockersRun.runFolder, "code-under-review", `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method-read-at.md`);
-  assert.ok(text.includes(`\nRead at: ${readAtFile} · 8 lines · 1 page\n`));
+  assert.match(text, /\nRead at: .+ · 8 lines · 1 page\n/);
 });
 
 test("should read back a line below a listed reading line for the call that holds the list and for no other call", () => {
   // given
-  const prepared = JSON.parse(fs.readFileSync(path.join(lockersRun.runFolder, "prepare.json"), "utf8"));
-  const sliceLines = new SliceLines(lockersRun.runFolder, prepared);
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(lockersRun);
-  const otherCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.id !== testMethodCodeUnderReview.id);
   const feesFile = `${MAIN}/billing/LockerFees.java`;
+  const otherCall = lockersReview.judgeCalls.find(({ id }) => id !== findTestMethodCall(lockersReview).id);
+  const readAtLine = (call, line) => readTextShownToTheJudge({ review: lockersReview, call, file: feesFile, line });
 
   // when
-  const read = sliceLines.readTextOfTheCodeUnderReview(testMethodCodeUnderReview.id, feesFile, 7);
-  const readInTheFile = sliceLines.readTextOfTheCodeUnderReview(testMethodCodeUnderReview.id, feesFile, 14);
-  const refused = sliceLines.readTextOfTheCodeUnderReview(otherCodeUnderReview.id, feesFile, 14);
+  const read = readAtLine(findTestMethodCall(lockersReview), 7);
+  const readInTheFile = readAtLine(findTestMethodCall(lockersReview), 14);
+  const refused = readAtLine(otherCall, 14);
 
   // then
   assert.equal(read, "return 9;");
@@ -344,11 +281,8 @@ test("should read back a line below a listed reading line for the call that hold
 });
 
 test("should say no line reads a listed value when the change came as a patch that holds no production code", () => {
-  // given
-  const testMethodCodeUnderReview = testMethodCodeUnderReviewOf(lockersPatchRun);
-
   // when
-  const text = readRunFile(lockersPatchRun, `${testMethodCodeUnderReview.id}-judge-correctness-simplicity-test-method.md`);
+  const { text } = findTestMethodCall(lockersPatchReview);
 
   // then
   assert.ok(text.includes("\nRead at: none\n"));

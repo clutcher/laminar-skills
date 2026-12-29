@@ -1,30 +1,35 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract, abstractionsOf } from "./scratch-change.mjs";
+import { planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
+import { listEveryScriptFinding } from "./script-findings-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const fixture = name => path.join(here, "fixtures", `${name}.diff`);
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { splitJudgeFindingsTheScriptSettled } = await import(path.join(scripts, "review/merge/filing/ScriptSettled.mjs"));
 
-const extractedFrom = name => {
-  const step = new WalkedExtract(ChangeReader.createFromPatch(fixture(name), null, []));
-  const tree = step.run();
-  const folder = createTemporaryFolder("laminar-review-test-");
-  const written = step.writeTo(folder, tree);
-  fs.rmSync(folder, { recursive: true, force: true });
-  return written;
+const { getScriptCheck } = await import(path.join(scripts, "review/findings/ScriptChecks.mjs"));
+const { JudgedAbstraction } = await import(path.join(scripts, "review/judges/JudgedAbstraction.mjs"));
+const { TargetAbstractionIds } = await import(path.join(scripts, "abstractions/TargetAbstractionIds.mjs"));
+const { listCommentsTheJudgeReads } = await import(path.join(scripts, "review/judges/settled/ScriptSettledForms.mjs"));
+
+const readJudged = (review, id) => new JudgedAbstraction(new TargetAbstractionIds([id]), review.given);
+
+const describeScriptFinding = (review, finding) => ({
+  codeUnderReview: { displayName: finding.shownName, isTest: readJudged(review, finding.recordId).isTest, standsInFor: getScriptCheck(finding.scriptCheck).standsInFor },
+  finding: { check: finding.checkId, confidence: finding.confidence, found: finding.found, evidence: finding.evidence },
+});
+
+const preparedFrom = (name, options) => {
+  const review = planTheReviewOfAPatch(fixture(name), options);
+  return { review, scriptFindings: listEveryScriptFinding(review).map(finding => describeScriptFinding(review, finding)), codeUnderReview: listCodeUnderReview(review) };
 };
-
-const preparedFrom = (name, options) => new PrepareStep(extractedFrom(name), options).run();
 
 const settledDisplayNamesOf = prepared => prepared.scriptFindings.map(scriptFinding => scriptFinding.codeUnderReview.displayName);
 
@@ -54,32 +59,14 @@ test("should leave a test name in the should form and a test named by an annotat
 
 test("should raise no test name finding when the review runs without the test method judge", () => {
   // given
-  const filter = new ReviewFilter({ judges: ["simplicity-class"] });
+  const judges = ["simplicity-class"];
 
   // when
-  const prepared = preparedFrom("script-settled-test-names", { filter });
+  const prepared = preparedFrom("script-settled-test-names", { judges });
 
   // then
   assert.deepEqual(settledDisplayNamesOf(prepared), []);
 });
-
-test("should fold a judge finding on the settled test name into the script finding and keep one on its given", () => {
-  // given
-  const prepared = preparedFrom("script-settled-test-names");
-  const judged = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "SeedLoanTest#testReturnDate");
-  const onTheName = { codeUnderReviewId: judged.id, check: "S2", evidence: [{ file: TEST_FILE, lines: [11, 14] }] };
-  const onTheGiven = { codeUnderReviewId: judged.id, check: "S2", evidence: [{ file: TEST_FILE, lines: [12] }] };
-  const everyCodeUnderReview = [...prepared.codeUnderReview, ...prepared.scriptFindings.map(scriptFinding => scriptFinding.codeUnderReview)];
-
-  // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheName, onTheGiven], everyCodeUnderReview);
-
-  // then
-  assert.deepEqual(split.folded, [onTheName]);
-  assert.deepEqual(split.kept, [onTheGiven]);
-});
-
-const PRODUCTION_FILE = "seedlibrary/src/main/java/com/example/seedlibrary/loans/SeasonEnd.java";
 
 const METHOD_JUDGE = "judge-simplicity-method";
 
@@ -103,24 +90,10 @@ test("should hand the comment judge only the notes that name a ticket or a link"
   const prepared = preparedFrom("script-settled-comments");
   const judgedComments = prepared.codeUnderReview
     .filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-comment")
-    .map(codeUnderReview => `${codeUnderReview.displayName} ${codeUnderReview.comments.map(comment => comment.from).join(",")}`);
+    .map(codeUnderReview => `${codeUnderReview.displayName} ${listCommentsTheJudgeReads(codeUnderReview.judgeCall.judged).map(comment => comment.place.fromLine).join(",")}`);
 
   // then
   assert.deepEqual(judgedComments, ["SeasonEnd#acceptsDonationOf 21", "SeasonEnd#acceptsSwapOf 26"]);
-});
-
-test("should keep a finding of another judge that names a line the script settled", () => {
-  // given
-  const prepared = preparedFrom("script-settled-comments");
-  const judged = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "SeasonEnd#returnDateFor" && codeUnderReview.judgeType === "judge-simplicity-method");
-  const onTheMethod = { codeUnderReviewId: judged.id, check: "S5", evidence: [{ file: PRODUCTION_FILE, lines: [8, 9] }] };
-  const everyCodeUnderReview = [...prepared.codeUnderReview, ...prepared.scriptFindings.map(scriptFinding => scriptFinding.codeUnderReview)];
-
-  // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheMethod], everyCodeUnderReview);
-
-  // then
-  assert.deepEqual(split.kept, [onTheMethod]);
 });
 
 test("should raise a prediction failure on each value named by a single letter that is not a loop index and drop its judge call", () => {
@@ -151,7 +124,7 @@ test("should schedule no method judge call on a constructor that only stores at 
   const prepared = preparedFrom("constructors-that-only-store-their-parameters");
   const judgedConstructors = prepared.codeUnderReview
     .filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-method")
-    .map(codeUnderReview => `${codeUnderReview.displayName} ${codeUnderReview.lines.from}`);
+    .map(codeUnderReview => `${codeUnderReview.displayName} ${codeUnderReview.judgeCall.judged.place.fromLine}`);
 
   // then
   assert.deepEqual(judgedConstructors.sort(), [
@@ -161,8 +134,6 @@ test("should schedule no method judge call on a constructor that only stores at 
     "SeedSwapReceipt#constructor 6",
   ]);
 });
-
-const OVEN_FILE = "bakery/src/main/java/com/example/bakery/ovens/OvenSchedule.java";
 
 const settledMethodNamesOf = prepared => prepared.scriptFindings
   .filter(scriptFinding => scriptFinding.codeUnderReview.standsInFor === METHOD_JUDGE)
@@ -285,10 +256,10 @@ test("should settle no name of a set-up or tear-down hook that a test framework 
 
 test("should plan no test method item for a set-up or tear-down hook of a PHPUnit or an XCTest test class", () => {
   // given
-  const filter = new ReviewFilter({ judges: ["correctness-simplicity-test-method"] });
+  const judges = ["correctness-simplicity-test-method"];
 
   // when
-  const prepared = preparedFrom(HOOK_FIXTURE, { filter });
+  const prepared = preparedFrom(HOOK_FIXTURE, { judges });
   const planned = prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.displayName);
 
   // then
@@ -298,29 +269,13 @@ test("should plan no test method item for a set-up or tear-down hook of a PHPUni
 
 test("should raise no method name finding when the review runs without the method judge", () => {
   // given
-  const filter = new ReviewFilter({ judges: ["simplicity-class"] });
+  const judges = ["simplicity-class"];
 
   // when
-  const prepared = preparedFrom("script-settled-method-names", { filter });
+  const prepared = preparedFrom("script-settled-method-names", { judges });
 
   // then
   assert.deepEqual(settledMethodNamesOf(prepared), []);
-});
-
-test("should fold a method judge finding on the settled method name and keep one on its body", () => {
-  // given
-  const prepared = preparedFrom("script-settled-method-names");
-  const judged = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "OvenSchedule#toBakeSlot" && codeUnderReview.judgeType === METHOD_JUDGE);
-  const onTheName = { codeUnderReviewId: judged.id, check: "S2", evidence: [{ file: OVEN_FILE, lines: [20] }] };
-  const onTheBody = { codeUnderReviewId: judged.id, check: "S2", evidence: [{ file: OVEN_FILE, lines: [21] }] };
-  const everyCodeUnderReview = [...prepared.codeUnderReview, ...prepared.scriptFindings.map(scriptFinding => scriptFinding.codeUnderReview)];
-
-  // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheName, onTheBody], everyCodeUnderReview);
-
-  // then
-  assert.deepEqual(split.folded, [onTheName]);
-  assert.deepEqual(split.kept, [onTheBody]);
 });
 
 test("should leave a getter that only returns its field under get and the field's name to the method judge, which still judges it", () => {

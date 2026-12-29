@@ -59,7 +59,7 @@ const createModifiedClass = (file, name, group, method) => ({ file, kindWord: "c
 // A shop whose discount rule moves out of PriceRules: group 1 creates its new owner, group 2 changes the cart pricing that still names PriceRules, group 3 moves the shipping table into ShippingRates, and group 4 changes the receipt printer; OldCoupons has no caller.
 const createShopModel = () => createDesignModel({
   version: 1,
-  folders: [{ path: SHOP, kind: "modified", children: [
+  folders: [{ path: SHOP, kind: "modified", innerAbstractions: [
     { name: "PriceRules.java", kind: "removed" },
     { name: "OldCoupons.java", kind: "removed" },
     { name: "ShippingTable.java", kind: "removed" },

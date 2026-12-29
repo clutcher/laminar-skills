@@ -34,7 +34,7 @@ const CURRENT_PARTS_CATALOGUE = { "src/main/java/com/example/workshop/parts/Part
 const KINDS_OF_A_FILE_IN_THE_TREE = new Set(["modified", "unchanged", "removed"]);
 
 // The current tree holds each file that the fixture modifies, keeps or removes, empty where a test gives no text for it.
-const listFilesOfTheFixtureInTheTree = () => readFixture().folders.flatMap(folder => folder.children.filter(child => KINDS_OF_A_FILE_IN_THE_TREE.has(child.kind)).map(child => `${folder.path}/${child.name}`));
+const listFilesOfTheFixtureInTheTree = () => readFixture().folders.flatMap(folder => folder.innerAbstractions.filter(innerAbstraction => KINDS_OF_A_FILE_IN_THE_TREE.has(innerAbstraction.kind)).map(innerAbstraction => `${folder.path}/${innerAbstraction.name}`));
 
 const createRepository = filesByPath => {
   const repositoryRoot = createTemporaryFolder("design-check-");
@@ -129,7 +129,7 @@ test("should report a class name twice when 1 file declares the same class twice
 
 const ARCHIVED_REPAIR_JOB_FILE = "src/main/java/com/example/workshop/archive/RepairJob.java";
 
-const createArchiveFolder = () => ({ path: "src/main/java/com/example/workshop/archive", kind: "unchanged", children: [{ name: "RepairJob.java", kind: "unchanged" }] });
+const createArchiveFolder = () => ({ path: "src/main/java/com/example/workshop/archive", kind: "unchanged", innerAbstractions: [{ name: "RepairJob.java", kind: "unchanged" }] });
 
 test("should report an ambiguous name when 2 files declare a class of 1 name and a display name is bare", () => {
   // when
@@ -355,27 +355,27 @@ test("should report a class file unlisted when no folder lists the file of a cla
   assert.equal(findDefect(result, "class-file-unlisted").path, `classes[${readFixture().classes.length}].file`);
 });
 
-test("should report a child file not in the tree when a modified child names a file the current tree lacks", () => {
+test("should report an inner abstraction file not in the tree when a modified inner abstraction names a file the current tree lacks", () => {
   // given
   const repositoryRoot = createRepository(CURRENT_PARTS_CATALOGUE);
 
   // when
-  const result = checkTheChangedFixture(given => { given.folders[3].children.push({ name: "PartPrice.java", kind: "modified" }); }, repositoryRoot);
+  const result = checkTheChangedFixture(given => { given.folders[3].innerAbstractions.push({ name: "PartPrice.java", kind: "modified" }); }, repositoryRoot);
 
   // then
-  assert.deepEqual(listCodes(result), ["child-file-not-in-tree"]);
-  assert.match(findDefect(result, "child-file-not-in-tree").sentence, /parts\/PartPrice\.java, which the model lists as a child of the kind modified/);
+  assert.deepEqual(listCodes(result), ["inner-abstraction-file-not-in-tree"]);
+  assert.match(findDefect(result, "inner-abstraction-file-not-in-tree").sentence, /parts\/PartPrice\.java, which the model lists as an inner abstraction of the kind modified/);
 });
 
-test("should report no child file not in the tree when a created child names a file the current tree lacks", () => {
+test("should report no inner abstraction file not in the tree when a created inner abstraction names a file the current tree lacks", () => {
   // given
   const repositoryRoot = createRepository(CURRENT_PARTS_CATALOGUE);
 
   // when
-  const result = checkTheChangedFixture(given => { given.folders[3].children.push({ name: "PartPrice.java", kind: "created" }); }, repositoryRoot);
+  const result = checkTheChangedFixture(given => { given.folders[3].innerAbstractions.push({ name: "PartPrice.java", kind: "created" }); }, repositoryRoot);
 
   // then
-  assert.equal(findDefect(result, "child-file-not-in-tree"), undefined);
+  assert.equal(findDefect(result, "inner-abstraction-file-not-in-tree"), undefined);
 });
 
 test("should report an old path not in the tree when a moved file has no file at its old path", () => {
@@ -383,7 +383,7 @@ test("should report an old path not in the tree when a moved file has no file at
   const repositoryRoot = createRepository({});
 
   // when
-  const result = checkTheChangedFixture(given => { given.folders[3].children.push({ name: "PartPrice.java", kind: "moved", oldPath: "src/main/java/com/example/workshop/pricing/PartPrice.java" }); }, repositoryRoot);
+  const result = checkTheChangedFixture(given => { given.folders[3].innerAbstractions.push({ name: "PartPrice.java", kind: "moved", oldPath: "src/main/java/com/example/workshop/pricing/PartPrice.java" }); }, repositoryRoot);
 
   // then
   assert.ok(listCodes(result).includes("old-path-not-in-tree"));
@@ -433,6 +433,30 @@ test("should report no conventions file when its paths match no folder of the mo
   assert.deepEqual(result.defects, []);
 });
 
+test("should report a conventions file unlisted when a comment and an empty line stand inside its paths list", () => {
+  // given
+  const backendConventions = "---\npaths:\n  - \"web-app/**\"\n  # the service\n\n  - \"src/main/java/**\"\n---\n# Backend\n";
+  const repositoryRoot = createRepository({ ...CURRENT_PARTS_CATALOGUE, ".claude/rules/conventions/backend.md": backendConventions });
+
+  // when
+  const result = checkTheChangedFixture(() => {}, repositoryRoot);
+
+  // then
+  assert.deepEqual(listCodes(result), ["conventions-file-unlisted"]);
+});
+
+test("should stop with the file and the line when the paths key of a conventions file holds no path", () => {
+  // given
+  const repositoryRoot = createRepository({ ...CURRENT_PARTS_CATALOGUE, ".claude/rules/conventions/backend.md": "---\npaths:\n---\n# Backend\n" });
+
+  // when
+  const run = spawnSync(process.execPath, [path.join(scripts, "checkDesign.mjs"), "--model", FIXTURE, "--repo", repositoryRoot], { encoding: "utf8" });
+
+  // then
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /^\.claude\/rules\/conventions\/backend\.md:2 has the key paths, but no path can be read under it/);
+});
+
 test("should report a broken zone order to recheck when a domain class holds an in class", () => {
   // when
   const result = checkTheChangedFixture(given => { findClassIn(given, "InvoicePricing").fields.push({ name: "controller", type: "RepairJobController" }); });
@@ -447,8 +471,8 @@ const BILLING_ENTRY_FILE = "src/main/java/com/example/billing/in/modules/Billing
 
 // An out class of the workshop module that calls the given method, beside the in class of a billing module that a module of another folder calls.
 const addOutClassThatCalls = (given, calledMethod) => {
-  given.folders.push({ path: "src/main/java/com/example/workshop/out/modules", kind: "created", children: [{ name: "InvoiceSenderUsingBillingModule.java", kind: "created" }] });
-  given.folders.push({ path: "src/main/java/com/example/billing/in/modules", kind: "created", children: [{ name: "BillingEntry.java", kind: "created" }] });
+  given.folders.push({ path: "src/main/java/com/example/workshop/out/modules", kind: "created", innerAbstractions: [{ name: "InvoiceSenderUsingBillingModule.java", kind: "created" }] });
+  given.folders.push({ path: "src/main/java/com/example/billing/in/modules", kind: "created", innerAbstractions: [{ name: "BillingEntry.java", kind: "created" }] });
   given.classes.push({ file: BILLING_ENTRY_FILE, kindWord: "class", name: "BillingEntry", zone: "in", exposed: true, fields: [], methods: [{ visibility: "public", name: "billInvoice", parameters: [], returns: "void" }] });
   given.classes.push({ file: "src/main/java/com/example/workshop/out/modules/InvoiceSenderUsingBillingModule.java", kindWord: "class", name: "InvoiceSenderUsingBillingModule", zone: "out", exposed: false, fields: [], methods: [{ visibility: "public", name: "sendInvoice", parameters: [], returns: "void", calls: [calledMethod] }] });
 };
@@ -508,8 +532,8 @@ test("should name the line it did not read when the only line of the zones block
 const moveTheClass = (given, className, folderPath) => {
   const theClass = findClassIn(given, className);
   const fileName = path.basename(theClass.file);
-  given.folders = given.folders.filter(folder => !folder.children.some(child => child.name === fileName));
-  given.folders.push({ path: folderPath, kind: "created", children: [{ name: fileName, kind: "created" }] });
+  given.folders = given.folders.filter(folder => !folder.innerAbstractions.some(innerAbstraction => innerAbstraction.name === fileName));
+  given.folders.push({ path: folderPath, kind: "created", innerAbstractions: [{ name: fileName, kind: "created" }] });
   theClass.file = `${folderPath}/${fileName}`;
 };
 
@@ -578,7 +602,7 @@ test("should report a broken zone order to recheck when the in class of a relati
     addOutClassThatCalls(given, "BillingEntry#billInvoice");
     findClassIn(given, "BillingEntry").file = "src/main/java/com/example/billing/BillingEntry.java";
     given.folders.pop();
-    given.folders.push({ path: "src/main/java/com/example/billing", kind: "created", children: [{ name: "BillingEntry.java", kind: "created" }] });
+    given.folders.push({ path: "src/main/java/com/example/billing", kind: "created", innerAbstractions: [{ name: "BillingEntry.java", kind: "created" }] });
   }, repositoryRoot);
 
   // then

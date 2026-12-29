@@ -185,11 +185,11 @@ const createShopClass = (name, file, group) => ({ file, kindWord: "class", name,
 const createShopModel = legacyFolderKind => createDesignModel({
   version: 1,
   folders: [
-    { path: SHOP, kind: "modified", children: [
+    { path: SHOP, kind: "modified", innerAbstractions: [
       { name: "CartPricing.java", kind: "modified" }, { name: "ReceiptPrinter.java", kind: "modified" },
       { name: "Checkout.java", kind: "modified" }, { name: "ShippingLabel.java", kind: "modified" },
     ] },
-    { path: `${SHOP}/legacy`, kind: legacyFolderKind, children: [{ name: "OldDiscountRule.java", kind: legacyFolderKind }] },
+    { path: `${SHOP}/legacy`, kind: legacyFolderKind, innerAbstractions: [{ name: "OldDiscountRule.java", kind: legacyFolderKind }] },
   ],
   classes: [
     createShopClass("CartPricing", PRICING_FILE, PRICING_GROUP),

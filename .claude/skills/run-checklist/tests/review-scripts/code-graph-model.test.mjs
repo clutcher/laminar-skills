@@ -15,8 +15,7 @@ const { Evidence, EVIDENCE_KINDS } = await graphModule("Evidence.mjs");
 const { Relation, RELATION_KINDS } = await graphModule("relations/Relation.mjs");
 const { Reference } = await graphModule("relations/Reference.mjs");
 const { Role, ROLE_KINDS } = await graphModule("abstractions/Role.mjs");
-const { AbstractionChange, ABSTRACTION_CHANGE_KINDS } = await import(path.join(scripts, "code/inputs/change/AbstractionChange.mjs"));
-const { Chain, ChainBreak, CHAIN_END_REASONS, WALK_DIRECTIONS } = await graphModule("chains/Chain.mjs");
+const { Chain, ChainBreak, CHAIN_END_REASONS, readNextAlong, WALK_DIRECTIONS } = await graphModule("chains/Chain.mjs");
 const { ChainWalker } = await graphModule("chains/ChainWalker.mjs");
 const { CodeGraph } = await graphModule("CodeGraph.mjs");
 
@@ -33,17 +32,17 @@ class ShopGraph {
   }
 
   module(application, folder) {
-    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.MODULE, null, folder), scale: Scale.MODULE, name: folder, onParentBoundary: false }), application);
+    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.MODULE, null, folder), scale: Scale.MODULE, name: folder, onEnclosingAbstractionBoundary: false }), application);
   }
 
   type(module, name, { exposed = true, signature } = {}) {
     const file = `${module.name}/${name}.java`;
-    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.CLASS, file, name), scale: Scale.CLASS, name, place: new Place({ file, startLine: 1, endLine: 80 }), signature, onParentBoundary: exposed }), module);
+    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.CLASS, file, name), scale: Scale.CLASS, name, place: new Place({ file, startLine: 1, endLine: 80 }), signature, onEnclosingAbstractionBoundary: exposed }), module);
   }
 
   method(type, name, { exposed = true, signature } = {}) {
     const qualifiedName = `${type.name}#${name}`;
-    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.METHOD, type.place.file, qualifiedName), scale: Scale.METHOD, name, qualifiedName, signature, onParentBoundary: exposed }), type);
+    return this.graph.add(new Abstraction({ id: formatAbstractionId(Scale.METHOD, type.place.file, qualifiedName), scale: Scale.METHOD, name, qualifiedName, signature, onEnclosingAbstractionBoundary: exposed }), type);
   }
 
   calls(from, targets, evidenceKind = EVIDENCE_KINDS.RESOLVED, argumentCount = null) {
@@ -61,6 +60,8 @@ const roleOf = (kind, of) => new Role({ kind, of, evidence: new Evidence({ kind:
 
 const namesOf = abstractions => abstractions.map(abstraction => abstraction.qualifiedName);
 
+const namesAlong = chain => namesOf([chain.start, ...chain.relations.map(relation => readNextAlong(relation, chain.direction))]);
+
 const placeOrderReturning = (...parameters) => new Signature({ returnType: "OrderConfirmation", parameters: parameters.map(([name, type]) => ({ name, type })) });
 
 function orderServiceWith(methods) {
@@ -71,58 +72,6 @@ function orderServiceWith(methods) {
   for (const { name, exposed, signature } of methods) shop.method(service, name, { exposed, signature });
   return service;
 }
-
-test("should keep the boundary of the order service equal when only a private helper is added", () => {
-  // given
-  const before = orderServiceWith([{ name: "placeOrder", signature: placeOrderReturning(["order", "Order"]) }]);
-  const after = orderServiceWith([
-    { name: "placeOrder", signature: placeOrderReturning(["order", "Order"]) },
-    { name: "reserveStock", exposed: false },
-  ]);
-
-  // when
-  const change = AbstractionChange.createBetween(before.boundary, after.boundary);
-
-  // then
-  assert.ok(before.boundary.equals(after.boundary));
-  assert.equal(change.kind, ABSTRACTION_CHANGE_KINDS.BODY_CHANGED);
-});
-
-test("should move the boundary of the order service when its public operation gains a parameter", () => {
-  // given
-  const before = orderServiceWith([{ name: "placeOrder", signature: placeOrderReturning(["order", "Order"]) }]);
-  const after = orderServiceWith([{ name: "placeOrder", signature: placeOrderReturning(["order", "Order"], ["coupon", "Coupon"]) }]);
-
-  // when
-  const change = AbstractionChange.createBetween(before.boundary, after.boundary);
-
-  // then
-  assert.equal(before.boundary.equals(after.boundary), false);
-  assert.equal(change.kind, ABSTRACTION_CHANGE_KINDS.BOUNDARY_MOVED);
-});
-
-test("should move the boundary of the order service when a second public operation joins it", () => {
-  // given
-  const before = orderServiceWith([{ name: "placeOrder" }]);
-  const after = orderServiceWith([{ name: "placeOrder" }, { name: "cancelOrder" }]);
-
-  // when
-  const change = AbstractionChange.createBetween(before.boundary, after.boundary);
-
-  // then
-  assert.equal(change.kind, ABSTRACTION_CHANGE_KINDS.BOUNDARY_MOVED);
-});
-
-test("should count an order service with no boundary before as added", () => {
-  // given
-  const after = orderServiceWith([{ name: "placeOrder" }]);
-
-  // when
-  const change = AbstractionChange.createBetween(null, after.boundary);
-
-  // then
-  assert.equal(change.kind, ABSTRACTION_CHANGE_KINDS.ADDED);
-});
 
 test("should hide the private helpers of the order service and show only its public operations", () => {
   // given
@@ -137,7 +86,7 @@ test("should hide the private helpers of the order service and show only its pub
   assert.deepEqual(exposed.map(boundary => boundary.name), ["placeOrder"]);
 });
 
-test("should list only the direct children a module hides, never the methods inside its classes", () => {
+test("should list only the direct inner abstractions a module hides, never the methods inside its classes", () => {
   // given
   const shop = new ShopGraph();
   const orders = shop.module(shop.application("shop"), `${SHOP}/orders`);
@@ -151,40 +100,6 @@ test("should list only the direct children a module hides, never the methods ins
 
   // then
   assert.deepEqual(namesOf(hidden), ["OrderPricing"]);
-});
-
-test("should expose a public method of a public class up to its module and no further", () => {
-  // given
-  const shop = new ShopGraph();
-  const orders = shop.module(shop.application("shop"), `${SHOP}/orders`);
-  const service = shop.type(orders, "OrderService");
-  const placeOrder = shop.method(service, "placeOrder");
-  const reserveStock = shop.method(service, "reserveStock", { exposed: false });
-
-  // when
-  const placeOrderReach = placeOrder.exposedUpTo;
-  const reserveStockReach = reserveStock.exposedUpTo;
-
-  // then
-  assert.equal(placeOrderReach, orders);
-  assert.equal(reserveStockReach, reserveStock);
-});
-
-test("should expose an endpoint of an order controller up to the application", () => {
-  // given
-  const shop = new ShopGraph();
-  const application = shop.application("shop");
-  const web = shop.module(application, `${SHOP}/orders/web`);
-  const controller = shop.type(web, "OrderController");
-  controller.addRole(roleOf(ROLE_KINDS.ENTRY_BOUNDARY, controller));
-  const submitOrder = shop.method(controller, "submitOrder");
-
-  // when
-  const reach = submitOrder.exposedUpTo;
-
-  // then
-  assert.equal(reach, application);
-  assert.deepEqual(application.boundary.entryBoundaries.map(role => role.of.name), ["OrderController"]);
 });
 
 test("should refuse a chain whose second relation does not start where the first one ended", () => {
@@ -202,23 +117,6 @@ test("should refuse a chain whose second relation does not start where the first
 
   // then
   assert.throws(building, ChainBreak);
-});
-
-test("should derive the abstractions of a chain from its relations alone", () => {
-  // given
-  const shop = new ShopGraph();
-  const service = shop.type(shop.module(shop.application("shop"), `${SHOP}/orders`), "OrderService");
-  const placeOrder = shop.method(service, "placeOrder");
-  const priceOrder = shop.method(service, "priceOrder");
-  const applyDiscount = shop.method(service, "applyDiscount");
-  const [toPrice] = shop.calls(placeOrder, [priceOrder]);
-  const [toDiscount] = shop.calls(priceOrder, [applyDiscount]);
-
-  // when
-  const chain = new Chain({ start: placeOrder, relations: [toPrice, toDiscount] });
-
-  // then
-  assert.deepEqual(namesOf(chain.listAbstractions()), ["OrderService#placeOrder", "OrderService#priceOrder", "OrderService#applyDiscount"]);
 });
 
 function checkoutGraph() {
@@ -244,7 +142,7 @@ function checkoutGraph() {
   return { shop, application, placeOrder, chargeOrder, gateway, chargeByCard, chargeByWallet, save };
 }
 
-const endsOf = chains => chains.map(chain => [namesOf(chain.listAbstractions()).join(" > "), chain.end ? chain.end.reason : "LEAF"]);
+const endsOf = chains => chains.map(chain => [namesAlong(chain).join(" > "), chain.end ? chain.end.reason : "LEAF"]);
 
 test("should follow an interface call of the checkout on to every payment gateway that implements it", () => {
   // given
@@ -277,7 +175,7 @@ test("should end a chain as ambiguous when a call only matches two notifiers by 
   // then
   assert.equal(chain.end.reason, CHAIN_END_REASONS.AMBIGUOUS);
   assert.deepEqual(namesOf(chain.end.possibleTargets), ["EmailNotifier#notify", "SmsNotifier#notify"]);
-  assert.deepEqual(namesOf(chain.listAbstractions()), ["OrderService#placeOrder"]);
+  assert.deepEqual(namesAlong(chain), ["OrderService#placeOrder"]);
 });
 
 function notifyingGraph() {
@@ -352,7 +250,7 @@ test("should end a chain as a cycle where a payment retry calls back into the or
   // then
   assert.equal(chain.end.reason, CHAIN_END_REASONS.CYCLE);
   assert.equal(chain.end.at, retryPayment);
-  assert.deepEqual(namesOf(chain.listAbstractions()), ["OrderService#retryPayment", "PaymentService#charge", "OrderService#retryPayment"]);
+  assert.deepEqual(namesAlong(chain), ["OrderService#retryPayment", "PaymentService#charge", "OrderService#retryPayment"]);
 });
 
 test("should end a long pricing chain at the depth limit", () => {
@@ -408,7 +306,7 @@ test("should walk up from the order repository to the controller endpoint that r
 
   // then
   assert.equal(chain.end.reason, CHAIN_END_REASONS.ENTRY_BOUNDARY);
-  assert.deepEqual(namesOf(chain.listAbstractions()), ["OrderRepository#save", "OrderService#placeOrder", "OrderController#submitOrder"]);
+  assert.deepEqual(namesAlong(chain), ["OrderRepository#save", "OrderService#placeOrder", "OrderController#submitOrder"]);
 });
 
 test("should lift the calls between order and payment methods to one relation between their classes", () => {
@@ -425,8 +323,8 @@ test("should lift the calls between order and payment methods to one relation be
   shop.calls(placeOrder, [priceOrder]);
 
   // when
-  const classCalls = shop.graph.listLifted(Scale.CLASS);
-  const moduleCalls = shop.graph.listLifted(Scale.MODULE);
+  const classCalls = shop.graph.findLiftedFrom(service);
+  const moduleCalls = shop.graph.findLiftedFrom(service.enclosingAbstraction);
 
   // then
   assert.equal(classCalls.length, 1);
@@ -448,7 +346,7 @@ test("should write the order graph as data whose relations name abstractions the
   const ids = new Set(written.abstractions.map(abstraction => abstraction.id));
   assert.equal(ids.size, written.abstractions.length);
   assert.ok(written.relations.every(relation => ids.has(relation.from) && ids.has(relation.to)));
-  assert.ok(written.abstractions.every(abstraction => !abstraction.parent || ids.has(abstraction.parent)));
+  assert.ok(written.abstractions.every(abstraction => !abstraction.enclosingAbstractionId || ids.has(abstraction.enclosingAbstractionId)));
 });
 
 test("should rank the scales from a variable up to the system", () => {
@@ -476,7 +374,7 @@ const reachedOf = (walker, graph) => {
 test("should reach each pricing step once, breadth first, by its shortest chain, and stop at a call it may not follow by name", () => {
   // given
   const { shop, placeOrder } = notifyingGraph();
-  const service = placeOrder.parent;
+  const service = placeOrder.enclosingAbstraction;
   const priceOrder = shop.method(service, "priceOrder");
   const roundTotal = shop.method(service, "roundTotal");
   shop.calls(placeOrder, [priceOrder]);

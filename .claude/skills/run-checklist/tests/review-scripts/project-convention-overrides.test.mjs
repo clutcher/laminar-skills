@@ -4,16 +4,16 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAPatch } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const fixture = name => path.join(here, "fixtures", `${name}.diff`);
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { readProjectOverrides, findTheProjectOverride } = await import(path.join(scripts, "review/prepare/settled/ProjectConventions.mjs"));
-const { splitJudgeFindingsTheScriptSettled } = await import(path.join(scripts, "review/merge/filing/ScriptSettled.mjs"));
+const { getScriptCheck } = await import(path.join(scripts, "review/findings/ScriptChecks.mjs"));
+const { splitByWhatTheScriptSettled } = await import(path.join(scripts, "review/findings/groups/SettledByTheScript.mjs"));
+const { readProjectOverrides, findTheProjectOverride } = await import(path.join(scripts, "review/judges/settled/ProjectConventions.mjs"));
+const { ConventionsPathsStop } = await import(path.join(scripts, "files/ConventionsPaths.mjs"));
 const { buildEvidenceReport } = await import(path.join(scripts, "review/render/reports/EvidenceReport.mjs"));
 
 const TEST_FILE = "seedlibrary/src/test/java/com/example/seedlibrary/loans/SeedLoanTest.java";
@@ -59,18 +59,24 @@ const writeTheConventions = files => {
   return repository;
 };
 
-const extractedFrom = name => {
-  const step = new WalkedExtract(ChangeReader.createFromPatch(fixture(name), null, []));
-  const tree = step.run();
-  const folder = createTemporaryFolder("laminar-review-test-");
-  return step.writeTo(folder, tree);
+// The review reads the change from a patch, and the project conventions from the repository.
+const planIn = (name, repository) => {
+  const review = planTheReviewOfAPatch(fixture(name));
+  Object.assign(review.runFacts, { mode: "REPOSITORY", target: repository });
+  return review;
 };
 
-const preparedIn = (name, repository) => new PrepareStep({ ...extractedFrom(name), mode: "REPOSITORY", target: repository }).run();
+const findOn = (review, scriptCheck, shownName) => review.listFoundByTheScript(scriptCheck).find(found => found.shownName === shownName);
 
-const findOn = (prepared, displayName) => prepared.scriptFindings.find(scriptFinding => scriptFinding.codeUnderReview.displayName === displayName);
+const readFindingOfTheScript = ({ citations, ...found }) => ({ ...found, citedLines: citations.map(({ field, place, text }) => ({ field, file: place.source, line: place.fromLine, text })) });
 
-const listEveryCodeUnderReview = prepared => [...prepared.codeUnderReview, ...prepared.scriptFindings.map(scriptFinding => scriptFinding.codeUnderReview)];
+// A finding of the judge that the script check stands in for, on what the script found.
+const createJudgeFinding = (found, { summary, lines }) => ({
+  judgeType: getScriptCheck(found.scriptCheck).standsInFor, recordId: found.recordId, checkId: "S2", summary,
+  citedLines: lines.map(line => ({ field: "evidence", file: found.citations[0].place.source, line, text: "a line" })),
+});
+
+const splitFindings = (found, findings) => splitByWhatTheScriptSettled(findings, [readFindingOfTheScript(found)]);
 
 test("should read each override of a project conventions file with its project id and its paths", () => {
   // given
@@ -118,12 +124,11 @@ test("should mark the script finding on a test name with no should as overridden
   const repository = writeTheConventions({ "tests.md": TEST_NAMES_FILE });
 
   // when
-  const settled = findOn(preparedIn("script-settled-test-names", repository), "SeedLoanTest#testReturnDate");
+  const { leftOutByTheProject } = findOn(planIn("script-settled-test-names", repository), "testNameWithNoShould", "SeedLoanTest#testReturnDate");
 
   // then
-  assert.equal(settled.finding.overriddenBy, "project tests.md §1");
-  assert.equal(settled.finding.overrides, "code-style tests.md §9");
-  assert.equal(settled.codeUnderReview.overriddenBy, "project tests.md §1");
+  assert.equal(leftOutByTheProject.rule, "project tests.md §1");
+  assert.equal(leftOutByTheProject.overrides, "code-style tests.md §9");
 });
 
 test("should keep the script finding on a test name with no should where no project file overrides it", () => {
@@ -131,10 +136,11 @@ test("should keep the script finding on a test name with no should where no proj
   const repository = writeTheConventions({ "values.md": FACTORIES_FILE });
 
   // when
-  const settled = findOn(preparedIn("script-settled-test-names", repository), "SeedLoanTest#testReturnDate");
+  const settled = findOn(planIn("script-settled-test-names", repository), "testNameWithNoShould", "SeedLoanTest#testReturnDate");
 
   // then
-  assert.equal(settled.finding.overriddenBy, undefined);
+  assert.ok(settled);
+  assert.equal(settled.leftOutByTheProject, undefined);
 });
 
 test("should mark the script finding on a method name with a relating word as overridden where a project file overrides the verb-first rule", () => {
@@ -142,30 +148,45 @@ test("should mark the script finding on a method name with a relating word as ov
   const repository = writeTheConventions({ "values.md": FACTORIES_FILE });
 
   // when
-  const prepared = preparedIn("script-settled-method-names", repository);
+  const review = planIn("script-settled-method-names", repository);
 
   // then
-  assert.equal(findOn(prepared, "OvenSchedule#of").finding.overriddenBy, "project values.md §1");
-  assert.equal(findOn(prepared, "OvenSchedule#toBakeSlot").finding.overriddenBy, "project values.md §1");
+  assert.equal(findOn(review, "methodNameWithARelatingWord", "OvenSchedule#of").leftOutByTheProject.rule, "project values.md §1");
+  assert.equal(findOn(review, "methodNameWithARelatingWord", "OvenSchedule#toBakeSlot").leftOutByTheProject.rule, "project values.md §1");
 });
 
 test("should leave out a method judge finding at the overridden name that names the relating word, also with a line of the body, and keep one on another ground or only on the body", () => {
   // given
-  const prepared = preparedIn("script-settled-method-names", writeTheConventions({ "values.md": FACTORIES_FILE }));
-  const judged = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "OvenSchedule#toBakeSlot" && codeUnderReview.judgeType === "judge-simplicity-method");
-  const onTheName = { codeUnderReviewId: judged.id, check: "S2", summary: "The name starts with a relating word and no verb", evidence: [{ file: OVEN_FILE, lines: [20] }] };
-  const onTheNameAndTheBody = { codeUnderReviewId: judged.id, check: "S2", summary: "`toBakeSlot` starts with `to`, so it states no work", evidence: [{ file: OVEN_FILE, lines: [20, 21] }] };
-  const onAWriteTheNameHides = { codeUnderReviewId: judged.id, check: "S2", summary: "The name predicts a query, but the body also saves the slot", evidence: [{ file: OVEN_FILE, lines: [20, 21] }] };
-  const onTheBody = { codeUnderReviewId: judged.id, check: "S2", summary: "The line hides a relating word", evidence: [{ file: OVEN_FILE, lines: [21] }] };
-  const marks = { overriddenBy: "project values.md §1", overrides: "code-style naming.md §3" };
+  const found = findOn(planIn("script-settled-method-names", writeTheConventions({ "values.md": FACTORIES_FILE })), "methodNameWithARelatingWord", "OvenSchedule#toBakeSlot");
+  const onTheName = createJudgeFinding(found, { summary: "The name starts with a relating word and no verb", lines: [20] });
+  const onTheNameAndTheBody = createJudgeFinding(found, { summary: "`toBakeSlot` starts with `to`, so it states no work", lines: [20, 21] });
+  const onAWriteTheNameHides = createJudgeFinding(found, { summary: "The name predicts a query, but the body also saves the slot", lines: [20, 21] });
+  const onTheBody = createJudgeFinding(found, { summary: "The line hides a relating word", lines: [21] });
 
   // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheName, onTheNameAndTheBody, onAWriteTheNameHides, onTheBody], listEveryCodeUnderReview(prepared));
+  const split = splitFindings(found, [onTheName, onTheNameAndTheBody, onAWriteTheNameHides, onTheBody]);
 
   // then
-  assert.deepEqual(split.leftOutByTheProject, [{ ...onTheName, ...marks }, { ...onTheNameAndTheBody, ...marks }]);
+  const { leftOutByTheProject } = found;
+  assert.deepEqual([leftOutByTheProject.rule, leftOutByTheProject.overrides], ["project values.md §1", "code-style naming.md §3"]);
+  assert.deepEqual(split.leftOutByTheProject, [{ ...onTheName, leftOutByTheProject }, { ...onTheNameAndTheBody, leftOutByTheProject }]);
   assert.deepEqual(split.folded, []);
   assert.deepEqual(split.kept, [onAWriteTheNameHides, onTheBody]);
+});
+
+test("should leave out a test method judge finding that names only the overridden test name and its should form, and keep one that also names its given or another ground", () => {
+  // given
+  const found = findOn(planIn("script-settled-test-names", writeTheConventions({ "tests.md": TEST_NAMES_FILE })), "testNameWithNoShould", "SeedLoanTest#testReturnDate");
+  const onTheName = createJudgeFinding(found, { summary: "The name holds no should form", lines: [11] });
+  const onTheNameAndTheGiven = createJudgeFinding(found, { summary: "The name holds no should form", lines: [11, 12] });
+  const onAMissingCondition = createJudgeFinding(found, { summary: "The name states no condition", lines: [11] });
+
+  // when
+  const split = splitFindings(found, [onTheName, onTheNameAndTheGiven, onAMissingCondition]);
+
+  // then
+  assert.deepEqual(split.leftOutByTheProject, [{ ...onTheName, leftOutByTheProject: found.leftOutByTheProject }]);
+  assert.deepEqual(split.kept, [onTheNameAndTheGiven, onAMissingCondition]);
 });
 
 const SHORT_NAMES_FILE = `# Names
@@ -179,48 +200,28 @@ Name the parameter of a function passed to a call by its first letter.
 - Overrides: code-style naming.md §2
 `;
 
-test("should keep the script finding on a value named by a single letter, and the judge findings that call it abbreviated, where a project file overrides the single-letter rule", () => {
-  // given
-  const prepared = preparedIn("script-settled-single-letters", writeTheConventions({ "names.md": SHORT_NAMES_FILE }));
-  const settled = findOn(prepared, "n in SeedShelf#countPacketsOf");
-  const onTheAbbreviation = { codeUnderReviewId: settled.codeUnderReview.id, check: "S2", summary: "`n` is a single letter, an abbreviated name", evidence: [{ file: settled.codeUnderReview.path, lines: [14] }] };
-
+test("should keep the script finding on a value named by a single letter where a project file overrides the single-letter rule", () => {
   // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheAbbreviation], listEveryCodeUnderReview(prepared));
+  const review = planIn("script-settled-single-letters", writeTheConventions({ "names.md": SHORT_NAMES_FILE }));
+  const settled = findOn(review, "singleLetterName", "n in SeedShelf#countPacketsOf");
 
   // then
-  assert.equal(settled.finding.overriddenBy, undefined);
-  assert.equal(settled.codeUnderReview.formWords, undefined);
-  assert.deepEqual(split.leftOutByTheProject, []);
+  assert.ok(settled);
+  assert.equal(settled.leftOutByTheProject, undefined);
+  const onTheAbbreviation = createJudgeFinding(settled, { summary: "`n` is a single letter, an abbreviated name", lines: [14] });
+  assert.deepEqual(splitFindings(settled, [onTheAbbreviation]).leftOutByTheProject, []);
 });
 
-test("should mark only the override on the script finding, and the words of the form only on its code under review", () => {
+test("should keep the words of the form beside the override, so a finding of the judge on the same form is left out too", () => {
   // given
   const repository = writeTheConventions({ "values.md": FACTORIES_FILE });
 
   // when
-  const settled = findOn(preparedIn("script-settled-method-names", repository), "OvenSchedule#toBakeSlot");
+  const { leftOutByTheProject } = findOn(planIn("script-settled-method-names", repository), "methodNameWithARelatingWord", "OvenSchedule#toBakeSlot");
 
   // then
-  assert.deepEqual(Object.keys(settled.finding).filter(key => ["overriddenBy", "overrides", "formWords", "judgeFilesTheFormItself"].includes(key)), ["overriddenBy", "overrides"]);
-  assert.match("`toBakeSlot` starts with `to`", new RegExp(settled.codeUnderReview.formWords, "i"));
-  assert.equal(settled.codeUnderReview.judgeFilesTheFormItself, true);
-});
-
-test("should leave out a test method judge finding that names only the overridden test name and its should form, and keep one that also names its given or another ground", () => {
-  // given
-  const prepared = preparedIn("script-settled-test-names", writeTheConventions({ "tests.md": TEST_NAMES_FILE }));
-  const judged = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "SeedLoanTest#testReturnDate");
-  const onTheName = { codeUnderReviewId: judged.id, check: "S2", summary: "The name holds no should form", evidence: [{ file: TEST_FILE, lines: [11] }] };
-  const onTheNameAndTheGiven = { codeUnderReviewId: judged.id, check: "S2", summary: "The name holds no should form", evidence: [{ file: TEST_FILE, lines: [11, 12] }] };
-  const onAMissingCondition = { codeUnderReviewId: judged.id, check: "S2", summary: "The name states no condition", evidence: [{ file: TEST_FILE, lines: [11] }] };
-
-  // when
-  const split = splitJudgeFindingsTheScriptSettled([onTheName, onTheNameAndTheGiven, onAMissingCondition], listEveryCodeUnderReview(prepared));
-
-  // then
-  assert.deepEqual(split.leftOutByTheProject, [{ ...onTheName, overriddenBy: "project tests.md §1", overrides: "code-style tests.md §9" }]);
-  assert.deepEqual(split.kept, [onTheNameAndTheGiven, onAMissingCondition]);
+  assert.match("`toBakeSlot` starts with `to`", new RegExp(leftOutByTheProject.formWords, "i"));
+  assert.equal(getScriptCheck("methodNameWithARelatingWord").judgeFilesTheFormItself, true);
 });
 
 test("should read an inline list of paths with a brace glob as 1 path, and give a bullet under an unnumbered heading no section", () => {
@@ -236,10 +237,34 @@ test("should read an inline list of paths with a brace glob as 1 path, and give 
   assert.equal(inAKotlinFile.project, "project values.md §1");
 });
 
+test("should apply an override only to the files that its paths name when the list has no white space before the dash", () => {
+  // given
+  const conventions = '---\npaths:\n- "seedlibrary/src/loans/**"\n---\n## 1. Names\n\n- Overrides: code-style naming.md §3\n';
+  const overrides = readProjectOverrides(writeTheConventions({ "loans.md": conventions }));
+
+  // when
+  const findProjectRule = filePath => findTheProjectOverride(overrides, "code-style naming.md §3", filePath)?.project;
+
+  // then
+  assert.equal(findProjectRule("seedlibrary/src/loans/Loan.java"), "project loans.md §1");
+  assert.equal(findProjectRule("seedlibrary/src/seeds/Seed.java"), undefined);
+});
+
+test("should stop and name the file and the line of the key when the paths of a file with an override name no path", () => {
+  // given
+  const repository = writeTheConventions({ "loans.md": "---\npaths:\n---\n## 1. Names\n\n- Overrides: code-style naming.md §3\n" });
+
+  // when
+  const read = () => readProjectOverrides(repository);
+
+  // then
+  assert.throws(read, error => error instanceof ConventionsPathsStop && error.message.startsWith(".claude/rules/conventions/loans.md:2 "));
+});
+
 test("should name each result a project convention left out in the evidence report, and add no section where none was left out", () => {
   // given
-  const leftOut = { check: "S2", summary: "`of` starts with `of`", evidence: [{ file: OVEN_FILE, lines: [16] }], overriddenBy: "project values.md §1", overrides: "code-style naming.md §3" };
-  const shared = { banner: "# Review", changeSummary: "A change", settled: { kept: [], considered: [], rejected: [], unmatchedVerdicts: [], notVerified: [], notSentToTheRefuter: [] }, sweep: { noFindingByAJudgeChecks: [], noFindingByTheScreenChecks: [], failedChecks: [], selected: 0, withAFinding: 0, noFindingByAJudge: 0, noFindingByTheScreen: 0, failed: 0 }, excluded: [] };
+  const leftOut = { checkId: "S2", summary: "`of` starts with `of`", citedLines: [{ file: OVEN_FILE, line: 16 }], leftOutByTheProject: { rule: "project values.md §1", overrides: "code-style naming.md §3" } };
+  const shared = { banner: "# Review", changeSummary: "A change", droppedVerdicts: [], settled: { kept: [], considered: [], rejected: [], notVerified: [], notSentToTheRefuter: [] }, sweep: { noFindingByAJudgeChecks: [], noFindingByTheScreenChecks: [], failedChecks: [], notJudgedChecks: [], selected: 0, withAFinding: 0, noFindingByAJudge: 0, noFindingByTheScreen: 0, failed: 0 }, excluded: [] };
 
   // when
   const withOne = buildEvidenceReport({ ...shared, leftOutByTheProject: [leftOut] });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { extractedChange, removeScratchRepositories, scripts } from "./scratch-change.mjs";
 
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
+const { isReadByTheJudge } = await import(path.join(scripts, "review/judges/messages/SectionsByJudge.mjs"));
 
 test.after(removeScratchRepositories);
 
@@ -112,13 +112,14 @@ test("should give the called bodies only to the test method judge", () => {
   // given
   const tree = extractedChange(THE_BASE, { [TAX_RATE_TABLE_JAVA]: taxRateTableWith(fourRates), [TAX_RATE_TABLE_TEST_JAVA]: taxRateTableTest });
   const testMethod = testMethodOf(tree);
-  const codeUnderReviewFor = judgeType => ({ judgeType, checks: [{ id: "CD2" }, { id: "S2" }], slice: testMethod.slice });
+  const listSectionsReadBy = judgeType => testMethod.slice.sections.map(({ section }) => section)
+    .filter(name => isReadByTheJudge(name, { judgeType, checkIds: ["CD2", "S2"] }, testMethod));
 
   // when
-  const readByTheTestMethodJudge = selectSectionsReadByTheChecks(codeUnderReviewFor("judge-correctness-simplicity-test-method"));
-  const readByTheMethodJudge = selectSectionsReadByTheChecks(codeUnderReviewFor("judge-simplicity-method"));
+  const readByTheTestMethodJudge = listSectionsReadBy("judge-correctness-simplicity-test-method");
+  const readByTheMethodJudge = listSectionsReadBy("judge-simplicity-method");
 
   // then
-  assert.ok(readByTheTestMethodJudge.slice.sections.some(section => section.section === "calledBodies"));
-  assert.ok(!readByTheMethodJudge.slice.sections.some(section => section.section === "calledBodies"));
+  assert.ok(readByTheTestMethodJudge.includes("calledBodies"));
+  assert.ok(!readByTheMethodJudge.includes("calledBodies"));
 });

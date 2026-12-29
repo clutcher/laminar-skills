@@ -40,6 +40,19 @@ test("should report a defect when a row has an unknown status, a missing cell or
   assert.equal(result.exitCode, 1);
 });
 
+test("should accept a retired item with the tag of a whole compound and the tag of the whole scopes", (context) => {
+  // given
+  const rows = [...VOCABULARY_ROWS, "| inner abstraction | — | An abstraction directly inside another. | the review's own | inner [prose, whole inner abstraction]; child [in whole scopes] | inner class | in force |"];
+  const repository = writeVocabularyFixture(new FixtureRepository(), { rows });
+  context.after(() => repository.remove());
+
+  // when
+  const result = repository.check("vocabulary-consistency");
+
+  // then
+  assert.deepEqual(result.places, []);
+});
+
 test("should report a defect when a row of the words stands in the table of the pairs", (context) => {
   // given
   const misplacedWordRow = "| ferry slot | `ferrySlot` | The window in which 1 ferry may berth. | the review's own | — | — | in force |";

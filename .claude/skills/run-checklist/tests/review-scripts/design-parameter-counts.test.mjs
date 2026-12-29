@@ -25,7 +25,7 @@ const createTheMethod = (name, parameterCount, more = {}) => ({ visibility: "pri
 
 const createTheModel = (methods, more = {}, kind = "created") => createDesignModel({
   version: 1,
-  folders: [{ path: PARCELS, kind: "modified", children: [{ name: "ParcelShelf.java", kind }] }],
+  folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [{ name: "ParcelShelf.java", kind }] }],
   classes: [{ file: PARCEL_FILE, kindWord: "class", name: "ParcelShelf", methods, ...more }],
   decisions: {},
 });
@@ -131,7 +131,7 @@ const answerTheCase = (model, answer) => {
   return checkDesignModel(model).defects.filter(checked => checked.code === defect.code).map(checked => [checked.recheck, checked.foundWrong === true]);
 };
 
-test("should ask about a method of a class with a library parent and take only an answer that names the library type", () => {
+test("should ask about a method of a class with a library supertype and take only an answer that names the library type", () => {
   // given
   const createTheLibraryModel = () => createTheModel([createTheMethod("placeParcel", 5)], { implements: ["ShelfListener<Parcel>"] });
 
@@ -201,7 +201,7 @@ const createTheCallerClass = (body, more = {}) => ({ file: `${PARCELS}/ParcelDes
 const listRecheckMarksWithACaller = (callerClass, otherClasses = []) => {
   const model = createDesignModel({
     version: 1,
-    folders: [{ path: PARCELS, kind: "modified", children: [{ name: "ParcelShelf.java", kind: "created" }, { name: "ParcelDesk.java", kind: "created" }, { name: "Defaults.java", kind: "created" }] }],
+    folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [{ name: "ParcelShelf.java", kind: "created" }, { name: "ParcelDesk.java", kind: "created" }, { name: "Defaults.java", kind: "created" }] }],
     classes: [{ file: PARCEL_FILE, kindWord: "class", name: "ParcelShelf", methods: [createTheMethod("place", 5, { visibility: "public" })] }, callerClass, ...otherClasses],
     decisions: {},
   });

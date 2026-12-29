@@ -43,7 +43,7 @@ const runFinishModel = resultsFolder => spawnSync(process.execPath, [FINISH_SCRI
 
 const getPlanFolder = resultsFolder => path.join(resultsFolder, "plans", "1");
 
-const NOT_JUDGED_SAYS = "holds prepare.json and no review.md, so no judge workflow, merge and render ran on it, and a plan whose tree no shape judge read is not ready";
+const NOT_JUDGED_SAYS = "holds a plan and no review.md, so its judges were not asked or its results command did not run, and a plan whose tree no shape judge read is not ready";
 
 test("should refuse ready and write the finish stop when a shape run holds prepare.json and no review.md", () => {
   // given

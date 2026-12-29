@@ -16,7 +16,7 @@ const createAClass = (folder, name, extra = {}) => ({ file: `${SHOP}/${folder}/$
 
 const createTheModel = (classes, decisions = {}) => {
   const folders = [...new Set(classes.map(theClass => path.dirname(theClass.file)))].map(folder => ({
-    path: folder, kind: "created", children: classes.filter(theClass => path.dirname(theClass.file) === folder).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })),
+    path: folder, kind: "created", innerAbstractions: classes.filter(theClass => path.dirname(theClass.file) === folder).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })),
   }));
   return createDesignModel({ version: 1, folders, classes, decisions: { owners: [], scriptCases: [], ...decisions } });
 };
