@@ -21,10 +21,9 @@ Each new word of the generic review gets its row in the vocabulary before any sh
 
 ## Requirements
 
-- **E01-REQ-20 — Row for each word:** The vocabulary shall hold 1 row for each of these words: abstraction-review, abstraction-guide, Abstraction item, stated part, check record, check id, scope narrowing, laminar rule, code convention, design tree, document tree, coverage report and held-out part.
-- **E01-REQ-20 — Row for each item kind:** The vocabulary shall hold 1 row for each item kind: document, section, system, service, module, interface, operation, type, field, table, column, state, event, rule and other.
-- **E01-REQ-20 — Compound form:** IF an item kind word already has a row or a sense in the vocabulary, THEN the new row shall give a compound form that keeps both senses apart.
-- **E01-REQ-20 — No unlisted word:** IF a shipped file of the generic review uses a word with no row, THEN the rules check of the vocabulary shall report it.
+- **E01-REQ-20 — Row for each word:** The vocabulary shall hold 1 row for each of these words: abstraction-review, abstraction-guide, Abstraction item, stated part, check record, check id, failure marker, scope narrowing, laminar rule, code convention, design tree, document tree, coverage report and held-out part.
+- **E01-REQ-20 — Row for the item kinds:** The vocabulary shall hold 1 row, item kind, whose identifier column lists the 15 forms: document, section, system, service, module, interface, operation, type, field, table, column, state, event, rule and other (D493, AD-3).
+- **E01-REQ-20 — Compound form:** IF an item kind word already has a row or a sense in the vocabulary, THEN shipped prose shall write the kind only as a code span after the word kind, such as the kind `rule`, so both senses stay apart (D493, AD-3).
 
 ## Invariants & Boundaries
 
@@ -36,21 +35,23 @@ Each new word of the generic review gets its row in the vocabulary before any sh
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
-| E01-REQ-20 | The listed words and kinds | 1 row for each, with its identifier form and source | Rules checks `vocabulary-consistency` and `words` of the checklist |
-| E01-REQ-20 | A kind word with an existing row, such as system, operation or rule | A compound row, and the old row keeps its meaning | Read of the 2 rows, then `words` |
-| E01-REQ-20 | A shipped file with a word that has no row | The check reports the word | Rules check on a copy of the file in a scratch folder outside the tree |
+| E01-REQ-20 | The listed words | 1 row for each, with its identifier form and source | Read of the vocabulary |
+| E01-REQ-20 | The 15 item kinds | 1 row, item kind, whose identifier column lists the 15 forms | Read of the row |
+| E01-REQ-20 | A kind word with an existing row, such as system, operation or rule | The old row keeps its meaning, and the kind stands as a code span in prose | Read of the 2 rows |
 
-Verify: Run `node .claude/skills/run-checklist/scripts/checklist.mjs` and read that the checks `vocabulary-consistency` and `words` report nothing on the new rows.
+Verify: Read the vocabulary and read that each listed word has 1 row with its identifier form and source, that the row item kind lists the 15 forms, and that each old row keeps its meaning. The rules checks of the vocabulary run in story 10.1 (D495).
 
 ## References
 
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/epic-thin-slice.md, section Requirements
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR8
 - architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section Consistency conventions, row New words; AD-3
-- source — docs/records/decisions.md, D473
+- source — docs/records/decisions.md, D432
 
 ## Notes
 
-- Paid runs: none.
-- Open question: the item kinds system, operation, rule, document, module, interface and event already have rows or senses in the vocabulary; the builder fixes the compound form of each by `.claude/rules/prose.md`, section 5, and records it.
+- Paid runs: none; no check runs in this phase. The run of the rules checks `vocabulary-consistency` and `words` on the rows, and the report of a word with no row, are story 10.1 (D495).
+- Decided by D493 (AD-3): the item kinds that already have rows or senses in the vocabulary stay apart by 1 row, item kind, with the 15 forms in its identifier column; no kind gets a prose row of its own. The new words of D492, check id and failure marker, get their rows here too.
 - Assumption: the words of the list may grow while the later stories are built; a later story adds its own row before its first shipped use, by the rule of `AGENTS.md`, section Repeated work.
+- written in phase 1, nothing run, awaits the maintainer's review and phase 2
+- Dropped: 2026-12-18 — replaced by story 7.17, which writes the vocabulary rows of the smaller engine and marks the words of the old engine retired; the rows written in the first pass stay in the branch as the base (D503).

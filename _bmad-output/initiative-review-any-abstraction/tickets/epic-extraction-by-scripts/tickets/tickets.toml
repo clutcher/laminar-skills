@@ -1,0 +1,80 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The form of a reading, the registry and version 4 of the abstractions file"
+covers = ["E14-REQ-01", "E14-REQ-02", "E14-REQ-03", "E14-REQ-04", "E14-REQ-05", "E14-REQ-06"]
+after = []
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The readers of Mermaid and PlantUML diagrams"
+covers = ["E14-REQ-07", "E14-REQ-08", "E14-REQ-09"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The readers of GraphQL, SQL and code"
+covers = ["E14-REQ-10", "E14-REQ-11", "E14-REQ-12", "E14-REQ-13"]
+after = [1]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "The text groups, the text questions and the 2 text stages"
+covers = ["E14-REQ-14", "E14-REQ-15", "E14-REQ-16", "E14-REQ-17", "E14-REQ-18"]
+after = [1, "13.16"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The join of the readings, the owners, the headings, found.md and the coverage"
+covers = ["E14-REQ-19", "E14-REQ-20", "E14-REQ-21", "E14-REQ-22", "E14-REQ-23"]
+after = [1]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The owner in IM2 and the check with another limit in IM1"
+covers = ["E14-REQ-24", "E14-REQ-25", "E14-REQ-26", "E14-REQ-27"]
+after = [1, "13.17"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The question files of the text and of the checks, and their agents"
+covers = ["E14-REQ-28", "E14-REQ-29", "E14-REQ-30"]
+after = [4, 6, "13.16"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The eval cases of the extraction"
+covers = ["E14-REQ-31", "E14-REQ-32", "E14-REQ-33", "E14-REQ-34", "E14-REQ-35"]
+after = [1]
+hitl = true
+risk = "high"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The extraction joins the run, and the extractor leaves"
+covers = ["E14-REQ-36", "E14-REQ-37", "E14-REQ-38", "E14-REQ-39", "E14-REQ-40", "E14-REQ-41"]
+after = [2, 3, 4, 5, 6, 7]
+hitl = false
+risk = "high"

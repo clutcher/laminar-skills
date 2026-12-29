@@ -1,0 +1,341 @@
+next_id = 33
+
+[[entry]]
+id = 1
+type = "story"
+title = "The question on the name leaves"
+description = "No question filters a result before the report, so the question on who settles a name, the state kept out and the mark settledHere are gone."
+verify = "A search finds no name question, kept out state or settledHere outside records and written tickets."
+covers = ["E15-REQ-01", "E09-REQ-89"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "1 script stands for each failure, and a check is named as PF/misleadingName"
+description = "The loader reads 1 script for each failure from the folder of its group, its checks decide apart, and a check is named by marker and name everywhere a check id stood."
+verify = "The loader reads a failure script with 2 checks, and a narrowing line and a finding name a check as PF/misleadingName."
+covers = ["E09-REQ-65", "E09-REQ-66", "E15-REQ-02", "E09-REQ-69", "E09-REQ-83", "E09-REQ-84"]
+after = [1]
+hitl = false
+risk = "high"
+notes = ["The 6 slots stand as keys with the value null and an interface in the engine."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "PF5 can come before PF6, only on the numbers that PF5 gives"
+description = "The loader and the call builder allow a step on each inner part after a step on the whole, call only for the parts the first step names, and let a script ask a question more than 1 time."
+verify = "plan accepts the order PF5 then PF6, and next builds 1 call for each number that PF5 gave."
+covers = ["E15-REQ-03", "E15-REQ-04"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 25
+type = "story"
+title = "The extraction delivers textsInside, users, calls, decision and decider, and a question can choose by number"
+description = "The fields that the added checks read stand on each abstraction of a document, each line with its own place, and a later question gets only the numbers that an earlier one chose."
+verify = "Done when a stored document gives each new field with its places and a plan shows a later step bounded by the chosen numbers."
+covers = ["E15-REQ-24"]
+after = [3]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 26
+type = "story"
+title = "The text of loop, par, alt and opt reaches the message, and an answer arrow becomes a text"
+description = "A call inside a loop or a branch carries the text around it, and an answer arrow is read."
+verify = "Done when a stored sequence diagram gives around for each call inside a block and no answer arrow stays unread."
+covers = ["E15-REQ-25"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 14
+type = "story"
+title = "The values of a closed set are read as inner abstractions, so UP judges them"
+description = "Each value of an enum of a document becomes an inner abstraction."
+verify = "Done when a GraphQL enum and a class diagram enum give their values as inner abstractions."
+covers = ["E15-REQ-17"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 27
+type = "story"
+title = "The readers of REST contracts make an endpoint with its parameters, request and responses"
+description = "A method with its path, a JSON body and an OpenAPI description of a document become abstractions that the same questions judge."
+verify = "Done when an invented contract of each form gives the model of section 16 and every part that is not read is listed."
+covers = ["E15-REQ-26"]
+after = [14]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 4
+type = "story"
+title = "UP.mjs asks UP1 first, stops on a group, and else asks the other 4 at once"
+description = "The unnamed part failure runs the settled flow on every abstraction with a name and 2 or more inner abstractions."
+verify = "plan prints calls for a class, a folder, a generic list and a document, and results follows the rules of the flow on stored answers."
+covers = ["E09-REQ-77", "E09-REQ-85", "E15-REQ-05", "E15-REQ-06", "E15-REQ-07"]
+after = [3]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The join rule of UP counted on the stored answers"
+description = "A count at no model cost shows what the join rule of groups changes on the stored answers."
+verify = "The counts of joined, kept apart and changed findings stand in the notes of this story."
+covers = ["E15-REQ-08"]
+after = [4]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "PF.mjs holds the 2 checks with the questions PF1 to PF6"
+description = "The prediction failure has 1 script with both checks, PF5 runs before PF6, and each question has its id."
+verify = "results on stored files gives the same findings as before, with fewer calls in the second check."
+covers = ["E09-REQ-67", "E15-REQ-09", "E15-REQ-30"]
+after = [3]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "IM.mjs holds the 2 checks with the questions IM1 to IM9"
+description = "The incomplete mental model has 1 script with both checks, each question has its id, and no question changes its words."
+verify = "results on stored files gives the same messages and findings as before."
+covers = ["E09-REQ-67", "E15-REQ-10", "E15-REQ-30"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The text questions carry the ids EA1 to EA8"
+description = "Each question that reads a text into abstractions has 1 id with the marker EA, and its agent file starts with it."
+verify = "The 8 agent files carry EA1 to EA8 and the text stages name them."
+covers = ["E15-REQ-11"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "A check finds a failure that is told as success"
+description = "The review reports an abstraction that tells a failure as success."
+verify = "Done when `plan`, `next` and `results` run by hand with stored answers give the finding, and the clean twin gives none."
+covers = ["E15-REQ-14"]
+after = [2, 25, 26]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "A check finds a business rule that a screen or a pass-through part decides"
+description = "The review reports a business rule that a screen, or a part that only passes data on, decides."
+verify = "Done when `plan`, `next` and `results` run by hand with stored answers give the finding, and the clean twin gives none."
+covers = ["E15-REQ-15"]
+after = [2, 25]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "A check finds 1 request for each item where 1 request takes all"
+description = "The review reports 1 request for each item where 1 request takes all items."
+verify = "Done when `plan`, `next` and `results` run by hand with stored answers give the finding, and the clean twin gives none."
+covers = ["E15-REQ-16"]
+after = [2, 25, 26]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 21
+type = "story"
+title = "A branch, a pull request, a commit or files as the input of abstraction-review"
+description = "A user can start abstraction-review on a branch, a pull request, a commit or files, as the code review can today, beside documents and free text."
+verify = "Done when a branch, a pull request, a commit and files each give a plan by the steps of SKILL.md, the trigger prompts on code are written, and no file of the code review changed."
+covers = ["E09-REQ-86"]
+after = [25, 26]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 28
+type = "story"
+title = "The findings of 2 checks at 1 place are joined, and the report holds the new kinds"
+description = "Where 2 checks see the same, the report shows 1 entry that names both, and the findings of the added checks stand under their kinds."
+verify = "Done when stored findings of each pair of section 15 give the entries of its table."
+covers = ["E15-REQ-27", "E15-REQ-29"]
+after = [2]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The manifest, the rules check and the skill texts follow the ids"
+description = "The plugin manifest lists every agent by its new name, the rules check holds 1 id for 1 question, and the skill texts name checks and questions as the engine does."
+verify = "The rules check on question agents reports nothing on the tree."
+covers = ["E09-REQ-70", "E15-REQ-12"]
+after = [4, 6, 7, 8, 11, 12, 13, 21]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The guide follows the questions of the engine"
+description = "The abstraction guide holds the question lines of the settled engine."
+verify = "The rules check guide-records reports nothing."
+covers = ["E15-REQ-13"]
+after = [4, 6, 7, 11, 12, 13]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 29
+type = "story"
+title = "The eval cases of the added checks stand, carried over and new"
+description = "The document cases that section 15 names are carried over from the code review suite, and the missing ones are written."
+verify = "Done when each case that section 15 names for a document stands with its lines and the publish check passes."
+covers = ["E15-REQ-28"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 15
+type = "story"
+title = "The eval lines and the graders name the failure and never a question"
+description = "An eval line stays right when a question changes, because it names the failure, the abstraction and the lines, and never a question."
+verify = "Done when the grade of the stored results is the same as before and a search finds no question id in an eval line."
+covers = ["E09-REQ-67", "E09-REQ-72", "E15-REQ-31"]
+after = [28, 29]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 16
+type = "story"
+title = "The grader prints held-out lines only as counts"
+description = "The grade of a document review shows the held-out lines as counts unless a person asks for them."
+verify = "Done when a grade of a case with held-out lines prints their counts and no text of them."
+covers = ["E15-REQ-20"]
+after = [15]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 19
+type = "story"
+title = "A paid run with no conversation behind it, and the script that checks its transcripts"
+description = "The eval README and the skill run-eval rule how a paid eval run starts, and `check-run-transcripts.mjs --run <run folder> --transcripts <folder>` proves from each `agent-*.jsonl` and its meta file that no conversation stood behind a call. A user's review stays in the session of the user."
+verify = "Done when the rule stands in the README and in run-eval, and the script fails a stored copied conversation and passes a clean transcript."
+covers = ["E15-REQ-22", "E09-REQ-49"]
+after = [1, 16]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 20
+type = "story"
+title = "A script writes review.md of the new engine and compares the 2 engines"
+description = "The grader of the code review can read the results of the new engine, and 1 command prints findings, cost and time of both engines."
+verify = "On stored results of both engines the command prints the 3 comparisons and names each failure that the new engine does not check."
+covers = ["E15-REQ-18"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 23
+type = "story"
+title = "Script tests of the loader, the calls and the readers"
+description = "The script tests of this group of changes stand in the tree, and nothing is run."
+verify = "Done when the tests of stories 15.1 to 15.3, 15.14, 15.25 to 15.27 stand in the tree."
+covers = ["E15-REQ-19"]
+after = [1, 2, 3, 14, 25, 26, 27]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 30
+type = "story"
+title = "Script tests of UP, PF, IM and the text questions"
+description = "The script tests of this group of changes stand in the tree, and nothing is run."
+verify = "Done when the tests of stories 15.4 to 15.8 stand in the tree."
+covers = ["E15-REQ-19"]
+after = [4, 5, 6, 7, 8]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 31
+type = "story"
+title = "Script tests of FF, LI, LD, the join and the input from code"
+description = "The script tests of this group of changes stand in the tree, and nothing is run."
+verify = "Done when the tests of stories 15.11 to 15.13, 15.21 and 15.28 stand in the tree."
+covers = ["E15-REQ-19"]
+after = [11, 12, 13, 21, 28]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 32
+type = "story"
+title = "Script tests of the graders, the run-eval scripts and the rules checks"
+description = "The script tests of this group of changes stand in the tree, and nothing is run."
+verify = "Done when the tests of stories 15.9, 15.10, 15.15, 15.16, 15.19 and 15.20 stand in the tree."
+covers = ["E15-REQ-19"]
+after = [9, 10, 15, 16, 19, 20]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 24
+type = "story"
+title = "The script tests and the checklist run once, then the maintainer reviews"
+description = "The checklist, the fake runs of the stage workflow, the integrity pass of the eval cases and the unit tests run on the branch of phase 1 and report nothing, and the renamed scripts of epic book-wording pass the same-output gate, all at no model cost. Each failure is fixed at its source."
+verify = "Done when the tests, the checklist, the fake runs and the integrity pass report nothing, the reach lists are read, each difference of the same-output gate is a rename."
+covers = ["E15-REQ-23", "E09-REQ-02", "E09-REQ-03", "E09-REQ-04", "E09-REQ-05", "E09-REQ-06", "E09-REQ-07", "E09-REQ-34", "E09-REQ-35", "E09-REQ-46"]
+after = [23, 30, 31, 32]
+hitl = true
+risk = "medium"
+refine = true

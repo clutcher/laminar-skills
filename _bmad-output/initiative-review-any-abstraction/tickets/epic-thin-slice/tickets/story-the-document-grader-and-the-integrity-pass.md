@@ -7,7 +7,7 @@ covers: [E01-REQ-14]
 okrs: [OKR-1, OKR-2, OKR-3, OKR-6]
 invariants: [INV-5]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [6, 14]
+after: []
 refined: true
 hitl: false
 risk: medium
@@ -31,7 +31,7 @@ A grader reads a findings file by item id and place against the expected and for
 
 - Binding invariants: `INV-5` (failure only)
 - Must not change: `grade.mjs` and the grading of the code cases.
-- Left to the builder: the form of the case files, inside the steps that the skill `run-eval` names.
+- Fixed by a ruling: the case form holds each expected and forbidden line with the check id of D492 that can raise it (D467, D493); the form of the case files follows the steps that the skill `run-eval` names. The builder decides no design detail the architecture holds.
 
 ## Verification
 
@@ -42,7 +42,7 @@ A grader reads a findings file by item id and place against the expected and for
 | E01-REQ-14 | A hand-made report that hits a forbidden line | Hit | Unit test |
 | E01-REQ-14 | An expected line no check can raise | The integrity pass fails | Negative unit test |
 
-Verify: Run the unit tests of the grader and the integrity pass on hand-made reports and read that all pass.
+Verify: Read the unit tests of the grader and the integrity pass on hand-made reports and read that each row of the table has a written test. The builder runs no test and no integrity pass (D495); story 10.1 runs them.
 
 ## References
 
@@ -54,3 +54,5 @@ Verify: Run the unit tests of the grader and the integrity pass on hand-made rep
 ## Notes
 
 - Paid runs: none.
+- written in phase 1, nothing run, awaits the maintainer's review and phase 2
+- Dropped: 2026-12-18 — replaced by story 7.28, which changes the grade of the skill `run-eval` to the raw results of the judges (D501).

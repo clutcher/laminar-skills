@@ -4,10 +4,10 @@ type: story
 title: "The eval documents in the architect templates with planted failures"
 parent: epic-thin-slice
 covers: [E01-REQ-01]
-okrs: [OKR-1, OKR-2, OKR-3]
+okrs: []
 invariants: [INV-1, INV-2, INV-7]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [11]
+after: [17]
 refined: true
 hitl: false
 risk: high
@@ -21,12 +21,7 @@ Fictional shop documents in the templates of the architect of BMad hold planted 
 
 ## Requirements
 
-- **E01-REQ-01 — One per template:** The eval document set shall hold at least 1 fictional shop document for each architecture template of the architect of BMad.
-- **E01-REQ-01 — Planted failures:** Each document shall hold planted Prediction Failures, each with its section, its lines and an expected line.
-- **E01-REQ-01 — Simple forms:** Each document shall hold forms that the book calls simple, each with its section, its lines and a forbidden line.
-- **E01-REQ-01 — Held-out part:** Each case file shall name the held-out part of its document that no tuning reads.
-- **E01-REQ-01 — Live lines:** IF an expected line names a failure that no check of the first release can raise, THEN the integrity pass shall report it.
-- **E01-REQ-01 — Fictional:** IF a document names a project, a client or a real product, THEN the checks of the checklist shall report it.
+- **E01-REQ-01 — Eval documents:** The eval documents shall be fictional shop documents in the templates of the architect of BMad, at least 1 per template, with planted Prediction Failures, the forms the book calls simple and a held-out part that no tuning reads.
 
 ## Invariants & Boundaries
 
@@ -41,19 +36,22 @@ Fictional shop documents in the templates of the architect of BMad hold planted 
 | --- | --- | --- | --- |
 | E01-REQ-01 | The list of architect templates | 1 or more document for each template | `list_templates.py` and a count |
 | E01-REQ-01 | The case files | Each planted failure and each simple form with section and lines; the held-out part named | Read against the book |
-| E01-REQ-01 | The integrity pass of the skill run-eval | Passes at no model cost | `run-eval` integrity pass |
+| E01-REQ-01 | Each expected line | The id of a check that can raise it | Read against the check record |
+| E01-REQ-01 | Each document | No project, client or real product | Read |
 
-Verify: Run the integrity pass of the skill `run-eval` on the new cases at $0 and read that it passes, then read each planted failure against the book sentence it rests on.
+Verify: Read each planted failure and each simple form against the book sentence it rests on, read each expected line against the check that can raise it, and read the count of documents against the count of templates that `list_templates.py` gives. The integrity pass and the client-word check run in story 10.1 (D495).
 
 ## References
 
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/epic-thin-slice.md, section Requirements
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR25, FR26
 - architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The thin slice E01, story 1
-- source — docs/records/decisions.md, D426, D428, D467
+- source — docs/records/decisions.md, D426, D467
 
 ## Notes
 
-- Paid runs: none; the integrity pass costs $0.
-- Open question: the held-out part is read by the graded runs of the epic and by no tuning (D467); the builder names it per document.
+- Paid runs: none; no check runs in this phase. The integrity pass of the skill `run-eval` and the check that reports a client word are story 10.1, and the graded runs are story 10.4 (D495).
+- Decided by D467: the held-out part is read by the graded runs and by no tuning; the case file of each document names it. Each expected line names a check id of D492 (PF1 here, the other ids from epic E03).
 - Assumption: a document for a template the book does not make a failure of, such as a plan outside software, belongs to epic eval-documents, not to this story.
+- written in phase 1, nothing run, awaits the maintainer's review and phase 2
+- Kept: 2026-12-18 — the eval documents stay as written; their expected and forbidden lines are rewritten by story 5.3 of epic E04 (D498, D501, D503 and D511).

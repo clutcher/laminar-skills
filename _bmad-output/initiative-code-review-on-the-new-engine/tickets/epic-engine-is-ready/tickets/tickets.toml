@@ -1,0 +1,153 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The data structures of the new engine are designed and checked"
+description = "The design says how the new engine holds everything that the code review needs, and each finding of the skill design on it is answered."
+verify = "Done when the design covers each ability of the epic, the skill design ran 1 or 2 passes on it, and each finding is taken or rejected with a reason."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-10", "E01-REQ-14"]
+invariants = ["INV-5"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The stored runs can be compared by 4 commands"
+description = "4 commands compare stored runs with what the scripts write now, and a new baseline of the merge stands beside them."
+verify = "Done when each of the 4 commands ends with 0 differences on the code before the first change, and each names a file that was changed by hand in a copy."
+invariants = ["INV-1", "INV-2", "INV-5"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The abstraction of the engine takes its new form"
+description = "Each abstraction of the engine carries its scale, its parts and its change in the new form, and the stored calls of the engine stay equal."
+verify = "Done when the engine command shows 4,026 and 12,012 equal calls, the script counts 0 lines of the old type in the case files, and the tests of both skills pass."
+covers = ["E01-REQ-01", "E01-REQ-14"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [1, 5]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Every enrichment has 1 form with declared words"
+description = "A script that prepares something for a question writes it in 1 generic form, and the form check stops on every role or field that its declaration does not allow."
+verify = "Done when the engine command shows 4,026 and 12,012 equal calls and each wrong file of the tests stops the form check with the name of its fault."
+covers = ["E01-REQ-04"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [6]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "A decision is a record of its own in the engine"
+description = "A business rule or a design decision is a record of its own, also where no abstraction holds it, and 1 record holds the places that state it under 1 abstraction."
+verify = "Done when the engine command shows 4,026 and 12,012 equal calls, and a test holds a business rule and a design decision that stand in no abstraction."
+covers = ["E01-REQ-03"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [7]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "A call and a result name what is judged as 1 thing"
+description = "The engine can judge several abstractions as 1 thing or send many in 1 message, and each result says how it ended and why."
+verify = "Done when the engine command shows equal hashes, equal calls and equal reports, and a test shows 5 methods as 1 target and 12 classes as 12 calls."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-10"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [8]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The engine gives the stored messages of 3 present judges"
+description = "The class judge, the over-extraction judge and the judge of I/O paths get their stored messages from the new engine, at no model cost and with nothing live."
+verify = "Done when a comparison at no model cost shows 325, 11 and 7 equal messages of the 3 judges and 74 equal screen files."
+covers = ["E01-REQ-04", "E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-09", "E01-REQ-13"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [9]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The engine holds the second look and returns covered paths"
+description = "The new engine merges findings, looks for answers, refutes and verifies them with equal messages, and gives back the paths that a test covers."
+verify = "Done when a comparison at no model cost shows 604 equal messages of the refuter and the verifier and 0 differences to the new baseline."
+covers = ["E01-REQ-11", "E01-REQ-12"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "A decision tree may join its branches and have any depth"
+description = "A failure can use a tree that joins its branches again and is deeper than 4 stages, and a type in a block of code or GraphQL of a document has its scale."
+verify = "Done when the tests show a joined step, a tree of 6 stages and a type in a code block with its scale, and the engine command shows no difference."
+covers = ["E01-REQ-08"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [10]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "The name of a skill is read from its own file"
+description = "A person gives a SKILL.md, and the engine asks about the name of the skill as a promise, with the description and the content of the file."
+verify = "Done when an invented SKILL.md that is given as a document has a plan with questions on its name as a promise, and the engine command shows equal calls for the 12 document runs."
+covers = ["E01-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [11]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The code of the engine passes the review of laminar"
+description = "The skill review reads the code of the engine in 1 or 2 passes, each finding is fixed or has a written reason, and the stored messages stay equal."
+verify = "Done when the review report is read, each finding stands fixed or has a written reason, and the comparisons of story 1.5 are equal again."
+invariants = ["INV-1", "INV-3"]
+after = [12]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The small evals run on the engine and the user gives the go"
+description = "The 12 documents, about 10 code cases and the name of a skill with its content run on the new engine, and the user says whether the engine is ready."
+verify = "Done when the 3 small evals ran with every call answered or named as not checked, their cost stands beside the estimate, and the go of the user is recorded."
+covers = ["E01-REQ-02", "E01-REQ-07", "E01-REQ-10"]
+invariants = ["INV-3", "INV-5"]
+after = [12]
+hitl = true
+risk = "medium"
+refine = true

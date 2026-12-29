@@ -1,0 +1,142 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The tree of the section in the script"
+description = "An abstraction that a section states with no enclosing abstraction is an inner abstraction of the abstraction of its heading, so check UP1 reaches what a reader sees inside that section."
+verify = "Read the script and its tests against E12-REQ-01; the tests run in story 10.1."
+covers = ["E12-REQ-01"]
+invariants = ["INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The Rule line in the heading script"
+description = "The heading script reads the Rule line under a heading and sets the decision on that heading, the same on every run."
+verify = "Read the scripts and their tests against E12-REQ-03; the tests run in story 10.1."
+covers = ["E12-REQ-03"]
+invariants = ["INV-3", "INV-4"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The rules of form as script checks"
+description = "The scripts check the rules of form that no script held, so the extractor body can leave them out."
+verify = "Read the checks and their tests against E12-REQ-08; the tests run in story 10.1."
+covers = ["E12-REQ-08"]
+invariants = ["INV-3", "INV-4"]
+after = [2]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The report line on what blocks"
+description = "A reader of the report sees in 1 line which fail results block."
+verify = "Read the report script and its test against E12-REQ-06; the test runs in story 10.1."
+covers = ["E12-REQ-06"]
+invariants = ["INV-1"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The list of what the code-run way in skips"
+description = "The coverage output of the code-run way in lists the test code and the unreadable files that it skipped."
+verify = "Read the scripts and their tests against E12-REQ-07; the tests run in story 10.1."
+covers = ["E12-REQ-07"]
+invariants = ["INV-2"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The eval cases on the tree of the section"
+description = "The expected tables and case files hold the tree of the section."
+verify = "Read each case against E12-REQ-02; the integrity pass runs in story 10.1."
+covers = ["E12-REQ-02"]
+invariants = ["INV-1", "INV-7"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The skill texts on the new script behavior"
+description = "The abstraction model and the reference state what the scripts of stories 12.1, 12.2, 12.4 and 12.5 do."
+verify = "Read the 2 texts against the scripts."
+covers = ["E12-REQ-01", "E12-REQ-03", "E12-REQ-06", "E12-REQ-07"]
+invariants = ["INV-3"]
+after = [1, 2, 4, 5]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The short extractor body"
+description = "The extractor body holds at most 639 words and leaves to the scripts the Rule line and the rules of form."
+verify = "Count the words of the body and read it against the checks of stories 12.2 and 12.3."
+covers = ["E12-REQ-03", "E12-REQ-08"]
+invariants = ["INV-4", "INV-7"]
+after = [2, 3]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The rule on model and effort defaults"
+description = "The rules of the review scripts say that the defaults of the workflows hold for the code review only."
+verify = "Read section 6 of the rules file against E12-REQ-04; the checklist runs in story 10.1."
+covers = ["E12-REQ-04"]
+invariants = ["INV-1"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The counting rule of the 1-round goal"
+description = "The local counting rule of the fictional briefs holds the bands of the rulings only, marks the cause of each fail and counts a dodged brief as a fail."
+verify = "Read the counting rule against E12-REQ-05."
+covers = ["E12-REQ-05"]
+invariants = ["INV-1", "INV-2", "INV-12"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "Under follows the tree"
+description = "A filter by an id also reaches every abstraction under it in the tree, and the scope of a decided finding for 1 abstraction is named abstraction."
+verify = "Read the scripts, their tests, reference.md and SKILL.md against E12-REQ-09; the tests run in story 10.1."
+covers = ["E12-REQ-09"]
+invariants = ["INV-3", "INV-4"]
+after = [1, 7]
+hitl = false
+risk = "medium"
+refine = true

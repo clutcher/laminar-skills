@@ -12,7 +12,7 @@ refined: false
 
 ## Description
 
-E08 of the PRD, later than the first release. The rules of the book that reach a system join the generic review: Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services. The epic carries backlog story 111 (D434).
+E08 of the PRD, later than the first release. The rules of the book that reach a system join the generic review: Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services. The epic carries backlog story 111 (D426).
 
 ## Outcome
 
@@ -24,7 +24,7 @@ The generic review judges the 4 book rules that reach a system, each by its own 
 
 ## Boundaries
 
-- Non-goal: any check that no failure of the book covers; those stay with the rubric of the writing process (D434).
+- Non-goal: any check that no failure of the book covers; those stay with the rubric of the writing process (D426).
 - Non-goal: a start before the first release ships.
 
 ## References
@@ -32,9 +32,10 @@ The generic review judges the 4 book rules that reach a system, each by its own 
 - parent — _bmad-output/initiative-review-any-abstraction/initiative-review-any-abstraction.md
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, section Epic map and release slices, E08
 - related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md
-- source — docs/records/decisions.md, D434
+- source — docs/records/decisions.md, D426
 
 ## Notes
 
 - Open for the party review: the architecture marks AD-8 and AD-9 PROPOSED, and a `screen` question may return for these rules where a presence question empties calls.
 - Decision: 2026-12-10 — the epic is the cut of the PRD map E08; it waits for the first release by its place in the order, and the maintainer rules its start.
+- Decision: 2026-12-24 — D519: where this epic or its story says judge of a rule, the rule is a check file on the step engine.

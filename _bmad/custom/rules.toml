@@ -53,3 +53,19 @@ surface = "workflow"
 persistent_facts = [
   "Archive of a closed initiative: the retrospective of each epic must be done before the initiative is archived to _bmad-output/.archive/initiative-<slug>/. When the epic you review is the last open epic of its initiative, end with the line that the Product Owner closes the epic and the initiative and then gives the archive steps; do not move any folder yourself.",
 ]
+
+[[rules]]
+id = "recheck-maintainer-skills-retrospective"
+match = "bmad-retrospective"
+surface = "workflow"
+
+[rules.workflow]
+activation_steps_append = [
+  "Read the description and the headings of every maintainer skill under .claude/skills/ and the section *Repeated work* of AGENTS.md, so that you know what is covered before you read the finished work.",
+  "Collect the repeated work of the scope with scripts and counts, and never by memory: the briefs given to subagents, the scripts written by hand outside the repository, such as under /var/tmp and .workspace/, the corrections of the person who runs the session, the refused commits and the runs that passed their estimate. The session transcripts, the reports under .workspace/reports/ and the git log are the sources. Open no held-out.md, no file judges/*-held-out.md and nothing under .workspace/blind-cases/, and print no line of them that a transcript or a report holds.",
+]
+persistent_facts = [
+  "The recheck of the maintainer skills is the first lens of every retrospective of this repository, before the 5 lenses of the workflow. Compare each piece of repeated work with the maintainer skills and the rules files, and give each a row: the work, how often, what it cost, what covers it today, and 1 proposal of these 4: add to a skill, change a skill, remove from a skill, or nothing. Look also for skill text that nobody followed and for text that the work showed wrong, and prefer a removal, a script or a line in a present skill over a new skill.",
+  "A maintainer skill is never created, and a skill is never removed, before the person who runs the session has seen the proposal with its description, its steps and the work it replaces, and has said yes. A headless run writes the proposals only. A change of a hook or of the settings of Claude Code is only proposed, because it needs the own yes of that person.",
+  "Proposals of this recheck go into a dated report under .workspace/reports/, and the retrospective of an epic names in its own file only the proposals and no client word. An approved change of a skill follows AGENTS.md, *Repeated work*, and .claude/rules/prose.md, a subagent makes it, and its last checks are those of a subagent in AGENTS.md, *The checklist*.",
+]

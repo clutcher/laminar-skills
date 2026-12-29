@@ -1,0 +1,266 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The code review writes its abstractions in the new form"
+description = "The abstractions of the code review stand in the new form while its present engine runs, and its messages and report stay equal."
+verify = "Done when, after step 9 and after each of the parts 10a to 10g, the commands of story 1.5 show 0 differences from the stored files and each part has passed its own proof of section 9 of the architecture, and the prepare step from the fixtures shows 0 differences."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = ["1.4"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 14
+type = "story"
+title = "The ground of the pass: the moved engine, the forms and the sample"
+description = "Package A of section 9, *The packages*. It comes first, and packages B to F are built at the same time on it."
+verify = "Done when the 12 document runs and 5 code runs give equal calls after the move, and the form check takes the sample and stops on planted faults."
+covers = ["E02-REQ-03"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 15
+type = "story"
+title = "The records: the writer of the 3 files takes over from code-run"
+description = "Package B of section 9, *The packages*. It owns `review/prepare/` without the walks and slices, the work of `code-run/`, `extract` and the writing in `plan`."
+verify = "Done when its files equal the sample, the truth checks pass, and the texts equal those of `code-run/` on the 149 stored code runs before the folder goes."
+covers = ["E02-REQ-01", "E02-REQ-03"]
+after = [14]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 16
+type = "story"
+title = "The enrichments: the walks, slices and references write the new form"
+description = "Package C of section 9, *The packages*. It owns `walks/`, `slices/` and `references/`."
+verify = "Done when its files equal the sample and the truth checks pass."
+covers = ["E02-REQ-01", "E02-REQ-03"]
+after = [14]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 17
+type = "story"
+title = "The judges: the scripts of each failure pick and ask"
+description = "Package D of section 9, *The packages*. It owns `analyse-abstractions/`, `review/judges/`, the filters and the cost plan."
+verify = "Done when from the sample each message is equal."
+covers = ["E02-REQ-03"]
+after = [14]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 18
+type = "story"
+title = "The findings and the report, with the decisions of a user"
+description = "Package E of section 9, *The packages*. It owns `review/findings/`, `review/render/`, the second look, the decisions of a user and `results`."
+verify = "Done when from the sample and its stored answers each report is equal and the stored decisions give 185, 8 and 1."
+covers = ["E02-REQ-03"]
+after = [14]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 19
+type = "story"
+title = "Around the pass: the design scripts, the texts, the graders and the proof command"
+description = "Package F of section 9, *The packages*. It owns the 7 scripts of the skill `design`, the texts of both skills and their references, the graders, the fake run and the command of the proof."
+verify = "Done when the command is red on 1 planted fault for each row, and each case of the deleted tests has a place or a reason."
+covers = ["E02-REQ-03"]
+after = [14]
+hitl = false
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-4"]
+
+[[entry]]
+id = 11
+type = "story"
+title = "The packages are joined, proved and their bugs fixed"
+description = "The 6 packages are joined, the proof runs once at no model cost, 1 fresh reader reads the joined result, and the faults are fixed."
+verify = "Done when the command of the proof passes on every row, the tests and the checklist pass, and each bug of the fresh reader is fixed or has a written reason."
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [14, 15, 16, 17, 18, 19]
+hitl = true
+risk = "high"
+refine = true
+covers = ["E02-REQ-04"]
+
+[[entry]]
+id = 12
+type = "story"
+title = "A check shows that the code review can do all that abstraction-review can"
+description = "Before the skill abstraction-review goes, a check shows that the code review has each of its inputs, commands, options, slots, step types and forms of a decision tree, each with its proof."
+verify = "Done when each point of the list in section 9 of the architecture names its proof, and each proof passes at no model cost or with its estimate, go and measured cost."
+invariants = ["INV-3"]
+after = [11]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The skill abstraction-review goes"
+description = "After the pass is joined and before the review by laminar, the skill abstraction-review leaves the plugin."
+verify = "Done when the user said the last word, and on a yes the plugin holds no skill abstraction-review and its checklist is clean."
+after = [12]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 20
+type = "story"
+title = "The fixes are folded into their commits and the user reviews the change"
+description = "The fixes of the pass are folded into the commits that they repair, and a guide of 1 page leads the user through the change."
+verify = "Done when each fix stands in its commit, the guide exists and the user said that the change is read."
+covers = []
+after = [9]
+hitl = true
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-3"]
+
+[[entry]]
+id = 21
+type = "story"
+title = "A smoke run of about 10 cases shows that the review works from start to end"
+description = "About 10 cases run on the branch before the full suite."
+verify = "Done when about 10 cases started and ended, with estimate, go and measured cost, and their results are read."
+covers = ["E02-REQ-05"]
+after = [20]
+hitl = true
+risk = "high"
+refine = true
+invariants = ["INV-2", "INV-3"]
+
+[[entry]]
+id = 3
+type = "story"
+title = "The full suite runs on the new engine and the code review switches to it"
+description = "After the smoke run the full code eval suite runs 1 time, and then the code review switches 1 time for all judges together, by the landing of the branch."
+verify = "Done when the suite result stands with estimate, go and measured cost, no case fails more often on the new engine, and a review with no option runs on the new engine."
+covers = ["E02-REQ-06", "E02-REQ-07", "E02-REQ-08"]
+invariants = ["INV-3"]
+after = [21]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The product code is fixed module by module after the switch"
+description = "The findings of the review by laminar of the product code are fixed by module, a folder that hides its content. The boundaries between the modules are set first and are done. After the switch, module by module from the bottom up, a small module first, the skill design and its writers fix the folders and then the classes and files of 1 module."
+verify = "Done when each module of the ledger has its fixes or a written reason, its time, cost and count of findings before and after stand in the ledger, the same review at the same scales ran again at the end, and every test that was deleted was shown covered by the test plan check and by planted faults."
+invariants = ["INV-3"]
+after = [3]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The code review keeps each change in a record of its own"
+description = "What a change did to an abstraction stands in 1 record, and the messages and the report of the code review stay equal."
+verify = "Done when the commands of story 1.5 show 0 differences and no abstraction in the file holds a field of its change."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The inputs about 1 abstraction become enrichments"
+description = "What the code review prepares about 1 abstraction stands in declared enrichments, and its messages and report stay equal."
+verify = "Done when every enrichment of the 476 cases passes the form check and the commands of story 1.5 show 0 differences."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [4]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The inputs about several abstractions become enrichments"
+description = "The 9 lists about several abstractions are declared enrichments, and the messages, the second look and the report stay equal."
+verify = "Done when no list stands beside the abstractions and the commands of story 1.5, with merge and render, show 0 differences."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [5]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The code review keeps its findings in the new form"
+description = "The merge, the report and the graders read findings in the new form, and the code review holds no old form but the named ones."
+verify = "Done when the commands of story 1.5 show 0 differences in the 604 messages, the baseline and the reports, and a search finds no old form but the named ones."
+covers = ["E02-REQ-01", "E02-REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [6]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "The engine reads the file of the code review"
+description = "The writer of the file does the work of code-run, and the engine reads the same file as the present judges, so it needs no converter."
+verify = "Done when the calls, results and reports of all stored code runs are equal from the file to those from code-run, the plan and first calls of every suite run are equal, and the messages and report of the present judges are equal."
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [7]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The engine moves from abstraction-review into review"
+description = "The engine that both reviews share stands in the skill review, because review may never import abstraction-review."
+verify = "Done when the skill review imports nothing from abstraction-review, and a comparison at no model cost shows equal messages and reports of both reviews."
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [13]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The code review runs on the new engine behind a hidden option"
+description = "With the hidden option set, all judges and callers of the code review run on the new engine with equal messages and an equal report."
+verify = "Done when a comparison with the stored runs at no model cost shows equal messages and an equal report with the option set, and the run with no option is unchanged."
+covers = ["E02-REQ-03", "E02-REQ-04"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [8]
+hitl = false
+risk = "high"
+refine = true

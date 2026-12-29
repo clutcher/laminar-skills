@@ -3,7 +3,7 @@ id: 5
 type: story
 title: "The Unnamed Part Failure judge"
 parent: epic-generic-judges
-after: ["7.2"]
+after: []
 refined: false
 hitl: false
 ---
@@ -21,8 +21,8 @@ Verify: Done when the judge keeps the planted Unnamed Part Failures and keeps no
 ## References
 
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-generic-judges/epic-generic-judges.md
-- source — docs/records/decisions.md, D335, D427, D429
+- source — docs/records/decisions.md, D335, D427, D474
 
 ## Notes
 
-- Dropped: 2026-12-10 — merged into story 4.6, the Unnamed Part Failure judge among the children of 1 parent (D428), because 2 stories asked the same failure and the reframe of 4.6 holds it.
+- Dropped: 2026-12-10 — merged into story 4.6, the Unnamed Part Failure judge among the children of 1 parent (D426), because 2 stories asked the same failure and the reframe of 4.6 holds it.
