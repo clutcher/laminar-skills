@@ -38,10 +38,11 @@ const createRunWithTwoGroups = () => {
 };
 
 const writeReviewRun = (folder, { review = true, failed = 0, notVerified = 0 }) => {
-  writeFile(folder, "prepare.json", "{}");
+  writeFile(folder, "plan.json", "{}");
   if (review) writeFile(folder, "review.md", "done");
-  writeFile(folder, "merge-return.json", JSON.stringify({ counts: { failed } }));
-  if (notVerified) writeFile(folder, "returns/verdicts.json", JSON.stringify({ notVerified: new Array(notVerified).fill("x") }));
+  const checkResults = [{ state: "pass" }, ...Array.from({ length: failed }, () => ({ state: "not judged" }))];
+  const missingLooks = Array.from({ length: notVerified }, (_, index) => ({ resultId: `finding-${index}`, slot: "verify" }));
+  writeFile(folder, "results.json", JSON.stringify({ checkResults, missingLooks }));
 };
 
 const readState = ({ results, repository }) => {
@@ -91,7 +92,7 @@ test("should name the next group after a finished group with a complete self-che
   assert.deepEqual(lines.slice(-2), ["last finished\tself-check group 1", "next\twriter group 2\tnot started"]);
 });
 
-test("should count a self-check with failed checks as cut and not finished", () => {
+test("should count a self-check with checks not judged as cut and not finished", () => {
   const run = createRunWithTwoGroups();
   writeFile(run.repository, "src/One.java", "whole");
   runGit(run.repository, ["add", "."]);
@@ -100,10 +101,10 @@ test("should count a self-check with failed checks as cut and not finished", () 
 
   const lines = readState(run);
 
-  assert.equal(lines.at(-1), "next\tself-check group 1\tcut, 4 failed check(s) and 0 not verified: run the judge workflow, merge and render again from its stored prepare");
+  assert.equal(lines.at(-1), "next\tself-check group 1\tcut, 4 check(s) not judged and 0 finding(s) not verified: run plan, next and results again, which keep each saved answer");
 });
 
-test("should count a shape run with a prepare and no review as prepared and name it as next", () => {
+test("should count a shape run with a plan and no review as planned and name it as next", () => {
   const run = createRunWithTwoGroups();
   writeReviewRun(path.join(run.results, "shape-runs/1"), {});
   writeReviewRun(path.join(run.results, "shape-runs/2"), { review: false });
@@ -111,16 +112,16 @@ test("should count a shape run with a prepare and no review as prepared and name
 
   const lines = readState(run);
 
-  assert.deepEqual(lines.slice(-2), ["last finished\tshape run 1", "next\tshape run 2\tprepared and not judged: run the judge workflow, merge and render again from its stored prepare"]);
+  assert.deepEqual(lines.slice(-2), ["last finished\tshape run 1", "next\tshape run 2\tplanned and not judged: run next until no stage is open, and then results"]);
 });
 
-test("should count a shape run whose verdicts hold a not verified entry as cut", () => {
+test("should count a shape run whose second look missed a finding as cut", () => {
   const run = createRunWithTwoGroups();
   writeReviewRun(path.join(run.results, "shape-runs/1"), { notVerified: 2 });
 
   const lines = readState(run);
 
-  assert.equal(lines.at(-1), "next\tshape run 1\tcut, 0 failed check(s) and 2 not verified: run the judge workflow, merge and render again from its stored prepare");
+  assert.equal(lines.at(-1), "next\tshape run 1\tcut, 0 check(s) not judged and 2 finding(s) not verified: run plan, next and results again, which keep each saved answer");
 });
 
 test("should name no step as next when every shape run, group and self-check is finished", () => {

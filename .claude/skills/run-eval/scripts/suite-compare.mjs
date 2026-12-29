@@ -1,9 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { holdsAPlan, readPlannedItems } from "../../../../plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs";
+import { readAskedQuestions } from "./stored-runs/AskedQuestions.mjs";
 
 const USAGE = "usage: node suite-compare.mjs --old <suite folder> --new <suite folder> [--rep <name>] [--repository <root>] [--cases <cases folder>] [--fail-on-new-failure]";
-const CODE_UNDER_REVIEW = "code-under-review";
 const REVIEW_FILE = "review.md";
 const EXPECTED_FILE = "expected.md";
 const CASE_MAP_FILE = "case-map.json";
@@ -23,7 +24,6 @@ const LIMITED_HEAD = /, at most \d+ at (high|moderate|low) confidence$/;
 const LIMITED_COUNT = /^(\d+) finding\(s\) raised$/;
 const NOT_FOUND_ENDINGS = ["no finding raised", "nothing raised under To consider"];
 const OTHER_FINDING_ENDING = /^raised(?: under To consider)?, and the case allows no other/;
-const KIND_BY_SCALE = { APPLICATION: "application", SYSTEM: "module", MODULE: "module", CLASS: "class", METHOD: "method", VARIABLE: "variable" };
 
 const collapsed = given => String(given || "").replace(/\s+/g, " ").trim();
 const sameText = (left, right) => collapsed(left).toLowerCase() === collapsed(right).toLowerCase();
@@ -153,68 +153,19 @@ function checkIdNamedBy(lead, checkWords) {
   return null;
 }
 
-function groupedNamesIn(name) {
-  const names = String(name || "").split(/,\s*/).filter(Boolean);
-  return names.length > 1 ? names : [];
-}
-
 function displayNamesOf(displayName) {
   const [first, ...rest] = String(displayName || "").split(/,\s*/);
   const owner = first.includes("#") ? first.slice(0, first.indexOf("#") + 1) : "";
   return [displayName, first, ...rest.map(name => `${owner}${name}`)].filter(Boolean);
 }
 
-function aliasesOf(abstraction) {
-  const names = new Set([abstraction.displayName, abstraction.name]);
-  if (abstraction.enclosingTypeName) {
-    names.add(`${abstraction.enclosingTypeName}#${abstraction.name}`);
-    names.add(`${abstraction.enclosingTypeName}.${abstraction.name}`);
-  }
-  if (abstraction.usedIn) names.add(`${abstraction.usedIn}#${abstraction.displayName}`);
-  for (const groupedName of groupedNamesIn(abstraction.name)) names.add(abstraction.enclosingTypeName ? `${abstraction.enclosingTypeName}#${groupedName}` : groupedName);
-  return [...names].filter(Boolean);
-}
-
-function abstractionsByIdOf(runFolder) {
-  const file = path.join(runFolder, "review-abstractions.json");
-  const byId = new Map();
-  if (!fs.existsSync(file)) return byId;
-  const addWithChildren = abstraction => {
-    byId.set(abstraction.id, { kind: KIND_BY_SCALE[abstraction.scale] || String(abstraction.scale).toLowerCase(), aliases: aliasesOf(abstraction) });
-    (abstraction.children || []).forEach(addWithChildren);
-  };
-  readJson(file).abstractions.forEach(addWithChildren);
-  return byId;
-}
-
-function askedQuestionsOf(runFolder) {
-  const prepareFile = path.join(runFolder, "prepare.json");
-  if (!fs.existsSync(prepareFile)) return null;
-  const prepared = readJson(prepareFile);
-  const byId = abstractionsByIdOf(runFolder);
-  const judged = (prepared.codeUnderReview || []).map(held => {
-    const file = path.join(runFolder, CODE_UNDER_REVIEW, `${held.id}-${held.judgeType}.md`);
-    return {
-      checks: (held.checks || []).map(check => check.id),
-      displayNames: displayNamesOf(held.displayName),
-      members: (held.abstractionIds || [held.abstractionId]).map(id => byId.get(id)).filter(Boolean),
-      text: fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "",
-    };
-  });
-  const settled = (prepared.scriptFindings || []).map(held => ({
-    checks: [held.finding?.check],
-    displayNames: displayNamesOf(held.codeUnderReview?.displayName),
-    members: [byId.get(held.codeUnderReview?.abstractionId)].filter(Boolean),
-    text: "",
-  }));
-  return [...judged, ...settled];
-}
+const askedQuestionsOf = runFolder => readAskedQuestions(runFolder)?.map(question => ({ ...question, displayNames: displayNamesOf(question.displayName) }));
 
 const mentionsTheName = (text, canonical) => [`\`${canonical}\``, `${canonical} `, `${canonical}\n`, `${canonical}(`].some(form => text.includes(form));
 
 function isAskedAbout(abstraction, checkId, questions) {
   const wanted = new Set([canonicalOf(abstraction), abstraction.enclosing ? `${abstraction.name} in ${abstraction.enclosing}` : abstraction.name]);
-  return questions.filter(question => question.checks.includes(checkId)).some(question => question.displayNames.some(name => wanted.has(name))
+  return questions.filter(question => question.checkIds.includes(checkId)).some(question => question.displayNames.some(name => wanted.has(name))
     || question.members.some(member => member.kind === abstraction.kind.toLowerCase() && member.aliases.some(alias => wanted.has(alias)))
     || mentionsTheName(question.text, canonicalOf(abstraction)));
 }
@@ -244,25 +195,16 @@ const RUN_FOLDER_FORMS = [
   [/\b[0-9a-f]{12}\b/g, "<COMMIT>"],
 ];
 
-const UNIT_FILE = /^(U\d+)-(.*)$/;
+const ID_OF_THE_ITEM = /\bU\d+\b/g;
 
 function codeUnderReviewTextsOf(runFolder, suiteRoot) {
-  const folder = path.join(runFolder, CODE_UNDER_REVIEW);
-  if (!fs.existsSync(folder)) return null;
+  if (!holdsAPlan(runFolder)) return null;
   // The fixture folder is named by the case or case-NN, as the run folder is, so 2 suites of the 2 forms compare equal.
   const fixture = path.join(suiteRoot, "fixtures", path.basename(runFolder));
-  const texts = new Map();
-  for (const name of fs.readdirSync(folder).sort()) {
-    const unit = UNIT_FILE.exec(name);
-    const raw = fs.readFileSync(path.join(folder, name), "utf8");
-    const firstLine = raw.split("\n", 1)[0];
-    const title = unit && firstLine.startsWith(`### ${unit[1]} `) ? firstLine.slice(`### ${unit[1]} `.length) : "";
-    const key = unit ? `${unit[2]} ${title}` : name;
-    const withoutOwnUnit = unit ? raw.replace(new RegExp(`\\b${unit[1]}\\b`, "g"), "U#") : raw;
-    const withoutRunFolder = withoutOwnUnit.split(runFolder).join("<run>").split(fixture).join("<fixture>").split(suiteRoot).join("<suite>");
-    texts.set(key, RUN_FOLDER_FORMS.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), withoutRunFolder));
-  }
-  return texts;
+  const replaceTheFolders = text => text.replace(ID_OF_THE_ITEM, "U#").split(runFolder).join("<run>").split(fixture).join("<fixture>").split(suiteRoot).join("<suite>");
+  const formatText = text => RUN_FOLDER_FORMS.reduce((formatted, [pattern, replacement]) => formatted.replace(pattern, replacement), replaceTheFolders(text));
+  const textsByKeyMap = Map.groupBy(readPlannedItems(runFolder).items, ({ judgeType, displayName }) => `${judgeType} ${displayName}`);
+  return new Map([...textsByKeyMap].map(([key, items]) => [key, items.flatMap(({ readTexts }) => readTexts() ?? []).map(formatText).join("\n")]));
 }
 
 function codeUnderReviewChangeOf(caseName, oldSuite, newSuite) {
@@ -271,7 +213,7 @@ function codeUnderReviewChangeOf(caseName, oldSuite, newSuite) {
   if (!oldTexts || !newTexts) return "unknown";
   const keys = new Set([...oldTexts.keys(), ...newTexts.keys()]);
   const changed = [...keys].filter(key => oldTexts.get(key) !== newTexts.get(key)).length;
-  return changed ? `changed (${changed} file(s))` : "same";
+  return changed ? `changed (${changed} item(s))` : "same";
 }
 
 function differencesOf(oldGrade, newGrade) {

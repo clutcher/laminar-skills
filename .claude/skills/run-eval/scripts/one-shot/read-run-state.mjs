@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 const USAGE = "Usage: node read-run-state.mjs <design results folder> [<repository>]";
 const SETTINGS_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../maintainer-settings.json");
 const FOLDER_NUMBER = /^[1-9]\d*$/;
-const VERDICTS_FILE = /^verdicts.*\.json$/;
 
 const readJsonOrNull = filePath => {
   if (!fs.existsSync(filePath)) return null;
@@ -22,30 +21,25 @@ const readJsonOrNull = filePath => {
 
 const listNumberedFolders = folder => (fs.existsSync(folder) ? fs.readdirSync(folder).filter(name => FOLDER_NUMBER.test(name)).map(Number).sort((first, second) => first - second) : []);
 
-const countFailedChecks = runFolder => {
-  const failed = readJsonOrNull(path.join(runFolder, "merge-return.json"))?.counts?.failed;
-  return Number.isInteger(failed) ? failed : 0;
+// The checks that no answer judged, and the findings that the second look did not reach.
+const countWhatIsNotJudged = runFolder => {
+  const { checkResults = [], missingLooks = [] } = readJsonOrNull(path.join(runFolder, "results.json")) ?? {};
+  return { failed: checkResults.filter(({ state }) => state === "not judged").length, notVerified: new Set(missingLooks.map(({ resultId }) => resultId)).size };
 };
 
-const countNotVerified = runFolder => [runFolder, path.join(runFolder, "returns")]
-  .filter(folder => fs.existsSync(folder))
-  .flatMap(folder => fs.readdirSync(folder).filter(name => VERDICTS_FILE.test(name)).map(name => readJsonOrNull(path.join(folder, name))))
-  .reduce((total, verdicts) => total + (Array.isArray(verdicts?.notVerified) ? verdicts.notVerified.length : 0), 0);
-
-const STATES = Object.freeze({ FINISHED: "finished", CUT: "cut", PREPARED: "prepared", NOT_STARTED: "not started" });
+const STATES = Object.freeze({ FINISHED: "finished", CUT: "cut", PLANNED: "planned", NOT_STARTED: "not started" });
 
 const readStateOfAReviewRun = runFolder => {
-  if (!fs.existsSync(path.join(runFolder, "prepare.json"))) return { state: STATES.NOT_STARTED };
-  if (!fs.existsSync(path.join(runFolder, "review.md"))) return { state: STATES.PREPARED };
-  const failed = countFailedChecks(runFolder);
-  const notVerified = countNotVerified(runFolder);
+  if (!fs.existsSync(path.join(runFolder, "plan.json"))) return { state: STATES.NOT_STARTED };
+  if (!fs.existsSync(path.join(runFolder, "review.md"))) return { state: STATES.PLANNED };
+  const { failed, notVerified } = countWhatIsNotJudged(runFolder);
   if (failed || notVerified) return { state: STATES.CUT, failed, notVerified };
   return { state: STATES.FINISHED };
 };
 
 const describeTheStateOfAReviewRun = ({ state, failed, notVerified }) => {
-  if (state === STATES.PREPARED) return "prepared and not judged: run the judge workflow, merge and render again from its stored prepare";
-  if (state === STATES.CUT) return `cut, ${failed} failed check(s) and ${notVerified} not verified: run the judge workflow, merge and render again from its stored prepare`;
+  if (state === STATES.PLANNED) return "planned and not judged: run next until no stage is open, and then results";
+  if (state === STATES.CUT) return `cut, ${failed} check(s) not judged and ${notVerified} finding(s) not verified: run plan, next and results again, which keep each saved answer`;
   return state;
 };
 

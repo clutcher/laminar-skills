@@ -13,8 +13,7 @@ const REPOSITORY = findRepositoryRoot(HERE);
 const SUITE_SCRIPTS = path.join(HERE, "../scripts/suite");
 const PREPARE_SCRIPT = path.join(SUITE_SCRIPTS, "suite-prepare.mjs");
 const GRADE_SCRIPT = path.join(SUITE_SCRIPTS, "suite-grade.mjs");
-const JUDGE_WORKFLOW = path.join(REPOSITORY, "plugins/laminar/workflows/review-judge.js");
-const A_META_BLOCK = /^export const meta = \{[\s\S]*?\n\}\n/;
+const NEXT_SCRIPT = path.join(SUITE_SCRIPTS, "suite-next.mjs");
 const SUITE_NAME = "neutral-names";
 
 // A case built from a base and a change, and a case reviewed from its diff alone, so both kinds of fixture are checked.
@@ -50,29 +49,7 @@ const findCaseNamesIn = text => CASE_NAMES.filter(caseName => text.toLowerCase()
 
 const getRunFolders = () => Object.keys(readCaseNamesByFolderMap()).map(caseFolder => path.join(runsRoot, "rep-1", caseFolder));
 
-async function runScriptBody(file, givenArgs, agent) {
-  const body = fs.readFileSync(file, "utf8").replace(A_META_BLOCK, "");
-  const parallel = thunks => Promise.all(thunks.map(thunk => thunk().catch(() => null)));
-  const pipeline = (items, ...stages) => Promise.all(items.map(async (item, index) => {
-    let carried = item;
-    for (const stage of stages) carried = await stage(carried, item, index);
-    return carried;
-  }));
-  const ignore = () => {};
-  const workflow = reference => runScriptBody(reference.scriptPath, {}, agent);
-  const made = new Function("args", "agent", "parallel", "pipeline", "phase", "log", "workflow", `return (async () => { ${body} })()`);
-  return made(givenArgs, agent, parallel, pipeline, ignore, ignore, workflow);
-}
-
-async function getJudgeMessagesOf(runFolder) {
-  const messages = [];
-  const answerNothing = async message => {
-    messages.push(message);
-    return null;
-  };
-  await runScriptBody(JUDGE_WORKFLOW, { runFolder }, answerNothing);
-  return messages;
-}
+const openTheFirstBatch = () => spawnSync("node", [NEXT_SCRIPT, "--suite", suite, "--batch", "1", ...suitesFolderArguments], { cwd: REPOSITORY, encoding: "utf8" });
 
 test("shouldNumberTheCaseFoldersInSortedOrderWhenASuiteIsNew", () => {
   assert.deepEqual(readCaseNamesByFolderMap(), { "case-01": CASE_NAMES[1], "case-02": CASE_NAMES[0] });
@@ -86,14 +63,14 @@ test("shouldHoldNoCaseNameWhenAFileStandsUnderARunFolderOrAFixtureFolder", () =>
   assert.deepEqual(filesWithACaseName, []);
 });
 
-test("shouldHoldNoCaseNameWhenTheJudgeWorkflowBuildsTheMessagesOfARun", async () => {
-  for (const runFolder of getRunFolders()) {
-    const messages = await getJudgeMessagesOf(runFolder);
-    const messagesWithACaseName = messages.filter(message => findCaseNamesIn(message).length);
+test("shouldHoldNoCaseNameWhenABatchOpensItsFirstStage", () => {
+  const opened = openTheFirstBatch();
+  const { workflowArgs } = JSON.parse(opened.stdout.trim().split("\n").at(-1).slice("RESULT ".length));
+  const stageText = workflowArgs.stageFiles.map(stageFile => fs.readFileSync(stageFile, "utf8")).join("\n");
 
-    assert.ok(messages.some(message => message.startsWith(`${runFolder}/code-under-review/`)), `no judge message names a file of ${runFolder}`);
-    assert.deepEqual(messagesWithACaseName, []);
-  }
+  assert.equal(opened.status, 0, opened.stderr);
+  for (const runFolder of getRunFolders()) assert.ok(stageText.includes(`${runFolder}/given-files/`), `no message names a file of ${runFolder}`);
+  assert.deepEqual(findCaseNamesIn(stageText), []);
 });
 
 test("shouldNameEachCaseInBackticksWhenGradesRep1IsWritten", () => {

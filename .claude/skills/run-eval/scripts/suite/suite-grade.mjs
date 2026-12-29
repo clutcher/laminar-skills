@@ -1,4 +1,5 @@
 // Grades the review.md of every case of a suite against the expected.md of its case, and finds the run folder of each case through case-map.json.
+// A case with a call that got no answer is graded missing, because nothing judged what the call asks about, and suite-next.mjs asks it again.
 // It writes grades.md, and grades-rep-1.md in the form the eval integrity tool reads, both by case name.
 // Where suite-unread.mjs wrote unread-units.json, a passed or failed case that holds a judge call which returned without a read of its unit is graded unit not read.
 // usage: node suite-grade.mjs --suite <folder> [--jobs 8] [--suites-folder <folder>]
@@ -6,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
 import { GRADER, SUITES_FOLDER_OPTION, getCacheFolder, getCaseDir, getRunFolder, readCaseFoldersMap, readCaseNames, readSuitesFolder } from "./suite-layout.mjs";
+import { listLabelsOfTheFailedCalls } from "../headless/CallsWithNoAnswer.mjs";
 import { getOutputTail, runNode, runWithJobLimit } from "./child-processes.mjs";
 
 const USAGE = "usage: node suite-grade.mjs --suite <folder> [--jobs 8] [--suites-folder <folder>]";
@@ -31,8 +33,12 @@ function readOptions() {
 }
 
 async function gradeCase(suite, caseName, caseFolder) {
-  const review = path.join(getRunFolder(suite, caseFolder, suitesFolder), "review.md");
+  const runFolder = getRunFolder(suite, caseFolder, suitesFolder);
+  const review = path.join(runFolder, "review.md");
   if (!fs.existsSync(review)) return { caseName, grade: Grade.MISSING, failingLines: [], summary: "" };
+
+  const failedLabels = listLabelsOfTheFailedCalls(runFolder);
+  if (failedLabels.length > 0) return { caseName, grade: Grade.MISSING, failingLines: [`no answer: ${failedLabels.join(", ")}`], summary: "" };
 
   const graded = await runNode([GRADER, getCaseDir(caseName), review], getCacheFolder(suite));
   const lines = graded.stdout.split("\n");

@@ -32,6 +32,13 @@ export const getRunsRoot = (suite, suitesFolder) => path.join(suitesFolder, path
 // and a case name in them moves a judge.
 export const getRunFolder = (suite, caseFolder, suitesFolder) => path.join(getRunsRoot(suite, suitesFolder), FIRST_REPETITION, caseFolder);
 
+// The Workflow tool loads the stage files of a batch from here, so a batch stands beside the run folders.
+export const getBatchFolder = (suite, batch, suitesFolder) => path.join(suitesFolder, path.basename(suite), "batches", String(batch));
+
+export const PREPARED_FILE = "prepared.json";
+
+export const BATCHES_FILE = "batches.json";
+
 export const getFixtureFolder = (suite, caseFolder) => path.join(suite, "fixtures", caseFolder);
 
 export const getCacheFolder = suite => path.join(suite, "cache");

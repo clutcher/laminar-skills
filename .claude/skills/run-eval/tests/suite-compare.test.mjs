@@ -45,15 +45,9 @@ const reviewOf = findings => `# Review\n\n## Simplicity\n\n${findings.join("\n")
 
 const LATE_FEE_PREPARED = {
   codeUnderReview: [{ id: "U1", judgeType: "judge-simplicity-method", displayName: "LoanCharges#renewLoan", abstractionId: "A3", checks: [{ id: "S2" }, { id: "S5" }] }],
-  scriptFindings: [],
 };
 
-const LATE_FEE_ABSTRACTIONS = {
-  abstractions: [{ id: "A1", scale: "CLASS", name: "LoanCharges", displayName: "LoanCharges", children: [
-    { id: "A2", scale: "METHOD", name: "calculateLateFee", enclosingTypeName: "LoanCharges", displayName: "LoanCharges#calculateLateFee" },
-    { id: "A3", scale: "METHOD", name: "renewLoan", enclosingTypeName: "LoanCharges", displayName: "LoanCharges#renewLoan" },
-  ] }],
-};
+const NOTHING_ASKED = { codeUnderReview: [{ id: "U1", judgeType: "judge-simplicity-method", displayName: "BoardingPassIssuer#issueBoardingPasses", checks: [] }] };
 
 let workspace;
 
@@ -70,12 +64,11 @@ function writeCase(casesFolder, caseName, expectation) {
   writeFile(path.join(casesFolder, caseName, "expected.md"), expectation);
 }
 
-function writeRun(suiteFolder, caseName, { findings, codeUnderReview, prepared, abstractions }, caseFolder = caseName) {
+function writeRun(suiteFolder, caseName, { findings, codeUnderReview, prepared = NOTHING_ASKED }, caseFolder = caseName) {
   const runFolder = path.join(suiteFolder, "runs/rep-1", caseFolder);
   writeFile(path.join(runFolder, "review.md"), reviewOf(findings));
   writeFile(path.join(runFolder, "code-under-review/U1-judge-simplicity-method.md"), `### U1 LoanCharges#renewLoan\nRepository root: ${suiteFolder}/fixtures/${caseFolder}\n${codeUnderReview}\n`);
-  if (prepared) writeFile(path.join(runFolder, "prepare.json"), JSON.stringify(prepared));
-  if (abstractions) writeFile(path.join(runFolder, "review-abstractions.json"), JSON.stringify(abstractions));
+  writeFile(path.join(runFolder, "prepare.json"), JSON.stringify(prepared));
 }
 
 function buildSuites(name, oldRuns, newRuns) {
@@ -101,10 +94,10 @@ function buildSuitesWithACaseMapInTheNewSuite(name, oldRuns, newRuns) {
 
 function compare(suites, ...extraArguments) {
   const finished = spawnSync("node", [SCRIPT, "--old", suites.oldSuite, "--new", suites.newSuite, "--repository", REPOSITORY, "--cases", suites.casesFolder, ...extraArguments], { encoding: "utf8" });
-  return { status: finished.status, output: finished.stdout, rowOf: caseName => finished.stdout.split("\n").find(line => line.startsWith(`${caseName} `)) || "" };
+  return { status: finished.status, output: finished.stdout, errors: finished.stderr, rowOf: caseName => finished.stdout.split("\n").find(line => line.startsWith(`${caseName} `)) || "" };
 }
 
-const lateFeeRun = (findings, codeUnderReview = "LoanCharges#renewLoan: 12 lines") => ({ findings, codeUnderReview, prepared: LATE_FEE_PREPARED, abstractions: LATE_FEE_ABSTRACTIONS });
+const lateFeeRun = (findings, codeUnderReview = "LoanCharges#renewLoan: 12 lines") => ({ findings, codeUnderReview, prepared: LATE_FEE_PREPARED });
 const cleanBoardingRun = { findings: [], codeUnderReview: "BoardingPassIssuer#issueBoardingPasses: 8 lines" };
 
 test("shouldReportTheExpectedItemThatNewlyFailsWhenTheNewSuiteMissesTheLateFee", () => {
@@ -163,7 +156,7 @@ test("shouldMarkTheCodeUnderReviewChangedWhenTheNewSuiteWroteOtherLinesForTheLat
   const compared = compare(suites);
 
   // then
-  assert.match(compared.rowOf("late-fee-rule"), /changed \(1 file\(s\)\)/);
+  assert.match(compared.rowOf("late-fee-rule"), /changed \(1 item\(s\)\)/);
   assert.match(compared.rowOf("boarding-pass"), /same$/);
 });
 

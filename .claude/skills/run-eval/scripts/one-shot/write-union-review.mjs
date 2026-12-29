@@ -1,5 +1,5 @@
 // Writes the input of round 2 of 1 one-shot run at no model cost: the union of the 2 closing reviews of the same final tree as 1 review run folder the designer can read, and the decided list the run carries.
-// The union keeps each result once by its finding key, the display name with the check, as review 1 holds it where both hold it, and notes its sources under unionSources in the properties of each SARIF result; review.md is review 1 with each item of review 2 that holds a key review 1 lacks added under its own track heading, every item numbered again in the order of the file; review-evidence.md is that of review 1 with the evidence blocks of review 2 it lacks added at its end; prepare.json, review-abstractions.json, code-graph.json and code-under-review come from review 1, because both reviews prepared the same tree.
+// The union keeps each result once by its finding key, the display name with the check, as review 1 holds it where both hold it, and notes its sources under unionSources in the properties of each SARIF result; review.md is review 1 with each item of review 2 that holds a key review 1 lacks added under its own track heading, every item numbered again in the order of the file; review-evidence.md is that of review 1 with the evidence blocks of review 2 it lacks added at its end; the files of the plan and the code graph come from review 1, because both reviews planned the same tree.
 // The decided list is the decided list of plan 1 of round 1, results/plans/1/decided-review.json, with the decided list of the case as round 1 had it, the decided.json of the input review for a fix-from-review run, each key once and only where the union holds it, because a key no finding holds stops the finish of the design; a reach stays out, because plan 1 of round 1 wrote each reach key as an entry of its own.
 // The grader list, grader-decided.json, holds every decided entry of round 1, each key once: those 2 lists and the decided list the grader of round 1 read, decided-by-the-case.json of the case at the repositoryHead of round 1, given by --grader-case-decided; each entry names its list, the designer list where decided.json carries its key, else grader only, round 1, because a decision of round 1 holds in round 2 also where no finding of the union raises its key (decision of 2026-11-19).
 // The list is checked against the union by the plugin's own checkDecidedListForm and resolveDecidedList before decided.json is written; on a defect the script stops with no decided.json and deletes nothing.
@@ -40,7 +40,8 @@ const { checkDecidedListForm, resolveDecidedList, DecidedListStop } = await impo
 const GRADER_LISTS = Object.freeze({ DESIGNER: "designer list", GRADER_ONLY: "grader only, round 1" });
 
 const SOURCES = Object.freeze({ FIRST: "review 1", SECOND: "review 2" });
-const COPIED_FROM_THE_FIRST = Object.freeze(["prepare.json", "review-abstractions.json", "code-graph.json", "code-under-review"]);
+// A stored review of an earlier version holds its plan in the last 3.
+const COPIED_FROM_THE_FIRST = Object.freeze(["abstractions.json", "enrichments.json", "run-facts.json", "code-graph.json", "source", "prepare.json", "review-abstractions.json", "code-under-review"]);
 const ITEM_HEAD = /^(\d+)\.((?: \[[^\]]*\])? (?:Application|Module|Class|Method|Variable|Abstraction)(?: .*)?)$/;
 const TRACK_HEADING = /^## (.+)$/;
 const PART_HEADING = /^### (.+)$/;
@@ -58,8 +59,6 @@ const readJson = filePath => JSON.parse(fs.readFileSync(filePath, "utf8"));
 const readResultsOfTheSarif = sarif => (sarif.runs || []).flatMap(run => run.results || []);
 
 const readKeyOfTheResult = result => createFindingKey(String((result.properties || {}).abstraction || ""), String((result.properties || {}).check || result.ruleId || ""));
-
-const readPrepareCounts = folder => JSON.stringify(readJson(path.join(folder, "prepare.json")).counts);
 
 // The SARIF union: every result of review 1, then each result of review 2 whose key review 1 lacks, each with the reviews that hold its key; the rules of review 2 that review 1 lacks join the rules of the run.
 const createUnionSarif = (firstSarif, secondSarif) => {
@@ -275,7 +274,7 @@ const createCarriedList = unionKeys => {
 const FIXTURE_PATH = /"[^"]*\/repo(?=[/"])/g;
 
 const readAbstractionsWithoutTheRunRoot = folder => {
-  const abstractionsFile = path.join(folder, "review-abstractions.json");
+  const abstractionsFile = path.join(folder, "abstractions.json");
   return fs.existsSync(abstractionsFile) ? fs.readFileSync(abstractionsFile, "utf8").replace(FIXTURE_PATH, "\"<fixture>") : "";
 };
 
@@ -284,8 +283,7 @@ const copyTheSharedFiles = (unionFolder, warnings) => {
     const source = path.join(firstFolder, name);
     if (fs.existsSync(source)) fs.cpSync(source, path.join(unionFolder, name), { recursive: true });
   }
-  if (readPrepareCounts(firstFolder) !== readPrepareCounts(secondFolder)) warnings.push("the 2 reviews planned other counts in prepare.json, so they may not have reviewed the same tree");
-  if (readAbstractionsWithoutTheRunRoot(firstFolder) !== readAbstractionsWithoutTheRunRoot(secondFolder)) warnings.push("review-abstractions.json differs between the 2 reviews beyond the path of the fixture; the union keeps that of review 1");
+  if (readAbstractionsWithoutTheRunRoot(firstFolder) !== readAbstractionsWithoutTheRunRoot(secondFolder)) warnings.push("abstractions.json differs between the 2 reviews beyond the path of the fixture; the union keeps that of review 1");
 };
 
 const listUnjoinedFindings = run => {
