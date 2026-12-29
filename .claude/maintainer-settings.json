@@ -43,6 +43,7 @@
     "code": [
       "plugins/laminar/skills/review/scripts/**",
       "plugins/laminar/skills/design/scripts/**",
+      "plugins/laminar/skills/review/analyse-abstractions/**/*.mjs",
       "plugins/laminar/workflows/**",
       "plugins/laminar/hooks/**",
       "plugins/laminar/.claude-plugin/plugin.json",
@@ -162,9 +163,20 @@
     "judgeBodies": [
       "plugins/laminar/agents/review/**/judge-*.md"
     ],
+    "questionAgents": [
+      "plugins/laminar/agents/abstraction-review/**/*.md"
+    ],
+    "questionAgentFrame": [
+      ".claude/skills/run-checklist/data/question-agent.md"
+    ],
     "rulesBodies": [
       "plugins/laminar/agents/review/**/judge-*.md",
       "plugins/laminar/agents/review/verifier.md"
+    ],
+    "ruledSentenceBodies": [
+      "plugins/laminar/agents/review/**/judge-*.md",
+      "plugins/laminar/agents/review/verifier.md",
+      "plugins/laminar/agents/abstraction-review/**/*.md"
     ]
   },
   "forbiddenReferences": [
@@ -215,24 +227,27 @@
     "words-entries": "defect",
     "ruled-sentences": "defect",
     "frontmatter": "defect",
-    "host-constructs": "defect"
+    "host-constructs": "defect",
+    "guide-records": "defect",
+    "question-agents": "defect",
+    "maintainer-text": "defect",
+    "skill-inputs": "defect"
   },
   "wordingTests": {
     "folders": [
       ".claude/skills/test-agent-wording/records",
       ".workspace/wording-tests"
     ],
+    "recordExemptBranch": "",
     "agentFiles": [
-      "plugins/laminar/agents/review/**/*.md"
+      "plugins/laminar/agents/review/**/*.md",
+      "plugins/laminar/agents/abstraction-review/**/*.md"
     ],
-    "workflows": [
-      "plugins/laminar/workflows/review-judge.js",
-      "plugins/laminar/workflows/review-verify.js"
+    "agentsOfTheReview": "plugins/laminar/skills/review/scripts/review/judges/agents-of-the-review.json",
+    "roleSettings": [
+      "model",
+      "effort"
     ],
-    "roleConstants": {
-      "model": "DEFAULT_MODELS",
-      "effort": "DEFAULT_EFFORT"
-    },
     "behaviourFields": [
       "model",
       "effort",
@@ -309,6 +324,33 @@
         },
         "check-ignore": {
           "anyArguments": true
+        },
+        "ls-tree": {
+          "anyArguments": true
+        },
+        "merge-base": {
+          "anyArguments": true
+        },
+        "rev-list": {
+          "refusedOptions": {
+            "letters": "",
+            "longOptions": [
+              "--output"
+            ]
+          }
+        },
+        "for-each-ref": {
+          "anyArguments": true
+        },
+        "archive": {
+          "refusedOptions": {
+            "letters": "o",
+            "longOptions": [
+              "--output",
+              "--remote",
+              "--exec"
+            ]
+          }
         },
         "branch": {
           "withoutArguments": true,
@@ -397,20 +439,7 @@
     "decisions": "docs/records/decisions.md"
   },
   "checklist": {
-    "stampFile": ".workspace/state/last-clean-check.json",
-    "gatedPaths": [
-      "plugins/laminar/agents/**",
-      "plugins/laminar/workflows/**",
-      "plugins/laminar/hooks/**",
-      "plugins/laminar/skills/**",
-      ".claude-plugin/marketplace.json",
-      "plugins/laminar/.claude-plugin/plugin.json",
-      "plugins/laminar/plugin.json",
-      "plugins/laminar/com.github.copilot/hooks/hooks.json",
-      "README.md",
-      ".claude/**",
-      "AGENTS.md"
-    ]
+    "stampFile": ".workspace/state/last-clean-check.json"
   },
   "classes": {
     "wrapped-list-item": "defect",
@@ -443,6 +472,29 @@
     ]
   },
   "words": {
+    "wholeScopes": [
+      "README.md",
+      "AGENTS.md",
+      ".github/pull_request_template.md",
+      "plugins/laminar/**",
+      ".claude/rules/**",
+      ".claude/skills/**"
+    ],
+    "wholeScopesLeftOut": [
+      ".claude/skills/run-checklist/data/vocabulary.md",
+      ".claude/skills/run-checklist/data/book-glossary-slice.md",
+      ".claude/skills/run-checklist/tests/**",
+      ".claude/skills/test-agent-wording/records/**",
+      "plugins/laminar/evals/review/*/**",
+      "plugins/laminar/evals/design/*/**",
+      "plugins/laminar/evals/code-style/*/**",
+      "plugins/laminar/evals/check-conventions/*/**",
+      "plugins/laminar/evals/abstraction-review/*/document.md",
+      "plugins/laminar/evals/abstraction-review/*/expected-abstractions.md",
+      "plugins/laminar/evals/abstraction-review/*/expected.md",
+      "plugins/laminar/evals/abstraction-review/*/held-out.md",
+      "plugins/laminar/evals/results/**"
+    ],
     "level": {
       "declarationPositions": [
         "class-level",
@@ -686,6 +738,30 @@
       "The code under review is your only source",
       "Output"
     ],
+    "fixWordsOfAQuestionFile": [
+      "fix",
+      "fixes",
+      "fixed by",
+      "rename",
+      "renames",
+      "renaming",
+      "extract",
+      "extraction",
+      "split it",
+      "split the",
+      "move it",
+      "move the",
+      "propose",
+      "proposes",
+      "suggest",
+      "suggests",
+      "recommend",
+      "recommends",
+      "should be named",
+      "a better name",
+      "direction",
+      "directions"
+    ],
     "rulesHeadingEnding": " rules",
     "rulesSubsections": [
       "Words",
@@ -751,8 +827,8 @@
       "exposedDomainTypes",
       "appImportsInOut",
       "spiImplementedInsideApp",
-      "childCount",
-      "children",
+      "innerAbstractionCount",
+      "inner abstractions",
       "Shared by every method",
       "member group none"
     ],
@@ -761,7 +837,9 @@
       " at each "
     ],
     "ruledSentences": ".claude/skills/run-checklist/data/ruled-sentences.md",
-    "bodiesFolder": "plugins/laminar/agents/review"
+    "bodiesFolder": "plugins/laminar/agents/review",
+    "checksFolder": "plugins/laminar/skills/review/analyse-abstractions",
+    "guideFile": "plugins/laminar/skills/abstraction-guide/SKILL.md"
   },
   "hostSpec": {
     "skillsFolder": "plugins/laminar/skills",
@@ -771,6 +849,42 @@
     "descriptionCharacters": 1024,
     "descriptionAdvisoryCharacters": 900,
     "compatibilityCharacters": 500
+  },
+  "skillInputs": {
+    "rowsBySkill": {
+      "review": [
+        { "input": "--range", "descriptionHolds": ["pull request", "branch", "commit"] },
+        { "input": "--files", "descriptionHolds": ["files", "folder", "module"] },
+        { "input": "--diff", "descriptionHolds": ["patch"] },
+        { "input": "--document", "descriptionHolds": ["design document", "architecture", "API design", "decision record", "Markdown"] },
+        { "input": "--documents", "descriptionHolds": ["folder of documents"] },
+        { "input": "--text", "descriptionHolds": ["text in the request", "name with what stands behind it"] },
+        { "input": "--abstractions", "leftOut": "a tool writes this file, and no person asks for its review in words" },
+        { "input": "--shape", "leftOut": "the skill design takes a request to check a plan, and it calls this input itself" },
+        { "input": "--by-failure", "descriptionHolds": ["review by failure", "1 failure alone"] },
+        { "input": "--by-judges", "descriptionHolds": ["by the judges"] }
+      ],
+      "abstraction-guide": [
+        { "input": "your own draft", "descriptionHolds": ["own draft", "document", "design", "plan"] }
+      ],
+      "check-conventions": [
+        { "input": "pull request number", "descriptionHolds": ["pull request"] },
+        { "input": "working-tree", "descriptionHolds": ["working tree"] },
+        { "input": "branch", "descriptionHolds": ["branch"] },
+        { "input": "range", "leftOut": "a person names the branch or the pull request that the range stands for" }
+      ],
+      "code-style": [
+        { "input": "code you write or change", "descriptionHolds": ["code that is written or changed"] }
+      ],
+      "design": [
+        { "input": "A described change", "descriptionHolds": ["design a change or a feature"] },
+        { "input": "The run folder of a run of the skill `review`", "descriptionHolds": ["fixes of a run of the review skill"] },
+        { "input": "a plan file", "descriptionHolds": ["plan of Claude Code"] },
+        { "input": "a folder structure", "descriptionHolds": ["folder structure"] },
+        { "input": "--shape", "leftOut": "the skill passes its own model to the review" }
+      ]
+    },
+    "settingOptions": ["--add-dir", "--answers", "--approved", "--autonomous", "--base", "--ceiling", "--checks", "--checks-folder", "--classes", "--decided", "--decided-review", "--exclude", "--findings", "--judges", "--kind-base", "--last", "--members", "--model", "--only", "--out", "--paths", "--plan-cap", "--repo", "--results", "--return", "--review", "--run", "--scales", "--shape-review", "--stop", "--title", "--under", "--verdicts", "--whole-files"]
   },
   "hostConstructs": {
     "defect": [

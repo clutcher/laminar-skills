@@ -31,6 +31,11 @@ export const BUILT_IN_GIT_SETTINGS = Object.freeze({
     describe: ANY_ARGUMENTS,
     grep: ANY_ARGUMENTS,
     "check-ignore": ANY_ARGUMENTS,
+    "ls-tree": ANY_ARGUMENTS,
+    "merge-base": ANY_ARGUMENTS,
+    "rev-list": { refusedOptions: { letters: "", longOptions: ["--output"] } },
+    "for-each-ref": ANY_ARGUMENTS,
+    archive: { refusedOptions: { letters: "o", longOptions: ["--output", "--remote", "--exec"] } },
     branch: {
       withoutArguments: true,
       listingOptions: ["-l", "--list", "-a", "-r", "-v", "-vv", "--show-current", "--contains", "--merged"],

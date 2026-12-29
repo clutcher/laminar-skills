@@ -21,8 +21,8 @@ function createEmptyProjectFolder(context) {
   return folder;
 }
 
-test("should run 4 hook commands", () => {
-  assert.equal(HOOK_ENTRIES.length, 4);
+test("should run 5 hook commands", () => {
+  assert.equal(HOOK_ENTRIES.length, 5);
 });
 
 for (const entry of HOOK_ENTRIES) {

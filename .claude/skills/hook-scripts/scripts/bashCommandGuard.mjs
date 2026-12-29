@@ -4,6 +4,7 @@ import { Decision, REPOSITORY_ROOT, runPreToolUseHook, writePreToolUseDecision }
 import { gitInvocationOf } from "./rules/GitInvocation.mjs";
 import { gitRulingOf } from "./rules/GitRules.mjs";
 import { readGuardGitSettings } from "./rules/GitSettings.mjs";
+import { processDenialOf } from "./rules/ProcessRules.mjs";
 import { removeDenialOf } from "./rules/RemoveRules.mjs";
 import { executedCommandsOf } from "./shell/ExecutedCommands.mjs";
 
@@ -38,13 +39,13 @@ function strictestRulingOf(commandText, commandContext) {
   return askedReasons.length > 0 ? { decision: Decision.ASK, reason: askedReasons.join(ASKED_REASON_SEPARATOR) } : null;
 }
 
-function rulingOf({ words, appendsInputWords }, { isSubagent, sessionFolder, gitSettings }) {
+function rulingOf({ words, appendsInputWords, isInWaitLoop }, { isSubagent, sessionFolder, gitSettings }) {
   const invocation = gitInvocationOf(words);
 
   if (invocation) {
     return gitRulingOf(invocation, { isSubagent, workingFolder: path.resolve(sessionFolder, invocation.workingFolder ?? "."), gitSettings, appendsInputWords });
   }
 
-  const removeDenialReason = removeDenialOf(words);
-  return removeDenialReason ? { decision: Decision.DENY, reason: removeDenialReason } : null;
+  const denialReason = removeDenialOf(words) ?? processDenialOf(words, { isInWaitLoop });
+  return denialReason ? { decision: Decision.DENY, reason: denialReason } : null;
 }

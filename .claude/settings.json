@@ -44,6 +44,18 @@
         ]
       }
     ],
+    "SubagentStart": [
+      {
+        "matcher": "general-purpose|claude|Explore|Plan",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/skills/hook-scripts/scripts/subagentRules.mjs || exit 2",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",

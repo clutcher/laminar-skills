@@ -23,17 +23,17 @@ function createCloneWithTheHooks(context, changeProjectSettings = (settings) => 
   return repository.writeSettingsIntoTheRepository();
 }
 
-test("should read 4 hook entries of the live project settings", () => {
+test("should read 5 hook entries of the live project settings", () => {
   const entries = readHookEntries(JSON.parse(fs.readFileSync(path.join(LIVE_ROOT, ".claude/settings.json"), "utf8")));
 
-  assert.deepEqual(entries.map((entry) => path.basename(getScriptPathOf(entry.command))), ["bashCommandGuard.mjs", "commitGate.mjs", "newPluginFileGuard.mjs", "editCheck.mjs"]);
+  assert.deepEqual(entries.map((entry) => path.basename(getScriptPathOf(entry.command))), ["bashCommandGuard.mjs", "commitGate.mjs", "newPluginFileGuard.mjs", "subagentRules.mjs", "editCheck.mjs"]);
 });
 
 test("should pass on the live hooks", () => {
   const result = checkHooks(LIVE_ROOT);
 
   assert.deepEqual(result.problems, []);
-  assert.equal(result.entryCount, 4);
+  assert.equal(result.entryCount, 5);
 });
 
 test("should pass on a clone that holds the guard scripts", (context) => {

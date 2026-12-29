@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { Decision, SHARED_SETTINGS_PATH } from "../HookIo.mjs";
+import { missingChecklistRefusalOf } from "./ChecklistBeforePush.mjs";
 import { END_OF_OPTIONS, OPTION_VALUE_SEPARATOR, holdsAnyOption } from "./GitOptions.mjs";
 import { MAIN_BRANCH_RULE, isMainBranchRef } from "./MainBranch.mjs";
 
@@ -199,6 +200,12 @@ function publishCheckRefusalOf(pushRequest, remote, currentBranch, workingFolder
 
   if (unresolvedRef) {
     return `git push of ${unresolvedRef} is refused: the publish check resolves only a local branch as the source of a refspec, so name each pushed branch, and let a tag or a commit reach the remote by a push of a person in a terminal`;
+  }
+
+  const missingChecklistRefusal = pushedRefs.map((pushedRef) => missingChecklistRefusalOf(repositoryRoot, pushedRef)).find(Boolean);
+
+  if (missingChecklistRefusal) {
+    return missingChecklistRefusal;
   }
 
   for (const pushedRef of pushedRefs) {

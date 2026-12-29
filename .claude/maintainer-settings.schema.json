@@ -80,7 +80,12 @@
     "quoteMarks": { "type": "array", "items": { "type": "string" } },
     "limits": { "type": "object" },
     "checks": { "type": "object", "additionalProperties": { "enum": ["defect", "advisory", "off"] } },
-    "wordingTests": { "type": "object" },
+    "wordingTests": {
+      "type": "object",
+      "properties": {
+        "recordExemptBranch": { "type": "string", "description": "The 1 branch, never main, on which the commit gate asks for no wording-test record; an empty text or no key names no branch." }
+      }
+    },
     "hooks": {
       "type": "object",
       "required": ["git", "shippedNewFileFolder"],
@@ -112,15 +117,51 @@
     },
     "checklist": {
       "type": "object",
-      "required": ["stampFile", "gatedPaths"],
-      "properties": { "stampFile": { "type": "string" }, "gatedPaths": { "$ref": "#/$defs/patterns" } },
+      "required": ["stampFile"],
+      "properties": {
+        "stampFile": { "type": "string", "description": "The file that a clean run of the full checklist writes, with the hash of every file it read; the git guard compares it with the commit that is pushed." }
+      },
       "additionalProperties": false
     },
     "classes": { "type": "object", "additionalProperties": { "enum": ["defect", "advisory", "off"] } },
     "vocabulary": { "type": "object" },
-    "words": { "type": "object" },
+    "words": {
+      "type": "object",
+      "properties": {
+        "wholeScopes": { "$ref": "#/$defs/patterns", "description": "The paths whose Markdown files the rules check words reads for the classes bare-whole-word and retired-word-in-whole-scope, and whose script names the retired-words test reads for the words retired in whole scopes: the plugin, the maintainer rules and skills, README.md and AGENTS.md." },
+        "wholeScopesLeftOut": { "$ref": "#/$defs/patterns", "description": "The paths that wholeScopes matches and these 2 classes and the retired-words test leave out: a file that lists the retired words, the tests of the rules checks, the wording-test records, and the eval fixtures, whose text copies the source under review." }
+      }
+    },
     "bodyForm": { "type": "object" },
     "hostSpec": { "type": "object" },
+    "skillInputs": {
+      "type": "object",
+      "description": "The table of the rules check skill-inputs: each input that a skill of the plugin takes, with the words that its description must hold.",
+      "required": ["rowsBySkill", "settingOptions"],
+      "properties": {
+        "rowsBySkill": {
+          "type": "object",
+          "description": "The rows of each skill, by the name of its folder. An input is an option of a command, or words of the skill text where the skill reads what the user says.",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["input"],
+              "properties": {
+                "input": { "type": "string", "minLength": 1 },
+                "descriptionHolds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+                "leftOut": { "type": "string", "minLength": 1, "description": "Why the description does not name this input." }
+              },
+              "oneOf": [{ "required": ["descriptionHolds"] }, { "required": ["leftOut"] }],
+              "additionalProperties": false
+            }
+          }
+        },
+        "settingOptions": { "type": "array", "items": { "type": "string" }, "description": "The options of a command that name no input, such as the run folder or a filter." }
+      },
+      "additionalProperties": false
+    },
     "hostConstructs": { "type": "object" },
     "allowances": {
       "type": "array",

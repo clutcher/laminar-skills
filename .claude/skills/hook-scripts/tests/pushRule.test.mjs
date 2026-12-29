@@ -6,6 +6,8 @@ import os from "node:os";
 import path from "node:path";
 import { PUSH_RULE_AUTHOR_YES, PUSH_RULE_PULL_REQUEST, pushRulingOf } from "../scripts/rules/PushRules.mjs";
 import { switchRefusalOf } from "../scripts/rules/SwitchRules.mjs";
+import { readWorkingTreeContent } from "../../run-checklist/scripts/files/TreeContent.mjs";
+import { writeCleanCheckStamp } from "../../run-checklist/scripts/report/CleanCheckStamp.mjs";
 import { SHARED_SETTINGS_PATH, findRepositoryRoot, readSharedSettings } from "../../run-checklist/scripts/settings/MaintainerSettings.mjs";
 
 const PUSH_SETTINGS = readSharedSettings(path.join(findRepositoryRoot(import.meta.dirname), SHARED_SETTINGS_PATH)).hooks.git.askedSubcommands.push;
@@ -88,6 +90,7 @@ const PUBLISH_CHECK_FOLDER = ".claude/skills/check-before-push/scripts";
 const RANGE_CHECK = "check-range.mjs";
 const EXCLUDED_CHECK = "excluded-content-check.mjs";
 const RECEIVED_ARGUMENTS_FILE = "received-arguments.txt";
+const STAMP_FILE = ".workspace/state/last-clean-check.json";
 const PASSING_CHECK = { exitCode: 0, output: "TOTAL 1 commits, 1 PASS" };
 
 function writePublishCheck(folder, script, { exitCode, output }) {
@@ -101,22 +104,34 @@ function writePublishCheck(folder, script, { exitCode, output }) {
   fs.writeFileSync(path.join(folder, PUBLISH_CHECK_FOLDER, script), `${scriptText}\n`);
 }
 
-function createMaintainerRepositoryOnFeatureBranch(context, { rangeCheck = PASSING_CHECK, excludedCheck = PASSING_CHECK, fetchedMain = true } = {}) {
+function createMaintainerRepositoryOnFeatureBranch(context, { rangeCheck = PASSING_CHECK, excludedCheck = PASSING_CHECK, fetchedMain = true, cleanChecklist = true } = {}) {
   const folder = createRepositoryOnBranch(context, "main");
   const runGit = (gitArguments) => execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.com", ...gitArguments], { cwd: folder, stdio: "pipe" });
   fs.mkdirSync(path.join(folder, path.dirname(SHARED_SETTINGS_PATH)), { recursive: true });
-  fs.writeFileSync(path.join(folder, SHARED_SETTINGS_PATH), "{}\n");
+  fs.writeFileSync(path.join(folder, SHARED_SETTINGS_PATH), `${JSON.stringify({ checklist: { stampFile: STAMP_FILE } })}\n`);
+  fs.writeFileSync(path.join(folder, ".gitignore"), `/.workspace/\n/${RECEIVED_ARGUMENTS_FILE}\n`);
   [[RANGE_CHECK, rangeCheck], [EXCLUDED_CHECK, excludedCheck]].filter(([, check]) => check).forEach(([script, check]) => writePublishCheck(folder, script, check));
-  runGit(["commit", "--quiet", "--allow-empty", "-m", "chore: start"]);
+  runGit(["add", "."]);
+  runGit(["commit", "--quiet", "-m", "chore: start"]);
 
   if (fetchedMain) {
     runGit(["update-ref", "refs/remotes/origin/main", "HEAD"]);
   }
 
   runGit(["switch", "--quiet", "-c", "feature"]);
-  runGit(["commit", "--quiet", "--allow-empty", "-m", "feat: add the feature"]);
+  fs.writeFileSync(path.join(folder, "cart.txt"), "The cart.\n");
+  runGit(["add", "cart.txt"]);
+  runGit(["commit", "--quiet", "-m", "feat: add the cart"]);
+
+  if (cleanChecklist) {
+    recordCleanChecklist(folder);
+  }
 
   return folder;
+}
+
+function recordCleanChecklist(folder) {
+  writeCleanCheckStamp(path.join(folder, STAMP_FILE), readWorkingTreeContent(folder));
 }
 
 function readReceivedArguments(folder) {
@@ -356,6 +371,154 @@ test("should deny a push when the first check leaves no time for the second", (c
   // then
   assert.equal(ruling.decision, "deny");
   assert.match(ruling.reason, /ran out of its shared time/);
+});
+
+const CHECKLIST_STEP = /run node \.claude\/skills\/run-checklist\/scripts\/checklist\.mjs, read its output, and push from there$/;
+
+test("should deny a push with the command to run when no clean checklist is recorded, before any publish check runs", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context, { cleanChecklist: false });
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "deny");
+  assert.match(ruling.reason, /^git push of feature is refused: \.workspace\/state\/last-clean-check\.json of this checkout records no clean run/);
+  assert.match(ruling.reason, CHECKLIST_STEP);
+  assert.equal(fs.existsSync(path.join(folder, RECEIVED_ARGUMENTS_FILE)), false);
+});
+
+test("should deny a push when the record of the clean checklist is broken or has the form of an older checklist", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  const stampTexts = ["{ broken", JSON.stringify({ checkedAt: "2026-12-01T10:00:00.000Z", changedPaths: [], contentHashesByPath: {}, skippedChecks: [] })];
+
+  // when
+  const rulings = stampTexts.map((stampText) => {
+    fs.writeFileSync(path.join(folder, STAMP_FILE), stampText);
+    return getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+  });
+
+  // then
+  assert.deepEqual(rulings.map((ruling) => ruling.decision), ["deny", "deny"]);
+  assert.match(rulings[1].reason, /records no clean run/);
+});
+
+test("should deny a push and name the file when a commit changed it after the clean checklist", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  fs.writeFileSync(path.join(folder, "cart.txt"), "The cart with 1 item.\n");
+  runFixtureGit(folder, ["commit", "--quiet", "-a", "-m", "feat: add an item"]);
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "deny");
+  assert.match(ruling.reason, /read other content than the commit that is pushed, in 1 file\(s\): cart\.txt; in a checkout of feature/);
+  assert.match(ruling.reason, CHECKLIST_STEP);
+});
+
+test("should deny a push when the clean checklist read a change or a file that no commit holds", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context, { cleanChecklist: false });
+  fs.writeFileSync(path.join(folder, "cart.txt"), "A repair with no commit.\n");
+  fs.writeFileSync(path.join(folder, "order.txt"), "A file with no commit.\n");
+  recordCleanChecklist(folder);
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "deny");
+  assert.match(ruling.reason, /in 2 file\(s\): cart\.txt, order\.txt;/);
+});
+
+test("should ask on a push when the working tree changed after the clean checklist and the pushed commit did not", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  fs.writeFileSync(path.join(folder, "cart.txt"), "Work with no commit.\n");
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "ask");
+});
+
+test("should ask on a push when the change that the clean checklist read was committed and folded after it", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context, { cleanChecklist: false });
+  fs.writeFileSync(path.join(folder, "cart.txt"), "The cart with 1 item.\n");
+  recordCleanChecklist(folder);
+  runFixtureGit(folder, ["commit", "--quiet", "-a", "--amend", "--no-edit"]);
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "ask");
+});
+
+test("should compare the clean checklist with the pushed branch and not with the branch that is checked out", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  runFixtureGit(folder, ["branch", "same-content", "feature"]);
+  runFixtureGit(folder, ["branch", "other-content", "main"]);
+
+  // when
+  const rulings = ["same-content", "other-content"].map((branch) => getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", branch));
+
+  // then
+  assert.deepEqual(rulings.map((ruling) => ruling.decision), ["ask", "deny"]);
+  assert.match(rulings[1].reason, /in 1 file\(s\): cart\.txt; in a checkout of other-content/);
+});
+
+test("should deny a push of 2 branches when the clean checklist read the content of only 1", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  runFixtureGit(folder, ["branch", "other-content", "main"]);
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature", "other-content");
+
+  // then
+  assert.equal(ruling.decision, "deny");
+  assert.match(ruling.reason, /^git push of other-content is refused/);
+});
+
+test("should read a link and an executable file in the same form from the disk and from a commit, and see a changed mode", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context, { cleanChecklist: false });
+  fs.symlinkSync("cart.txt", path.join(folder, "basket.txt"));
+  fs.writeFileSync(path.join(folder, "pay.sh"), "exit 0\n", { mode: 0o755 });
+  runFixtureGit(folder, ["add", "basket.txt", "pay.sh"]);
+  runFixtureGit(folder, ["commit", "--quiet", "-m", "feat: add the basket"]);
+  recordCleanChecklist(folder);
+  const rulingOfTheSameContent = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // when
+  fs.chmodSync(path.join(folder, "pay.sh"), 0o644);
+  recordCleanChecklist(folder);
+  const rulingOfTheOtherMode = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(rulingOfTheSameContent.decision, "ask");
+  assert.match(rulingOfTheOtherMode.reason, /in 1 file\(s\): pay\.sh;/);
+});
+
+test("should deny a push when the settings name no file for the record of the clean checklist", (context) => {
+  // given
+  const folder = createMaintainerRepositoryOnFeatureBranch(context);
+  fs.writeFileSync(path.join(folder, SHARED_SETTINGS_PATH), "{}\n");
+
+  // when
+  const ruling = getRuling(folder, PUSH_RULE_AUTHOR_YES, "origin", "feature");
+
+  // then
+  assert.equal(ruling.decision, "deny");
+  assert.match(ruling.reason, /names no checklist\.stampFile/);
 });
 
 function createDivergedMainRepository(context, { equivalent }) {

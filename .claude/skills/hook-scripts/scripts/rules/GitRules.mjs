@@ -4,6 +4,7 @@ import { Decision } from "../HookIo.mjs";
 import { END_OF_OPTIONS, OPTION_VALUE_SEPARATOR, holdsAnyOption, optionsOf } from "./GitOptions.mjs";
 import { branchRefusalOf } from "./BranchRules.mjs";
 import { pushRulingOf } from "./PushRules.mjs";
+import { describeRefusedOptions, keepsRefusedOptionsOut } from "./RefusedOptions.mjs";
 import { SWITCH_SYNC_FORM, switchRefusalOf } from "./SwitchRules.mjs";
 import { isWorktreeRemove, worktreeRemoveRefusalOf } from "./WorktreeRules.mjs";
 
@@ -17,8 +18,8 @@ const GIT_RULE_SECTION = "AGENTS.md, Commits and pull requests";
 const DISCARDS_WORK = "it discards uncommitted work";
 
 export function gitRulingOf(invocation, { isSubagent, workingFolder, gitSettings, appendsInputWords = false }) {
-  if (isSubagent && !isReadingForm(invocation, gitSettings.subagentReadingForms)) {
-    return deniedBecause(`a subagent never writes to git and runs only the reading forms of hooks.git.subagentReadingForms, and git ${invocation.subcommand} is not one; only the main session runs it`);
+  if (isSubagent && !isReadingForm(invocation, gitSettings.subagentReadingForms, appendsInputWords)) {
+    return deniedBecause(subagentDenialReasonOf(invocation, gitSettings.subagentReadingForms));
   }
 
   if (isReadingForm(invocation, gitSettings.readingForms)) {
@@ -52,7 +53,18 @@ function deniedBecause(reason) {
   return { decision: Decision.DENY, reason: `${reason} (${GIT_RULE_SECTION})` };
 }
 
-function isReadingForm({ subcommand, argumentWords }, readingForms) {
+function subagentDenialReasonOf({ subcommand }, readingForms) {
+  const refusedOptions = Object.hasOwn(readingForms, subcommand) ? readingForms[subcommand].refusedOptions : null;
+
+  if (refusedOptions) {
+    return `a subagent runs git ${subcommand} only with words written out, without git -c and without ${describeRefusedOptions(refusedOptions)}, also shortened or joined, because these write a file or run a program`;
+  }
+
+  return `a subagent never writes to git and runs only the reading forms of hooks.git.subagentReadingForms, and git ${subcommand} is not one; only the main session runs it`;
+}
+
+function isReadingForm(invocation, readingForms, appendsInputWords = false) {
+  const { subcommand, argumentWords } = invocation;
   const readingForm = Object.hasOwn(readingForms, subcommand) ? readingForms[subcommand] : null;
 
   if (!readingForm) {
@@ -61,6 +73,10 @@ function isReadingForm({ subcommand, argumentWords }, readingForms) {
 
   if (readingForm.anyArguments) {
     return true;
+  }
+
+  if (readingForm.refusedOptions) {
+    return keepsRefusedOptionsOut(invocation, readingForm.refusedOptions, appendsInputWords);
   }
 
   if (argumentWords.length === 0) {
