@@ -1,7 +1,8 @@
 import { formatItem, findLinesOfSharedHeads, formatLeadWords, formatPlaceName, formatSentence, SUB_POINT_INDENT } from "../sections/ItemText.mjs";
 import { convertToText } from "../sections/ReturnedValueText.mjs";
-import { MATCHED_BY, readDisplayNameOfTheFinding } from "../verdicts/DecidedResults.mjs";
+import { MATCHED_BY, STAYS_DECIDED_WORDS, isDecidedWhateverTheCodeBecomes, readDisplayNameOfTheFinding } from "../verdicts/DecidedResults.mjs";
 import { readTrackRank } from "../../../checks/CheckWords.mjs";
+import { convertToScaleOfTheGraph } from "../../findings/names/ScalesOfTheGraph.mjs";
 import { LEFT_OUT_REASONS } from "../../../code/index.mjs";
 
 const LIMITS = [
@@ -12,6 +13,9 @@ const LIMITS = [
 ];
 
 const NOTHING_WAS_FOUND = "Nothing was found.";
+
+const formatNothingWasFound = (checkCount, unansweredCheckCount) =>
+  (unansweredCheckCount === 0 ? NOTHING_WAS_FOUND : `Nothing was found, but ${unansweredCheckCount} of ${checkCount} check(s) have no answer, which is never a pass.`);
 
 const formatChangeLine = changeSummary => formatSentence(changeSummary);
 
@@ -38,7 +42,7 @@ const UNNAMED = "a place the review could not name";
 
 const NOT_VERIFIED_MARK = " (not verified: the second read did not finish, so this is as its judge wrote it)";
 
-const formatCoveredLine = covered => `- ${formatPlaceName(covered.abstractionPlace) || UNNAMED} by ${formatPlaceName(covered.test) || UNNAMED}${covered.notVerified ? NOT_VERIFIED_MARK : ""}`;
+const formatCoveredLine = covered => `- ${formatPlaceName(covered) || UNNAMED} by ${formatPlaceName(covered.test) || UNNAMED}${covered.notVerified ? NOT_VERIFIED_MARK : ""}`;
 
 const formatCoveredSection = covered => [ALREADY_COVERED, covered.map(formatCoveredLine).join("\n")];
 
@@ -64,14 +68,14 @@ const formatOpenItem = (findings, number, options, related) => {
   return relatedOfTheItem.length ? `${item}\n${formatRelatedLine(relatedOfTheItem)}` : item;
 };
 
-const buildTrackSections = (items, sharedHeadLines, related) => {
+const buildTrackSections = (items, { sharedHeadLines, related, showsTheKind }) => {
   const sections = [];
   items.forEach((item, order) => {
-    const track = item.lead.group;
+    const track = item.lead.trackWord;
     const kind = chooseKindWord(item.lead);
     let section = sections[sections.length - 1];
     if (!section || section.track !== track) { section = { track, kind: "", lines: [`## ${track}`] }; sections.push(section); }
-    if (kind !== section.kind) { section.lines.push(`### ${kind}`); section.kind = kind; }
+    if (showsTheKind && kind !== section.kind) { section.lines.push(`### ${kind}`); section.kind = kind; }
     section.lines.push(formatOpenItem(item.findings, order + 1, { sharedHeadLine: sharedHeadLines[order] }, related));
   });
   return sections;
@@ -86,11 +90,11 @@ const addCoveredPaths = (sections, covered) => {
   return after < 0 ? [...sections, own] : [...sections.slice(0, after), own, ...sections.slice(after)];
 };
 
-const listUnderHeaders = (items, covered, sharedHeadLines, related) => addCoveredPaths(buildTrackSections(items, sharedHeadLines, related), covered).flatMap(section => section.lines);
+const listUnderHeaders = (items, covered, shown) => addCoveredPaths(buildTrackSections(items, shown), covered).flatMap(section => section.lines);
 
-const buildFindingSections = (items, covered, sharedHeadLines, related) => items.length
-  ? listUnderHeaders(items, covered, sharedHeadLines, related)
-  : ["## Findings", NOTHING_WAS_FOUND, ...listUnderHeaders([], covered, sharedHeadLines, related)];
+const buildFindingSections = (items, covered, shown) => items.length
+  ? listUnderHeaders(items, covered, shown)
+  : ["## Findings", formatNothingWasFound(shown.checkCount, shown.unansweredCheckCount), ...listUnderHeaders([], covered, shown)];
 
 export const TO_CONSIDER = "To consider";
 
@@ -105,7 +109,7 @@ const NO_DECIDED_RESULT = "No result matched a decision of the design.";
 const NO_RESULT_STAYS_DECIDED = "Every result a decision of the design matched changed since the decision.";
 
 const formatScaleWord = finding => {
-  const scale = String(finding.scale || (finding.abstraction || {}).scale || "").toLowerCase();
+  const scale = convertToScaleOfTheGraph(finding.scale).toLowerCase();
   return scale.charAt(0).toUpperCase() + scale.slice(1);
 };
 
@@ -127,12 +131,14 @@ const formatDecidedHead = mark => {
 };
 
 const addTheSummary = (head, finding) => {
-  const summary = formatSentence(convertToText(finding.summary || finding.sentence || finding.consider));
+  const summary = formatSentence(convertToText(finding.summary || finding.consider));
   return summary ? `${head}\n${SUB_POINT_INDENT}- ${summary}` : head;
 };
 
+const formatStaysDecidedWord = mark => (isDecidedWhateverTheCodeBecomes(mark) ? ` · ${STAYS_DECIDED_WORDS}` : "");
+
 // The decision of the design stands beside what the judge said this run, so a result that names another defect under the same check shows.
-export const formatDecidedLine = mark => addTheSummary(formatDecidedHead(mark), mark.finding);
+export const formatDecidedLine = mark => addTheSummary(`${formatDecidedHead(mark)}${formatStaysDecidedWord(mark)}`, mark.finding);
 
 export const DECIDED_BUT_CHANGED_SINCE = "Decided, but changed since the decision";
 
@@ -153,7 +159,7 @@ const buildDecidedSection = decided => (decided ? [`## ${DECIDED_BY_THE_DESIGN}`
 
 const buildChangedSinceSection = decided => (decided && decided.changedSince.length ? [`## ${DECIDED_BUT_CHANGED_SINCE}`, decided.changedSince.map(formatChangedSinceLine).join("\n")] : []);
 
-export function buildReaderReport({ banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, leftOutFiles = [], decided = null, related = null }) {
+export function buildReaderReport({ checkCount = 0, unansweredCheckCount = 0, banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, leftOutFiles = [], decided = null, related = null, documentRun = null }) {
   const considerations = settled.considerations || [];
   const sharedHeadLines = findLinesOfSharedHeads([...settled.items, ...considerations].map(item => item.findings));
   return [
@@ -162,11 +168,12 @@ export function buildReaderReport({ banner, scopeLine, acrossApplicationsLine, c
     ...buildNotReadLines(leftOutFiles),
     ...(acrossApplicationsLine ? [acrossApplicationsLine] : []),
     formatChangeLine(changeSummary),
-    ...buildFindingSections(settled.items, covered || [], sharedHeadLines, related || NO_RELATED_DECISIONS),
+    ...(documentRun && settled.items.length ? [documentRun.formatFindingsNote()] : []),
+    ...buildFindingSections(settled.items, covered || [], { sharedHeadLines, related: related || NO_RELATED_DECISIONS, showsTheKind: !documentRun, checkCount, unansweredCheckCount }),
     ...buildConsiderationSection(considerations, settled.items.length + 1, sharedHeadLines.slice(settled.items.length), related || NO_RELATED_DECISIONS),
     ...buildDecidedSection(decided),
     ...buildChangedSinceSection(decided),
     "## Limits",
-    LIMITS.join("\n"),
+    (documentRun ? documentRun.listLimits() : LIMITS).join("\n"),
   ].join("\n\n") + "\n";
 }

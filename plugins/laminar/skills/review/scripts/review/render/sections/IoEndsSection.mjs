@@ -1,4 +1,8 @@
-import { countEndCallsByRule, RULE_ANSWERS, collectRuleAnswers, parseRules } from "../../prepare/io/IoRules.mjs";
+import path from "node:path";
+import { CHANGE_MODES } from "../../../code/index.mjs";
+import { listEndMethodsOfTheRun, listUnknownEndMethods, readRulesOfTheRun } from "../../judges/io/EndMethodsOfTheRun.mjs";
+import { findRuleAnswer, parseRules, RULE_ANSWERS } from "../../judges/io/IoRules.mjs";
+import { UNKNOWN_END_METHODS_FILE } from "./UnknownEndMethodsFile.mjs";
 
 export const IO_ENDS_HEADING = "## I/O ends";
 
@@ -15,46 +19,38 @@ const RULE_SOURCES = Object.freeze({
 
 const NO_RULE_ANSWERED_IT = "no rule answered it";
 
-const formatRuleWords = answer => `${answer.answer === RULE_ANSWERS.IO ? "io" : "not io"}, by rule ${answer.rule}`;
+const formatRuleWords = ({ answer, rule }) => `${answer === RULE_ANSWERS.IO ? "io" : "not io"}, by rule ${rule}`;
 
-const formatEndCallLine = (end, call, words) => `- ${call.id} · \`${end.path}:${call.line}\` · \`${call.call}\` in \`${end.method}\` · ${words}`;
+const formatEndCallLine = (endMethod, endCall, words) => `- ${endCall.id} · \`${endCall.place.source}:${endCall.place.fromLine}\` · \`${endCall.call}\` in \`${endMethod.name}\` · ${words}`;
 
 const formatNamedList = names => names.map(name => `\`${name}\``).join(", ");
 
-const formatRuleLine = (rule, counts) => `- ${rule.id} · on \`${rule.on}\` · callee ${formatNamedList(rule.callee)} · ${rule.answer === RULE_ANSWERS.IO ? "io" : "not io"} · end calls: ${counts.get(rule.id) || 0}`;
+const formatRuleLine = (rule, endCallCount) => `- ${rule.id} · on \`${rule.on}\` · callee ${formatNamedList(rule.callee)} · ${rule.answer === RULE_ANSWERS.IO ? "io" : "not io"} · end calls: ${endCallCount}`;
 
-const chooseUsedRules = (ioScreen, cachedRules) => {
-  const fresh = parseRules((ioScreen || {}).rules).rules;
-  if (fresh.length) return { rules: fresh, source: RULE_SOURCES.fresh };
-  const cached = parseRules(cachedRules).rules;
-  return { rules: cached, source: cached.length ? RULE_SOURCES.cached : "" };
-};
+function formatRules(rules, isFromTheCache, ruleAnswers) {
+  if (!rules.length) return "Rules: none";
+  const source = isFromTheCache ? RULE_SOURCES.cached : RULE_SOURCES.fresh;
+  return [`Rules: ${rules.length}, ${source}`, ...rules.map(rule => formatRuleLine(rule, ruleAnswers.filter(answer => answer?.rule === rule.id).length))].join("\n");
+}
 
-const formatRulesBlock = (used, answers) => {
-  if (!used.rules.length) return "Rules: none";
-  const counts = countEndCallsByRule(answers);
-  return [`Rules: ${used.rules.length}, ${used.source}`, ...used.rules.map(rule => formatRuleLine(rule, counts))].join("\n");
-};
+const formatUnknownLine = (unknownCount, runFolder) => (unknownCount
+  ? `Unknown end methods: ${unknownCount}, written to \`${path.posix.join(runFolder, UNKNOWN_END_METHODS_FILE)}\``
+  : "Unknown end methods: 0");
 
-const formatUnknownLine = (unknown, unknownFile) => unknown.length
-  ? `Unknown end methods: ${unknown.length}, written to \`${unknownFile}\``
-  : "Unknown end methods: 0";
+export function createIoEndsSection(given) {
+  const { runFacts, runFolder } = given;
+  const patch = runFacts.mode === CHANGE_MODES.PATCH ? [THE_PATCH_SENTENCE] : [];
+  const endMethods = listEndMethodsOfTheRun(given);
+  if (!endMethods.length) return [IO_ENDS_HEADING, NO_END, ...patch].join("\n\n");
 
-export function buildIoEndsSection({ ends, ioScreen, cachedRules, unknownFile, onlyThePatch }) {
-  const patch = onlyThePatch ? [THE_PATCH_SENTENCE] : [];
-  if (!(ends || []).length) return [IO_ENDS_HEADING, NO_END, ...patch].join("\n\n");
-  const used = chooseUsedRules(ioScreen, cachedRules);
-  const answers = collectRuleAnswers(used.rules, ends);
-  const lines = ends.flatMap(end => end.calls.map(call => {
-    const byRule = answers.get(call.id);
-    return formatEndCallLine(end, call, byRule ? formatRuleWords(byRule) : NO_RULE_ANSWERED_IT);
-  }));
+  const { rules } = parseRules(readRulesOfTheRun(given));
+  const endCalls = endMethods.flatMap(endMethod => endMethod.listEndCalls().map(endCall => ({ endMethod, endCall, ruleAnswer: findRuleAnswer(rules, endCall) })));
   return [
     IO_ENDS_HEADING,
     THE_ENDS_SENTENCE,
     ...patch,
-    formatRulesBlock(used, answers),
-    formatUnknownLine((ioScreen || {}).unknown || [], unknownFile),
-    lines.join("\n"),
+    formatRules(rules, runFacts.ioCachedRules !== undefined, endCalls.map(({ ruleAnswer }) => ruleAnswer)),
+    formatUnknownLine(listUnknownEndMethods(given).length, runFolder),
+    endCalls.map(({ endMethod, endCall, ruleAnswer }) => formatEndCallLine(endMethod, endCall, ruleAnswer ? formatRuleWords(ruleAnswer) : NO_RULE_ANSWERED_IT)).join("\n"),
   ].join("\n\n");
 }

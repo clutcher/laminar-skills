@@ -1,84 +1,61 @@
-import { DECISIONS, NOT_VERIFIED_STAGES, readDecision } from "./SettledFindings.mjs";
-import { isRefuted } from "./VerifyReturns.mjs";
+import { Scale } from "../../../abstractions/Abstraction.mjs";
 import { CHECKS_BY_ID_MAP } from "../../../checks/CheckCatalog.mjs";
-import { readTrack } from "../../../checks/CheckWords.mjs";
-import { Scale } from "../../../code/index.mjs";
-import { readTheNeededTestCeiling } from "../../merge/filing/ConfidenceCeilings.mjs";
+import { VerdictRuling } from "../../../results/Verdict.mjs";
+import { readTheNeededTestCeiling } from "../../findings/marks/ConfidenceLimits.mjs";
+import { readRuling } from "./SettledFindings.mjs";
+import { NOT_VERIFIED_STAGES } from "./SecondLookOfTheRun.mjs";
 
-const NO_SECOND_READ = Object.freeze({ refutation: null, verdictDecision: "", notVerified: "" });
+const NO_SECOND_READ = Object.freeze({ attempt: undefined, rulingOfTheVerifier: "", notVerified: "" });
 
 const INTEGRATION_TEST_NEEDED = CHECKS_BY_ID_MAP.CD4.id;
 
-const readTheStageNotVerified = (covered, refutation, returns) => {
-  const notVerified = returns.findNotVerifiedOf(covered.number);
-  if (notVerified) return String(notVerified.stage || NOT_VERIFIED_STAGES.REFUTER);
-  if (isRefuted(refutation)) return NOT_VERIFIED_STAGES.VERIFIER;
-  return refutation ? "" : NOT_VERIFIED_STAGES.REFUTER;
+const readTheStageNotVerified = (covered, attempt, secondLook) => {
+  const stage = secondLook.findStageNotTaken(covered);
+  if (stage !== undefined) return stage;
+  if (attempt?.isRefuted) return NOT_VERIFIED_STAGES.VERIFIER;
+  return attempt ? "" : NOT_VERIFIED_STAGES.REFUTER;
 };
 
-const readTheSecondRead = (covered, returns) => {
-  if (!returns.holdsRefutations) return NO_SECOND_READ;
-  const refutation = returns.findRefutationOf(covered.number);
-  const verdict = returns.findVerdictOf(covered.number);
-  if (verdict && isRefuted(refutation)) return { ...NO_SECOND_READ, refutation, verdictDecision: readDecision(verdict) === DECISIONS.REJECT ? DECISIONS.REJECT : DECISIONS.KEEP, fact: verdict.fact || "" };
-  return { ...NO_SECOND_READ, refutation, notVerified: readTheStageNotVerified(covered, refutation, returns) };
+const readTheSecondRead = (covered, secondLook) => {
+  const attempt = secondLook.findAttemptOn(covered);
+  const verdict = secondLook.findVerdictOn(covered);
+  if (verdict && attempt?.isRefuted) return { ...NO_SECOND_READ, attempt, rulingOfTheVerifier: readRuling(verdict) === VerdictRuling.REJECT ? VerdictRuling.REJECT : VerdictRuling.KEEP, fact: verdict.fact || "" };
+  return { ...NO_SECOND_READ, attempt, notVerified: readTheStageNotVerified(covered, attempt, secondLook) };
 };
 
-const readScale = displayName => String(displayName || "").includes("#") ? Scale.METHOD.name : Scale.CLASS.name;
+const readScale = shownName => (shownName.includes("#") ? Scale.METHOD : Scale.CLASS);
 
-const formatNamedTest = test => test.displayName ? `\`${test.displayName}\`` : "the test the judge named";
+const formatNamedTest = test => (test.shownName ? `\`${test.shownName}\`` : "the test the judge named");
 
-const buildEvidence = (abstractionPlace, test) => [abstractionPlace, test]
-  .filter(place => place.file && place.line)
-  .map(place => ({ file: place.file, lines: [place.line] }));
-
-const buildPathToTest = (covered, confidence) => {
-  const abstractionPlace = covered.abstractionPlace || {};
-  const test = covered.test || {};
-  const scale = readScale(abstractionPlace.displayName);
+const createFindingOfTheRejectedPath = (covered, confidence) => {
+  const { file, line, shownName, test } = covered;
   return {
     id: covered.id,
-    verdict: { decision: DECISIONS.KEEP, confidence },
-    possibleFindings: [{
-      codeUnderReviewId: covered.codeUnderReviewId,
-      check: INTEGRATION_TEST_NEEDED,
-      group: readTrack(INTEGRATION_TEST_NEEDED),
-      judgeType: covered.judgeType,
-      displayName: abstractionPlace.displayName || "",
-      scale,
-      abstraction: { displayName: abstractionPlace.displayName || "", scale },
-      isTest: false,
-      file: abstractionPlace.file,
-      line: abstractionPlace.line,
-      entry: abstractionPlace,
-      outcome: covered.outcome || "",
-      summary: covered.fact,
-      evidence: covered.evidence || buildEvidence(abstractionPlace, test),
-      confidence,
-      whatWouldConfirm: `the requirement behind this outcome, because the verifier found that ${formatNamedTest(test)} does not run this path`,
-      coveredClaimRejected: test,
-    }],
+    judgeCallId: covered.judgeCallId,
+    checkId: INTEGRATION_TEST_NEEDED,
+    judgeType: covered.judgeType,
+    shownName,
+    scale: readScale(shownName),
+    isTest: false,
+    file,
+    line,
+    entry: { file, line, shownName },
+    outcome: covered.outcome,
+    summary: covered.fact,
+    citedLines: covered.citedLines,
+    confidence,
+    whatWouldConfirm: `the requirement behind this outcome, because the verifier found that ${formatNamedTest(test)} does not run this path`,
+    coveredClaimRejected: test,
   };
 };
 
+// A covered path that the verifier rejects is a path with no test, so it is shown as a finding.
 export class TestCoveredPaths {
-  constructor(coveredPaths, returns, run = {}) {
-    this.keptCoveredPaths = [];
-    this.rejectedCoveredPaths = [];
-    for (const covered of coveredPaths || []) this.settle({ ...covered, ...readTheSecondRead(covered, returns) });
-    this.pathsToTest = this.rejectedCoveredPaths.map(covered => buildPathToTest(covered, readTheNeededTestCeiling(run)));
-  }
-
-  settle(covered) {
-    if (covered.verdictDecision === DECISIONS.REJECT) this.rejectedCoveredPaths.push(covered);
-    else this.keptCoveredPaths.push(covered);
-  }
-
-  listNumbers() {
-    return [...this.keptCoveredPaths, ...this.rejectedCoveredPaths].map(covered => covered.number).filter(Number.isInteger);
-  }
-
-  listNotVerified() {
-    return this.keptCoveredPaths.filter(covered => covered.notVerified);
+  constructor(coveredPaths, secondLook, run) {
+    const ruled = coveredPaths.map(covered => ({ ...covered, ...readTheSecondRead(covered, secondLook) }));
+    const isRejected = ({ rulingOfTheVerifier }) => rulingOfTheVerifier === VerdictRuling.REJECT;
+    this.keptCoveredPaths = ruled.filter(covered => !isRejected(covered));
+    this.rejectedCoveredPaths = ruled.filter(isRejected);
+    this.pathsToTest = this.rejectedCoveredPaths.map(covered => ({ id: covered.id, isRejectedPath: true, findings: [createFindingOfTheRejectedPath(covered, readTheNeededTestCeiling(run))] }));
   }
 }

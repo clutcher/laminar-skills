@@ -1,15 +1,16 @@
 import { convertToText } from "../sections/ReturnedValueText.mjs";
-import { formatAcrossApplications, formatDeclaredBySchema, formatDirectionOfTheFinding, COMBINED_LEADS_SEPARATOR, EXISTING_CODE, formatHead, IN_THE_CHANGE, formatQuotedDisplayName, PLACES_LEFT_UNOPENED, formatSentence, SUB_POINT_INDENT } from "../sections/ItemText.mjs";
+import { formatAcrossApplications, formatDeclaredBySchema, formatDirectionOfTheFinding, COMBINED_LEADS_SEPARATOR, EXISTING_CODE, formatHead, IN_THE_CHANGE, formatQuotedShownName, PLACES_LEFT_UNOPENED, formatSentence, SUB_POINT_INDENT } from "../sections/ItemText.mjs";
 import { readCheckName, readLead, TRACK_WORDS } from "../../../checks/CheckWords.mjs";
-import { formatSweepWords } from "../../merge/draft/Sweep.mjs";
-import { buildIoEndsSection } from "../sections/IoEndsSection.mjs";
-import { MATCHED_BY } from "../verdicts/DecidedResults.mjs";
+import { formatSweepWords } from "../../findings/groups/Sweep.mjs";
+import { MATCHED_BY, STAYS_DECIDED_WORDS, isDecidedWhateverTheCodeBecomes } from "../verdicts/DecidedResults.mjs";
 import { RELATION } from "../verdicts/RelatedDecisions.mjs";
 import { DECIDED_BUT_CHANGED_SINCE, DECIDED_BY_THE_DESIGN, RAISED_AT_CLASS_SCALE, RELATED_TO_A_DECISION } from "./ReaderReport.mjs";
-import { isAConsideration } from "../../merge/filing/Considerations.mjs";
+import { isRaisedByTheScript } from "../../findings/FindingsOfTheRun.mjs";
+import { isAConsideration } from "../../findings/marks/Considerations.mjs";
 import { LEFT_OUT_REASONS } from "../../../code/index.mjs";
-import { NOT_VERIFIED_STAGES } from "../verdicts/SettledFindings.mjs";
-import { isRefuted } from "../verdicts/VerifyReturns.mjs";
+import { NOT_VERIFIED_STAGES } from "../verdicts/SecondLookOfTheRun.mjs";
+import { ASKED_ON } from "../verdicts/AnsweredQuestions.mjs";
+import { formatScaleWord } from "../../findings/groups/DocumentSection.mjs";
 
 const quoteText = given => convertToText(given).split("\n").filter(line => line.trim()).map(line => `> ${line}`).join("\n");
 
@@ -21,9 +22,9 @@ const listNamesInTheLead = check => [readLead(check), ...readLead(check).split(L
 
 const isShownByTheLead = (name, check) => listNamesInTheLead(check).some(leadName => isTheSameName(leadName, name));
 
-const findNamesBeyondTheLead = finding => [readCheckName(finding.check), finding.decision, finding.failure]
+const findNamesBeyondTheLead = finding => [readCheckName(finding.checkId), finding.decision, finding.failure]
   .filter(Boolean)
-  .filter((name, at, names) => !isShownByTheLead(name, finding.check) && names.findIndex(other => isTheSameName(other, name)) === at);
+  .filter((name, at, names) => !isShownByTheLead(name, finding.checkId) && names.findIndex(other => isTheSameName(other, name)) === at);
 
 const formatNaming = finding => finding.question
   ? [`question ${finding.question}`, ...findNamesBeyondTheLead(finding)].join(", ")
@@ -36,7 +37,7 @@ const LISTED_FIELDS = [["fact", "Fact"],
 
 const formatNamedPlace = place => {
   const at = `\`${place.file}${place.line ? `:${place.line}` : ""}\``;
-  return place.displayName ? `${at}, \`${place.displayName}\`` : at;
+  return place.shownName ? `${at}, \`${place.shownName}\`` : at;
 };
 
 const formatBranch = branch => [formatNamedPlace(branch), convertToText(branch.outcome)].filter(Boolean).join(": ");
@@ -73,11 +74,14 @@ const formatAcrossApplicationsLines = finding => {
 
 const causeLineOf = finding => `Cause: ${finding.inChange === false ? EXISTING_CODE : IN_THE_CHANGE}${finding.markSetByTheVerifier ? ", set by the verifier" : ""}`;
 
+// A document is reviewed as it stands, so no section has a cause outside the change.
+const formatCauseLines = finding => (finding.isADocumentSection ? [] : [causeLineOf(finding)]);
+
 const formatSettledByTheVerifier = finding => (finding.loweredFrom ? `, lowered by the verifier from ${finding.loweredFrom}` : "");
 
 const RAISED_BY_THE_SCRIPT_NOTE = ", raised by the script from the facts it read, which the verifier does not rule on";
 
-const formatConfidenceLine = finding => `Confidence: ${finding.confidence}${finding.scriptRaised ? RAISED_BY_THE_SCRIPT_NOTE : formatSettledByTheVerifier(finding)}`;
+const formatConfidenceLine = finding => `Confidence: ${finding.confidence}${isRaisedByTheScript(finding) ? RAISED_BY_THE_SCRIPT_NOTE : formatSettledByTheVerifier(finding)}`;
 
 const formatQuestionLine = finding => `To consider: ${convertToText(finding.consider).trim()}`;
 
@@ -88,9 +92,41 @@ const formatConfidenceLines = finding => {
   return [formatConfidenceLine(finding), ...formatToConfirmLines(finding)];
 };
 
+const formatCitedLine = ({ file, line, text }) => (text ? `${file}${line ? `:${line}` : ""}: ${text}` : `${file}:${line}`);
+
+const formatPlaceLine = ({ file, line, text }) => `- \`${file}:${line}\`: ${text}`;
+
+const formatAskedAfterWord = answer => (answer.asked === ASKED_ON.LOWERED_FINDING ? ", asked after the verifier lowered this finding" : "");
+
+const readWhyTheAnswerDoesNotHold = answer => (answer.linesNotInTheInput.length ? "the input does not hold each line that it quotes" : "it quotes no line");
+
+const formatAnswerThatDoesNotHold = answer => [
+  `Answer: not used, because ${readWhyTheAnswerDoesNotHold(answer)}${formatAskedAfterWord(answer)}`,
+  ...answer.linesNotInTheInput.map(formatPlaceLine),
+];
+
+const formatCaseLine = ({ name, result, place }) => `- ${name}: ${result}${place ? ` · \`${place.file}:${place.line}\`: ${place.text}` : ""}`;
+
+const formatAnswerThatHolds = answer => [
+  `Answer: ${answer.outcome}${formatAskedAfterWord(answer)}`,
+  ...answer.cases.map(formatCaseLine),
+];
+
+const formatQuestionOfTheJudgeLines = finding => (finding.answer.question && finding.answer.question !== finding.consider ? [`Question of the judge: ${finding.answer.question}`] : []);
+
+const NO_FINDER_CALL_ANSWERED = "Answer: no answer finder call answered, so this stays as it was";
+
+const formatAnswerLines = finding => {
+  if (finding.isNotAnswered) return [NO_FINDER_CALL_ANSWERED];
+  if (!finding.answer) return [];
+  return [...formatQuestionOfTheJudgeLines(finding), ...(finding.answer.isInTheInput ? formatAnswerThatHolds(finding.answer) : formatAnswerThatDoesNotHold(finding.answer))];
+};
+
 const NOT_SENT_TO_THE_REFUTER = "this version sends no test plan or I/O path item to the refuter";
 
-const formatRefutationLine = refutation => `Refutation: ${[convertToText(refutation.answer) || "no answer", convertToText(refutation.line), convertToText(refutation.rule), convertToText(refutation.reason)].map(text => text.trim()).filter(Boolean).join(" · ")}`;
+const isRefuted = attempt => attempt?.isRefuted === true;
+
+const formatRefutationLine = ({ isRefuted: wasRefuted, line, rule, reason }) => `Refutation: ${[wasRefuted ? "refuted" : "not refuted", line, rule, reason].map(text => convertToText(text).trim()).filter(Boolean).join(" · ")}`;
 
 const NOT_VERIFIED_REASONS = Object.freeze({
   REFUTER: "no refuter call answered",
@@ -100,19 +136,19 @@ const NOT_VERIFIED_REASONS = Object.freeze({
 
 const readNotVerifiedReason = finding => {
   if (finding.notVerified === NOT_VERIFIED_STAGES.REFUTER) return NOT_VERIFIED_REASONS.REFUTER;
-  return isRefuted(finding.refutation) ? NOT_VERIFIED_REASONS.VERIFIER : NOT_VERIFIED_REASONS.OLDER_VERIFIER;
+  return isRefuted(finding.attempt) ? NOT_VERIFIED_REASONS.VERIFIER : NOT_VERIFIED_REASONS.OLDER_VERIFIER;
 };
 
 const formatSecondReadLines = finding => {
   if (finding.notSentToTheRefuter) return [`Refutation: not sent, because ${NOT_SENT_TO_THE_REFUTER}`];
   return [
-    ...(finding.refutation ? [formatRefutationLine(finding.refutation)] : []),
-    ...(isRefuted(finding.refutation) && finding.verdictDecision ? [`Verdict: ${finding.verdictDecision}`] : []),
+    ...(finding.attempt ? [formatRefutationLine(finding.attempt)] : []),
+    ...(isRefuted(finding.attempt) && finding.rulingOfTheVerifier ? [`Verdict: ${finding.rulingOfTheVerifier}`] : []),
     ...(finding.notVerified ? [`Not verified: ${readNotVerifiedReason(finding)}, so this stands as its judge wrote it`] : []),
   ];
 };
 
-const formatCombinedChecksLine = finding => finding.combined.checks.map(check => `${check} ${readLead(check)}`).join(COMBINED_LEADS_SEPARATOR);
+const formatCombinedChecksLine = finding => finding.combined.checkIds.map(check => `${check} ${readLead(check)}`).join(COMBINED_LEADS_SEPARATOR);
 
 const formatAlsoFoundAsLines = ({ summary, missingName, details }) => [
   `Also found by the other judge of this abstraction: ${convertToText(summary)}`,
@@ -121,12 +157,12 @@ const formatAlsoFoundAsLines = ({ summary, missingName, details }) => [
 ];
 
 const formatSingleFinding = finding => {
-  const lines = [`**\`${formatPlace(finding)}\`** — ${String(finding.scale || "").toLowerCase()} ${formatQuotedDisplayName(finding)} · ${convertToText(finding.summary || finding.sentence)}`];
-  lines.push([`${finding.check} ${readLead(finding.check)}`, formatNaming(finding)].filter(Boolean).join(": "));
+  const lines = [`**\`${formatPlace(finding)}\`** — ${formatScaleWord(finding).toLowerCase()} ${formatQuotedShownName(finding)} · ${convertToText(finding.summary)}`];
+  lines.push([`${finding.checkId} ${readLead(finding.checkId)}`, formatNaming(finding)].filter(Boolean).join(": "));
   if (finding.prediction) lines.push(`Reads as: ${convertToText(finding.prediction)}`, `Holds: ${convertToText(finding.found) || "not written"}`);
-  if (finding.evidence) lines.push(quoteText(finding.evidence));
+  if (finding.citedLines.length) lines.push(quoteText(finding.citedLines.map(formatCitedLine)));
   if (finding.failureScenario) lines.push(`Cost: ${convertToText(finding.failureScenario)}`);
-  for (const place of finding.alsoAt || []) lines.push(`Also at: \`${place.file}:${place.line}\`, \`${place.displayName}\`${place.quote ? `\n${quoteText(place.quote)}` : ""}`);
+  for (const place of finding.alsoAt || []) lines.push(`Also at: \`${place.file}:${place.line}\`, \`${place.shownName}\`${place.quote ? `\n${quoteText(place.quote)}` : ""}`);
   if (formatDeclaredBySchema(finding)) lines.push(`Declared by the schema: ${formatDeclaredBySchema(finding)}`);
   if ((finding.places || []).length) lines.push(["Places:", ...finding.places.map(formatPlaceAnswer)].join("\n"));
   lines.push(...formatAcrossApplicationsLines(finding));
@@ -134,8 +170,9 @@ const formatSingleFinding = finding => {
   for (const [field, label, lineOf] of PLACED_FIELDS) if (holdsAPlace(finding[field])) lines.push(formatPlacedLines(label, finding[field], lineOf));
   for (const [field, label] of LISTED_FIELDS) if (holdsSomething(finding[field])) lines.push(formatListedLines(label, finding[field]));
   if (finding.alsoFoundAs) lines.push(...formatAlsoFoundAsLines(finding.alsoFoundAs));
-  lines.push(causeLineOf(finding));
+  lines.push(...formatCauseLines(finding));
   lines.push(...formatConfidenceLines(finding));
+  lines.push(...formatAnswerLines(finding));
   lines.push(...formatSecondReadLines(finding));
   for (const named of finding.linesNotInTheCode || []) lines.push(`Line not in the code at \`${named.file}:${named.line}\``);
   lines.push(`Direction: ${formatDirectionOfTheFinding(finding) || "none for this check"}`);
@@ -143,9 +180,9 @@ const formatSingleFinding = finding => {
 };
 
 const formatCombinedFinding = finding => [
-  [`**\`${formatPlace(finding)}\`** — ${String(finding.scale || "").toLowerCase()} ${formatQuotedDisplayName(finding)} · ${convertToText(finding.summary)}`,
+  [`**\`${formatPlace(finding)}\`** — ${formatScaleWord(finding).toLowerCase()} ${formatQuotedShownName(finding)} · ${convertToText(finding.summary)}`,
     `${finding.combined.foldedAtTheSameLine ? "Combined at the same line" : "Combined by the verifier"}: ${formatCombinedChecksLine(finding)}`,
-    causeLineOf(finding),
+    ...formatCauseLines(finding),
     ...formatConfidenceLines(finding),
     `Direction: ${formatDirectionOfTheFinding(finding) || "none for this check"}`].join("\n"),
   ...finding.combined.findings.map(formatSingleFinding),
@@ -154,7 +191,8 @@ const formatCombinedFinding = finding => [
 const formatFinding = finding => finding.combined ? formatCombinedFinding(finding) : formatSingleFinding(finding);
 
 const RELATION_WORDS = Object.freeze({
-  [RELATION.SIBLING]: "the same check on a sibling",
+  [RELATION.OTHER_INNER_ABSTRACTION]: "the same check on another inner abstraction of the same class",
+  [RELATION.NESTED_TYPE_OF_THE_SAME_NAME]: "the same check on a nested type of the same name",
   [RELATION.MEMBER_AND_CLASS]: "the same check on a member and its declaring class",
 });
 
@@ -172,26 +210,26 @@ const DETECTION = "Correctness · Detection";
 const isTheTestLine = (quote, test) => quote.file === test.file && Number(quote.line) === Number(test.line) && Boolean(quote.text);
 
 const findQuotedTestLine = (covered, test) => {
-  const testLineQuote = (covered.quotes || []).find(quote => isTheTestLine(quote, test));
+  const testLineQuote = covered.citedLines.find(quote => isTheTestLine(quote, test));
   return testLineQuote ? `${testLineQuote.file}:${testLineQuote.line}: ${testLineQuote.text}` : "";
 };
 
-const formatCallingTests = calledByTests => `  A helper that ${calledByTests.length} tests call: ${calledByTests.map(displayName => `\`${displayName}\``).join(", ")}`;
+const formatCallingTests = callingTestNames => `  A helper that ${callingTestNames.length} tests call: ${callingTestNames.map(shownName => `\`${shownName}\``).join(", ")}`;
 
-const formatCoveredPathHead = covered => `- ${formatNamedPlace(covered.abstractionPlace || {})} by ${formatNamedPlace(covered.test || {})}${covered.outcome ? `, checks ${convertToText(covered.outcome)}` : ""}`;
+const formatCoveredPathHead = covered => `- ${formatNamedPlace(covered)} by ${formatNamedPlace(covered.test || {})}${covered.outcome ? `, checks ${convertToText(covered.outcome)}` : ""}`;
 
 const formatCoveredPathSecondReadLines = covered => [
-  ...(covered.refutation ? [`  ${formatRefutationLine(covered.refutation)}`] : []),
-  ...(isRefuted(covered.refutation) && covered.verdictDecision ? [`  Verdict: ${covered.verdictDecision}`] : []),
+  ...(covered.attempt ? [`  ${formatRefutationLine(covered.attempt)}`] : []),
+  ...(isRefuted(covered.attempt) && covered.rulingOfTheVerifier ? [`  Verdict: ${covered.rulingOfTheVerifier}`] : []),
   ...(covered.notVerified ? [`  Not verified: ${readNotVerifiedReason(covered)}, so it stays covered as its judge wrote it`] : []),
 ];
 
 const formatCoveredPath = covered => {
   const test = covered.test || {};
   const lines = [formatCoveredPathHead(covered)];
-  const quote = test.quote || covered.quote || findQuotedTestLine(covered, test);
+  const quote = test.quote || findQuotedTestLine(covered, test);
   if (quote) lines.push(quoteText(quote).split("\n").map(line => `  ${line}`).join("\n"));
-  if ((test.calledByTests || []).length) lines.push(formatCallingTests(test.calledByTests));
+  if ((test.callingTestNames || []).length) lines.push(formatCallingTests(test.callingTestNames));
   lines.push(...formatCoveredPathSecondReadLines(covered));
   return lines.join("\n");
 };
@@ -199,7 +237,7 @@ const formatCoveredPath = covered => {
 const formatCoveredPaths = covered => covered.length ? [["Covered paths:", ...covered.map(formatCoveredPath)].join("\n")] : [];
 
 const formatTrackSection = (word, kept, covered, related) => {
-  const findingsOfTheTrack = kept.filter(finding => finding.group === word);
+  const findingsOfTheTrack = kept.filter(finding => finding.trackWord === word);
   const coveredHere = word === DETECTION ? formatCoveredPaths(covered) : [];
   return [`## ${word}`, findingsOfTheTrack.length ? findingsOfTheTrack.map(finding => formatOpenFinding(finding, related)).join("\n\n") : `Nothing was found under ${word}.`, ...coveredHere].join("\n\n");
 };
@@ -207,10 +245,10 @@ const formatTrackSection = (word, kept, covered, related) => {
 const formatConsiderationSection = (considered, related) => `## To consider\n\n${considered.length ? considered.map(finding => formatOpenFinding(finding, related)).join("\n\n") : "Nothing was left to consider."}`;
 
 const formatClosedLines = closed => (closed || [])
-  .map(closedCheck => `- ${closedCheck.displayName || closedCheck.codeUnderReviewId}, ${closedCheck.check}: ${convertToText(closedCheck.reason) || "not stated"}`);
+  .map(closedCheck => `- ${closedCheck.shownName || closedCheck.judgeCallId}, ${closedCheck.checkId}: ${convertToText(closedCheck.reason) || "not stated"}`);
 
 const formatJudgedLines = judged => (judged || [])
-  .map(judgedCheck => `- ${judgedCheck.displayName || judgedCheck.codeUnderReviewId}: ${judgedCheck.check}`);
+  .map(judgedCheck => `- ${judgedCheck.shownName || judgedCheck.judgeCallId}: ${judgedCheck.checkId}`);
 
 const formatNotAnsweredLines = notAnswered => notAnswered.flatMap(unansweredJudgeCall => [
   `- ${convertToText(unansweredJudgeCall.reason)}`,
@@ -219,16 +257,28 @@ const formatNotAnsweredLines = notAnswered => notAnswered.flatMap(unansweredJudg
 
 const formatRejectedItem = (finding, order) => [
   `${order + 1}. ${formatHead(finding)}`,
-  `${SUB_POINT_INDENT}- Check: ${readLead(finding.check)}`,
-  ...(finding.refutation ? [`${SUB_POINT_INDENT}- ${formatRefutationLine(finding.refutation)}`] : []),
+  `${SUB_POINT_INDENT}- Check: ${readLead(finding.checkId)}`,
+  ...(finding.attempt ? [`${SUB_POINT_INDENT}- ${formatRefutationLine(finding.attempt)}`] : []),
   `${SUB_POINT_INDENT}- Rejection reason: ${formatSentence(finding.fact) || "No fact was written."}`,
 ].join("\n");
 
-const formatNotVerifiedLine = finding => `- \`${finding.file}:${finding.line}\`, ${finding.check}: ${readNotVerifiedReason(finding)}, so it stands as its judge wrote it`;
+const formatAnsweredItem = (finding, order) => [
+  `${order + 1}. ${formatHead(finding)}`,
+  `- Check: ${readLead(finding.checkId)}`,
+  `- Claim: ${formatSentence(finding.summary)}`,
+  ...(finding.answer.question ? [`- Question: ${finding.answer.question}`] : []),
+  ...formatAnswerLines(finding),
+].join(`\n${SUB_POINT_INDENT}`);
+
+const formatAnsweredSection = answered => (answered.length
+  ? [`## Answered by the input\n\nThe answer finder found lines that rule these out, so none of them is a finding or a question.\n\n${answered.map(formatAnsweredItem).join("\n\n")}`]
+  : []);
+
+const formatNotVerifiedLine = finding => `- \`${finding.file}:${finding.line}\`, ${finding.checkId}: ${readNotVerifiedReason(finding)}, so it stands as its judge wrote it`;
 
 const formatRejectedCoveredPath = covered => [
   formatCoveredPathHead(covered),
-  ...(covered.refutation ? [`  ${formatRefutationLine(covered.refutation)}`] : []),
+  ...(covered.attempt ? [`  ${formatRefutationLine(covered.attempt)}`] : []),
   `  Rejection reason: ${formatSentence(covered.fact) || "No fact was written."}`,
 ].join("\n");
 
@@ -255,7 +305,7 @@ const formatAlsoDecidedLine = decision => `${SUB_POINT_INDENT}- Also decided by:
 
 const formatDecidedResult = mark => [
   formatFinding(mark.finding),
-  formatDecisionLine(mark.decision, mark.matchedBy),
+  `${formatDecisionLine(mark.decision, mark.matchedBy)}${isDecidedWhateverTheCodeBecomes(mark) ? ` · ${STAYS_DECIDED_WORDS}` : ""}`,
   ...mark.alsoDecidedBy.map(formatAlsoDecidedLine),
 ].join("\n");
 
@@ -297,9 +347,9 @@ const formatDecidedSection = decided => [
   ...(decided.reachWithoutAFingerprint.length ? [formatDecisionList("Not applied, reach without a fingerprint:", decided.reachWithoutAFingerprint.map(formatReachWithoutAFingerprintLine), "")] : []),
 ].join("\n\n");
 
-const formatCoveredPathNotVerifiedLine = covered => `- ${formatNamedPlace(covered.abstractionPlace || {})} by ${formatNamedPlace(covered.test || {})}: ${readNotVerifiedReason(covered)}, so it stays covered as its judge wrote it`;
+const formatCoveredPathNotVerifiedLine = covered => `- ${formatNamedPlace(covered)} by ${formatNamedPlace(covered.test || {})}: ${readNotVerifiedReason(covered)}, so it stays covered as its judge wrote it`;
 
-const formatNotSentLine = finding => `- \`${finding.file}:${finding.line}\`, ${finding.check}: ${NOT_SENT_TO_THE_REFUTER}`;
+const formatNotSentLine = finding => `- \`${finding.file}:${finding.line}\`, ${finding.checkId}: ${NOT_SENT_TO_THE_REFUTER}`;
 
 const formatNotVerifiedSection = (settled, covered) => {
   const notSent = settled.notSentToTheRefuter.map(formatNotSentLine);
@@ -333,30 +383,31 @@ const formatNotCheckedSection = (excluded, leftOutFiles) => [
   ...(leftOutFiles.length ? [formatLeftOutFilesList(leftOutFiles)] : []),
 ].join("\n\n");
 
+const formatFilesNotReadSection = documentRun => `## Not read\n\n${documentRun.listEveryFileNotRead().map(line => `- ${line}`).join("\n") || "The review read every file that it was given."}`;
+
 const formatLeftOutByTheProjectLine = finding => {
-  const named = (finding.evidence || [])[0] || {};
-  return `- \`${named.file}:${(named.lines || [])[0]}\`, ${finding.check}: ${finding.summary}; \`${finding.overriddenBy}\` overrides \`${finding.overrides}\`, a rule of the skill code-style narrower than the book`;
+  const [{ file, line }] = finding.citedLines;
+  const { rule, overrides } = finding.leftOutByTheProject;
+  return `- \`${file}:${line}\`, ${finding.checkId}: ${finding.summary}; \`${rule}\` overrides \`${overrides}\`, a rule of the skill code-style narrower than the book`;
 };
 
 const formatLeftOutByTheProjectSection = leftOutByTheProject => (leftOutByTheProject.length
   ? [`## Left out by a project convention\n\n${leftOutByTheProject.map(formatLeftOutByTheProjectLine).join("\n")}`]
   : []);
 
-export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, rejectedCoveredPaths, sweep, notAnswered, dropped, droppedWithNoCodeUnderReview, leftOutByTheProject = [], excluded, leftOutFiles, io, decided = null, related = null }) {
-  const unmatched = settled.unmatchedVerdicts.map(verdict => `- ${verdict.itemId}${verdict.check ? `, ${verdict.check}` : ""}: ${verdict.reason}`);
-  const droppedLines = [
-    ...(dropped || []).map(finding => `- \`${finding.file}:${finding.line}\`, ${finding.check}: no line it names is in the code\n${quoteText((finding.quotes || []).map(named => `${named.file}:${named.line}`))}`),
-    ...(droppedWithNoCodeUnderReview || []).map(finding => `- \`${finding.file}:${finding.line}\`, ${finding.check}: its code under review ${finding.codeUnderReviewId} is not in prepare.json`),
-  ];
+export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine, changeSummary, settled, covered, rejectedCoveredPaths, droppedVerdicts, sweep, notAnswered, dropped, leftOutByTheProject = [], excluded, leftOutFiles, ioEndsSection, decided = null, related = null, documentRun = null }) {
+  const unmatched = droppedVerdicts.map(({ number, checkIds, reason }) => `- ${[number, ...checkIds].join(", ")}: ${reason}`);
+  const droppedLines = (dropped || []).map(finding => `- \`${finding.file}:${finding.line}\`, ${finding.checkId}: no line it names is in the code\n${quoteText(finding.citedLines.map(named => `${named.file}:${named.line}`))}`);
   return [
     banner,
     ...(scopeLine ? [scopeLine] : []),
     ...(acrossApplicationsLine ? [acrossApplicationsLine] : []),
-    `## The change\n\n${formatSentence(changeSummary)}`,
+    `## ${documentRun ? "What was read" : "The change"}\n\n${formatSentence(changeSummary)}`,
     "## Reasoning\n\nEvery kept finding with its check, the cognitive failure or the prevention decision behind it, its full evidence, and the confidence the verifier settled, then every item to consider with its evidence and its question.",
-    ...TRACK_WORDS.map(word => formatTrackSection(word, settled.kept, covered || [], related || NO_RELATED_DECISIONS)),
+    ...(documentRun ? documentRun.listTracks() : TRACK_WORDS).map(word => formatTrackSection(word, settled.kept, covered || [], related || NO_RELATED_DECISIONS)),
     formatConsiderationSection(settled.considered || [], related || NO_RELATED_DECISIONS),
     formatRejectedSection(settled, rejectedCoveredPaths || []),
+    ...formatAnsweredSection(settled.answered || []),
     ...(decided ? [formatDecidedSection(decided)] : []),
     formatNotVerifiedSection(settled, covered || []),
     `## Verdicts with no item\n\n${unmatched.join("\n") || "Every verdict names an item and a check it holds."}`,
@@ -365,9 +416,10 @@ export function buildEvidenceReport({ banner, scopeLine, acrossApplicationsLine,
     `## No finding, by a judge\n\n${formatJudgedLines(sweep.noFindingByAJudgeChecks).join("\n") || "No judge finished a check with no finding."}`,
     `## No finding, by the screen\n\n${formatClosedLines(sweep.noFindingByTheScreenChecks).join("\n") || "The screen closed no check."}`,
     `## Failed\n\n${formatClosedLines(sweep.failedChecks).join("\n") || "No check failed."}`,
-    formatNotCheckedSection(excluded, leftOutFiles || []),
+    ...(sweep.notJudgedChecks.length > 0 ? [`## Not judged\n\n${formatClosedLines(sweep.notJudgedChecks).join("\n")}`] : []),
+    documentRun ? formatFilesNotReadSection(documentRun) : formatNotCheckedSection(excluded, leftOutFiles || []),
     `## Not scheduled\n\n${formatNotAnsweredLines(notAnswered || []).join("\n") || "Every check the tracks hold was scheduled."}`,
-    buildIoEndsSection(io || {}),
+    ...(documentRun ? [] : [ioEndsSection]),
     `## Sweep\n\n${formatSweepWords(sweep)}.`,
   ].join("\n\n") + "\n";
 }
