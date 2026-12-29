@@ -6,12 +6,16 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
+const { createEnrichmentsOfTheRun } = await import(path.join(scripts, "review/prepare/abstractions/EnrichmentsOfTheRun.mjs"));
+const { ContextAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/ContextAbstractions.mjs"));
+const { DeclaredAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/DeclaredAbstractions.mjs"));
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { FamilyFiles } = await import(path.join(scripts, "code/inputs/repository/index/FamilyFiles.mjs"));
 const { readDeclarations } = await import(path.join(scripts, "code/extract/walk/SourceWalk.mjs"));
 const { SourceText } = await import(path.join(scripts, "code/inputs/source/SourceText.mjs"));
@@ -116,16 +120,19 @@ const repositoryOf = (base, change) => {
 
 const temporaryFolder = prefix => createTemporaryFolder(prefix);
 
+// The walk takes its time limit and its cache folder from its caller, and the planned review takes neither, so the review reads what such a walk prepared.
 const runOf = (repository, options) => {
   const runFolder = temporaryFolder("laminar-source-index-run-");
   const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []), options);
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, prepared };
+  step.run();
+  const review = planTheReviewOfTheRepository(repository);
+  const { abstractions } = review.built.abstractionsFile;
+  const contextAbstractions = new ContextAbstractions({ abstractionsOfTheRun: new DeclaredAbstractions(abstractions) });
+  review.given.enrichments = createEnrichmentsOfTheRun({ walked: step.writeTo(runFolder), abstractions, contextAbstractions, runFacts: review.runFacts });
+  return { runFolder, review };
 };
 
-const stationTestPlanOf = run => run.prepared.codeUnderReview
+const stationTestPlanOf = run => listCodeUnderReview(run.review)
   .find(codeUnderReview => codeUnderReview.track === "TEST_PLAN" && codeUnderReview.boundaries.some(boundary => boundary.displayName === "DockStation"));
 
 const testFilesOf = testPlan => testPlan.tests.map(plannedTest => path.posix.basename(plannedTest.path));
@@ -242,7 +249,7 @@ test("should keep every test the walk linked before the time limit stopped it an
 
   // when
   const testPlan = stationTestPlanOf(run);
-  const text = fs.readFileSync(path.join(run.runFolder, "code-under-review", `${testPlan.id}-judge-correctness-test-plan.md`), "utf8");
+  const { text } = testPlan;
 
   // then
   assert.deepEqual(testFilesOf(testPlan), ["DockStationTest.java"]);

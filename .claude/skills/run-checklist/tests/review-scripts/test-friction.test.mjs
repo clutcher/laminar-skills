@@ -1,17 +1,13 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { graphOfFiles, referencePlacesOfFiles, WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { graphOfFiles, referencePlacesOfFiles, removeScratchRepositories, scripts } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
+const { TEST_FRICTION } = await import(path.join(scripts, "enrichments/declarations/TestFriction.mjs"));
 const { MAX_FRICTION_LINES, TestFrictionWalk } = await import(path.join(scripts, "review/prepare/abstractions/walks/testing/TestFrictionWalk.mjs"));
+
+test.after(removeScratchRepositories);
 
 const JAVA_CLASS = "parcel-locker/src/main/java/com/example/lockerpost/shipment/domain/ShipmentPricingCalculator.java";
 const JAVA_TEST = "parcel-locker/src/test/java/com/example/lockerpost/shipment/domain/ShipmentPricingCalculatorTest.java";
@@ -265,52 +261,20 @@ const calculatorTest = extraTest => [
   "}",
 ];
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
-
-const repositoryOf = (base, change) => {
-  const repository = createTemporaryFolder("laminar-test-friction-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, base);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
+const listFrictionOf = (planned, shownName) => planned.enrichments.findEnrichment(TEST_FRICTION, planned.findJudgedAbstraction(shownName).target).items.listByRole("friction");
 
 test("should write the friction of the tests of a changed class into the file of prepare, and only its partial substitutes on its changed method", () => {
   // given
-  const repository = repositoryOf(
-    { [`${MAIN}/ShipmentPricingCalculator.java`]: CALCULATOR_BASE, [`${TESTS}/ShipmentPricingCalculatorTest.java`]: calculatorTest(false) },
-    { [`${MAIN}/ShipmentPricingCalculator.java`]: CALCULATOR_CHANGED, [`${TESTS}/ShipmentPricingCalculatorTest.java`]: calculatorTest(true) });
-  const runFolder = createTemporaryFolder("laminar-test-friction-run-");
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
+  const base = { [`${MAIN}/ShipmentPricingCalculator.java`]: CALCULATOR_BASE, [`${TESTS}/ShipmentPricingCalculatorTest.java`]: calculatorTest(false) };
+  const change = { [`${MAIN}/ShipmentPricingCalculator.java`]: CALCULATOR_CHANGED, [`${TESTS}/ShipmentPricingCalculatorTest.java`]: calculatorTest(true) };
 
   // when
-  step.writeTo(runFolder, step.run());
-  const written = JSON.parse(fs.readFileSync(path.join(runFolder, "review-abstractions.json"), "utf8"));
-  const everyAbstraction = [];
-  const visit = abstraction => { everyAbstraction.push(abstraction); abstraction.children.forEach(visit); };
-  written.abstractions.forEach(visit);
-  const calculator = everyAbstraction.find(abstraction => abstraction.name === "ShipmentPricingCalculator" && abstraction.scale === "CLASS");
-  const priceOf = everyAbstraction.find(abstraction => abstraction.name === "priceOf" && abstraction.scale === "METHOD");
+  const planned = planTheReviewOfAChange(base, change);
 
   // then
-  assert.deepEqual(calculator.testFriction.map(frictionFact => [frictionFact.kind, frictionFact.line, frictionFact.text]), [
+  assert.deepEqual(listFrictionOf(planned, "ShipmentPricingCalculator").map(({ kind, place, text }) => [kind, place.fromLine, text]), [
     ["SETUP_GREW", 10, "doReturn(1450).when(calculator).priceOf(7000);"],
     ["PARTIAL_SUBSTITUTE", 9, "calculator = spy(new ShipmentPricingCalculator());"],
   ]);
-  assert.deepEqual(priceOf.testFriction.map(frictionFact => [frictionFact.kind, frictionFact.line]), [["PARTIAL_SUBSTITUTE", 9]]);
-  fs.rmSync(repository, { recursive: true, force: true });
-  fs.rmSync(runFolder, { recursive: true, force: true });
+  assert.deepEqual(listFrictionOf(planned, "ShipmentPricingCalculator#priceOf").map(({ kind, place }) => [kind, place.fromLine]), [["PARTIAL_SUBSTITUTE", 9]]);
 });

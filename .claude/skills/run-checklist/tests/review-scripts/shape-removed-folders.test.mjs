@@ -34,7 +34,7 @@ const readTheModuleKindsOf = shapeModel => {
   return Object.fromEntries(reviewAbstractions.abstractions.filter(abstraction => abstraction.scale === "MODULE").map(module => [module.path, module.changeKind]));
 };
 
-test("should judge the parent folder as a changed boundary when the shape removes its subfolder", () => {
+test("should judge the enclosing abstraction of the subfolder as a changed boundary when the shape removes its subfolder", () => {
   // given
   const shapeModel = { folders: [{ path: CATALOG, kind: "removed" }] };
 
@@ -45,9 +45,9 @@ test("should judge the parent folder as a changed boundary when the shape remove
   assert.deepEqual(moduleKinds, { [LIBRARY]: "BOUNDARY_CHANGED" });
 });
 
-test("should give the parent folder no module when its subfolder stays", () => {
+test("should give the enclosing abstraction of the subfolder no module when its subfolder stays", () => {
   // given
-  const shapeModel = { folders: [{ path: CATALOG, kind: "modified", children: [{ name: "Book.kt", kind: "modified" }] }] };
+  const shapeModel = { folders: [{ path: CATALOG, kind: "modified", innerAbstractions: [{ name: "Book.kt", kind: "modified" }] }] };
 
   // when
   const moduleKinds = readTheModuleKindsOf(shapeModel);

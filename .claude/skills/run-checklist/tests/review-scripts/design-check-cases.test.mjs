@@ -22,7 +22,7 @@ const REFERENCES_READ = ["references/naming.md", "references/methods.md", "refer
 
 const createBaseModel = () => ({
   version: 1,
-  folders: [{ path: SHOP, kind: "created", children: ["Counter.java", "ApiForReturns.java", "RentalDesk.java", "Rentals.java", "Pricing.java", "Rental.java"].map(name => ({ name, kind: "created" })) }],
+  folders: [{ path: SHOP, kind: "created", innerAbstractions: ["Counter.java", "ApiForReturns.java", "RentalDesk.java", "Rentals.java", "Pricing.java", "Rental.java"].map(name => ({ name, kind: "created" })) }],
   classes: [
     { file: `${SHOP}/Counter.java`, kindWord: "class", name: "Counter", zone: "in", represents: "translator", exposed: true, does: "coordinates", fields: [{ name: "desk", type: "ApiForReturns" }],
       methods: [{ visibility: "public", name: "returnBike", parameters: [{ name: "rentalId", type: "String" }], returns: "Rental", calls: ["ApiForReturns#returnBike"], body: "return desk.returnBike(rentalId);" }] },
@@ -129,7 +129,7 @@ test("should check a path step with 1 call by its signature when it has no body"
 test("should print a path step in a language it does not parse as not checked and report no case", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "counter.py", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "counter.py", kind: "created" });
     const counter = findClassIn(given, "Counter");
     counter.file = `${SHOP}/counter.py`;
     delete counter.methods[0].body;
@@ -228,7 +228,7 @@ test("should report a current method once, as method-unlisted, and a removed nam
   // when
   const result = checkTheChangedModel(given => {
     given.folders[0].kind = "modified";
-    given.folders[0].children.find(child => child.name === "RentalDesk.java").kind = "modified";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "RentalDesk.java").kind = "modified";
     findClassIn(given, "RentalDesk").removed = ["closeShift"];
   }, repositoryRoot);
 
@@ -245,7 +245,7 @@ test("should still report a public member as current-member-unaccounted in a lan
 
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "rental_desk.go", kind: "modified" });
+    given.folders[0].innerAbstractions.push({ name: "rental_desk.go", kind: "modified" });
     given.classes.push({ file: `${SHOP}/rental_desk.go`, kindWord: "struct", name: "RentalDesk", zone: "domain", exposed: false, methods: [] });
   }, repositoryRoot);
 
@@ -259,7 +259,7 @@ test("should report a Go struct the model leaves out when a changed Go file decl
 
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "rental_desk.go", kind: "modified" });
+    given.folders[0].innerAbstractions.push({ name: "rental_desk.go", kind: "modified" });
     given.classes.push({ file: `${SHOP}/rental_desk.go`, kindWord: "struct", name: "RentalDesk2", zone: "domain", exposed: false, methods: [] });
   }, repositoryRoot);
 
@@ -269,7 +269,7 @@ test("should report a Go struct the model leaves out when a changed Go file decl
 
 test("should report an old file unlisted when a created file takes its code from a file the model does not list", () => {
   // when
-  const result = checkTheChangedModel(given => { given.folders[0].children.find(child => child.name === "Pricing.java").oldPath = `${SHOP}/Prices.java`; });
+  const result = checkTheChangedModel(given => { given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Pricing.java").oldPath = `${SHOP}/Prices.java`; });
 
   // then
   assert.deepEqual(listCodes(result), ["old-file-unlisted"]);
@@ -292,7 +292,7 @@ test("should report a conventions file unlisted when its paths stand in the inli
 test("should report an implements relation the zone order does not allow and accept 1 it allows", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "JdbcRentals.java", kind: "created" }, { name: "CachedDesk.java", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "JdbcRentals.java", kind: "created" }, { name: "CachedDesk.java", kind: "created" });
     given.classes.push(
       { file: `${SHOP}/JdbcRentals.java`, kindWord: "class", name: "JdbcRentals", zone: "out", represents: "translator", exposed: false, does: "translates", implements: ["Rentals"], methods: [] },
       { file: `${SHOP}/CachedDesk.java`, kindWord: "class", name: "CachedDesk", zone: "out", represents: "translator", exposed: false, implements: ["RentalDesk"], methods: [] },
@@ -307,7 +307,7 @@ test("should skip and count the edges of a class with no zone or a zone outside 
   // when
   const result = checkTheChangedModel(given => {
     delete findClassIn(given, "Pricing").zone;
-    given.folders[0].children.find(child => child.name === "Pricing.java").kind = "unchanged";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Pricing.java").kind = "unchanged";
     findClassIn(given, "Rental").zone = "core";
     findClassIn(given, "Rental").fields.push({ name: "counter", type: "Counter" });
   });
@@ -351,7 +351,7 @@ test("should report no argument count when a legal body calls 1 of 2 overloads",
 test("should report a body in Python as not checked and never as a defect", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "rental_desk.py", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "rental_desk.py", kind: "created" });
     const desk = findClassIn(given, "RentalDesk");
     desk.file = `${SHOP}/rental_desk.py`;
     findDeskMethod(given).body = "rental = self.rentals.find(rental_id=rentalId)\nself.rentals.save(rental=rental)";
@@ -366,7 +366,7 @@ test("should report a body in Python as not checked and never as a defect", () =
 test("should report a call into the implemented zone and no exit in 2 zones when an out class holds and calls an spi type", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "CachedRentals.java", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "CachedRentals.java", kind: "created" });
     given.classes.push({ file: `${SHOP}/CachedRentals.java`, kindWord: "class", name: "CachedRentals", zone: "out", represents: "translator", exposed: false, does: "coordinates", implements: ["Rentals"], fields: [{ name: "inner", type: "Rentals" }],
       methods: [{ visibility: "public", name: "warm", parameters: [{ name: "rentalId", type: "String" }], returns: "void", calls: ["Rentals#find"], body: "inner.find(rentalId);" }] });
   });
@@ -381,7 +381,7 @@ test("should report a call into the implemented zone and no exit in 2 zones when
 test("should report no data-flow case when a legal body passes undefined, null and this", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "RentalDesk.ts", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "RentalDesk.ts", kind: "created" });
     findClassIn(given, "RentalDesk").file = `${SHOP}/RentalDesk.ts`;
     findDeskMethod(given).body = "const rental = this.rentals.find(rentalId)\nconst price = this.pricing.price(rental)\nthis.rentals.save(rental)\nreturn rental";
     findClassIn(given, "Pricing").methods.push({ visibility: "public", name: "quote", parameters: [{ name: "rental", type: "Rental" }, { name: "season", type: "Season" }, { name: "desk", type: "RentalDesk" }], returns: "int" });
@@ -396,7 +396,7 @@ test("should report no data-flow case when a legal body passes undefined, null a
 test("should stop when removedClasses is a text, depth.takenBy is outside its list or a stop reason is outside its list", () => {
   // given
   const removedClassesModel = createBaseModel();
-  removedClassesModel.folders[0].children[0].removedClasses = "Ledger";
+  removedClassesModel.folders[0].innerAbstractions[0].removedClasses = "Ledger";
   const takenByModel = createBaseModel();
   takenByModel.decisions.owners[0].depth = { shape: "1 class", takenBy: "team", reason: "r" };
   const stopModel = createBaseModel();
@@ -406,7 +406,7 @@ test("should stop when removedClasses is a text, depth.takenBy is outside its li
   const createModels = [removedClassesModel, takenByModel, stopModel].map(given => () => createDesignModel(given));
 
   // then
-  assert.throws(createModels[0], /folders\[0\]\.children\[0\]\.removedClasses: "Ledger", where a list is expected/);
+  assert.throws(createModels[0], /folders\[0\]\.innerAbstractions\[0\]\.removedClasses: "Ledger", where a list is expected/);
   assert.throws(createModels[1], /decisions\.owners\[0\]\.depth\.takenBy: "team", where 1 of user, forecast, designer is expected/);
   assert.throws(createModels[2], /decisions\.stops\[0\]\.reason: "out of time", where 1 of input-nothing-provides/);
 });
@@ -634,7 +634,7 @@ test("should report no defect when a folder path ends in a slash", () => {
 const SHAPE_REVIEW_TEXT = "# Review\n\n1. Method `countOpenRentals` in `RentalDesk`\n   - Prediction Failure: the name hides a read.\n2. Module `src/shop/in`\n   - Unnamed Part Failure: the folder mixes parts.\n";
 
 const addAnUnchangedDeskMethod = given => {
-  given.folders[0].children.find(child => child.name === "RentalDesk.java").kind = "modified";
+  given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "RentalDesk.java").kind = "modified";
   findClassIn(given, "RentalDesk").methods.push({ visibility: "public", name: "countOpenRentals", parameters: [], returns: "int" });
 };
 
@@ -688,7 +688,7 @@ test("should report closed by an unchanged part when closedBy names a class of a
   // when
   const result = checkTheChangedModel(given => {
     addAnUnchangedShiftMethod(given);
-    given.folders[0].children.find(child => child.name === "Rental.java").kind = "unchanged";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Rental.java").kind = "unchanged";
     given.decisions.findings = [{ number: 1, closedBy: "Rental" }, { number: 2, closedBy: "RentalDesk#openShift" }, { number: 3, closedBy: "RentalDesk#returnBike" }, { run: 1, number: 4, closedBy: "the count moved into its own class" }];
   });
 
@@ -717,7 +717,7 @@ const RENTAL_PLAN_FILE = `${SHOP}/RentalPlan.java`;
 const RENTAL_PLAN_IN_THE_TREE = { [RENTAL_PLAN_FILE]: "public enum RentalPlan {\n  HOURLY(1), DAYPASS(24);\n\n  private final int hours;\n\n  RentalPlan(int hours) { this.hours = hours; }\n}\n" };
 
 const addTheModifiedRentalPlan = (given, file = RENTAL_PLAN_FILE) => {
-  given.folders[0].children.push({ name: path.basename(file), kind: "modified" });
+  given.folders[0].innerAbstractions.push({ name: path.basename(file), kind: "modified" });
   given.classes.push({ file, kindWord: "enum", name: "RentalPlan", zone: "domain", exposed: true, fields: [{ name: "HOURLY" }, { name: "DAYPASS" }, { name: "hours", type: "int" }],
     methods: [{ visibility: "public", name: "getPriceCents", parameters: [], returns: "int", body: "return hours * 300;" }] });
 };
@@ -788,7 +788,7 @@ test("should report outside the change on a field item when the field reader doe
   // when
   const result = checkTheFieldItem("DAYPASS` in `RentalPlan", given => {
     given.classes.pop();
-    given.folders[0].children.pop();
+    given.folders[0].innerAbstractions.pop();
     addTheModifiedRentalPlan(given, kotlinFile);
   }, { [kotlinFile]: "enum class RentalPlan(val hours: Int) {\n  HOURLY(1), DAYPASS(24)\n}\n" });
 
@@ -828,8 +828,8 @@ test("should read the run number from the folder of each shape review and stop w
 test("should report a cycle between 2 folders as its path when no 2 classes reach each other", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders.push({ path: "src/shop/pricing", kind: "created", children: [{ name: "Pricing.java", kind: "created" }] });
-    given.folders[0].children = given.folders[0].children.filter(child => child.name !== "Pricing.java");
+    given.folders.push({ path: "src/shop/pricing", kind: "created", innerAbstractions: [{ name: "Pricing.java", kind: "created" }] });
+    given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "Pricing.java");
     const pricing = findClassIn(given, "Pricing");
     pricing.file = "src/shop/pricing/Pricing.java";
     pricing.fields = [{ name: "rentals", type: "Rentals" }];
@@ -881,7 +881,7 @@ test("should accept framework as the caller of an owner the host framework calls
 test("should require does only on a class of a created, moved or modified file", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders[0].children.find(child => child.name === "Pricing.java").kind = "unchanged";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Pricing.java").kind = "unchanged";
     delete findClassIn(given, "Pricing").does;
   });
 
@@ -920,7 +920,7 @@ test("should allow no validation for an entry marked unchanged and report it wit
   });
   const treeResult = checkTheChangedModel(given => {
     given.decisions.entries[0].changed = false;
-    given.folders[0].children.find(child => child.name === "Counter.java").kind = "modified";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Counter.java").kind = "modified";
     delete findClassIn(given, "Counter").methods[0].body;
   }, repositoryRoot);
 
@@ -932,8 +932,8 @@ test("should allow no validation for an entry marked unchanged and report it wit
 test("should report a folder cycle that runs through a parameter type of a public member and keep it out of the class graph", () => {
   // given
   const moveTheDeskApart = given => {
-    given.folders.push({ path: "src/shop/desk", kind: "created", children: [{ name: "RentalDesk.java", kind: "created" }] });
-    given.folders[0].children = given.folders[0].children.filter(child => child.name !== "RentalDesk.java");
+    given.folders.push({ path: "src/shop/desk", kind: "created", innerAbstractions: [{ name: "RentalDesk.java", kind: "created" }] });
+    given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "RentalDesk.java");
     findClassIn(given, "RentalDesk").file = "src/shop/desk/RentalDesk.java";
   };
 
@@ -955,7 +955,7 @@ test("should report a folder cycle that runs through a parameter type of a publi
 });
 
 const markTheDeskModified = given => {
-  given.folders[0].children.find(child => child.name === "RentalDesk.java").kind = "modified";
+  given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "RentalDesk.java").kind = "modified";
 };
 
 const RENTAL_DESK_TEXT = "class RentalDesk {\n  private final Rentals rentals;\n  private final Pricing pricing;\n  public Rental returnBike(String rentalId) { return null; }\n  public void openShift(LocalDate day) {}\n}\n";
@@ -1051,7 +1051,7 @@ test("should read the variable of a for-each with no braces as declared when the
 });
 
 const addAReturnRequest = given => {
-  given.folders[0].children.push({ name: "ReturnRequest.java", kind: "created" });
+  given.folders[0].innerAbstractions.push({ name: "ReturnRequest.java", kind: "created" });
   given.classes.push({ file: `${SHOP}/ReturnRequest.java`, kindWord: "record", name: "ReturnRequest", zone: "in", represents: "carrier", exposed: true, fields: [{ name: "rentalId", type: "String" }], methods: [] });
   findClassIn(given, "Counter").methods[0].parameters = [{ name: "request", type: "ReturnRequest" }];
 };
@@ -1084,7 +1084,7 @@ test("should report a field of a modified class the model does not list and prin
   // when
   const result = checkTheChangedModel(given => {
     markTheDeskModified(given);
-    given.folders[0].children.push({ name: "pricing.py", kind: "modified" });
+    given.folders[0].innerAbstractions.push({ name: "pricing.py", kind: "modified" });
     findClassIn(given, "Pricing").file = `${SHOP}/pricing.py`;
     given.decisions.referencesRead.push("conventions/python.md");
   }, repositoryRoot);
@@ -1137,9 +1137,9 @@ test("should accept a public method the model removes and print a class whose de
   const result = checkTheChangedModel(given => {
     markTheDeskModified(given);
     findClassIn(given, "RentalDesk").removed = ["openShift"];
-    given.folders[0].children.push({ name: "pricing.py", kind: "modified" });
+    given.folders[0].innerAbstractions.push({ name: "pricing.py", kind: "modified" });
     findClassIn(given, "Pricing").file = `${SHOP}/pricing.py`;
-    given.folders[0].children.find(child => child.name === "Rentals.java").kind = "modified";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Rentals.java").kind = "modified";
   }, repositoryRoot);
 
   // then
@@ -1305,7 +1305,7 @@ test("should name an existing defect by its path when its member is missing", ()
 });
 
 const addAStoreFailureHandler = (given, parameterType) => {
-  given.folders[0].children.push({ name: "RentalStoreException.java", kind: "created" });
+  given.folders[0].innerAbstractions.push({ name: "RentalStoreException.java", kind: "created" });
   given.classes.push({ file: `${SHOP}/RentalStoreException.java`, kindWord: "class", name: "RentalStoreException", zone: "domain", exposed: true, extends: ["StoreException"], fields: [], methods: [] });
   findClassIn(given, "Counter").methods.push({ visibility: "public", name: "answerStoreFailure", parameters: [{ name: "failure", type: parameterType }], returns: "String" });
   for (const exit of given.decisions.exits) exit.failure.handledAt = "Counter#answerStoreFailure";
@@ -1403,13 +1403,13 @@ const EXISTING_ABSENT_LINE = "exit absent: not checked, existing code that the c
 
 const checkTheFindWithNoAbsent = changeTheStore => checkTheChangedModel(given => {
   delete given.decisions.exits[0].failure.absent;
-  changeTheStore(given, findClassIn(given, "Rentals"), given.folders[0].children.find(child => child.name === "Rentals.java"));
+  changeTheStore(given, findClassIn(given, "Rentals"), given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Rentals.java"));
 });
 
 test("should report a missing absent on an exit of a created file and on an exit the change writes in a modified file", () => {
   // when
   const createdResult = checkTheFindWithNoAbsent(() => {});
-  const writtenResult = checkTheFindWithNoAbsent((given, rentals, child) => { child.kind = "modified"; });
+  const writtenResult = checkTheFindWithNoAbsent((given, rentals, innerAbstraction) => { innerAbstraction.kind = "modified"; });
 
   // then
   assert.deepEqual(listCodes(createdResult), ["exit-absent-unstated"]);
@@ -1419,11 +1419,11 @@ test("should report a missing absent on an exit of a created file and on an exit
 
 test("should count a missing absent on an exit marked unchanged or of an unchanged file as existing code and report no defect", () => {
   // when
-  const markedResult = checkTheFindWithNoAbsent((given, rentals, child) => {
-    child.kind = "modified";
+  const markedResult = checkTheFindWithNoAbsent((given, rentals, innerAbstraction) => {
+    innerAbstraction.kind = "modified";
     rentals.methods[0].unchanged = true;
   });
-  const unchangedFileResult = checkTheFindWithNoAbsent((given, rentals, child) => { child.kind = "unchanged"; });
+  const unchangedFileResult = checkTheFindWithNoAbsent((given, rentals, innerAbstraction) => { innerAbstraction.kind = "unchanged"; });
 
   // then
   assert.ok(!listCodes(markedResult).includes("exit-absent-unstated"));
@@ -1492,8 +1492,8 @@ test("should report an existing defect whose group a class of the model also tak
   assert.deepEqual(result.defects.map(defect => [defect.code, defect.path]), [["existing-defect-group-taken", "decisions.existingDefects[0].group"]]);
 });
 
-const markTheChildOf = (given, fileName, kind) => {
-  given.folders[0].children.find(child => child.name === fileName).kind = kind;
+const markTheInnerAbstractionOf = (given, fileName, kind) => {
+  given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === fileName).kind = kind;
 };
 
 const PERIOD_CLASS = { file: `${SHOP}/Rental.java`, kindWord: "record", name: "Rental.Period", zone: "domain", exposed: true, fields: [{ name: "hours", type: "int" }],
@@ -1505,11 +1505,11 @@ test("should compare a nested class of a modified file by its full dotted name w
 
   // when
   const dottedResult = checkTheChangedModel(given => {
-    markTheChildOf(given, "Rental.java", "modified");
+    markTheInnerAbstractionOf(given, "Rental.java", "modified");
     given.classes.push({ ...PERIOD_CLASS });
   }, repositoryRoot);
   const bareResult = checkTheChangedModel(given => {
-    markTheChildOf(given, "Rental.java", "modified");
+    markTheInnerAbstractionOf(given, "Rental.java", "modified");
     given.classes.push({ ...PERIOD_CLASS, name: "Period" });
   }, repositoryRoot);
 
@@ -1558,7 +1558,7 @@ test("should report a framework handler whose entry lists no response the framew
 test("should report a migration group on a class of an unchanged file", () => {
   // when
   const result = checkTheChangedModel(given => {
-    markTheChildOf(given, "Rental.java", "unchanged");
+    markTheInnerAbstractionOf(given, "Rental.java", "unchanged");
     findClassIn(given, "Rental").group = 2;
   });
 
@@ -1623,7 +1623,7 @@ test("should account a private helper class of a test file to its test", () => {
 
   // when
   const result = checkTheChangedModel(given => {
-    given.folders.push({ path: "t", kind: "modified", children: [{ name: "CounterTest.java", kind: "modified" }] });
+    given.folders.push({ path: "t", kind: "modified", innerAbstractions: [{ name: "CounterTest.java", kind: "modified" }] });
     given.classes.push({ file: "t/CounterTest.java", kindWord: "class", name: "CounterTest", zone: "in", exposed: false, does: "coordinates",
       methods: [{ visibility: "public", name: "shouldReturnTheBikeWhenTheRentalIsOpen", unchanged: true, parameters: [], returns: "void" }] });
   }, repositoryRoot);
@@ -1788,8 +1788,8 @@ test("should apply the default zone order only under a module with the backend l
   const layoutResult = checkTheChangedModel(movePricingToTheInZone);
   const outsideResult = checkTheChangedModel(given => {
     movePricingToTheInZone(given);
-    given.folders[0].children = given.folders[0].children.filter(child => child.name !== "Pricing.java");
-    given.folders.push({ path: "src/billing", kind: "created", children: [{ name: "Pricing.java", kind: "created" }] });
+    given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "Pricing.java");
+    given.folders.push({ path: "src/billing", kind: "created", innerAbstractions: [{ name: "Pricing.java", kind: "created" }] });
     findClassIn(given, "Pricing").file = "src/billing/Pricing.java";
   });
 
@@ -1801,8 +1801,8 @@ test("should apply the default zone order only under a module with the backend l
 
 // The model whose Pricing moved into its own folder and holds the rentals, so the folders in and pricing reach each other.
 const movePricingApart = given => {
-  given.folders.push({ path: "src/shop/pricing", kind: "created", children: [{ name: "Pricing.java", kind: "created" }] });
-  given.folders[0].children = given.folders[0].children.filter(child => child.name !== "Pricing.java");
+  given.folders.push({ path: "src/shop/pricing", kind: "created", innerAbstractions: [{ name: "Pricing.java", kind: "created" }] });
+  given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "Pricing.java");
   const pricing = findClassIn(given, "Pricing");
   pricing.file = "src/shop/pricing/Pricing.java";
   pricing.fields = [{ name: "rentals", type: "Rentals" }];
@@ -1868,7 +1868,7 @@ test("should resolve a receiver of a nested type by its dotted name and report a
 });
 
 const addTheFailureClass = given => {
-  given.folders[0].children.push({ name: "RentalStoreException.java", kind: "created" });
+  given.folders[0].innerAbstractions.push({ name: "RentalStoreException.java", kind: "created" });
   given.classes.push({ file: `${SHOP}/RentalStoreException.java`, kindWord: "class", name: "RentalStoreException", zone: "domain", exposed: true, extends: ["RuntimeException"], fields: [], methods: [] });
 };
 
@@ -1890,7 +1890,7 @@ test("should accept a member that a library supertype, a supertype of the model,
     addTheLineToReturn("int count = Rental.values().length;\nString label = rental.name();", given);
   });
   const modelSupertype = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: "Priced.java", kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: "Priced.java", kind: "created" });
     given.classes.push({ file: `${SHOP}/Priced.java`, kindWord: "interface", name: "Priced", zone: "domain", exposed: true, methods: [{ visibility: "public", name: "basePrice", parameters: [], returns: "int" }] });
     findClassIn(given, "Rental").implements = ["Priced"];
     addTheLineToReturn("int base = rental.basePrice();", given);
@@ -1951,7 +1951,7 @@ const priceEachDay = (dayArgument, given) => {
 };
 
 const moveTheDeskToTypeScript = given => {
-  given.folders[0].children.find(child => child.name === "RentalDesk.java").name = "RentalDesk.ts";
+  given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "RentalDesk.java").name = "RentalDesk.ts";
   const desk = findClassIn(given, "RentalDesk");
   desk.file = `${SHOP}/RentalDesk.ts`;
   desk.fields.push({ name: "rentalsById", type: "Map<string, Rental>" });
@@ -1979,7 +1979,7 @@ test("should read an indexed loop, a destructured for-of and a pattern variable 
 const RENTAL_WITH_SPAN_TEXT = "public record Rental(String rentalId, int hours) {\n  public record Span(int hours) {}\n}\n";
 
 const renameTheSpan = (oldName, given) => {
-  given.folders[0].children.find(child => child.name === "Rental.java").kind = "modified";
+  given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Rental.java").kind = "modified";
   given.classes.push({ ...structuredClone(RENTAL_PERIOD), oldName, methods: [] });
 };
 
@@ -2008,7 +2008,7 @@ const nestThePeriodAndItsUnit = given => {
 };
 
 const sealTheOutcome = given => {
-  given.folders[0].children.push({ name: "Outcome.java", kind: "created" });
+  given.folders[0].innerAbstractions.push({ name: "Outcome.java", kind: "created" });
   given.classes.push({ file: `${SHOP}/Outcome.java`, kindWord: "sealed interface", name: "Outcome", zone: "domain", exposed: true, methods: [{ visibility: "public", name: "returned", parameters: [{ name: "rental", type: "Rental" }], returns: "Outcome", calls: ["Outcome.Returned"] }] });
   given.classes.push({ file: `${SHOP}/Outcome.java`, kindWord: "record", name: "Outcome.Returned", zone: "domain", exposed: true, implements: ["Outcome"], fields: [{ name: "rental", type: "Rental" }], methods: [] });
 };
@@ -2064,8 +2064,8 @@ test("should read no call inside a string or a text block and still check the ca
 const addTheFailingSubstitute = (folderPath, given) => {
   const fileName = folderPath === SHOP ? "RentalsFailingEverySave.java" : "CounterTest.java";
   const className = folderPath === SHOP ? "RentalsFailingEverySave" : "CounterTest.RentalsFailingEverySave";
-  if (folderPath === SHOP) given.folders[0].children.push({ name: fileName, kind: "created" });
-  else given.folders.push({ path: folderPath, kind: "created", children: [{ name: fileName, kind: "created" }] });
+  if (folderPath === SHOP) given.folders[0].innerAbstractions.push({ name: fileName, kind: "created" });
+  else given.folders.push({ path: folderPath, kind: "created", innerAbstractions: [{ name: fileName, kind: "created" }] });
   given.classes.push({ file: `${folderPath}/${fileName}`, kindWord: "class", name: className, zone: "in", exposed: false, implements: ["Rentals"], methods: [{ visibility: "public", name: "save", parameters: [{ name: "rental", type: "Rental" }], returns: "void" }] });
 };
 
@@ -2206,15 +2206,15 @@ const removeTheBlankIdTestOf = className => given => {
 test("should accept a removed test of a class the change removes, by its file or by removedClasses, and report one of a class the change neither changes nor removes", () => {
   // when
   const removedFileResult = checkTheChangedModel(given => {
-    given.folders[0].children.find(child => child.name === "Pricing.java").kind = "removed";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Pricing.java").kind = "removed";
     removeTheBlankIdTestOf("Pricing")(given);
   });
   const removedClassesResult = checkTheChangedModel(given => {
-    given.folders[0].children.find(child => child.name === "Counter.java").removedClasses = ["ReturnSlip"];
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Counter.java").removedClasses = ["ReturnSlip"];
     removeTheBlankIdTestOf("ReturnSlip")(given);
   });
   const unchangedResult = checkTheChangedModel(given => {
-    given.folders[0].children.find(child => child.name === "Pricing.java").kind = "unchanged";
+    given.folders[0].innerAbstractions.find(innerAbstraction => innerAbstraction.name === "Pricing.java").kind = "unchanged";
     removeTheBlankIdTestOf("Pricing")(given);
   });
 
@@ -2231,50 +2231,50 @@ const listTestWithoutGroupPaths = result => result.defects.filter(defect => defe
 test("should report a created test file or a test file with removedClasses that holds no class of the model, and accept a modified test file", () => {
   // when
   const createdResult = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: COUNTER_TEST_FILE_NAME, kind: "created" });
+    given.folders[0].innerAbstractions.push({ name: COUNTER_TEST_FILE_NAME, kind: "created" });
   });
   const removedClassesResult = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: COUNTER_TEST_FILE_NAME, kind: "modified", removedClasses: ["FakeDesk"] });
+    given.folders[0].innerAbstractions.push({ name: COUNTER_TEST_FILE_NAME, kind: "modified", removedClasses: ["FakeDesk"] });
   });
   const modifiedResult = checkTheChangedModel(given => {
-    given.folders[0].children.push({ name: COUNTER_TEST_FILE_NAME, kind: "modified" });
+    given.folders[0].innerAbstractions.push({ name: COUNTER_TEST_FILE_NAME, kind: "modified" });
   });
 
   // then
-  assert.deepEqual(listTestWithoutGroupPaths(createdResult), ["folders[0].children[6]"]);
+  assert.deepEqual(listTestWithoutGroupPaths(createdResult), ["folders[0].innerAbstractions[6]"]);
   assert.equal(findDefect(createdResult, "test-without-group").sentence, `the test file ${SHOP}/${COUNTER_TEST_FILE_NAME} holds no class of the model, so no migration group takes its step; name its tests under decisions.tests, or list the class it holds`);
-  assert.deepEqual(listTestWithoutGroupPaths(removedClassesResult), ["folders[0].children[6]"]);
+  assert.deepEqual(listTestWithoutGroupPaths(removedClassesResult), ["folders[0].innerAbstractions[6]"]);
   assert.deepEqual(listTestWithoutGroupPaths(modifiedResult), []);
 });
 
-test("should report a child that the model keeps under a removed folder child, and accept a removed child there", () => {
+test("should report an inner abstraction that the model keeps under a removed inner folder, and accept a removed inner abstraction there", () => {
   // when
   const result = checkTheChangedModel(given => {
-    given.folders.push({ path: "src/ledger", kind: "modified", children: [{ name: "archive", kind: "removed" }] });
-    given.folders.push({ path: "src/ledger/archive", kind: "modified", children: [{ name: "LedgerBook.java", kind: "modified" }, { name: "OldEntries.java", kind: "removed" }] });
+    given.folders.push({ path: "src/ledger", kind: "modified", innerAbstractions: [{ name: "archive", kind: "removed" }] });
+    given.folders.push({ path: "src/ledger/archive", kind: "modified", innerAbstractions: [{ name: "LedgerBook.java", kind: "modified" }, { name: "OldEntries.java", kind: "removed" }] });
   });
 
   // then
-  const defectsUnderRemovedFolder = result.defects.filter(defect => defect.code === "child-under-removed-folder");
-  assert.deepEqual(defectsUnderRemovedFolder.map(defect => [defect.path, defect.sentence]), [["folders[2].children[0]", "the model removes the folder src/ledger/archive/ and lists src/ledger/archive/LedgerBook.java under it as a modified child, so the step that removes the folder also deletes that child; remove the child too, or keep the folder"]]);
+  const defectsUnderRemovedFolder = result.defects.filter(defect => defect.code === "inner-abstraction-under-removed-folder");
+  assert.deepEqual(defectsUnderRemovedFolder.map(defect => [defect.path, defect.sentence]), [["folders[2].innerAbstractions[0]", "the model removes the folder src/ledger/archive/ and lists src/ledger/archive/LedgerBook.java under it as a modified inner abstraction, so the step that removes the folder also deletes that inner abstraction; remove the inner abstraction too, or keep the folder"]]);
 });
 
 const TEST_SHOP = "src/test/shop";
 
-test("should leave out a created test folder child with no extension or that the model lists as a folder or holds a folder under, and report a created test file beside it that holds no class", () => {
+test("should leave out a created inner abstraction of a test folder with no extension or that the model lists as a folder or holds a folder under, and report a created test file beside it that holds no class", () => {
   // given
   const testShopAt = createBaseModel().folders.length;
 
   // when
   const result = checkTheChangedModel(given => {
-    given.folders.push({ path: TEST_SHOP, kind: "modified", children: [{ name: "in", kind: "created" }, { name: "stubs", kind: "created" }, { name: "rates.v2", kind: "created" }, { name: "fares.v1", kind: "created" }, { name: "ShopFixtures.java", kind: "created" }] });
-    given.folders.push({ path: `${TEST_SHOP}/in`, kind: "created", children: [] });
-    given.folders.push({ path: `${TEST_SHOP}/rates.v2`, kind: "created", children: [] });
-    given.folders.push({ path: `${TEST_SHOP}/fares.v1/fakes`, kind: "created", children: [] });
+    given.folders.push({ path: TEST_SHOP, kind: "modified", innerAbstractions: [{ name: "in", kind: "created" }, { name: "stubs", kind: "created" }, { name: "rates.v2", kind: "created" }, { name: "fares.v1", kind: "created" }, { name: "ShopFixtures.java", kind: "created" }] });
+    given.folders.push({ path: `${TEST_SHOP}/in`, kind: "created", innerAbstractions: [] });
+    given.folders.push({ path: `${TEST_SHOP}/rates.v2`, kind: "created", innerAbstractions: [] });
+    given.folders.push({ path: `${TEST_SHOP}/fares.v1/fakes`, kind: "created", innerAbstractions: [] });
   });
 
   // then
-  assert.deepEqual(listTestWithoutGroupPaths(result), [`folders[${testShopAt}].children[4]`]);
+  assert.deepEqual(listTestWithoutGroupPaths(result), [`folders[${testShopAt}].innerAbstractions[4]`]);
 });
 
 const RENTAL_DESK_WITH_EXTENSION_TEXT = "class RentalDesk {\n  public Rental returnBike(String rentalId) { return null; }\n\n  public Rental extendRental(String rentalId, int hours)\n  {\n    Rental rental = rentals.find(rentalId);\n    if (rental == null) {\n      throw new RentalNotFoundException(rentalId);\n    }\n    return rentals.save(rental.withHours(hours));\n  }\n}\n";

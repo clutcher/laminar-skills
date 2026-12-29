@@ -22,7 +22,7 @@ const RENEWAL_LIMIT_ENTRY = { number: 4, check: "S1", displayName: "LoanDesk#ref
 
 const createTheModelText = refuseRenewal => ({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }, { name: "RenewalRules.java", kind: "modified" }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }, { name: "RenewalRules.java", kind: "modified" }] }],
   classes: [
     { file: LOAN_DESK_FILE, kindWord: "class", name: "LoanDesk", exposed: true, methods: [{ visibility: "public", name: "renewLoan", unchanged: true, parameters: [{ name: "loanId", type: "String" }], returns: "Loan" }, refuseRenewal] },
     { file: RENEWAL_RULES_FILE, kindWord: "class", name: "RenewalRules", exposed: true, methods: [{ visibility: "public", name: "isOverTheLimit", unchanged: true, parameters: [{ name: "loan", type: "Loan" }], returns: "boolean" }] },
@@ -105,7 +105,7 @@ test("should report a decision step without body when the finding follows its me
   // given
   const createTheMovedModel = calls => createDesignModel({
     version: 1,
-    folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "removed" }, { name: "RenewalDesk.java", kind: "created" }] }],
+    folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "removed" }, { name: "RenewalDesk.java", kind: "created" }] }],
     classes: [{ file: `${LOANS}/RenewalDesk.java`, kindWord: "class", name: "RenewalDesk", group: 3, methods: [{ ...REFUSE_RENEWAL, ...calls }] }],
     decisions: {},
   });

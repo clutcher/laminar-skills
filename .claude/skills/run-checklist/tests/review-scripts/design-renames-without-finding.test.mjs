@@ -17,7 +17,7 @@ const createAMethod = (name, body) => ({ visibility: body ? "public" : "private"
 // The class of the plan: a public method with a body and a named private part with no body.
 const createTheModel = ({ className = "BatchRelease", publicName = "releaseBatch", partName = "isRootedEnough", file = `${STOCK}/BatchRelease.java`, oldName, fields = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: path.dirname(file), kind: "created", children: [{ name: path.basename(file), kind: "created" }] }],
+  folders: [{ path: path.dirname(file), kind: "created", innerAbstractions: [{ name: path.basename(file), kind: "created" }] }],
   classes: [{ file, kindWord: "class", name: className, exposed: true, fields, ...(oldName ? { oldName } : {}), methods: [createAMethod(publicName, `return ${partName}(batch);`), createAMethod(partName)] }],
   decisions: {},
 });
@@ -139,7 +139,7 @@ test("should pair a moved and renamed class by its methods with no body when the
   // given
   const createTheStore = (name, file) => createDesignModel({
     version: 1,
-    folders: [{ path: path.dirname(file), kind: "created", children: [{ name: path.basename(file), kind: "created" }] }],
+    folders: [{ path: path.dirname(file), kind: "created", innerAbstractions: [{ name: path.basename(file), kind: "created" }] }],
     classes: [{ file, kindWord: "interface", name, exposed: true, fields: [], methods: [createAMethod("findBatch"), createAMethod("saveBatch")] }],
     decisions: {},
   });

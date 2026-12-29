@@ -1,6 +1,8 @@
 import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeFingerprintOfAnEarlierItem, createFilesOfTheRun, readFingerprintsOfAnEarlierRun } from "./decided-run-fixture.mjs";
+import { writeReportWithDecisions } from "./decided-report-fixture.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -10,13 +12,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const designScripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
 const { readJudgeType } = await import(path.join(scripts, "checks/JudgeType.mjs"));
 const { DecidedResults } = await import(path.join(scripts, "review/render/verdicts/DecidedResults.mjs"));
+const { LinesFingerprintsOfTheRun } = await import(path.join(scripts, "review/render/verdicts/LinesFingerprint.mjs"));
 const { RELATION, findRelationToTheDecision, readClassOfTreeKeyMap } = await import(path.join(scripts, "review/render/verdicts/RelatedDecisions.mjs"));
-const { computeLinesFingerprint, LinesFingerprintsOfTheRun } = await import(path.join(scripts, "review/render/verdicts/LinesFingerprint.mjs"));
 const { checkDecidedListForm, resolveDecidedList, findReachDefects, DecidedListStop } = await import(path.join(designScripts, "plan/DecidedList.mjs"));
 const { buildDecidedReview } = await import(path.join(designScripts, "plan/DecidedReview.mjs"));
 const { readRunFolder } = await import(path.join(designScripts, "round/RunFolder.mjs"));
@@ -44,70 +43,44 @@ const TICKET_DESK = codeUnderReview("U3", "TicketDesk", "TicketDesk", "", "CLASS
 
 const EVERY_CODE_UNDER_REVIEW = [SELL_TICKET, REFUND_TICKET, TICKET_DESK];
 
-const finding = (listed, check, line, summary) => ({
-  codeUnderReviewId: listed.id,
-  check,
-  abstraction: { scale: listed.scale, name: listed.name, displayName: listed.displayName, enclosing: listed.enclosing },
-  file: DESK_FILE,
-  line,
-  summary,
-  sentence: summary,
-  failureScenario: "a change of the fare lookup misses 1 of its copies",
-  evidence: [{ file: DESK_FILE, lines: [line] }],
-  group: "Simplicity",
-  direction: "give the fare lookup 1 owner",
-  confidence: "high",
-  whatWouldConfirm: "",
-});
+const convertLine = line => ({ file: DESK_FILE, line: Number(line.split(": ")[0]), text: line.slice(line.indexOf(": ") + 2) });
 
-const SELL_FINDING = finding(SELL_TICKET, "S1", 11, "The fare lookup by route is written here and again in the refund.");
+const createJudgedCode = (id, { name, scale, lines, slice }, fields = {}) => ({ id, scale: scale.toLowerCase(), name, file: DESK_FILE, ...lines, ownLines: slice.sections[0].lines.map(convertLine), ...fields });
 
-const SELL_NAME_FINDING = finding(SELL_TICKET, "S2", 12, "The name sellTicket does not say that it also saves the ticket.");
+const DESK_CODE = createJudgedCode("A1", TICKET_DESK);
 
-const REFUND_FINDING = finding(REFUND_TICKET, "S1", 21, "The fare lookup by route is written here and again in the sale.");
+const SELL_CODE = createJudgedCode("A2", SELL_TICKET, { enclosingId: "A1" });
 
-const DESK_FINDING = finding(TICKET_DESK, "S1", 21, "The desk decides the fare lookup in 2 of its methods.");
+const REFUND_CODE = createJudgedCode("A3", REFUND_TICKET, { enclosingId: "A1" });
 
-const treeNode = (id, listed, children = []) => ({ id, scale: listed.scale, name: listed.name, displayName: listed.displayName, path: DESK_FILE, lines: listed.lines, slice: listed.slice, children });
+const finding = (code, shownName, checkId, line, summary) => ({ code, shownName, checkId, line, text: code.ownLines.find(own => own.line === line).text, summary });
 
-const createRunFolder = findings => {
+const SELL_FINDING = finding(SELL_CODE, "TicketDesk#sellTicket", "S1", 11, "The fare lookup by route is written here and again in the refund.");
+
+const SELL_NAME_FINDING = finding(SELL_CODE, "TicketDesk#sellTicket", "S2", 12, "The name sellTicket does not say that it also saves the ticket.");
+
+const REFUND_FINDING = finding(REFUND_CODE, "TicketDesk#refundTicket", "S1", 21, "The fare lookup by route is written here and again in the sale.");
+
+const DESK_FINDING = finding(DESK_CODE, "TicketDesk", "S1", 21, "The desk decides the fare lookup in 2 of its methods.");
+
+// A run folder of an earlier version, as the design reads it.
+const createRunFolder = () => {
   const folder = createTemporaryFolder("laminar-decision-reach-");
-  fs.mkdirSync(path.join(folder, "returns"), { recursive: true });
-  fs.writeFileSync(path.join(folder, "review-abstractions.json"), JSON.stringify({
-    mode: "REPOSITORY", modeReason: "the tree holds every path of the change", counts: { files: 1, abstractions: 3 }, excluded: [],
-    abstractions: [treeNode("A1", TICKET_DESK, [treeNode("A2", SELL_TICKET), treeNode("A3", REFUND_TICKET)])], abstractionsOfTheChange: [],
-  }));
-  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify({ mode: "REPOSITORY", target: "/tmp/laminar-review/target", notAnswered: [], counts: { codeUnderReview: EVERY_CODE_UNDER_REVIEW.length }, codeUnderReview: EVERY_CODE_UNDER_REVIEW }));
-  fs.writeFileSync(path.join(folder, "returns", "possible-findings.json"), JSON.stringify({ findings, notRun: [] }));
-  fs.writeFileSync(path.join(folder, "returns", "verdicts.json"), JSON.stringify({ verifierVerdict: "The change adds the refund to the ticket desk.", verdicts: [] }));
-  fs.mkdirSync(path.join(folder, "code-under-review"), { recursive: true });
-  for (const listed of EVERY_CODE_UNDER_REVIEW) fs.writeFileSync(path.join(folder, `code-under-review/${listed.id}-${listed.judgeType}.md`), formatCodeUnderReviewText(listed));
-  new MergeStep(folder, path.join(folder, "returns", "possible-findings.json")).run().writeTo();
+  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify({ mode: "REPOSITORY", target: "/tmp/laminar-review/target", codeUnderReview: EVERY_CODE_UNDER_REVIEW }));
   return folder;
 };
 
 const decision = fields => ({ formerNames: [], file: DESK_FILE, reason: "fix apart", says: "the fare lookup is fixed apart.", decidedBy: "user", plan: 1, source: "findings.json", plannedKind: "modified", ...fields });
 
-const SELL_DECISION = decision({ check: "S1", scale: "method", displayName: "TicketDesk#sellTicket", linesFingerprint: computeLinesFingerprint(SELL_TICKET) });
+const SELL_DECISION = decision({ check: "S1", scale: "method", displayName: "TicketDesk#sellTicket", linesFingerprint: computeFingerprintOfAnEarlierItem(SELL_TICKET) });
 
-const render = (findings, decided) => {
-  const folder = createRunFolder(findings);
-  const decidedReviewFile = path.join(folder, "decided-review.json");
-  fs.writeFileSync(decidedReviewFile, JSON.stringify({ plan: 1, baseCommit: "a1", planCommit: "b2", decided, overrides: [] }));
-  const written = new RenderStep(folder, path.join(folder, "returns", "verdicts.json"), decidedReviewFile).run().writeTo();
-  return {
-    written,
-    review: fs.readFileSync(path.join(folder, "review.md"), "utf8"),
-    evidence: fs.readFileSync(path.join(folder, "review-evidence.md"), "utf8"),
-    sarif: JSON.parse(fs.readFileSync(path.join(folder, "review.sarif"), "utf8")),
-  };
-};
+const render = (findings, decided) => writeReportWithDecisions({ codes: [DESK_CODE, SELL_CODE, REFUND_CODE], findings, decided, fileFields: { plan: 1 } });
 
 const findResult = (sarif, displayName, check) => sarif.runs[0].results.find(result => result.properties.abstraction === displayName && result.ruleId === check);
 
 const RELATED_LINE = "   - Related to a decision: S1 on method `TicketDesk#sellTicket`, fix apart: the fare lookup is fixed apart. This item is open; add its key to the reach of that decision, or rule on it apart.";
 
-test("should print a related line under the open item of a sibling when a decision holds the same check on another member of its declaring class", () => {
+test("should print a related line under the open item of another inner abstraction when a decision holds the same check on another member of its declaring class", () => {
   // given
   const findings = [SELL_FINDING, REFUND_FINDING];
 
@@ -116,8 +89,8 @@ test("should print a related line under the open item of a sibling when a decisi
 
   // then
   assert.ok(rendered.review.split("\n").includes(RELATED_LINE));
-  assert.match(rendered.evidence, /^Related to a decision, by the same check on a sibling: S1 on method `TicketDesk#sellTicket`, fix apart, decided by user, source: plan 1, findings\.json: the fare lookup is fixed apart\.$/m);
-  assert.deepEqual(findResult(rendered.sarif, "TicketDesk#refundTicket", "S1").properties.related_decisions, [{ relation: RELATION.SIBLING, check: "S1", scale: "method", displayName: "TicketDesk#sellTicket", reason: "fix apart", plan: 1 }]);
+  assert.match(rendered.evidence, /^Related to a decision, by the same check on another inner abstraction of the same class: S1 on method `TicketDesk#sellTicket`, fix apart, decided by user, source: plan 1, findings\.json: the fare lookup is fixed apart\.$/m);
+  assert.deepEqual(findResult(rendered.sarif, "TicketDesk#refundTicket", "S1").properties.related_decisions, [{ relation: RELATION.OTHER_INNER_ABSTRACTION, check: "S1", scale: "method", displayName: "TicketDesk#sellTicket", reason: "fix apart", plan: 1 }]);
 });
 
 test("should keep the related item open, counted and with no suppression when a decision relates it", () => {
@@ -180,30 +153,27 @@ const SLIP_FILE = "ferry/src/main/java/org/example/ferry/RefundSlip.java";
 const PASS_FILE = "ferry/src/main/java/org/example/ferry/BoardingPass.java";
 const NIGHT_DESK_FILE = "ferry/src/main/java/org/example/ferry/night/TicketDesk.java";
 
-const treeAbstraction = (scale, displayName, name, file, from, to, children = []) => ({ scale, displayName, name, path: file, lines: { from, to }, children });
+const createClass = (id, name, file, to, fields = {}) => ({ id, scale: "class", name, file, from: 1, to, ...fields });
 
-const RELATION_TREE = [
-  treeAbstraction("CLASS", "TicketDesk", "TicketDesk", DESK_FILE, 1, 30, [treeAbstraction("METHOD", "TicketDesk#sellTicket", "sellTicket", DESK_FILE, 10, 13), treeAbstraction("METHOD", "TicketDesk#refundTicket", "refundTicket", DESK_FILE, 20, 23)]),
-  treeAbstraction("CLASS", "TicketDesk", "TicketDesk", NIGHT_DESK_FILE, 1, 30, [treeAbstraction("METHOD", "TicketDesk#closeDesk", "closeDesk", NIGHT_DESK_FILE, 10, 13)]),
-  treeAbstraction("CLASS", "RefundSlip", "RefundSlip", SLIP_FILE, 1, 40, [
-    treeAbstraction("CLASS", "RefundSlip.Traveller", "Traveller", SLIP_FILE, 10, 20),
-    treeAbstraction("METHOD", "Traveller#describe", "describe", SLIP_FILE, 12, 14),
-    treeAbstraction("METHOD", "RefundSlip#print", "print", SLIP_FILE, 25, 30),
-  ]),
-  treeAbstraction("CLASS", "BoardingPass", "BoardingPass", PASS_FILE, 1, 40, [
-    treeAbstraction("CLASS", "BoardingPass.Traveller", "Traveller", PASS_FILE, 10, 20),
-    treeAbstraction("METHOD", "Traveller#describe", "describe", PASS_FILE, 12, 14),
-    treeAbstraction("METHOD", "Traveller#seat", "seat", PASS_FILE, 15, 17),
-  ]),
-  treeAbstraction("CLASS", "refunds.test", "refunds.test", "ferry/web/refunds.test.ts", 1, 30),
-  treeAbstraction("CLASS", "holds.test", "holds.test", "ferry/web/holds.test.ts", 1, 30),
-  treeAbstraction("CLASS", "Ferry.Booking.Desk", "Desk", "Ferry/Booking/Desk.cs", 1, 30),
-  treeAbstraction("CLASS", "Ferry.Refunds.Desk", "Desk", "Ferry/Refunds/Desk.cs", 1, 30),
-];
+const createMethod = (id, name, enclosingId, file, from, to, fields = {}) => ({ id, scale: "method", name, enclosingId, file, from, to, ...fields });
 
-const CLASS_OF_TREE_KEY_MAP = readClassOfTreeKeyMap(RELATION_TREE);
+const TRAVELLER_LINES = { from: 10, to: 20 };
 
-const treeResult = (displayName, check, scale, file) => ({ check, scale, file, abstraction: { displayName, scale } });
+// The review lists the members of a nested type under the type around it.
+const RELATION_RUN = createFilesOfTheRun([
+  createClass("A1", "TicketDesk", DESK_FILE, 30), createMethod("A2", "sellTicket", "A1", DESK_FILE, 10, 13), createMethod("A3", "refundTicket", "A1", DESK_FILE, 20, 23),
+  createClass("A4", "TicketDesk", NIGHT_DESK_FILE, 30), createMethod("A5", "closeDesk", "A4", NIGHT_DESK_FILE, 10, 13),
+  createClass("A6", "RefundSlip", SLIP_FILE, 40), createClass("A7", "Traveller", SLIP_FILE, 20, { enclosingId: "A6", ...TRAVELLER_LINES }),
+  createMethod("A8", "describe", "A7", SLIP_FILE, 12, 14, { shownName: "Traveller#describe", listedUnderId: "A6" }), createMethod("A9", "print", "A6", SLIP_FILE, 25, 30),
+  createClass("A10", "BoardingPass", PASS_FILE, 40), createClass("A11", "Traveller", PASS_FILE, 20, { enclosingId: "A10", ...TRAVELLER_LINES }),
+  createMethod("A12", "describe", "A11", PASS_FILE, 12, 14, { shownName: "Traveller#describe", listedUnderId: "A10" }), createMethod("A13", "seat", "A11", PASS_FILE, 15, 17, { shownName: "Traveller#seat", listedUnderId: "A10" }),
+  createClass("A14", "refunds.test", "ferry/web/refunds.test.ts", 30), createClass("A15", "holds.test", "ferry/web/holds.test.ts", 30),
+  createClass("A16", "Desk", "Ferry/Booking/Desk.cs", 30, { shownName: "Ferry.Booking.Desk" }), createClass("A17", "Desk", "Ferry/Refunds/Desk.cs", 30, { shownName: "Ferry.Refunds.Desk" }),
+]);
+
+const CLASS_OF_TREE_KEY_MAP = readClassOfTreeKeyMap(RELATION_RUN);
+
+const treeResult = (shownName, checkId, scale, file) => ({ checkId, scale, file, shownName });
 
 const treeDecision = (check, scale, displayName, file) => ({ check, scale, displayName, file, formerNames: [], classDisplayName: "" });
 
@@ -212,31 +182,31 @@ test("should relate a method result to a decision on the class that declares it 
   const classDecision = treeDecision("S1", "class", "TicketDesk", DESK_FILE);
 
   // when
-  const relation = findRelationToTheDecision(classDecision, treeResult("TicketDesk#refundTicket", "S1", "METHOD", DESK_FILE), CLASS_OF_TREE_KEY_MAP);
+  const relation = findRelationToTheDecision(classDecision, treeResult("TicketDesk#refundTicket", "S1", "method", DESK_FILE), CLASS_OF_TREE_KEY_MAP);
 
   // then
   assert.equal(relation, RELATION.MEMBER_AND_CLASS);
 });
 
-test("should relate 2 nested types with 1 simple name at class scale as siblings, by the nesting of the tree", () => {
+test("should relate 2 nested types with 1 simple name at class scale as nested types of the same name, by the nesting of the tree", () => {
   // given
   const nestedDecision = treeDecision("S2", "class", "BoardingPass.Traveller", PASS_FILE);
 
   // when
-  const relation = findRelationToTheDecision(nestedDecision, treeResult("RefundSlip.Traveller", "S2", "CLASS", SLIP_FILE), CLASS_OF_TREE_KEY_MAP);
+  const relation = findRelationToTheDecision(nestedDecision, treeResult("RefundSlip.Traveller", "S2", "class", SLIP_FILE), CLASS_OF_TREE_KEY_MAP);
 
   // then
-  assert.equal(relation, RELATION.SIBLING);
+  assert.equal(relation, RELATION.NESTED_TYPE_OF_THE_SAME_NAME);
 });
 
-test("should relate nothing between 2 classes of 1 name in 2 files, as siblings or as a member and its class", () => {
+test("should relate nothing between 2 classes of 1 name in 2 files, as nested types of the same name or as a member and its class", () => {
   // given
   const sellDecision = treeDecision("S1", "method", "TicketDesk#sellTicket", DESK_FILE);
   const deskDecision = treeDecision("S1", "class", "TicketDesk", DESK_FILE);
-  const nightClose = treeResult("TicketDesk#closeDesk", "S1", "METHOD", NIGHT_DESK_FILE);
+  const nightClose = treeResult("TicketDesk#closeDesk", "S1", "method", NIGHT_DESK_FILE);
 
   // when
-  const relations = [findRelationToTheDecision(sellDecision, nightClose, CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(deskDecision, nightClose, CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(sellDecision, treeResult("TicketDesk", "S1", "CLASS", NIGHT_DESK_FILE), CLASS_OF_TREE_KEY_MAP)];
+  const relations = [findRelationToTheDecision(sellDecision, nightClose, CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(deskDecision, nightClose, CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(sellDecision, treeResult("TicketDesk", "S1", "class", NIGHT_DESK_FILE), CLASS_OF_TREE_KEY_MAP)];
 
   // then
   assert.deepEqual(relations, ["", "", ""]);
@@ -248,7 +218,7 @@ test("should relate nothing between members of 2 nested types of 1 simple name i
   const nestedDecision = treeDecision("S1", "class", "RefundSlip.Traveller", SLIP_FILE);
 
   // when
-  const relations = [findRelationToTheDecision(describeDecision, treeResult("Traveller#seat", "S1", "METHOD", PASS_FILE), CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(nestedDecision, treeResult("Traveller#describe", "S1", "METHOD", PASS_FILE), CLASS_OF_TREE_KEY_MAP)];
+  const relations = [findRelationToTheDecision(describeDecision, treeResult("Traveller#seat", "S1", "method", PASS_FILE), CLASS_OF_TREE_KEY_MAP), findRelationToTheDecision(nestedDecision, treeResult("Traveller#describe", "S1", "method", PASS_FILE), CLASS_OF_TREE_KEY_MAP)];
 
   // then
   assert.deepEqual(relations, ["", ""]);
@@ -262,9 +232,9 @@ test("should relate nothing between 2 classes whose display names hold a dot but
 
   // when
   const relations = [
-    findRelationToTheDecision(testFileDecision, treeResult("holds.test", "S1", "CLASS", "ferry/web/holds.test.ts"), CLASS_OF_TREE_KEY_MAP),
-    findRelationToTheDecision(namespaceDecision, treeResult("Ferry.Refunds.Desk", "S1", "CLASS", "Ferry/Refunds/Desk.cs"), CLASS_OF_TREE_KEY_MAP),
-    findRelationToTheDecision(settingsDecision, treeResult("catalogue.reminders", "S1", "CLASS", "ferry/application.yml"), CLASS_OF_TREE_KEY_MAP),
+    findRelationToTheDecision(testFileDecision, treeResult("holds.test", "S1", "class", "ferry/web/holds.test.ts"), CLASS_OF_TREE_KEY_MAP),
+    findRelationToTheDecision(namespaceDecision, treeResult("Ferry.Refunds.Desk", "S1", "class", "Ferry/Refunds/Desk.cs"), CLASS_OF_TREE_KEY_MAP),
+    findRelationToTheDecision(settingsDecision, treeResult("catalogue.reminders", "S1", "class", "ferry/application.yml"), CLASS_OF_TREE_KEY_MAP),
   ];
 
   // then
@@ -276,34 +246,34 @@ test("should relate nothing on another check of the same abstraction, nor on the
   const sellDecision = treeDecision("S1", "method", "TicketDesk#sellTicket", DESK_FILE);
 
   // when
-  const relations = [treeResult("TicketDesk#sellTicket", "S2", "METHOD", DESK_FILE), treeResult("TicketDesk#sellTicket", "S1", "METHOD", DESK_FILE)].map(result => findRelationToTheDecision(sellDecision, result, CLASS_OF_TREE_KEY_MAP));
+  const relations = [treeResult("TicketDesk#sellTicket", "S2", "method", DESK_FILE), treeResult("TicketDesk#sellTicket", "S1", "method", DESK_FILE)].map(result => findRelationToTheDecision(sellDecision, result, CLASS_OF_TREE_KEY_MAP));
 
   // then
   assert.deepEqual(relations, ["", ""]);
 });
 
-test("should read the declaring class of a member of a nested type from the spans of the tree, not from the class the tree lists it under", () => {
+test("should read the declaring class of a member of a nested type from the spans, not from the class the review lists it under", () => {
   // given
-  const tree = RELATION_TREE;
+  const run = RELATION_RUN;
 
   // when
-  const classOfTreeKeyMap = readClassOfTreeKeyMap(tree);
+  const classOfTreeKeyMap = readClassOfTreeKeyMap(run);
 
   // then
-  assert.equal(classOfTreeKeyMap.get(`${SLIP_FILE}\tmethod\tTraveller#describe`).declaringClass.displayName, "RefundSlip.Traveller");
-  assert.equal(classOfTreeKeyMap.get(`${SLIP_FILE}\tmethod\tRefundSlip#print`).declaringClass.displayName, "RefundSlip");
+  assert.equal(classOfTreeKeyMap.get(`${SLIP_FILE}\tmethod\tTraveller#describe`).declaringClass.shownName, "RefundSlip.Traveller");
+  assert.equal(classOfTreeKeyMap.get(`${SLIP_FILE}\tmethod\tRefundSlip#print`).declaringClass.shownName, "RefundSlip");
 });
 
 // The reach: the person extends the ruling on the sale to the refund by name.
-const REFUND_REACH = decision({ check: "S1", scale: "method", displayName: "TicketDesk#refundTicket", source: "reach of S1 TicketDesk#sellTicket", reachOf: "TicketDesk#sellTicket", linesFingerprint: computeLinesFingerprint(REFUND_TICKET) });
+const REFUND_REACH = decision({ check: "S1", scale: "method", displayName: "TicketDesk#refundTicket", source: "reach of S1 TicketDesk#sellTicket", reachOf: "TicketDesk#sellTicket", linesFingerprint: computeFingerprintOfAnEarlierItem(REFUND_TICKET) });
 
 const REFUND_TICKET_CHANGED = codeUnderReview("U2", "TicketDesk#refundTicket", "refundTicket", "TicketDesk", "METHOD", 20, 24, [...REFUND_LINES.slice(0, 3), "23: audit.record(ticket);", "24: }"]);
 
 const CHANGE_KINDS = { readKindOfTheFinding: () => "modified" };
 
-const deskResult = (displayName, check) => ({ check, scale: "method", displayName, abstraction: { displayName }, file: DESK_FILE, line: 21, inChange: true, evidence: [] });
+const deskResult = (displayName, check) => ({ checkId: check, scale: "method", shownName: displayName, file: DESK_FILE, line: 21, inChange: true, citedLines: [] });
 
-const matchTheDecisions = (decisions, codeUnderReviewOfTheRun) => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [deskResult("TicketDesk#refundTicket", "S1")], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: codeUnderReviewOfTheRun }, null) });
+const matchTheDecisions = (decisions, codeUnderReviewOfTheRun) => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [deskResult("TicketDesk#refundTicket", "S1")], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun(codeUnderReviewOfTheRun) });
 
 test("should decide a result by a reach key while the lines of that key stand as they were when the person ruled", () => {
   // given
@@ -356,18 +326,18 @@ test("should print a result decided by a reach key with the key of the ruling in
 });
 
 // The person ruled only on the key a reach decision names, so a hint that pointed at the reach would name no ruling of his on that key.
-test("should relate no sibling to a reach decision whose member stands, while the person's own decision on the class of the sibling still relates it", () => {
+test("should relate no other inner abstraction to a reach decision whose member stands, while the person's own decision on the class of that inner abstraction still relates it", () => {
   // given
   const reachDecision = { ...treeDecision("S1", "method", "TicketDesk#refundTicket", DESK_FILE), reachOf: "TicketDesk#sellTicket" };
   const deskDecision = treeDecision("S1", "class", "TicketDesk", DESK_FILE);
-  const sellResult = treeResult("TicketDesk#sellTicket", "S1", "METHOD", DESK_FILE);
+  const sellResult = treeResult("TicketDesk#sellTicket", "S1", "method", DESK_FILE);
 
   // when
   const relations = [reachDecision, deskDecision].map(decided => findRelationToTheDecision(decided, sellResult, CLASS_OF_TREE_KEY_MAP));
 
   // then
   assert.deepEqual(relations, ["", RELATION.MEMBER_AND_CLASS]);
-  assert.equal(findRelationToTheDecision({ ...reachDecision, reachOf: "" }, sellResult, CLASS_OF_TREE_KEY_MAP), RELATION.SIBLING);
+  assert.equal(findRelationToTheDecision({ ...reachDecision, reachOf: "" }, sellResult, CLASS_OF_TREE_KEY_MAP), RELATION.OTHER_INNER_ABSTRACTION);
 });
 
 // The export and the design check of the reach, on a run folder of the design.
@@ -396,14 +366,14 @@ test("should export 1 decision per reach key with the lines fingerprint of that 
   const model = createDesignModel({ version: 1, folders: [], classes: [{ file: DESK_FILE, name: "TicketDesk", methods: [{ name: "sellTicket", unchanged: true }, { name: "refundTicket", unchanged: true }] }], decisions: {} });
 
   // when
-  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: run, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: EVERY_CODE_UNDER_REVIEW }, null) });
+  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: run, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: readFingerprintsOfAnEarlierRun(EVERY_CODE_UNDER_REVIEW) });
 
   // then
   const reachDecision = decidedReview.decided.find(decided => decided.reachOf);
   assert.equal(decidedReview.decided.length, 2);
   assert.equal(reachDecision.displayName, "TicketDesk#refundTicket");
   assert.equal(reachDecision.source, "reach of S1 TicketDesk#sellTicket");
-  assert.equal(reachDecision.linesFingerprint, computeLinesFingerprint(REFUND_TICKET));
+  assert.equal(reachDecision.linesFingerprint, computeFingerprintOfAnEarlierItem(REFUND_TICKET));
 });
 
 test("should give a named defect for a reach key the run does not hold and for one whose lines give no fingerprint", () => {
@@ -412,7 +382,7 @@ test("should give a named defect for a reach key the run does not hold and for o
   const hunkOnlyDesk = { ...TICKET_DESK, slice: { need: "OWN", sections: [{ section: "ownLines", lines: REFUND_LINES }] } };
 
   // when
-  const defects = findReachDefects(decidedList, new LinesFingerprintsOfTheRun({ codeUnderReview: [SELL_TICKET, hunkOnlyDesk] }, null));
+  const defects = findReachDefects(decidedList, readFingerprintsOfAnEarlierRun([SELL_TICKET, hunkOnlyDesk]));
 
   // then
   assert.deepEqual(defects.map(defect => [defect.code, defect.name]), [["reach-key-unknown", "TicketDesk#printReceipt"], ["reach-key-without-fingerprint", "TicketDesk"]]);
@@ -440,7 +410,7 @@ const sarifResultOf = (displayName, scale, check, line, suppression = null) => (
   ...(suppression ? { suppressions: [suppression] } : {}),
 });
 
-const CHANGED_SINCE_SUPPRESSION = { kind: "external", status: "underReview", properties: { reason: "fix apart", check: "S1", displayName: "TicketDesk#refundTicket", linesFingerprintNow: computeLinesFingerprint(REFUND_TICKET) } };
+const CHANGED_SINCE_SUPPRESSION = { kind: "external", status: "underReview", properties: { reason: "fix apart", check: "S1", displayName: "TicketDesk#refundTicket", linesFingerprintNow: computeFingerprintOfAnEarlierItem(REFUND_TICKET) } };
 
 const DECIDED_SUPPRESSION = { kind: "external", status: "accepted", properties: { reason: "fix apart", check: "S1", displayName: "TicketDesk#refundTicket" } };
 
@@ -460,7 +430,7 @@ const REFUND_KEY = { displayName: "TicketDesk#refundTicket", scale: "method" };
 
 const REFUND_OWN_ENTRY = { displayName: "TicketDesk#refundTicket", check: "S1", reason: "project convention", says: "the refund keeps its own lookup", decidedBy: "user" };
 
-const DESK_FINGERPRINTS = new LinesFingerprintsOfTheRun({ codeUnderReview: EVERY_CODE_UNDER_REVIEW }, null);
+const DESK_FINGERPRINTS = readFingerprintsOfAnEarlierRun(EVERY_CODE_UNDER_REVIEW);
 
 const findReachDefectCodes = (given, run, model = null) => {
   const decidedList = checkDecidedListForm(given);
@@ -477,7 +447,7 @@ test("should refuse a reach key whose result this run set apart by an earlier ru
   const codes = [
     findReachDefectCodes([reachEntry([REFUND_KEY])], changedSinceRun),
     findReachDefectCodes([reachEntry([REFUND_KEY])], decidedRun),
-    findReachDefectCodes([reachEntry([REFUND_KEY]), { ...REFUND_OWN_ENTRY, linesFingerprintNow: computeLinesFingerprint(REFUND_TICKET) }], changedSinceRun),
+    findReachDefectCodes([reachEntry([REFUND_KEY]), { ...REFUND_OWN_ENTRY, linesFingerprintNow: computeFingerprintOfAnEarlierItem(REFUND_TICKET) }], changedSinceRun),
   ];
 
   // then
@@ -508,7 +478,7 @@ test("should refuse a reach key on a finding the same round sends to a fix, and 
 test("should refuse a reach key with no file where 2 files of the run hold its name, and take it with the file", () => {
   // given
   const nightRefund = { ...REFUND_TICKET, id: "U9", path: NIGHT_DESK_FILE, slice: { need: "OWN", sections: [{ section: "ownLines", lines: ["20: void refundTicket(Ticket ticket) {", "21: nightPayments.refund(ticket);", "22: }"] }] } };
-  const fingerprints = new LinesFingerprintsOfTheRun({ codeUnderReview: [nightRefund, ...EVERY_CODE_UNDER_REVIEW] }, null);
+  const fingerprints = readFingerprintsOfAnEarlierRun([nightRefund, ...EVERY_CODE_UNDER_REVIEW]);
 
   // when
   const withoutFile = findReachDefects(checkDecidedListForm([reachEntry([REFUND_KEY])]), fingerprints);
@@ -522,7 +492,7 @@ test("should refuse a reach key with no file where 2 files of the run hold its n
 
 test("should keep a class result open beside a method reach decision on a method of that class, which a direct decision would decide", () => {
   // given
-  const classFinding = finding(TICKET_DESK, "S1", 20, "The desk decides the fare lookup in refundTicket and also writes a payments audit.");
+  const classFinding = finding(DESK_CODE, "TicketDesk", "S1", 20, "The desk decides the fare lookup in refundTicket and also writes a payments audit.");
   const reachWithAClass = { ...REFUND_REACH, classDisplayName: "TicketDesk" };
   const directWithAClass = { ...reachWithAClass, reachOf: undefined, source: "findings.json" };
 
@@ -573,7 +543,7 @@ const KEY_NAMES = new Set(["TicketDesk#refundTicket", "TicketDesk#refund"]);
 
 const createDeskModel = (refundMethod, findings = []) => createDesignModel({ version: 1, folders: [], classes: [{ file: DESK_FILE, name: "TicketDesk", methods: [{ name: "sellTicket", unchanged: true }, refundMethod] }], decisions: { findings } });
 
-const createFingerprintsWithTheRefundAs = displayName => new LinesFingerprintsOfTheRun({ codeUnderReview: [SELL_TICKET, { ...REFUND_TICKET, displayName, name: displayName.split("#")[1] }, TICKET_DESK] }, null);
+const createFingerprintsWithTheRefundAs = displayName => readFingerprintsOfAnEarlierRun([SELL_TICKET, { ...REFUND_TICKET, displayName, name: displayName.split("#")[1] }, TICKET_DESK]);
 
 // 1 form of the person's ruling on the refund: the entries it adds, the model, the run, the refreshed results, the earlier decisions it may stand beside and the decision it must leave on the key.
 const RULING_FORMS = [
@@ -615,7 +585,7 @@ test("should keep the person's own decision on a key over every reach that names
 
 test("should stop the render with the number of a decision whose reachOf is present and no text, so it never decides as a direct decision", () => {
   // given
-  const classFinding = finding(TICKET_DESK, "S1", 20, "The desk decides the fare lookup in refundTicket and also writes a payments audit.");
+  const classFinding = finding(DESK_CODE, "TicketDesk", "S1", 20, "The desk decides the fare lookup in refundTicket and also writes a payments audit.");
   const givenReachOfs = [true, 1, {}, null, ""];
 
   // when
@@ -643,7 +613,7 @@ test("should decide the next result of a reach key of a class item the designer 
   // then
   assert.deepEqual([...defects, ...reachDefects], []);
   const reachDecision = decidedReview.decided.find(decided => decided.reachOf);
-  assert.deepEqual([reachDecision.displayName, reachDecision.reachOf, reachDecision.linesFingerprint, "classDisplayName" in reachDecision], ["TicketDesk#refundTicket", "TicketDesk", computeLinesFingerprint(REFUND_TICKET), false]);
+  assert.deepEqual([reachDecision.displayName, reachDecision.reachOf, reachDecision.linesFingerprint, "classDisplayName" in reachDecision], ["TicketDesk#refundTicket", "TicketDesk", computeFingerprintOfAnEarlierItem(REFUND_TICKET), false]);
   assert.equal(next.written.counts.kept, 0);
   assert.equal(findResult(next.sarif, "TicketDesk#refundTicket", "S1").suppressions[0].properties.reachOf, "TicketDesk");
 });
@@ -725,5 +695,23 @@ for (const script of ["finishModel.mjs", "checkDesign.mjs"]) {
     assert.ok(!/^defect\tdecided-/m.test(command.stdout));
     assert.ok(!/^stopped\tdecided/m.test(command.stdout));
     assert.ok(!/TypeError|is not iterable|\n {4}at /.test(command.stderr));
+  });
+}
+
+for (const [form, innerKey] of [["nested", "innerAbstractions"], ["children", "children"]]) {
+  test(`should check the reach against the tree of a run of the person's ruling of an earlier ${form} version`, () => {
+    // given
+    const runFolder = createRunFolder();
+    fs.rmSync(path.join(runFolder, "prepare.json"));
+    const sell = { id: "A2", displayName: "TicketDesk#sellTicket", name: "sellTicket", scale: "METHOD", path: "src/TicketDesk.java", lines: { from: 1, to: 1 }, slice: { need: "OWN", sections: [{ section: "ownLines", lines: ["1: void sellTicket() {}"] }] } };
+    fs.writeFileSync(path.join(runFolder, "review-abstractions.json"), JSON.stringify({ abstractions: [{ id: "A1", [innerKey]: [sell] }] }));
+    const keys = ["TicketDesk#sellTicket", "TicketDesk#shredTicket"].map(displayName => ({ displayName, scale: "method" }));
+    const decidedList = { round: null, decided: [{ displayName: "TicketDesk#refundTicket", check: "S1", reason: "fix apart", says: "fixed apart", reach: keys }] };
+
+    // when
+    const defects = findReachDefects(decidedList, LinesFingerprintsOfTheRun.readFrom(runFolder), { run: { runFolder, findings: [] } });
+
+    // then
+    assert.deepEqual(defects.map(defect => [defect.code, defect.name]), [["reach-key-unknown", "TicketDesk#shredTicket"]]);
   });
 }

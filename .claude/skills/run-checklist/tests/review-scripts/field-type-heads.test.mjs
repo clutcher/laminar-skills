@@ -1,9 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
-import { extractedChange, removeScratchRepositories, scripts } from "./scratch-change.mjs";
-
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
+import { extractedChange, removeScratchRepositories } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listSliceSectionNames, writeTextForTheChecks } from "./slices-of-the-judges.mjs";
 
 test.after(removeScratchRepositories);
 
@@ -115,14 +114,13 @@ test("should show no type the head of a booking key names outside its components
 
 test("should give the types a booking key holds to the class judge and to no decision judge", () => {
   // given
-  const tree = extractedChange(THE_BASE, { [SLOT_SCHEDULER]: slotScheduler });
-  const bookingKey = tree.listEveryAbstraction().find(given => given.name === "BookingKey" && given.scale === "CLASS");
-  const readBy = (judgeType, checkId) => selectSectionsReadByTheChecks({ judgeType, checks: [{ id: checkId }], slice: bookingKey.slice }).slice.sections.some(section => section.section === "fieldTypeHeads");
+  const review = planTheReviewOfAChange(THE_BASE, { [SLOT_SCHEDULER]: slotScheduler });
+  const readsTheTypes = (judgeType, checkId) => listSliceSectionNames(writeTextForTheChecks(review, "SlotScheduler.BookingKey", judgeType, [checkId])).includes("fieldTypeHeads");
 
   // when
-  const readByTheClassJudge = readBy("judge-simplicity-class", "S2");
-  const readByThePerformanceJudge = readBy("judge-performance-abstraction", "P2");
-  const readByTheDecisionJudge = readBy("judge-simplicity-decision", "S1");
+  const readByTheClassJudge = readsTheTypes("judge-simplicity-class", "S2");
+  const readByThePerformanceJudge = readsTheTypes("judge-performance-abstraction", "P2");
+  const readByTheDecisionJudge = readsTheTypes("judge-simplicity-decision", "S1");
 
   // then
   assert.equal(readByTheClassJudge, true);

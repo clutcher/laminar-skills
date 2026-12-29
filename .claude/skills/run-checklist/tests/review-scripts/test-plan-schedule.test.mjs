@@ -5,13 +5,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep, TEST_PLAN_SLICE_LINES } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
+const { listChangedMethods, listLinesOfATestPlan, listTestPlansOfTheApplication, readApplicationOf } = await import(path.join(scripts, "review/judges/TestPlans.mjs"));
+const { listScreenFields } = await import(path.join(scripts, "review/judges/ScreenGates.mjs"));
+const { formatSliceLine } = await import(path.join(scripts, "review/judges/messages/SliceSections.mjs"));
+const { JudgedAbstraction } = await import(path.join(scripts, "review/judges/JudgedAbstraction.mjs"));
+const { TargetAbstractionIds } = await import(path.join(scripts, "abstractions/TargetAbstractionIds.mjs"));
 const { readLanguageFamily } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 
 const FERRY_MAIN = "ferry/src/main/java/com/example/ferry";
@@ -179,25 +184,54 @@ const repositoryOf = (base, change) => {
   return repository;
 };
 
-const reviewOf = repository => {
-  const runFolder = createTemporaryFolder("laminar-test-plan-run-");
-  foldersToRemove.push(runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  const written = prepared.buildPreparedReturn(prepared.writeTo(runFolder));
-  return { runFolder, prepared, written };
+// The lines of 1 class as the message of its test plan shows them, without the instruction of the plan itself.
+const createBoundary = (id, index, text, given) => {
+  const judged = new JudgedAbstraction(new TargetAbstractionIds([id]), given);
+  const mark = `B${index + 1}`;
+  const block = text.slice(text.indexOf(`#### ${mark} · class `)).split("\n#### ")[0];
+  const testMarks = /^Tests: (.*)$/m.exec(block)[1].split(", ");
+  return {
+    displayName: judged.shownName,
+    mark,
+    testMarks,
+    sliceLines: listLinesOfATestPlan(judged, given).map(line => formatSliceLine(line, "ownLines", judged.path)),
+    methods: listChangedMethods(judged, given).map(({ name, changeWord }) => ({ name, changeKind: changeWord })),
+  };
 };
 
-const testPlansOf = review => review.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-test-plan");
+const createTestPlan = (codeUnderReview, { given }) => {
+  const { judgeCall, abstractionIds } = codeUnderReview;
+  const testPlansOfTheApplication = listTestPlansOfTheApplication(judgeCall.judgeCall, given);
+  const application = readApplicationOf(new JudgedAbstraction(new TargetAbstractionIds([abstractionIds[0]]), given), given);
+  return {
+    id: codeUnderReview.id,
+    checks: codeUnderReview.checks,
+    text: codeUnderReview.text,
+    application: {
+      key: application.key,
+      foundByBuildFile: application.isFoundByItsBuildFile,
+      boundaryGroup: testPlansOfTheApplication.findIndex(({ id }) => id === codeUnderReview.id) + 1,
+      boundaryGroups: testPlansOfTheApplication.length,
+    },
+    boundaries: abstractionIds.map((id, index) => createBoundary(id, index, codeUnderReview.text, given)),
+  };
+};
+
+const reviewOf = repository => {
+  const review = planTheReviewOfTheRepository(repository);
+  return { review, codeUnderReview: listCodeUnderReview(review) };
+};
+
+const testPlansOf = ({ review, codeUnderReview }) => codeUnderReview
+  .filter(each => each.judgeType === "judge-correctness-test-plan")
+  .map(each => createTestPlan(each, review));
 
 const testPlanHolding = (review, displayName) => testPlansOf(review)
   .find(testPlan => testPlan.boundaries.some(boundary => boundary.displayName === displayName));
 
 const boundaryNamed = (testPlan, displayName) => testPlan.boundaries.find(boundary => boundary.displayName === displayName);
 
-const writtenFile = (review, testPlan, ending = "") =>
-  fs.readFileSync(path.join(review.runFolder, "code-under-review", `${testPlan.id}-judge-correctness-test-plan${ending}.md`), "utf8");
+const writtenFile = (review, testPlan) => testPlan.text;
 
 const inlineListOf = (review, testPlan, head) => {
   const text = writtenFile(review, testPlan);
@@ -240,10 +274,10 @@ test("should make 1 test plan call per language family where the repository hold
 
 test("should never schedule Test Span or Test Obligation and gate no detection check behind the screen", () => {
   // given
-  const selected = ferry.prepared.codeUnderReview.flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const selected = ferry.codeUnderReview.flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
 
   // when
-  const gated = Object.keys(ferry.written.gate);
+  const gated = ferry.codeUnderReview.flatMap(({ judgeCall }) => judgeCall.checkIds.filter(checkId => listScreenFields(checkId, judgeCall.judgeCall, ferry.review.given).length > 0));
 
   // then
   assert.ok(!selected.includes("CD1"));
@@ -254,7 +288,7 @@ test("should never schedule Test Span or Test Obligation and gate no detection c
 
 test("should give a test class no detection call and send each changed test method with its Simplicity questions and Test Behavior to 1 judge", () => {
   // given
-  const everyCodeUnderReview = ferry.prepared.codeUnderReview;
+  const everyCodeUnderReview = ferry.codeUnderReview;
 
   // when
   const onTheTestClass = everyCodeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === "SeatAllocatorTest").map(codeUnderReview => [codeUnderReview.judgeType, codeUnderReview.checks.map(check => check.id)]);
@@ -288,7 +322,7 @@ test("should give an existing class only the line that declares it, the lines of
   assert.ok(fareTable.sliceLines.includes("10:         if (routeCode.equals(\"KH-OS-NIGHT\")) {"));
   assert.ok(!fareTable.sliceLines.some(line => line.includes("routeNameOf")));
   assert.deepEqual(fareTable.methods, [{ name: "fareCentsFor", changeKind: "INTERNALS_CHANGED" }]);
-  assert.ok(text.includes(`#### B1 · class \`FareTable\` · internals changed\nBranches on changed lines: 1 of 1 · lines: 10\nMethods: \`fareCentsFor\` internals changed\n`));
+  assert.ok(text.includes(`#### B1 · class \`FareTable\` · the internals of the abstraction changed\nBranches on changed lines: 1 of 1 · lines: 10\nMethods: \`fareCentsFor\` the internals of the abstraction changed\n`));
   assert.ok(text.includes(`path: ${FARE_TABLE}\nSlice:\n\`\`\`\n3: public class FareTable {\n9:     public int fareCentsFor(String routeCode) {\n`));
 });
 
@@ -353,6 +387,9 @@ test("should write only data into the test plan and its lists, with no instructi
   // then
   assert.deepEqual(instructed, []);
 });
+
+// The most slice lines that 1 test plan holds before it is split.
+const TEST_PLAN_SLICE_LINES = 1000;
 
 const LINES_PER_MODULE = Math.ceil(TEST_PLAN_SLICE_LINES * 0.6);
 

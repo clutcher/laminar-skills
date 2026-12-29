@@ -17,9 +17,9 @@ const SPRING_CONVENTIONS = { folder: ".claude/rules/conventions", found: true, f
 
 const NO_CONVENTIONS = { folder: ".claude/rules/conventions", found: false, files: [], zoneOrder: "default" };
 
-const createTheModel = (theClass, childKind = "created", conventions = SPRING_CONVENTIONS) => createDesignModel({
+const createTheModel = (theClass, innerAbstractionKind = "created", conventions = SPRING_CONVENTIONS) => createDesignModel({
   version: 1,
-  folders: [{ path: path.dirname(theClass.file), kind: "modified", children: [{ name: path.basename(theClass.file), kind: childKind }] }],
+  folders: [{ path: path.dirname(theClass.file), kind: "modified", innerAbstractions: [{ name: path.basename(theClass.file), kind: innerAbstractionKind }] }],
   classes: [theClass],
   decisions: { owners: [], scriptCases: [], conventions },
 });
@@ -89,6 +89,17 @@ test("should report no case when Registry is not the last word of the name", () 
 test("should report no case in a Java design that does not use Spring", () => {
   // when
   const defects = findRegistryNameDefects(createTheModel(createAClass("CarrierRegistry", { methods: [FIND_CARRIER] }), "created", NO_CONVENTIONS));
+
+  // then
+  assert.deepEqual(defects, []);
+});
+
+test("should report no case when the conventions files of the project are about something else than Spring", () => {
+  // given
+  const conventionsOnModules = { ...SPRING_CONVENTIONS, files: [".claude/rules/conventions/modules.md"] };
+
+  // when
+  const defects = findRegistryNameDefects(createTheModel(createAClass("CarrierRegistry", { methods: [FIND_CARRIER] }), "created", conventionsOnModules));
 
   // then
   assert.deepEqual(defects, []);

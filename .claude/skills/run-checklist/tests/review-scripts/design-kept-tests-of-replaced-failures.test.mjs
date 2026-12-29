@@ -78,11 +78,11 @@ const LEND_COPY = { visibility: "public", name: "lendCopy", parameters: [{ name:
 
 const createTheLoanDesk = (methods, replacement) => ({ file: LOAN_DESK_FILE, kindWord: "class", name: "LoanDesk", methods, removed: ["findShelf"], ...replacement });
 
-const createTheModel = (classes, testChildren = [], tests = {}) => createDesignModel({
+const createTheModel = (classes, testInnerAbstractions = [], tests = {}) => createDesignModel({
   version: 1,
   folders: [
-    { path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }] },
-    ...(testChildren.length ? [{ path: LOAN_TESTS, kind: "modified", children: testChildren }] : []),
+    { path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }] },
+    ...(testInnerAbstractions.length ? [{ path: LOAN_TESTS, kind: "modified", innerAbstractions: testInnerAbstractions }] : []),
   ],
   classes,
   decisions: { tests },

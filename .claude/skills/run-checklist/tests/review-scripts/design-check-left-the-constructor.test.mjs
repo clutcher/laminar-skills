@@ -114,8 +114,8 @@ const RENAME_BODY = "Product product = new Product(name);\nproductValidator.vali
 const createTheModel = ({ owners = [{ decision: COLUMN_FIT, owner: "ProductValidator#validate", callers: ["ProductCatalogService#renameProduct"] }], extraClasses = [] } = {}) => createDesignModel({
   version: 1,
   folders: [
-    { path: MODEL_FOLDER, kind: "modified", children: [{ name: "Product.java", kind: "modified" }] },
-    { path: SERVICES_FOLDER, kind: "modified", children: [{ name: "ProductValidator.java", kind: "created" }, { name: "ProductCatalogService.java", kind: "created" }, ...extraClasses.map(theClass => ({ name: path.posix.basename(theClass.file), kind: "created" }))] },
+    { path: MODEL_FOLDER, kind: "modified", innerAbstractions: [{ name: "Product.java", kind: "modified" }] },
+    { path: SERVICES_FOLDER, kind: "modified", innerAbstractions: [{ name: "ProductValidator.java", kind: "created" }, { name: "ProductCatalogService.java", kind: "created" }, ...extraClasses.map(theClass => ({ name: path.posix.basename(theClass.file), kind: "created" }))] },
   ],
   classes: [PRODUCT_CLASS, VALIDATOR_CLASS, createTheCatalogService(RENAME_BODY), ...extraClasses],
   decisions: { owners },

@@ -4,9 +4,6 @@ import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { CodeFormMarker } = await import(path.join(scripts, "review/merge/draft/CodeFormMarker.mjs"));
-const { formatItem } = await import(path.join(scripts, "review/render/sections/ItemText.mjs"));
-const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -121,48 +118,4 @@ test("should name no schema type for a record that only shares its name with a s
 
   // then
   assert.deepEqual(codeForms, []);
-});
-
-const aGroup = given => ({
-  id: "G1", file: SEAT_REQUEST, line: 3, displayName: "SeatRequest", scale: "CLASS",
-  possibleFindings: [{ check: "D2", confidence: "moderate", summary: "SeatRequest carries the cabin class that no seat count reads", file: SEAT_REQUEST, line: 3, displayName: "SeatRequest", scale: "CLASS", judgeType: "judge-design-scoped-parameters" }],
-  ...given,
-});
-
-const readItemOf = group => formatItem(group.possibleFindings, 1);
-
-test("should print the schema type under an item whose abstraction is the code form of that schema type", () => {
-  // given
-  const group = aGroup();
-
-  // when
-  const item = readItemOf(new CodeFormMarker([THE_SEAT_REQUEST_FORM]).markGroups([group])[0]);
-
-  // then
-  assert.match(item, /\n {3}- Declared by the schema: `ferry-api:SeatRequest`\n/);
-});
-
-test("should print no schema type under an item whose abstraction is no code form", () => {
-  // given
-  const group = aGroup({ file: SAILING_FIELDS, line: 4, displayName: "SailingFields" });
-
-  // when
-  const item = readItemOf(new CodeFormMarker([THE_SEAT_REQUEST_FORM]).markGroups([group])[0]);
-
-  // then
-  assert.equal(item.includes("Declared by the schema"), false);
-});
-
-test("should give the schema type to a SARIF result as a related place and never as a second finding", () => {
-  // given
-  const marked = new CodeFormMarker([THE_SEAT_REQUEST_FORM]).markGroups([aGroup()])[0].possibleFindings;
-
-  // when
-  const sarif = JSON.parse(buildSarifReport(marked, "0.0.0"));
-
-  // then
-  const results = sarif.runs[0].results;
-  assert.equal(results.length, 1);
-  assert.equal(results[0].properties.declared_by_schema, "ferry-api:SeatRequest");
-  assert.deepEqual(results[0].relatedLocations.map(location => `${location.physicalLocation.artifactLocation.uri}:${location.physicalLocation.region.startLine} ${location.message.text}`), [`${SCHEMA}:10 declared by the schema`]);
 });

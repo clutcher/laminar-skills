@@ -5,13 +5,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { findDriver } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 
 const WATER_METER = [
@@ -107,16 +106,13 @@ const repositoryOf = (base, change) => {
 };
 
 const utility = repositoryOf(BASE, CHANGE);
-const runFolder = createTemporaryFolder("laminar-rust-inline-run-");
-const step = new WalkedExtract(ChangeReader.createFromRevisions(utility, "main...change", [], []));
-const extracted = step.writeTo(runFolder, step.run());
-const prepared = new PrepareStep(extracted).run();
-prepared.writeTo(runFolder);
-const testPlan = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.track === "TEST_PLAN" && codeUnderReview.boundaries.some(boundary => boundary.path === "utility/src/meter.rs"));
+const review = planTheReviewOfTheRepository(utility);
+const codeUnderReviewOfTheRun = listCodeUnderReview(review);
+const testPlan = codeUnderReviewOfTheRun.find(codeUnderReview => codeUnderReview.track === "TEST_PLAN" && codeUnderReview.boundaries.some(boundary => boundary.path === "utility/src/meter.rs"));
 const plannedTestAt = filePath => testPlan.tests.find(test => test.path === filePath);
 
 test.after(() => {
-  for (const folder of [utility, runFolder]) fs.rmSync(folder, { recursive: true, force: true });
+  for (const folder of [utility]) fs.rmSync(folder, { recursive: true, force: true });
 });
 
 test("should read the test module and the test functions of a Rust file that keeps its tests inline", () => {

@@ -2,19 +2,12 @@ import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
-
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
+import { scripts, WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfAPatch, planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 const ROSTERING = "crew-rostering/src/main/java/org/harbour/rostering";
 
@@ -68,29 +61,23 @@ const extractedFrom = change => {
 
 const reviewedRevisions = repository => extractedFrom(ChangeReader.createFromRevisions(repository, "main...change", [], []));
 
+const readPatch = repository => execFileSync("git", ["diff", "main...change"], { cwd: repository, encoding: "utf8" });
+
 const reviewedPatch = repository => {
-  const patch = path.join(os.tmpdir(), `laminar-created-folders-${process.pid}-${Date.now()}.diff`);
-  fs.writeFileSync(patch, execFileSync("git", ["diff", "main...change"], { cwd: repository, encoding: "utf8" }));
-  const extracted = extractedFrom(ChangeReader.createFromPatch(patch, null, []));
-  fs.rmSync(patch, { force: true });
-  return extracted;
+  const patch = path.join(createTemporaryFolder("laminar-created-folders-patch-"), "change.diff");
+  fs.writeFileSync(patch, readPatch(repository));
+  return extractedFrom(ChangeReader.createFromPatch(patch, null, []));
 };
 
-const everyAbstractionOf = extracted => {
-  const found = [];
-  const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
-  for (const root of extracted.abstractions) visit(root);
-  return found;
-};
+const everyAbstractionOf = ({ abstractions }) => abstractions.flatMap(abstraction => [abstraction, ...everyAbstractionOf({ abstractions: abstraction.innerAbstractions })]);
 
 const modulesOf = extracted => everyAbstractionOf(extracted).filter(abstraction => abstraction.scale === "MODULE");
 
 const moduleAt = (extracted, folder) => modulesOf(extracted).find(abstraction => abstraction.path === folder);
 
-const everyModuleCodeUnderReviewOf = extracted => new PrepareStep(extracted).run().codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-module");
+const listModuleCalls = review => review.listJudgeCalls("judge-simplicity-module");
 
-const moduleCodeUnderReviewTextOf = (extracted, folder) => formatCodeUnderReviewText(selectSectionsReadByTheChecks(everyModuleCodeUnderReviewOf(extracted).find(moduleCodeUnderReview => moduleCodeUnderReview.path === folder)));
+const readTheModuleJudge = (review, folder) => review.findJudgeCall("judge-simplicity-module", folder).text;
 
 test("should send a folder to the module judge when the change only adds a file to it", () => {
   // given
@@ -98,11 +85,12 @@ test("should send a folder to the module judge when the change only adds a file 
 
   // when
   const extracted = reviewedRevisions(repository);
+  const review = planTheReviewOfTheRepository(repository);
 
   // then
   assert.equal(moduleAt(extracted, `${ROSTERING}/shift`).changeKind, "BOUNDARY_CHANGED");
   assert.deepEqual(moduleAt(extracted, `${ROSTERING}/shift`).module.createdSubfolders, []);
-  assert.deepEqual(everyModuleCodeUnderReviewOf(extracted).map(moduleCodeUnderReview => moduleCodeUnderReview.path), [`${ROSTERING}/shift`]);
+  assert.deepEqual(listModuleCalls(review).map(call => call.path), [`${ROSTERING}/shift`]);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -112,11 +100,12 @@ test("should send a folder to the module judge when a patch adds a file to it, a
 
   // when
   const extracted = reviewedPatch(repository);
+  const review = planTheReviewOfAPatch(readPatch(repository));
 
   // then
   assert.equal(moduleAt(extracted, `${ROSTERING}/fares`).changeKind, "BOUNDARY_CHANGED");
   assert.equal(moduleAt(extracted, ROSTERING), undefined);
-  assert.equal(everyModuleCodeUnderReviewOf(extracted).length, 1);
+  assert.equal(listModuleCalls(review).length, 1);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -129,6 +118,7 @@ test("should give the folder a created package joins a module item that names th
 
   // when
   const extracted = reviewedRevisions(repository);
+  const review = planTheReviewOfTheRepository(repository);
   const rostering = moduleAt(extracted, ROSTERING);
 
   // then
@@ -137,7 +127,7 @@ test("should give the folder a created package joins a module item that names th
     subfolder: `${ROSTERING}/fares`,
     holds: [`${ROSTERING}/fares/FareRule.java`, `${ROSTERING}/fares/FareTable.java`],
   }]);
-  assert.ok(moduleCodeUnderReviewTextOf(extracted, ROSTERING).includes("--- createdSubfolders\nsubfolder: org/harbour/rostering/fares/\norg/harbour/rostering/fares/FareRule.java\norg/harbour/rostering/fares/FareTable.java\n"));
+  assert.ok(readTheModuleJudge(review, ROSTERING).includes("--- createdSubfolders\nsubfolder: org/harbour/rostering/fares/\norg/harbour/rostering/fares/FareRule.java\norg/harbour/rostering/fares/FareTable.java\n"));
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -147,16 +137,15 @@ test("should read a created package against its own name only, with no entry bes
 
   // when
   const extracted = reviewedRevisions(repository);
-  const faresText = moduleCodeUnderReviewTextOf(extracted, `${ROSTERING}/fares`);
+  const review = planTheReviewOfTheRepository(repository);
+  const faresText = readTheModuleJudge(review, `${ROSTERING}/fares`);
 
   // then
   assert.equal(moduleAt(extracted, `${ROSTERING}/fares`).changeKind, "CREATED");
   assert.ok(!faresText.includes("--- createdSubfolders"));
-  assert.ok(!faresText.includes("--- siblings"));
+  assert.ok(!faresText.includes("--- otherInnerAbstractions"));
   fs.rmSync(repository, { recursive: true, force: true });
 });
-
-const codeUnderReviewAt = (extracted, folder) => new PrepareStep(extracted).run().codeUnderReview.filter(codeUnderReview => codeUnderReview.path === folder);
 
 test("should schedule only the 2 module judges on the folder a created package joins when the change adds no file of its own to it", () => {
   // given
@@ -164,10 +153,10 @@ test("should schedule only the 2 module judges on the folder a created package j
 
   // when
   const extracted = reviewedRevisions(repository);
-  const everyCodeUnderReview = codeUnderReviewAt(extracted, ROSTERING);
+  const review = planTheReviewOfTheRepository(repository);
 
   // then
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => [codeUnderReview.judgeType, codeUnderReview.checks.map(check => check.id).join(",")]), [["judge-simplicity-module", "S2,S5"], ["judge-simplicity-module-inner-abstractions", "S5"]]);
+  assert.deepEqual(review.judgeCalls.filter(call => call.path === ROSTERING).map(({ judgeType, checkIds }) => [judgeType, checkIds.join(",")]), [["judge-simplicity-module", "S2,S5"], ["judge-simplicity-module-inner-abstractions", "S5"]]);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -180,13 +169,13 @@ test("should still schedule the prevention judge on the folder a created package
 
   // when
   const extracted = reviewedRevisions(repository);
-  const everyCodeUnderReview = codeUnderReviewAt(extracted, ROSTERING);
-  const preventionCodeUnderReview = everyCodeUnderReview.find(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-prevention");
+  const review = planTheReviewOfTheRepository(repository);
+  const preventionCall = review.findJudgeCall("judge-correctness-prevention", ROSTERING);
 
   // then
-  assert.ok(preventionCodeUnderReview);
-  assert.ok(!formatCodeUnderReviewText(selectSectionsReadByTheChecks(preventionCodeUnderReview)).includes("createdSubfolders"));
-  assert.ok(moduleCodeUnderReviewTextOf(extracted, ROSTERING).includes("--- createdSubfolders\nsubfolder: org/harbour/rostering/fares/\n"));
+  assert.ok(preventionCall);
+  assert.ok(!preventionCall.text.includes("createdSubfolders"));
+  assert.ok(readTheModuleJudge(review, ROSTERING).includes("--- createdSubfolders\nsubfolder: org/harbour/rostering/fares/\n"));
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -228,12 +217,13 @@ test("should add 1 module call for a created folder that holds only subfolders, 
 
   // when
   const extracted = reviewedRevisions(repository);
+  const review = planTheReviewOfTheRepository(repository);
   const fares = moduleAt(extracted, `${ROSTERING}/fares`);
 
   // then
   assert.equal(fares.changeKind, "CREATED");
   assert.deepEqual(moduleAt(extracted, ROSTERING).module.createdSubfolders, [{ subfolder: `${ROSTERING}/fares`, holds: [`${ROSTERING}/fares/rules/`, `${ROSTERING}/fares/tables/`] }]);
-  assert.deepEqual(everyModuleCodeUnderReviewOf(extracted).map(moduleCodeUnderReview => moduleCodeUnderReview.path).sort(), [ROSTERING, `${ROSTERING}/fares`, `${ROSTERING}/fares/rules`, `${ROSTERING}/fares/tables`]);
+  assert.deepEqual(listModuleCalls(review).map(call => call.path).sort(), [ROSTERING, `${ROSTERING}/fares`, `${ROSTERING}/fares/rules`, `${ROSTERING}/fares/tables`]);
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -287,10 +277,11 @@ test("should give the folder above a removed folder a module item whose kind is 
 
   // when
   const extracted = reviewedRevisions(repository);
+  const review = planTheReviewOfTheRepository(repository);
 
   // then
   assert.equal(moduleAt(extracted, ROSTERING).changeKind, "BOUNDARY_CHANGED");
-  assert.ok(everyModuleCodeUnderReviewOf(extracted).some(moduleCodeUnderReview => moduleCodeUnderReview.path === ROSTERING));
+  assert.ok(listModuleCalls(review).some(call => call.path === ROSTERING));
   fs.rmSync(repository, { recursive: true, force: true });
 });
 
@@ -300,9 +291,10 @@ test("should give the folder above no module item when the change removes a file
 
   // when
   const extracted = reviewedRevisions(repository);
+  const review = planTheReviewOfTheRepository(repository);
 
   // then
   assert.equal(moduleAt(extracted, ROSTERING), undefined);
-  assert.ok(!everyModuleCodeUnderReviewOf(extracted).some(moduleCodeUnderReview => moduleCodeUnderReview.path === ROSTERING));
+  assert.ok(!listModuleCalls(review).some(call => call.path === ROSTERING));
   fs.rmSync(repository, { recursive: true, force: true });
 });

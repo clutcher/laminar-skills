@@ -11,7 +11,7 @@ const { formatTheClassesOfTheFile } = await import(path.join(scripts, "code/inpu
 
 const LENDING = "src/lending";
 
-const aLendingFolder = children => ({ path: LENDING, kind: "created", children });
+const aLendingFolder = innerAbstractions => ({ path: LENDING, kind: "created", innerAbstractions });
 
 const theLoanClass = methods => ({
   file: `${LENDING}/Loan.kt`, kindWord: "class", name: "Loan",
@@ -21,14 +21,14 @@ const theLoanClass = methods => ({
 
 const extendMethod = { name: "extend", parameters: [{ name: "days", type: "Days" }], returns: "Loan" };
 
-test("should read a shape model with a created folder, a moved child and a class", () => {
+test("should read a shape model with a created folder, a moved inner abstraction and a class", () => {
   const shapeModel = readShapeModel({
     version: 1,
     folders: [aLendingFolder([{ name: "Loan.kt", kind: "created" }, { name: "LoanPolicy.kt", kind: "moved", oldPath: "src/catalog/LoanPolicy.kt" }])],
     classes: [theLoanClass([extendMethod])],
   });
 
-  assert.equal(shapeModel.folders[0].children[1].oldPath, "src/catalog/LoanPolicy.kt");
+  assert.equal(shapeModel.folders[0].innerAbstractions[1].oldPath, "src/catalog/LoanPolicy.kt");
   assert.equal(shapeModel.classes[0].methods[0].visibility, "public");
 });
 
@@ -37,10 +37,18 @@ test("should stop on a version the scripts do not read", () => {
 });
 
 test("should stop on a kind outside the 5 kinds, and name where it stands", () => {
-  assert.throws(() => readShapeModel({ version: 1, folders: [aLendingFolder([{ name: "Loan.kt", kind: "renamed" }])] }), /folders\[0\]\.children\[0\]\.kind/);
+  assert.throws(() => readShapeModel({ version: 1, folders: [aLendingFolder([{ name: "Loan.kt", kind: "renamed" }])] }), /folders\[0\]\.innerAbstractions\[0\]\.kind/);
 });
 
-test("should stop on a moved child with no old path", () => {
+test("should stop and name the key when a folder holds the retired key children", () => {
+  const folderWithTheRetiredKey = { path: LENDING, kind: "created", children: [{ name: "Loan.kt", kind: "created" }] };
+
+  assert.throws(() => readShapeModel({ version: 1, folders: [folderWithTheRetiredKey] }), error => error instanceof ShapeModelStop
+    && error.message.includes("folders[0].children")
+    && error.message.includes("is a retired key, as a model of 0.80.2 or earlier writes it; write it as innerAbstractions"));
+});
+
+test("should stop on a moved inner abstraction with no old path", () => {
   assert.throws(() => readShapeModel({ version: 1, folders: [aLendingFolder([{ name: "Loan.kt", kind: "moved" }])] }), /oldPath/);
 });
 

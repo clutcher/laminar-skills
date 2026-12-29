@@ -8,43 +8,31 @@ const plugin = path.resolve(here, "../../../../../plugins/laminar/skills");
 
 const { readReviewItems } = await import(path.join(plugin, "design/scripts/check/ReviewItems.mjs"));
 const { formatItem } = await import(path.join(plugin, "review/scripts/review/render/sections/ItemText.mjs"));
+const { SecondLookOfTheRun } = await import(path.join(plugin, "review/scripts/review/render/verdicts/SecondLookOfTheRun.mjs"));
 const { SettledFindings } = await import(path.join(plugin, "review/scripts/review/render/verdicts/SettledFindings.mjs"));
 const { buildReaderReport } = await import(path.join(plugin, "review/scripts/review/render/reports/ReaderReport.mjs"));
 const { LEFT_OUT_REASONS } = await import(path.join(plugin, "review/scripts/code/index.mjs"));
 
 const LOAN_SERVICE = "lending/src/main/java/com/example/lending/LoanService.java";
 
-const classFinding = {
-  check: "S2", file: LOAN_SERVICE, line: 12, displayName: "LoanService", scale: "CLASS",
-  abstraction: { scale: "CLASS", name: "LoanService", displayName: "LoanService" },
-  summary: "The name promises loans while the class also prices the late fees.",
-  direction: "Move the fee pricing into its own part.",
-  confidence: "high", inChange: true,
-};
+const createFinding = fields => ({ checkId: "S2", isJudged: true, file: LOAN_SERVICE, confidence: "high", inChange: true, ...fields });
 
-const methodFinding = {
-  check: "S2", file: LOAN_SERVICE, line: 30, displayName: "LoanService#extend", scale: "METHOD",
-  abstraction: { scale: "METHOD", name: "extend", displayName: "LoanService#extend", enclosing: "LoanService" },
-  summary: "The method takes 6 loose values of 1 loan.",
-  direction: "Pass the loan as 1 value.",
-  confidence: "high", inChange: true,
-};
+const classFinding = createFinding({ id: "F1", judgeType: "judge-simplicity-class", line: 12, shownName: "LoanService", scale: "class", summary: "The name promises loans while the class also prices the late fees." });
 
-const moduleConsideration = {
-  check: "S1", file: "lending/", line: 0, displayName: "lending/", scale: "MODULE",
-  abstraction: { scale: "MODULE", name: "lending/", displayName: "lending/" },
+const methodFinding = createFinding({ id: "F2", judgeType: "judge-simplicity-method", line: 30, shownName: "LoanService#extend", scale: "method", enclosingName: "LoanService", summary: "The method takes 6 loose values of 1 loan." });
+
+const moduleConsideration = createFinding({
+  id: "F3", checkId: "S1", judgeType: "judge-simplicity-decision", file: "lending/", line: 0, shownName: "lending/", scale: "module",
   summary: "The due date rule lives in the lending module and in the catalog module.",
-  direction: "Keep the rule in the lending module.",
-  confidence: "high", consider: "Must both modules always give the same due date, or is the copy kept on purpose?", inChange: true,
-};
+  consider: "Must both modules always give the same due date, or is the copy kept on purpose?",
+});
 
-const groupsOf = (...findings) => findings.map((finding, order) => ({ id: `G${order + 1}`, file: finding.file, line: finding.line, displayName: finding.displayName, scale: finding.scale, inChange: finding.inChange, possibleFindings: [finding] }));
-
-const keepEvery = groups => new Map(groups.map(group => [group.id, [{ itemId: group.id, check: group.possibleFindings[0].check, decision: "keep" }]]));
+const createGroup = (finding, order) => ({ id: `G${order + 1}`, file: finding.file, line: finding.line, shownName: finding.shownName, scale: finding.scale, inChange: true, findings: [finding] });
 
 const renderReview = (findings, leftOutFiles = []) => {
-  const groups = groupsOf(...findings);
-  return buildReaderReport({ banner: "**Run**", changeSummary: "The change created class `LoanService`, in 1 file.", settled: new SettledFindings(groups, keepEvery(groups)), covered: [], leftOutFiles });
+  const secondLook = new SecondLookOfTheRun({});
+  const settled = new SettledFindings(findings.map(createGroup), secondLook, { matchingKeyPlacesOf: () => [] });
+  return buildReaderReport({ banner: "**Run**", changeSummary: "The change created class `LoanService`, in 1 file.", settled, covered: [], leftOutFiles });
 };
 
 test("should read back the number and the scale of an item when formatItem writes its head", () => {

@@ -11,8 +11,8 @@ const { findTypeHolding, isATypeHoldingTheLine } = await import(path.join(script
 const { doesSomeTypeLeaveMemory } = await import(path.join(scripts, "code/extract/abstractions/method/generic/calls/InMemoryCalls.mjs"));
 const { createArgumentCountField, CALL_VIEW_FACT_NAMES, collectCallGraphFacts } = await import(path.join(scripts, "code/graph/relations/Reference.mjs"));
 const { collectIdentifierKeys } = await import(path.join(scripts, "review/prepare/abstractions/walks/decisions/SameDecisionWalk.mjs"));
-const { formatCountedWord, formatFileHeadLine, formatListFileLine } = await import(path.join(scripts, "review/prepare/formats/ListFileText.mjs"));
-const { buildDraftLinesText } = await import(path.join(scripts, "review/merge/draft/DraftLinesText.mjs"));
+const { formatListFileLine } = await import(path.join(scripts, "review/judges/messages/ListFile.mjs"));
+const { formatCountedWord } = await import(path.join(scripts, "review/judges/messages/ShownLines.mjs"));
 const { Abstraction } = await import(path.join(scripts, "code/graph/abstractions/Abstraction.mjs"));
 const { Scale } = await import(path.join(scripts, "code/graph/abstractions/Scale.mjs"));
 
@@ -202,17 +202,12 @@ test("should count one invoice line and two pages in words", () => {
   assert.deepEqual(words, ["1 line", "2 pages"]);
 });
 
-test("should write the head line of a list file and of the draft lines file in one form", () => {
-  // given
-  const draftText = "1. Method `placeOrder`\n";
-
+test("should write the head line of a list file with its lines and pages", () => {
   // when
   const listLine = formatListFileLine("Place list", "/run/orders.txt", 120);
-  const draftLine = buildDraftLinesText({ mode: "PATCH", target: "" }, { draftText, draftLinesFile: "/run/draft-lines.md" }).split("\n")[0];
 
   // then
   assert.equal(listLine, "Place list: /run/orders.txt · 120 lines · 3 pages");
-  assert.equal(draftLine, formatFileHeadLine("Draft lines", "/run/draft-lines.md", 6, 1));
 });
 
 test("should tell that two order classes under one application share it", () => {

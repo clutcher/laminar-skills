@@ -23,7 +23,7 @@ const createTheTree = textOfFileMap => ({
 
 const createTheModel = (theClass, kind, overrides = []) => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: path.basename(theClass.file), kind }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: path.basename(theClass.file), kind }] }],
   classes: [theClass],
   decisions: { conventions: { overrides } },
 });

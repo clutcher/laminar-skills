@@ -2,12 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { CoreFolders } = await import(path.join(scripts, "review/prepare/abstractions/walks/core/CoreFolders.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
-const { buildScreenBatches } = await import(path.join(scripts, "review/prepare/agents/ScreenBatch.mjs"));
 const { readLanguageFamily } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 
 test.after(() => removeScratchRepositories());
@@ -21,6 +19,10 @@ const extractedOf = (base, change) => {
 
 const coresOf = (step, filePath) => new CoreFolders(step.ioReach.findCallGraph(readLanguageFamily(filePath)), given => step.findCoreSearchStart(given))
   .findCores(filePath).map(core => core.folders);
+
+const findCoreOperationCall = (review, name) => review.listJudgeCalls("judge-design-leaked-details").find(({ text }) => text.includes(` · core operation \`${name}\``));
+
+const listScreenedCoreOperations = review => review.listTextsOfTheScreenBatches().flatMap(text => JSON.parse(text).abstractions).filter(({ coreOperation }) => coreOperation === true);
 
 const NURSERY = "nursery/src/main/java/com/example/nursery";
 
@@ -256,42 +258,35 @@ test("should find no own output taken back when a core service combines what 2 o
 
 test("should write the core, the operation, the own output taken back and the neighbours under their labels", () => {
   // given
-  const { step, tree } = extractedOf(HEXAGONAL, QUOTE_MERGING_CHANGE);
-  const prepared = new PrepareStep(extractedFieldsOf(step, tree)).run();
+  const review = planTheReviewOfAChange(HEXAGONAL, QUOTE_MERGING_CHANGE);
 
   // when
-  const codeUnderReview = prepared.codeUnderReview.find(listedCodeUnderReview => listedCodeUnderReview.relation === "core operation");
-  const text = formatDesignRelationText(codeUnderReview, { repositoryRoot: "/repo" });
+  const { checkIds, text } = findCoreOperationCall(review, "QuoteMerging");
 
   // then
-  assert.match(text, /^### U\d+ · core operation `QuoteMerging`\nRepository root: \/repo\nPath: nursery\/src\/main\/java\/com\/example\/nursery\/app\/api\/QuoteMerging.java\n/);
+  assert.match(text, /^### U\d+ · core operation `QuoteMerging`\nRepository root: .+\nPath: nursery\/src\/main\/java\/com\/example\/nursery\/app\/api\/QuoteMerging.java\n/);
   assert.ok(text.includes(`Core: ${NURSERY}/app · imported by config, in, out · imports none of them · no calls outside the process`));
   assert.ok(text.includes("Operation: `QuoteMerging` · nursery/src/main/java/com/example/nursery/app/api/QuoteMerging.java:6-9 · created · implemented by `QuoteMergingService`"));
   assert.ok(text.includes("Own output taken back: `QuoteMerging#totalOf` takes `List<PriceQuote>`, the result of `SeedlingPricing#quoteFor`"));
   assert.ok(text.includes("Neighbors: 1 of 1\n\nNeighbor: `SeedlingPricing`"));
-  assert.deepEqual(codeUnderReview.checks, [{ id: "D3", name: "Leaked Details", fields: [] }]);
+  assert.deepEqual(checkIds, ["D3"]);
+  assert.deepEqual(listScreenedCoreOperations(review), []);
 });
 
 test("should ask the screen about a core operation whose own output is not taken back, and mark its entry as a core operation", () => {
   // given
-  const { step, tree } = extractedOf(HEXAGONAL, BED_REPORT_CHANGE);
-  const prepared = new PrepareStep(extractedFieldsOf(step, tree)).run();
+  const review = planTheReviewOfAChange(HEXAGONAL, BED_REPORT_CHANGE);
 
   // when
-  const codeUnderReview = prepared.codeUnderReview.find(listedCodeUnderReview => listedCodeUnderReview.relation === "core operation" && listedCodeUnderReview.displayName === "BedReport");
-  const screenAbstractions = buildScreenBatches([codeUnderReview]).flatMap(batch => batch.abstractions);
+  const { checkIds, text } = findCoreOperationCall(review, "BedReport");
+  const screenedOperations = listScreenedCoreOperations(review);
 
   // then
-  assert.deepEqual(codeUnderReview.checks, [{ id: "D3", name: "Leaked Details", fields: ["namesMechanism"] }]);
-  assert.equal(screenAbstractions.length, 1);
-  assert.equal(screenAbstractions[0].coreOperation, true);
-  assert.deepEqual(screenAbstractions[0].slice.map(section => section.section), ["interface", "implementation"]);
-  assert.ok(formatDesignRelationText(codeUnderReview, { repositoryRoot: "/repo" }).includes("Own output taken back: none"));
+  assert.deepEqual(checkIds, ["D3"]);
+  assert.equal(screenedOperations.length, 1);
+  assert.deepEqual(screenedOperations[0].slice.map(section => section.section), ["interface", "implementation"]);
+  assert.ok(text.includes("Own output taken back: none"));
 });
-
-function extractedFieldsOf(step, tree) {
-  return { mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations };
-}
 
 const GARDEN = "garden/src";
 

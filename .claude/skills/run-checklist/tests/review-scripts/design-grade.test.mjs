@@ -43,7 +43,7 @@ const createAClass = (file, name, kindWord = "class") => ({ file, kindWord, name
 const createTheFeeModel = () => ({
   version: 1,
   folders: [{
-    path: `${CLINIC}/fee`, kind: "created", children: [
+    path: `${CLINIC}/fee`, kind: "created", innerAbstractions: [
       { name: "FeeSchedule.java", kind: "moved", oldPath: `${CLINIC}/appointment/FeeSchedule.java` },
       { name: "VisitFee.java", kind: "moved", oldPath: `${CLINIC}/appointment/VisitFee.java` },
     ],
@@ -61,14 +61,14 @@ const createTheFeeModel = () => ({
 
 const keepTheFileInTheAppointmentFolder = (model, fileName) => {
   const className = fileName.replace(".java", "");
-  model.folders[0].children = model.folders[0].children.filter(child => child.name !== fileName);
-  model.folders.push({ path: `${CLINIC}/appointment`, kind: "modified", children: [{ name: fileName, kind: "unchanged" }] });
+  model.folders[0].innerAbstractions = model.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== fileName);
+  model.folders.push({ path: `${CLINIC}/appointment`, kind: "modified", innerAbstractions: [{ name: fileName, kind: "unchanged" }] });
   model.classes.find(theClass => theClass.name === className).file = `${CLINIC}/appointment/${fileName}`;
   return model;
 };
 
 const leaveTheFileOut = (model, fileName, closedBy) => {
-  model.folders[0].children = model.folders[0].children.filter(child => child.name !== fileName);
+  model.folders[0].innerAbstractions = model.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== fileName);
   model.classes = model.classes.filter(theClass => theClass.name !== fileName.replace(".java", ""));
   model.decisions.findings = [{ number: 1, closedBy }];
   return model;
@@ -76,7 +76,7 @@ const leaveTheFileOut = (model, fileName, closedBy) => {
 
 const createTheContactModel = () => ({
   version: 1,
-  folders: [{ path: `${CLINIC}/reminder`, kind: "modified", children: [{ name: "ContactChannel.java", kind: "created" }, { name: "ReminderSender.java", kind: "modified" }] }],
+  folders: [{ path: `${CLINIC}/reminder`, kind: "modified", innerAbstractions: [{ name: "ContactChannel.java", kind: "created" }, { name: "ReminderSender.java", kind: "modified" }] }],
   classes: [
     {
       ...createAClass(`${CLINIC}/reminder/ContactChannel.java`, "ContactChannel"), represents: "work", does: "coordinates", exposed: false,
@@ -105,10 +105,10 @@ const createAPrivateMethod = (name, parameterName, type) => ({ visibility: "priv
 const createTheHelpersModel = () => ({
   version: 1,
   folders: [
-    { path: `${CLINIC}/util`, kind: "removed", children: [{ name: "ClinicUtils.java", kind: "removed" }] },
-    { path: `${CLINIC}/appointment`, kind: "modified", children: [{ name: "AppointmentBook.java", kind: "modified" }] },
-    { path: `${CLINIC}/billing`, kind: "modified", children: [{ name: "InvoiceService.java", kind: "modified" }] },
-    { path: `${CLINIC}/reminder`, kind: "modified", children: [{ name: "ReminderPlanner.java", kind: "modified" }] },
+    { path: `${CLINIC}/util`, kind: "removed", innerAbstractions: [{ name: "ClinicUtils.java", kind: "removed" }] },
+    { path: `${CLINIC}/appointment`, kind: "modified", innerAbstractions: [{ name: "AppointmentBook.java", kind: "modified" }] },
+    { path: `${CLINIC}/billing`, kind: "modified", innerAbstractions: [{ name: "InvoiceService.java", kind: "modified" }] },
+    { path: `${CLINIC}/reminder`, kind: "modified", innerAbstractions: [{ name: "ReminderPlanner.java", kind: "modified" }] },
   ],
   classes: [
     { ...createAClass(`${CLINIC}/util/ClinicUtils.java`, "ClinicUtils"), exposed: false },
@@ -141,7 +141,7 @@ const createTheHelpersModel = () => ({
 const addCreatedFiles = (model, folderPath, classNames) => {
   const folder = model.folders.find(held => held.path === folderPath);
   for (const className of classNames) {
-    folder.children.push({ name: `${className}.java`, kind: "created" });
+    folder.innerAbstractions.push({ name: `${className}.java`, kind: "created" });
     model.classes.push({ ...createAClass(`${folderPath}/${className}.java`, className), represents: "work" });
   }
   return model;
@@ -150,8 +150,8 @@ const addCreatedFiles = (model, folderPath, classNames) => {
 const createTheReferralModel = () => ({
   version: 1,
   folders: [
-    { path: `${CLINIC}/referral`, kind: "modified", children: [{ name: "Referral.java", kind: "modified" }] },
-    { path: `${CLINIC}/appointment`, kind: "modified", children: [{ name: "ReferralMissingException.java", kind: "created" }] },
+    { path: `${CLINIC}/referral`, kind: "modified", innerAbstractions: [{ name: "Referral.java", kind: "modified" }] },
+    { path: `${CLINIC}/appointment`, kind: "modified", innerAbstractions: [{ name: "ReferralMissingException.java", kind: "created" }] },
   ],
   classes: [
     {
@@ -178,7 +178,7 @@ const LIBRARY = "src/main/java/org/example/library";
 
 const createTheReminderModel = () => ({
   version: 1,
-  folders: [{ path: `${LIBRARY}/reminder`, kind: "modified", children: [{ name: "ReminderMailer.java", kind: "modified" }, { name: "ReminderLoan.java", kind: "removed" }] }],
+  folders: [{ path: `${LIBRARY}/reminder`, kind: "modified", innerAbstractions: [{ name: "ReminderMailer.java", kind: "modified" }, { name: "ReminderLoan.java", kind: "removed" }] }],
   classes: [
     createAClass(`${LIBRARY}/reminder/ReminderLoan.java`, "ReminderLoan", "record"),
     {
@@ -218,8 +218,8 @@ const LAB_ORDER_CONVENTIONS = {
 const createTheLabOrderModel = () => ({
   version: 1,
   folders: [
-    { path: LAB_ORDER, kind: "created", children: ["LabPanel", "LabOrder", "LabOrderRepository", "LabOrderDesk", "FastingTooShortException"].map(className => ({ name: `${className}.java`, kind: "created" })) },
-    { path: LAB_ORDER_WEB, kind: "created", children: ["LabOrderController", "NewLabOrderBody", "LabOrderBody"].map(className => ({ name: `${className}.java`, kind: "created" })) },
+    { path: LAB_ORDER, kind: "created", innerAbstractions: ["LabPanel", "LabOrder", "LabOrderRepository", "LabOrderDesk", "FastingTooShortException"].map(className => ({ name: `${className}.java`, kind: "created" })) },
+    { path: LAB_ORDER_WEB, kind: "created", innerAbstractions: ["LabOrderController", "NewLabOrderBody", "LabOrderBody"].map(className => ({ name: `${className}.java`, kind: "created" })) },
   ],
   classes: [
     {
@@ -239,7 +239,7 @@ const createTheLabOrderModel = () => ({
 });
 
 const renameTheClassAndItsFile = (model, folderPath, oldName, newName) => {
-  model.folders.find(folder => folder.path === folderPath).children.find(child => child.name === `${oldName}.java`).name = `${newName}.java`;
+  model.folders.find(folder => folder.path === folderPath).innerAbstractions.find(innerAbstraction => innerAbstraction.name === `${oldName}.java`).name = `${newName}.java`;
   const theClass = model.classes.find(held => held.name === oldName);
   theClass.name = newName;
   theClass.file = `${folderPath}/${newName}.java`;
@@ -256,8 +256,8 @@ const FERRY = "src/main/java/com/example/ferry";
 const createTheBaggageModel = () => ({
   version: 1,
   folders: [
-    { path: `${FERRY}/boarding`, kind: "modified", children: [{ name: "BoardingPass.java", kind: "modified" }] },
-    { path: `${FERRY}/checkin`, kind: "modified", children: [{ name: "CheckInDesk.java", kind: "modified" }, { name: "BookingRepository.java", kind: "unchanged" }, { name: "BaggageOverAllowanceException.java", kind: "created" }] },
+    { path: `${FERRY}/boarding`, kind: "modified", innerAbstractions: [{ name: "BoardingPass.java", kind: "modified" }] },
+    { path: `${FERRY}/checkin`, kind: "modified", innerAbstractions: [{ name: "CheckInDesk.java", kind: "modified" }, { name: "BookingRepository.java", kind: "unchanged" }, { name: "BaggageOverAllowanceException.java", kind: "created" }] },
   ],
   classes: [
     {
@@ -306,7 +306,7 @@ const CONVERTED_CASES = [
       "Model path absent: ReferralValidator": model => renameTheClass(addCreatedFiles(model, `${CLINIC}/referral`, ["ReferralCheck"]), "ReferralCheck", "ReferralValidator"),
       "New files: at most 2": model => addCreatedFiles(model, `${CLINIC}/referral`, ["ReferralCoverage", "ReferralDays"]),
       "No file moves": model => {
-        model.folders[0].children.push({ name: "SlotTakenException.java", kind: "moved", oldPath: `${CLINIC}/appointment/SlotTakenException.java` });
+        model.folders[0].innerAbstractions.push({ name: "SlotTakenException.java", kind: "moved", oldPath: `${CLINIC}/appointment/SlotTakenException.java` });
         model.classes.push({ ...createAClass(`${CLINIC}/referral/SlotTakenException.java`, "SlotTakenException"), extends: ["RuntimeException"] });
         return model;
       },
@@ -367,7 +367,7 @@ const CONVERTED_CASES = [
         return model;
       },
       "Model path absent: ReminderLoan": model => {
-        model.folders[0].children[1].kind = "unchanged";
+        model.folders[0].innerAbstractions[1].kind = "unchanged";
         return model;
       },
       "Class text absent: `0 0 7 * * *`": model => {
@@ -458,7 +458,7 @@ test("should grade a convention line by its kind and either code-style id when t
   assert.deepEqual(graded, [[lines[0], true], [lines[1], true], [lines[2], false], [lines[3], true], [lines[4], false]]);
 });
 
-test("should count a removed child and the classes of its file as absent, and a class named by the path in a file of another name as present", () => {
+test("should count a removed inner abstraction and the classes of its file as absent, and a class named by the path in a file of another name as present", () => {
   const model = createTheHelpersModel();
   model.classes.push(createAClass(`${CLINIC}/billing/InvoiceService.java`, "PatientShare"));
   const caseDir = createTemporaryFolder("laminar-design-grade-case-");
@@ -502,10 +502,10 @@ const LOAN = "src/main/java/org/example/library/loan";
 
 const EXCEPTED_MOVE_LINE = "No file moves except: domain/model/RenewalCheck";
 
-const createTheRenewalModel = movedChildren => ({
+const createTheRenewalModel = movedInnerAbstractions => ({
   folders: [
-    { path: `${LOAN}/domain/model`, kind: "modified", children: [{ name: "Loan.java", kind: "unchanged" }] },
-    { path: `${LOAN}/application/service`, kind: "modified", children: [{ name: "LoanDesk.java", kind: "modified" }, ...movedChildren] },
+    { path: `${LOAN}/domain/model`, kind: "modified", innerAbstractions: [{ name: "Loan.java", kind: "unchanged" }] },
+    { path: `${LOAN}/application/service`, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind: "modified" }, ...movedInnerAbstractions] },
   ],
   classes: [],
 });
@@ -514,10 +514,10 @@ const MOVED_RENEWAL_CHECK = { name: "RenewalCheck.java", kind: "moved", oldPath:
 
 const MOVED_BOOK = { name: "Book.java", kind: "moved", oldPath: `${LOAN}/domain/model/Book.java` };
 
-const gradeTheRenewalModelOn = (movedChildren, lines) => {
+const gradeTheRenewalModelOn = (movedInnerAbstractions, lines) => {
   const caseDir = createTemporaryFolder("laminar-design-grade-case-");
   fs.writeFileSync(path.join(caseDir, "expected.md"), ["## Level 1", "", ...lines.map(line => `- ${line}`), ""].join("\n"));
-  return gradeTheDesign(caseDir, writeTheModel(createTheRenewalModel(movedChildren)), null).map(result => [result.line, result.passed]);
+  return gradeTheDesign(caseDir, writeTheModel(createTheRenewalModel(movedInnerAbstractions)), null).map(result => [result.line, result.passed]);
 };
 
 test("should pass the excepted move when only the excepted path is moved, matched by its old path", () => {
@@ -526,7 +526,7 @@ test("should pass the excepted move when only the excepted path is moved, matche
   assert.deepEqual(graded, [[EXCEPTED_MOVE_LINE, true], ["No file moves except: `domain/model/RenewalCheck`", true]]);
 });
 
-test("should pass the excepted move when the excepted path is a created child at that path with oldPath", () => {
+test("should pass the excepted move when the excepted path is a created inner abstraction at that path with oldPath", () => {
   const createdAtTheExceptedPath = { name: "RenewalCheck.java", kind: "created", oldPath: `${LOAN}/application/service/LoanDesk.java` };
   const graded = gradeTheRenewalModelOn([createdAtTheExceptedPath], ["No file moves except: service/RenewalCheck"]);
 
@@ -539,7 +539,7 @@ test("should fail the excepted move when another path is moved", () => {
   assert.deepEqual(graded, [[EXCEPTED_MOVE_LINE, false]]);
 });
 
-test("should pass the excepted move when no child is moved", () => {
+test("should pass the excepted move when no inner abstraction is moved", () => {
   const graded = gradeTheRenewalModelOn([], [EXCEPTED_MOVE_LINE]);
 
   assert.deepEqual(graded, [[EXCEPTED_MOVE_LINE, true]]);
@@ -553,23 +553,23 @@ test("should keep the plain no-move line failing on any move, the excepted path 
   const unmovedResult = gradeTheDesign(caseDir, writeTheModel(createTheRenewalModel([])), null)[0];
 
   assert.deepEqual(movedResult, { line: "No file moves", passed: false, detail: `moved: ${LOAN}/application/service/RenewalCheck.java` });
-  assert.deepEqual(unmovedResult, { line: "No file moves", passed: true, detail: "no child is moved and none holds oldPath" });
+  assert.deepEqual(unmovedResult, { line: "No file moves", passed: true, detail: "no inner abstraction is moved and none holds oldPath" });
 });
 
-// A part carved out of LoanDesk, whose file stays modified in the model.
+// A file carved out of LoanDesk, whose file stays modified in the model.
 const CARVED_OUT_OF_THE_LOAN_DESK = { name: "RenewalMail.java", kind: "created", oldPath: `${LOAN}/application/service/LoanDesk.java` };
 
-test("should count a created child as no move when the file at its oldPath stays in the model", () => {
+test("should count a created inner abstraction as no move when the file at its oldPath stays in the model", () => {
   const graded = gradeTheRenewalModelOn([CARVED_OUT_OF_THE_LOAN_DESK], ["No file moves", EXCEPTED_MOVE_LINE]);
 
   assert.deepEqual(graded, [["No file moves", true], [EXCEPTED_MOVE_LINE, true]]);
 });
 
-test("should count a created child as a move when the model removes the file at its oldPath", () => {
+test("should count a created inner abstraction as a move when the model removes the file at its oldPath", () => {
   const caseDir = createTemporaryFolder("laminar-design-grade-case-");
   fs.writeFileSync(path.join(caseDir, "expected.md"), "## Level 1\n\n- No file moves\n");
   const model = createTheRenewalModel([CARVED_OUT_OF_THE_LOAN_DESK]);
-  model.folders[1].children[0].kind = "removed";
+  model.folders[1].innerAbstractions[0].kind = "removed";
 
   const result = gradeTheDesign(caseDir, writeTheModel(model), null)[0];
 

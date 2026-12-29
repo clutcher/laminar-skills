@@ -1,6 +1,7 @@
 import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeFingerprintOfAnEarlierItem, readFingerprintsOfAnEarlierRun } from "./decided-run-fixture.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -13,7 +14,6 @@ const GRADER = path.resolve(here, "../../../../../plugins/laminar/evals/grade-on
 
 const { readJudgeType } = await import(path.join(scripts, "checks/JudgeType.mjs"));
 const { DecidedResults } = await import(path.join(scripts, "review/render/verdicts/DecidedResults.mjs"));
-const { computeLinesFingerprint, LinesFingerprintsOfTheRun } = await import(path.join(scripts, "review/render/verdicts/LinesFingerprint.mjs"));
 const { buildDecidedReview } = await import(path.join(designScripts, "plan/DecidedReview.mjs"));
 const { createDesignModel } = await import(path.join(designScripts, "model/DesignModel.mjs"));
 const { findTakenCodeDefects } = await import(path.join(designScripts, "check/TakenCode.mjs"));
@@ -47,22 +47,22 @@ const findRouteMethod = fields => ({ visibility: "private", name: "findRouteOfPa
 
 const createCounterModel = findRoute => createDesignModel({
   version: 1,
-  folders: [{ path: "post/src/main/java/org/example/post", kind: "modified", children: [{ name: "ParcelCounter.java", kind: "modified" }] }],
+  folders: [{ path: "post/src/main/java/org/example/post", kind: "modified", innerAbstractions: [{ name: "ParcelCounter.java", kind: "modified" }] }],
   classes: [{ file: COUNTER_FILE, name: "ParcelCounter", methods: [{ visibility: "public", name: "sendParcel", parameters: [{ name: "parcel", type: "Parcel" }], returns: "Receipt", uses: ["findRouteOfParcel"] }, findRoute] }],
   decisions: {},
 });
 
 const TAKING_MODEL = createCounterModel(findRouteMethod({ takesCodeFrom: [TAKEN_P3] }));
 
-const exportTheDecisions = (model, entries = [P3_ENTRY]) => buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [SEND_PARCEL] }, null) }).decidedReview.decided;
+const exportTheDecisions = (model, entries = [P3_ENTRY]) => buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: readFingerprintsOfAnEarlierRun([SEND_PARCEL]) }).decidedReview.decided;
 
 const findTakenDecision = decided => decided.find(decision => decision.takenFrom);
 
 const CHANGE_KINDS = { readKindOfTheFinding: () => "modified" };
 
-const findRouteResult = () => ({ check: "P3", scale: "method", displayName: "ParcelCounter#findRouteOfParcel", abstraction: { displayName: "ParcelCounter#findRouteOfParcel" }, file: COUNTER_FILE, line: 21, inChange: true, evidence: [] });
+const findRouteResult = () => ({ checkId: "P3", scale: "method", shownName: "ParcelCounter#findRouteOfParcel", file: COUNTER_FILE, line: 21, inChange: true, citedLines: [] });
 
-const matchTheDecisions = (decisions, codeUnderReviewOfTheRun) => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [findRouteResult()], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [codeUnderReviewOfTheRun] }, null) });
+const matchTheDecisions = (decisions, codeUnderReviewOfTheRun) => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [findRouteResult()], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([codeUnderReviewOfTheRun]) });
 
 test("should take the decision of a named check of the decided method onto the created method that takes its code, with the lines fingerprint of the decided method", () => {
   // given
@@ -76,7 +76,7 @@ test("should take the decision of a named check of the decided method onto the c
   assert.equal(decided.length, 2);
   assert.deepEqual([taken.check, taken.scale, taken.displayName, taken.takenFrom, taken.source], ["P3", "method", "ParcelCounter#findRouteOfParcel", "ParcelCounter#sendParcel", "code taken from P3 ParcelCounter#sendParcel"]);
   assert.deepEqual([taken.reason, taken.says, taken.decidedBy, taken.file, taken.plannedKind], ["fix apart", "the lookup by town is fixed apart", "user", COUNTER_FILE, "modified"]);
-  assert.equal(taken.linesFingerprint, computeLinesFingerprint(SEND_PARCEL));
+  assert.equal(taken.linesFingerprint, computeFingerprintOfAnEarlierItem(SEND_PARCEL));
   assert.ok(!("classDisplayName" in taken) && !("reachOf" in taken));
 });
 
@@ -178,9 +178,9 @@ const CLASS_S1_ENTRY = { number: 4, check: "S1", displayName: "ParcelCounter", s
 
 const TAKEN_CLASS_P3 = { displayName: "ParcelCounter", check: "P3" };
 
-const exportTheClassDecisions = (model, entries) => buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [SEND_PARCEL, COUNTER] }, null) }).decidedReview.decided;
+const exportTheClassDecisions = (model, entries) => buildDecidedReview({ model, modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: readFingerprintsOfAnEarlierRun([SEND_PARCEL, COUNTER]) }).decidedReview.decided;
 
-const counterResult = () => ({ check: "P3", scale: "class", displayName: "ParcelCounter", abstraction: { displayName: "ParcelCounter" }, file: COUNTER_FILE, line: 9, inChange: true, evidence: [] });
+const counterResult = () => ({ checkId: "P3", scale: "class", shownName: "ParcelCounter", file: COUNTER_FILE, line: 9, inChange: true, citedLines: [] });
 
 test("should take a named class decision of the class that holds the created method onto that class, with the lines fingerprint of the class, and set its result apart as carried", () => {
   // given
@@ -188,12 +188,12 @@ test("should take a named class decision of the class that holds the created met
 
   // when
   const decided = exportTheClassDecisions(model, [P3_ENTRY, CLASS_P3_ENTRY]);
-  const matched = new DecidedResults({ filePath: "decided-review.json", decisions: decided, overrides: [] }, [counterResult()], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [COUNTER_CHANGED] }, null) });
+  const matched = new DecidedResults({ filePath: "decided-review.json", decisions: decided, overrides: [] }, [counterResult()], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([COUNTER_CHANGED]) });
 
   // then
   const takenOfTheClass = decided.filter(decision => decision.takenFrom && decision.scale === "class");
   assert.deepEqual(takenOfTheClass.map(decision => [decision.check, decision.displayName, decision.takenFrom, decision.source, decision.reason]), [["P3", "ParcelCounter", "ParcelCounter", "code taken from P3 ParcelCounter", "fix apart"]]);
-  assert.equal(takenOfTheClass[0].linesFingerprint, computeLinesFingerprint(COUNTER));
+  assert.equal(takenOfTheClass[0].linesFingerprint, computeFingerprintOfAnEarlierItem(COUNTER));
   assert.equal(decided.filter(decision => !decision.takenFrom && decision.scale === "class").length, 1);
   assert.equal(matched.decided.length, 0);
   assert.equal(matched.changedSince.length, 1);
@@ -208,7 +208,7 @@ test("should take no class decision of a check that the key does not name, so it
   // when
   const decided = exportTheClassDecisions(model, [P3_ENTRY, CLASS_P3_ENTRY, CLASS_S1_ENTRY]);
   const unnamed = exportTheClassDecisions(createCounterModel(findRouteMethod({ takesCodeFrom: [TAKEN_P3] })), [P3_ENTRY, CLASS_P3_ENTRY]);
-  const matched = new DecidedResults({ filePath: "decided-review.json", decisions: unnamed, overrides: [] }, [counterResult()], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [COUNTER_CHANGED] }, null) });
+  const matched = new DecidedResults({ filePath: "decided-review.json", decisions: unnamed, overrides: [] }, [counterResult()], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([COUNTER_CHANGED]) });
 
   // then
   assert.deepEqual(decided.filter(decision => decision.takenFrom).map(decision => `${decision.check} ${decision.scale} ${decision.displayName}`), ["P3 method ParcelCounter#findRouteOfParcel", "P3 class ParcelCounter"]);

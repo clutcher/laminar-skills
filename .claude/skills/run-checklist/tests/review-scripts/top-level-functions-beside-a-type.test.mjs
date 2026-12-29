@@ -94,7 +94,7 @@ const feeDeskInJava = [
 
 const enclosingNamesIn = (graph, filePath) => Object.fromEntries(graph.findAbstractionsIn(filePath)
   .filter(abstraction => abstraction.scale.name !== "CLASS")
-  .map(abstraction => [abstraction.name, abstraction.parent.name]));
+  .map(abstraction => [abstraction.name, abstraction.enclosingAbstraction.name]));
 
 test("should hold the functions and values written beside a TypeScript class in the file and not in the class", () => {
   // given

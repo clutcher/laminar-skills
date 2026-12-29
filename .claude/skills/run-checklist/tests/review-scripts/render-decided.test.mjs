@@ -5,21 +5,18 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { readFingerprintsOfTheRun, writeFilesOfTheRun } from "./decided-run-fixture.mjs";
+import { writeReportWithDecisions } from "./decided-report-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const designScripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
-const { readJudgeType } = await import(path.join(scripts, "checks/JudgeType.mjs"));
 const { DecidedResults, MATCHED_BY } = await import(path.join(scripts, "review/render/verdicts/DecidedResults.mjs"));
 const { readNamedReviewItems } = await import(path.join(designScripts, "check/ReviewItems.mjs"));
 const { formatDecidedLine } = await import(path.join(scripts, "review/render/reports/ReaderReport.mjs"));
 const { buildSarifReport } = await import(path.join(scripts, "review/render/reports/SarifReport.mjs"));
 const { findWhyThePlanBaseLiesOutsideTheRevisions } = await import(path.join(scripts, "review/render/verdicts/PlanBaseOfTheRevisions.mjs"));
-const { computeLinesFingerprint, LinesFingerprintsOfTheRun } = await import(path.join(scripts, "review/render/verdicts/LinesFingerprint.mjs"));
 
 const SARIF_CHECK = path.resolve(here, "../../scripts/fake-run/sarif-check.mjs");
 const { findMainWorktreeRoot } = await import(path.resolve(here, "../../scripts/settings/MaintainerSettings.mjs"));
@@ -28,102 +25,38 @@ const SARIF_SCHEMA = path.join(findMainWorktreeRoot(path.resolve(here, "../../..
 const SHELF_FILE = "library/src/main/java/com/example/library/ShelfLedger.java";
 const FINE_FILE = "library/src/main/java/com/example/library/FinePolicy.java";
 
-const SHELF_LINES = ["20: void returnBook(Book book) {", "21: boolean late = book.dueDate().isBefore(today);", "22: if (late) fines.charge(book);", "23: }"];
-const FINE_LINES = ["40: Money fineFor(Book book) {", "41: return rates.dailyRate().times(daysLate(book));", "42: }"];
+const SHELF_TEXTS = ["void returnBook(Book book) {", "boolean late = book.dueDate().isBefore(today);", "if (late) fines.charge(book);", "}"];
+const FINE_TEXTS = ["Money fineFor(Book book) {", "return rates.dailyRate().times(daysLate(book));", "}"];
 
-const PATH_OF_ABSTRACTION = { A1: SHELF_FILE, A2: FINE_FILE };
+const LEDGER = { id: "A1", scale: "class", name: "ShelfLedger", file: SHELF_FILE, from: 1, to: 60 };
+const RETURN_BOOK = { id: "A2", scale: "method", name: "returnBook", enclosingId: "A1", file: SHELF_FILE, from: 20, texts: SHELF_TEXTS };
+const LATE = { id: "A3", scale: "variable", name: "late", enclosingId: "A2", file: SHELF_FILE, from: 21, texts: SHELF_TEXTS.slice(1, 2) };
+const POLICY = { id: "A4", scale: "class", name: "FinePolicy", file: FINE_FILE, from: 1, to: 60 };
+const FINE_FOR = { id: "A5", scale: "method", name: "fineFor", enclosingId: "A4", file: FINE_FILE, from: 40, texts: FINE_TEXTS };
 
-const codeUnderReview = (id, abstractionId, displayName, name, enclosing, track, scale, checkIds) => ({
-  id, abstractionId, displayName, name, enclosing, path: PATH_OF_ABSTRACTION[abstractionId], lines: null, scale, track,
-  judgeType: readJudgeType({ track, scale }),
-  checks: checkIds.map(check => ({ id: check, name: check, fields: [] })),
-});
+const EVERY_CODE = [LEDGER, RETURN_BOOK, LATE, POLICY, FINE_FOR];
 
-const EVERY_CODE_UNDER_REVIEW = [
-  codeUnderReview("U1", "A1", "late in ShelfLedger#returnBook", "late", "ShelfLedger#returnBook", "SIMPLICITY", "VARIABLE", ["S2"]),
-  codeUnderReview("U2", "A1", "ShelfLedger#returnBook", "returnBook", "ShelfLedger", "SIMPLICITY", "METHOD", ["S1"]),
-  codeUnderReview("U3", "A2", "FinePolicy#fineFor", "fineFor", "FinePolicy", "CORRECTNESS", "METHOD", ["CP5"]),
+const FINDINGS = [
+  { code: LATE, shownName: "late in ShelfLedger#returnBook", checkId: "S2", line: 21, text: SHELF_TEXTS[1], summary: "The name late does not say that it compares the due date with today." },
+  { code: RETURN_BOOK, shownName: "ShelfLedger#returnBook", checkId: "S1", line: 22, text: SHELF_TEXTS[2], summary: "Whether a book is late is decided here and again in the fine policy." },
+  { code: FINE_FOR, shownName: "FinePolicy#fineFor", checkId: "CP5", line: 41, text: FINE_TEXTS[1], summary: "The fine reads a rate table the signature never names." },
 ];
-
-const finding = fields => ({
-  codeUnderReviewId: fields.codeUnderReviewId,
-  check: fields.check,
-  abstraction: { scale: fields.scale, name: fields.name, displayName: fields.displayName, enclosing: fields.enclosing },
-  file: fields.file,
-  line: fields.line,
-  summary: fields.summary,
-  sentence: fields.summary,
-  failureScenario: "a reader who trusts the name reads the wrong rule",
-  evidence: [{ file: fields.file, lines: [fields.line] }],
-  group: fields.group,
-  direction: fields.direction,
-  confidence: "high",
-  whatWouldConfirm: "",
-});
-
-const lateFinding = finding({
-  codeUnderReviewId: "U1", check: "S2", scale: "VARIABLE", name: "late", displayName: "late in ShelfLedger#returnBook", enclosing: "ShelfLedger#returnBook",
-  file: SHELF_FILE, line: 21, group: "Simplicity", summary: "The name late does not say that it compares the due date with today.", direction: "rename the value for what it holds",
-});
-
-const ownerFinding = finding({
-  codeUnderReviewId: "U2", check: "S1", scale: "METHOD", name: "returnBook", displayName: "ShelfLedger#returnBook", enclosing: "ShelfLedger",
-  file: SHELF_FILE, line: 22, group: "Simplicity", summary: "Whether a book is late is decided here and again in the fine policy.", direction: "give the late rule 1 owner",
-});
-
-const hiddenRateFinding = finding({
-  codeUnderReviewId: "U3", check: "CP5", scale: "METHOD", name: "fineFor", displayName: "FinePolicy#fineFor", enclosing: "FinePolicy",
-  file: FINE_FILE, line: 41, group: "Correctness · Prevention", summary: "The fine reads a rate table the signature never names.", direction: "take the rate table as a parameter",
-});
-
-const abstractionOf = (id, filePath, lines) => ({ id, path: filePath, children: [], slice: { need: "OWN", sections: [{ section: "ownLines", lines }] } });
-
-const writeCodeUnderReviewFiles = folder => {
-  fs.mkdirSync(path.join(folder, "code-under-review"), { recursive: true });
-  for (const listed of EVERY_CODE_UNDER_REVIEW) fs.writeFileSync(path.join(folder, `code-under-review/${listed.id}-${listed.judgeType}.md`), formatCodeUnderReviewText(listed));
-};
-
-const createRunFolder = () => {
-  const folder = createTemporaryFolder("laminar-render-decided-");
-  fs.mkdirSync(path.join(folder, "returns"), { recursive: true });
-  fs.writeFileSync(path.join(folder, "review-abstractions.json"), JSON.stringify({
-    mode: "REPOSITORY", modeReason: "the tree holds every path of the change", counts: { files: 2, abstractions: 2 }, excluded: [],
-    abstractions: [abstractionOf("A1", SHELF_FILE, SHELF_LINES), abstractionOf("A2", FINE_FILE, FINE_LINES)], abstractionsOfTheChange: [],
-  }));
-  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify({ mode: "REPOSITORY", target: "/tmp/laminar-review/target", notAnswered: [], counts: { codeUnderReview: EVERY_CODE_UNDER_REVIEW.length }, codeUnderReview: EVERY_CODE_UNDER_REVIEW }));
-  fs.writeFileSync(path.join(folder, "returns", "possible-findings.json"), JSON.stringify({ findings: [lateFinding, ownerFinding, hiddenRateFinding], notRun: [] }));
-  fs.writeFileSync(path.join(folder, "returns", "verdicts.json"), JSON.stringify({ verifierVerdict: "The change moves the late rule into the shelf ledger.", verdicts: [] }));
-  writeCodeUnderReviewFiles(folder);
-  new MergeStep(folder, path.join(folder, "returns", "possible-findings.json")).run().writeTo();
-  return folder;
-};
 
 const decision = fields => ({ formerNames: [], file: "", reason: "question to the author", says: "the user keeps the rate table inside the policy", decidedBy: "user", plan: 2, source: "input run item 3", plannedKind: "modified", ...fields });
 
-const writeDecidedReview = (folder, decided) => {
-  const filePath = path.join(folder, "decided-review.json");
-  fs.writeFileSync(filePath, JSON.stringify({ plan: 2, baseCommit: "a1", planCommit: "b2", decided, overrides: [{ kind: "override", project: "project java.md §1", codeStyle: "code-style java.md §2", says: "the project keeps rate tables as fields" }] }));
-  return filePath;
-};
+const OVERRIDES = [{ kind: "override", project: "project java.md §1", codeStyle: "code-style java.md §2", says: "the project keeps rate tables as fields" }];
 
-const render = (folder, decidedReviewFile = "") => {
-  const written = new RenderStep(folder, path.join(folder, "returns", "verdicts.json"), decidedReviewFile).run().writeTo();
-  return {
-    written,
-    review: fs.readFileSync(path.join(folder, "review.md"), "utf8"),
-    evidence: fs.readFileSync(path.join(folder, "review-evidence.md"), "utf8"),
-    sarif: JSON.parse(fs.readFileSync(path.join(folder, "review.sarif"), "utf8")),
-  };
-};
+const writeReport = (decided, options = {}) => writeReportWithDecisions({ codes: EVERY_CODE, findings: FINDINGS, decided, fileFields: { overrides: OVERRIDES, ...options.fileFields }, reviewedRevisions: options.reviewedRevisions, writeBesideTheFile: options.writeBesideTheFile });
+
+const isALineOnADecision = line => line.startsWith("decided: ");
 
 const RATE_DECISION = decision({ check: "CP5", scale: "method", displayName: "FinePolicy#fineFor", file: FINE_FILE });
 
-test("should move a result out of the kept findings when a decision of the design names its check, scale and display name", () => {
-  // given
-  const folder = createRunFolder();
+const RETURN_DECISION = decision({ check: "S1", scale: "method", displayName: "ShelfLedger#returnBook", file: SHELF_FILE, says: "the late rule is given 1 owner apart" });
 
+test("should move a result out of the kept findings when a decision of the design names its check, scale and display name", () => {
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const out = writeReport([RATE_DECISION]);
 
   // then
   assert.equal(out.written.counts.kept, 2);
@@ -134,24 +67,18 @@ test("should move a result out of the kept findings when a decision of the desig
 });
 
 test("should print the decision beside the summary of the judge under its own heading of review.md when a result is decided", () => {
-  // given
-  const folder = createRunFolder();
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const out = writeReport([RATE_DECISION]);
 
   // then
   const section = out.review.slice(out.review.indexOf("## Decided by the design"), out.review.indexOf("## Limits"));
-  assert.match(section, /^- .* · Method `FinePolicy#fineFor` \(CP5\) · question to the author, decided by user in plan 2: the user keeps the rate table inside the policy$/m);
+  assert.match(section, /^- .* · Method `FinePolicy#fineFor` \(CP5\) · question to the author, decided by user in plan 2: the user keeps the rate table inside the policy · stays decided also when the code changes, because the decision has no lines fingerprint$/m);
   assert.match(section, /^ {3}- The fine reads a rate table the signature never names\.$/m);
 });
 
 test("should write the decided result last in the SARIF with an accepted external suppression and its own level", () => {
-  // given
-  const folder = createRunFolder();
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const out = writeReport([RATE_DECISION]);
 
   // then
   const results = out.sarif.runs[0].results;
@@ -162,13 +89,86 @@ test("should write the decided result last in the SARIF with an accepted externa
   assert.ok(results.slice(0, 2).every(result => !("suppressions" in result)));
 });
 
-test("should keep the SARIF valid against the schema when a result carries a suppression", { skip: !fs.existsSync(SARIF_SCHEMA) }, () => {
+const FINE_FOR_OF_AN_EARLIER_RUN = {
+  displayName: "FinePolicy#fineFor", name: "fineFor", scale: "METHOD", path: FINE_FILE, lines: { from: 40, to: 42 },
+  slice: { need: "OWN", sections: [{ section: "ownLines", lines: FINE_TEXTS.map((text, offset) => `${40 + offset}: ${text}`) }] },
+};
+
+const createSelfCheckFolder = (planFolder, group) => {
+  const runFolder = path.join(planFolder, "self-check", `group-${group}`);
+  fs.mkdirSync(runFolder, { recursive: true });
+  return runFolder;
+};
+
+const writeSelfCheckOfAnEarlierVersion = (planFolder, innerKey, group = 1) => fs.writeFileSync(path.join(createSelfCheckFolder(planFolder, group), "review-abstractions.json"), JSON.stringify({ abstractions: [{ id: "A0", [innerKey]: [FINE_FOR_OF_AN_EARLIER_RUN] }] }));
+
+const writeSelfCheckOfThisVersion = (planFolder, group = 1) => writeFilesOfTheRun(createSelfCheckFolder(planFolder, group), [POLICY, FINE_FOR]);
+
+const NOBODY_WROTE_THE_LINES = "the method changed since the decision";
+
+const THE_WRITERS_WROTE_THE_LINES = "the method changed since the decision: changed by the writers of plan 2";
+
+for (const [form, writeBesideTheFile, words] of [
+  ["is missing", () => {}, NOBODY_WROTE_THE_LINES],
+  ["is of this version", folder => writeSelfCheckOfThisVersion(folder), THE_WRITERS_WROTE_THE_LINES],
+  ["is of the earlier version with inner abstractions", folder => writeSelfCheckOfAnEarlierVersion(folder, "innerAbstractions"), THE_WRITERS_WROTE_THE_LINES],
+  ["is of the earlier version with children", folder => writeSelfCheckOfAnEarlierVersion(folder, "children"), THE_WRITERS_WROTE_THE_LINES],
+  ["is of an earlier version for 1 group and of this version for another", folder => { writeSelfCheckOfAnEarlierVersion(folder, "children", 1); writeSelfCheckOfThisVersion(folder, 2); }, THE_WRITERS_WROTE_THE_LINES],
+]) {
+  test(`should keep the same decisions, and name the plan whose writers wrote the lines, when the self-check of the writers ${form}`, () => {
+    // given
+    const linesFingerprint = "0a1b2c3d4e5f";
+
+    // when
+    const out = writeReport([RETURN_DECISION, { ...RATE_DECISION, linesFingerprint }], { writeBesideTheFile });
+
+    // then
+    assert.deepEqual([out.written.counts.kept, out.written.counts.decided, out.written.counts.decidedChangedSince], [1, 1, 1]);
+    assert.match(out.review, new RegExp(`^- .* · Method \`FinePolicy#fineFor\` .* · ${words}$`, "m"));
+  });
+}
+
+test("should set a result apart as changed since when the self-check folder of the writers holds no file", () => {
   // given
-  const folder = createRunFolder();
-  render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const writeBesideTheFile = folder => createSelfCheckFolder(folder, 1);
 
   // when
-  const check = spawnSync(process.execPath, [SARIF_CHECK, path.join(folder, "review.sarif")], { encoding: "utf8", cwd: path.resolve(here, "../../scripts/fake-run") });
+  const out = writeReport([{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }], { writeBesideTheFile });
+
+  // then
+  assert.deepEqual([out.written.counts.decided, out.written.counts.decidedChangedSince], [0, 1]);
+});
+
+test("should say on the decided line and in a note that a decision with no lines fingerprint stays decided when the code changes", () => {
+  // when
+  const out = writeReport([RATE_DECISION]);
+
+  // then
+  assert.match(out.review, /^- .* · Method `FinePolicy#fineFor` \(CP5\) · .* · stays decided also when the code changes, because the decision has no lines fingerprint$/m);
+  assert.match(out.evidence, /Decided by the design: question to the author, .* · stays decided also when the code changes, because the decision has no lines fingerprint$/m);
+  assert.deepEqual(out.written.lines.filter(isALineOnADecision), ["decided: FinePolicy#fineFor (CP5) stays decided also when the code changes, because the decision has no lines fingerprint"]);
+});
+
+for (const [guard, fields] of [["the plan leaves the abstraction as it is", { plannedKind: "unchanged" }], ["the reason is outside the change", { reason: "outside the change" }], ["it holds a lines fingerprint", { linesFingerprint: "0a1b2c3d4e5f" }]]) {
+  test(`should not say that a decision stays decided when ${guard}`, () => {
+    // given
+      const decided = { ...RATE_DECISION, ...fields };
+
+    // when
+    const out = writeReport([decided]);
+
+    // then
+    assert.doesNotMatch(out.review, /stays decided/);
+    assert.deepEqual(out.written.lines.filter(isALineOnADecision), []);
+  });
+}
+
+test("should keep the SARIF valid against the schema when a result carries a suppression", { skip: !fs.existsSync(SARIF_SCHEMA) }, () => {
+  // given
+  const out = writeReport([RATE_DECISION]);
+
+  // when
+  const check = spawnSync(process.execPath, [SARIF_CHECK, path.join(out.runFolder, "review.sarif")], { encoding: "utf8", cwd: path.resolve(here, "../../scripts/fake-run") });
 
   // then
   assert.equal(check.status, 0, check.stdout + check.stderr);
@@ -176,25 +176,21 @@ test("should keep the SARIF valid against the schema when a result carries a sup
 
 test("should list each decision that no result met, with its key, in the evidence", () => {
   // given
-  const folder = createRunFolder();
   const unmet = decision({ check: "S5", scale: "class", displayName: "ShelfLedger", source: "shape run 4 item 2" });
 
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION, unmet]));
+  const out = writeReport([RATE_DECISION, unmet]);
 
   // then
   assert.match(out.evidence, /^Decided by the design: .*decided-review\.json, 2 decision\(s\), 1 result\(s\) marked$/m);
   assert.match(out.evidence, /^Not met:\n\n- `ShelfLedger`, class, S5: question to the author, plan 2, shape run 4 item 2$/m);
   assert.match(out.evidence, /^- project java\.md §1 over code-style java\.md §2: the project keeps rate tables as fields$/m);
-  assert.match(out.evidence, /^ {3}- Decided by the design: question to the author, decided by user: the user keeps the rate table inside the policy · source: plan 2, input run item 3 · matched by its display name$/m);
+  assert.match(out.evidence, /^ {3}- Decided by the design: question to the author, decided by user: the user keeps the rate table inside the policy · source: plan 2, input run item 3 · matched by its display name · stays decided also when the code changes, because the decision has no lines fingerprint$/m);
 });
 
 test("should print the rejected section before the decided section of the evidence", () => {
-  // given
-  const folder = createRunFolder();
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const out = writeReport([RATE_DECISION]);
 
   // then
   assert.ok(out.evidence.indexOf("## Rejected") < out.evidence.indexOf("## Decided by the design"));
@@ -202,11 +198,8 @@ test("should print the rejected section before the decided section of the eviden
 });
 
 test("should print that no result matched when the file holds no decision a result meets", () => {
-  // given
-  const folder = createRunFolder();
-
   // when
-  const out = render(folder, writeDecidedReview(folder, []));
+  const out = writeReport([]);
 
   // then
   assert.match(out.review, /^## Decided by the design\n\nNo result matched a decision of the design\.$/m);
@@ -214,11 +207,8 @@ test("should print that no result matched when the file holds no decision a resu
 });
 
 test("should write no decided section, no decided count and no suppression when the render reads no decided review file", () => {
-  // given
-  const folder = createRunFolder();
-
   // when
-  const out = render(folder);
+  const out = writeReport(undefined);
 
   // then
   assert.ok(!out.review.includes("Decided by the design"));
@@ -227,22 +217,16 @@ test("should write no decided section, no decided count and no suppression when 
   assert.ok(out.sarif.runs[0].results.every(result => !("suppressions" in result)));
 });
 
-test("should stop the render with the reason when the decided review file holds no list decided", () => {
-  // given
-  const folder = createRunFolder();
-  const filePath = path.join(folder, "decided-review.json");
-  fs.writeFileSync(filePath, JSON.stringify({ plan: 1 }));
-
+test("should stop with the reason when the decided review file holds no list decided", () => {
   // when
-  const run = spawnSync(process.execPath, [path.join(scripts, "runReview.mjs"), "render", "--run", folder, "--verdicts", path.join(folder, "returns", "verdicts.json"), "--decided-review", filePath], { encoding: "utf8" });
+  const writeTheReport = () => writeReport(null);
 
   // then
-  assert.equal(run.status, 2);
-  assert.match(run.stderr, /decided review file: .* holds no list decided/);
+  assert.throws(writeTheReport, /decided review file: .* holds no list decided/);
 });
 
 // The match itself, on findings as the render settles them, with the kind of change each one is read at.
-const settledFinding = fields => ({ check: fields.check, scale: fields.scale, abstraction: { displayName: fields.displayName }, displayName: fields.displayName, file: fields.file || SHELF_FILE, line: 10, inChange: fields.inChange ?? true, reviewedKind: fields.reviewedKind || "modified", combined: fields.combined });
+const settledFinding = fields => ({ checkId: fields.check, scale: fields.scale, shownName: fields.displayName, citedLines: [], alsoAt: [], file: fields.file || SHELF_FILE, line: 10, inChange: fields.inChange ?? true, reviewedKind: fields.reviewedKind || "modified", combined: fields.combined });
 
 const CHANGE_KINDS = { readKindOfTheFinding: given => given.reviewedKind };
 
@@ -279,7 +263,7 @@ test("should leave a result a finding when its check, its scale or its whole dis
 
 test("should mark a combined finding when a decision names each check it combines", () => {
   // given
-  const result = settledFinding({ check: "S5", scale: "class", displayName: "LoanDesk", combined: { checks: ["S5", "S1"] } });
+  const result = settledFinding({ check: "S5", scale: "class", displayName: "LoanDesk", combined: { checkIds: ["S5", "S1"] } });
 
   // when
   const matched = matchTheDecisions([{ check: "S1", scale: "class", displayName: "LoanDesk" }, { check: "S5", scale: "class", displayName: "LoanDesk" }], [result]);
@@ -290,7 +274,7 @@ test("should mark a combined finding when a decision names each check it combine
 
 test("should meet a combined finding by any check it combines and leave it a finding while another check holds no decision", () => {
   // given
-  const result = settledFinding({ check: "S5", scale: "class", displayName: "LoanDesk", combined: { checks: ["S5", "S1"] } });
+  const result = settledFinding({ check: "S5", scale: "class", displayName: "LoanDesk", combined: { checkIds: ["S5", "S1"] } });
 
   // when
   const matched = matchTheDecisions([{ check: "S1", scale: "class", displayName: "LoanDesk" }], [result]);
@@ -303,15 +287,12 @@ test("should meet a combined finding by any check it combines and leave it a fin
 
 test("should write the check of the first decision and every decided check in the suppression when a combined finding is decided by each of its checks", () => {
   // given
-  const ventsFinding = finding({
-    codeUnderReviewId: "U9", check: "S2", scale: "METHOD", name: "openVents", displayName: "GreenhouseDesk#openVents", enclosing: "GreenhouseDesk",
-    file: SHELF_FILE, line: 10, group: "Simplicity", summary: "openVents also sends a frost alert that its name does not say.", direction: "move the alert out of openVents",
-  });
-  const result = { ...ventsFinding, ...settledFinding({ check: "S2", scale: "method", displayName: "GreenhouseDesk#openVents", combined: { checks: ["S2", "S5"], findings: [ventsFinding, { ...ventsFinding, check: "S5" }] } }) };
+  const ventsFinding = { ...settledFinding({ check: "S2", scale: "method", displayName: "GreenhouseDesk#openVents" }), track: "SIMPLICITY", confidence: "high", summary: "openVents also sends a frost alert that its name does not say." };
+  const result = { ...ventsFinding, combined: { checkIds: ["S2", "S5"], findings: [ventsFinding, { ...ventsFinding, checkId: "S5" }] } };
   const matched = matchTheDecisions([{ check: "S5", scale: "method", displayName: "GreenhouseDesk#openVents" }, { check: "S2", scale: "method", displayName: "GreenhouseDesk#openVents" }], [result]);
 
   // when
-  const sarif = JSON.parse(buildSarifReport([], "0.0.0", null, null, [], CHANGE_KINDS, matched.decided));
+  const sarif = JSON.parse(buildSarifReport({ kept: [], version: "0.0.0", changeKinds: CHANGE_KINDS, decided: matched.decided }));
 
   // then
   const written = sarif.runs[0].results[0];
@@ -409,11 +390,10 @@ test("should let the decision that matches by its display name win over 1 that m
 
 test("should keep a real defect a finding when a test method decided outside the change on a generic item comes back raised in the change", () => {
   // given
-  const folder = createRunFolder();
   const decidedOnTheGenericItem = decision({ check: "S1", scale: "method", displayName: "ShelfLedger#returnBook", file: SHELF_FILE, reason: "outside the change", says: "the review placed it on code the change did not touch", decidedBy: "designer", source: "findings.json", plannedKind: "outside" });
 
   // when
-  const out = render(folder, writeDecidedReview(folder, [decidedOnTheGenericItem]));
+  const out = writeReport([decidedOnTheGenericItem]);
 
   // then
   assert.equal(out.written.counts.decided, 0);
@@ -425,7 +405,7 @@ test("should keep a real defect a finding when a test method decided outside the
 // A method-scale decision, raised again by the judge of its class: the class the model gives the method, and the evidence lines that name it.
 const SLIP_DECISION = { check: "CP7", scale: "method", displayName: "Slip#parseCode", classDisplayName: "LoanDesk.Slip", classFormerNames: ["Slip"], file: SHELF_FILE };
 
-const classResult = (displayName, evidenceTexts, check = "CP7") => ({ ...settledFinding({ check, scale: "class", displayName }), evidence: evidenceTexts.map(text => ({ file: SHELF_FILE, line: 30, text })) });
+const classResult = (displayName, evidenceTexts, check = "CP7") => ({ ...settledFinding({ check, scale: "class", displayName }), citedLines: evidenceTexts.map(text => ({ file: SHELF_FILE, line: 30, text })) });
 
 const PARSE_CODE_LINES = ["public static Slip parseCode(String cell) {", "return \"LOST\".equals(cell) ? LOST : KEPT;"];
 
@@ -538,7 +518,7 @@ test("should not raise a method decision to a class-scale result of another chec
 
 test("should not lower a class-scale decision to a method-scale result of that class", () => {
   // given
-  const methodResult = { ...settledFinding({ check: "S1", scale: "method", displayName: "LoanDesk#lend" }), evidence: [{ file: SHELF_FILE, line: 30, text: "void lend(Book book) {" }] };
+  const methodResult = { ...settledFinding({ check: "S1", scale: "method", displayName: "LoanDesk#lend" }), citedLines: [{ file: SHELF_FILE, line: 30, text: "void lend(Book book) {" }] };
 
   // when
   const matched = matchTheDecisions([{ check: "S1", scale: "class", displayName: "LoanDesk" }], [methodResult]);
@@ -556,7 +536,7 @@ test("should say on the decided line of review.md that a method decision was rai
   const line = formatDecidedLine(mark);
 
   // then
-  assert.match(line, /· Class `LoanDesk\.Slip` \(CP7\) · .* · decided at method scale, raised at class scale on `Slip#parseCode`\n/);
+  assert.match(line, /· Class `LoanDesk\.Slip` \(CP7\) · .* · decided at method scale, raised at class scale on `Slip#parseCode` · stays decided also when the code changes, because the decision has no lines fingerprint\n/);
 });
 
 // A plan base and a reviewed range in 1 repository: the release base, the plan base after it, the head after that, and a commit on a branch the head never reaches.
@@ -580,13 +560,7 @@ const createLibraryHistory = () => {
   return { folder, releaseBase, planBase, head, sideCommit };
 };
 
-const renderWithTheRange = (history, revisions, baseCommit) => {
-  const runFolder = createRunFolder();
-  const filePath = writeDecidedReview(runFolder, [RATE_DECISION]);
-  fs.writeFileSync(filePath, JSON.stringify({ ...JSON.parse(fs.readFileSync(filePath, "utf8")), baseCommit }));
-  const written = new RenderStep(runFolder, path.join(runFolder, "returns", "verdicts.json"), filePath, { repository: history.folder, revisions }).run().writeTo();
-  return { written, review: fs.readFileSync(path.join(runFolder, "review.md"), "utf8"), evidence: fs.readFileSync(path.join(runFolder, "review-evidence.md"), "utf8") };
-};
+const renderWithTheRange = (history, revisions, baseCommit) => writeReport([RATE_DECISION], { fileFields: { baseCommit }, reviewedRevisions: { repository: history.folder, revisions } });
 
 test("should apply the decisions when a closing review starts at the release base before the plan base", () => {
   // given
@@ -649,24 +623,23 @@ test("should find the plan base outside the range when the file names no base co
 // A decision with a lines fingerprint holds only while the lines it was made on stand as they were.
 const FERRY_FILE = "ferry/src/main/java/com/example/ferry/FerryBooking.java";
 
-const ferryCode = (displayName, name, scale, texts) => ({
-  displayName, name, scale, path: FERRY_FILE, lines: { from: 12, to: 12 + texts.length - 1 },
-  slice: { need: "OWN", sections: [{ section: "ownLines", lines: texts.map((text, offset) => `${12 + offset}: ${text}`) }] },
-});
+const ferryCode = (shownName, name, scale, texts) => ({ id: shownName, shownName, name, scale, file: FERRY_FILE, from: 12, texts });
+
+const readFingerprint = code => readFingerprintsOfTheRun([code]).findLinesFingerprint([code.shownName ?? code.name], code.scale, code.file);
 
 const CANCEL_TEXTS = ["public void cancel(Booking booking) {", "    berths.release(booking.berth());", "}"];
 
-const CANCEL = ferryCode("FerryBooking#cancel", "cancel", "METHOD", CANCEL_TEXTS);
+const CANCEL = ferryCode("FerryBooking#cancel", "cancel", "method", CANCEL_TEXTS);
 
-const CANCEL_AT_THE_DECISION = computeLinesFingerprint(CANCEL);
+const CANCEL_AT_THE_DECISION = readFingerprint(CANCEL);
 
-const CANCEL_WITH_A_REFUND = ferryCode("FerryBooking#cancel", "cancel", "METHOD", [...CANCEL_TEXTS.slice(0, 2), "    refunds.pay(booking);", "}"]);
+const CANCEL_WITH_A_REFUND = ferryCode("FerryBooking#cancel", "cancel", "method", [...CANCEL_TEXTS.slice(0, 2), "    refunds.pay(booking);", "}"]);
 
-const BERTH_PLAN = ferryCode("BerthPlan", "BerthPlan", "CLASS", ["public class BerthPlan {", "    private final Berths berths;", "}"]);
+const BERTH_PLAN = ferryCode("BerthPlan", "BerthPlan", "class", ["public class BerthPlan {", "    private final Berths berths;", "}"]);
 
-const ferryResult = (check, scale, displayName, evidenceTexts = []) => ({ ...settledFinding({ check, scale, displayName, file: FERRY_FILE }), evidence: evidenceTexts.map(text => ({ file: FERRY_FILE, line: 13, text })) });
+const ferryResult = (check, scale, displayName, evidenceTexts = []) => ({ ...settledFinding({ check, scale, displayName, file: FERRY_FILE }), citedLines: evidenceTexts.map(text => ({ file: FERRY_FILE, line: 13, text })) });
 
-const matchTheFerryDecisions = (decisions, findings, codeUnderReview) => new DecidedResults(createDecidedReview(decisions), findings, CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview }, null) });
+const matchTheFerryDecisions = (decisions, findings, codes) => new DecidedResults(createDecidedReview(decisions), findings, CHANGE_KINDS, { linesFingerprints: readFingerprintsOfTheRun(codes) });
 
 const CANCEL_DECISION = { check: "S2", scale: "method", displayName: "FerryBooking#cancel", file: FERRY_FILE, linesFingerprint: CANCEL_AT_THE_DECISION };
 
@@ -692,7 +665,7 @@ test("should set a result apart as decided but changed since when the lines of i
   // then
   assert.equal(matched.decided.length, 0);
   assert.equal(matched.changedSince.length, 1);
-  assert.equal(matched.changedSince[0].linesFingerprintNow, computeLinesFingerprint(CANCEL_WITH_A_REFUND));
+  assert.equal(matched.changedSince[0].linesFingerprintNow, readFingerprint(CANCEL_WITH_A_REFUND));
   assert.deepEqual(matched.listDecidedFindings(), [result]);
 });
 
@@ -725,7 +698,7 @@ test("should compare the lines of the method when a method decision marks a clas
   // given
   const methodDecision = { ...CANCEL_DECISION, classDisplayName: "FerryBooking", classFormerNames: [] };
   const result = ferryResult("S2", "class", "FerryBooking", ["public void cancel(Booking booking) {"]);
-  const ferryBooking = ferryCode("FerryBooking", "FerryBooking", "CLASS", ["public class FerryBooking {", "    private final Refunds refunds;", "}"]);
+  const ferryBooking = ferryCode("FerryBooking", "FerryBooking", "class", ["public class FerryBooking {", "    private final Refunds refunds;", "}"]);
 
   // when
   const matched = matchTheFerryDecisions([methodDecision], [result], [ferryBooking, CANCEL]);
@@ -739,7 +712,7 @@ test("should place a result by its primary mark when 2 decisions mark it", () =>
   // given
   const result = ferryResult("S2", "class", "BerthPlan");
   const byTheDisplayName = { check: "S2", scale: "class", displayName: "BerthPlan", file: FERRY_FILE, linesFingerprint: "000000000000" };
-  const byAFormerName = { check: "S2", scale: "class", displayName: "BerthLayout", formerNames: ["BerthPlan"], file: FERRY_FILE, linesFingerprint: computeLinesFingerprint(BERTH_PLAN), plan: 3 };
+  const byAFormerName = { check: "S2", scale: "class", displayName: "BerthLayout", formerNames: ["BerthPlan"], file: FERRY_FILE, linesFingerprint: readFingerprint(BERTH_PLAN), plan: 3 };
 
   // when
   const matched = matchTheFerryDecisions([byAFormerName, byTheDisplayName], [result], [BERTH_PLAN]);
@@ -750,24 +723,9 @@ test("should place a result by its primary mark when 2 decisions mark it", () =>
   assert.equal(matched.changedSince[0].alsoDecidedBy[0].displayName, "BerthLayout");
 });
 
-// The run folder of the render, with whole own lines for FinePolicy#fineFor.
-const FINE_FOR_LINES = { from: 40, to: 42 };
-
-const giveFineForItsOwnLines = folder => {
-  const prepared = JSON.parse(fs.readFileSync(path.join(folder, "prepare.json"), "utf8"));
-  const fineFor = prepared.codeUnderReview.find(code => code.displayName === "FinePolicy#fineFor");
-  Object.assign(fineFor, { lines: FINE_FOR_LINES, slice: { need: "OWN", sections: [{ section: "ownLines", lines: FINE_LINES }] } });
-  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify(prepared));
-  return computeLinesFingerprint(fineFor);
-};
-
 test("should print a result apart with its banner word, its RESULT key, its section and an underReview suppression when its lines changed since the decision", () => {
-  // given
-  const folder = createRunFolder();
-  giveFineForItsOwnLines(folder);
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]));
+  const out = writeReport([{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]);
 
   // then
   assert.equal(out.written.counts.decided, 0);
@@ -785,11 +743,10 @@ test("should print a result apart with its banner word, its RESULT key, its sect
 
 test("should keep a result decided and print no section apart when its lines stand as at the decision", () => {
   // given
-  const folder = createRunFolder();
-  const linesFingerprint = giveFineForItsOwnLines(folder);
+  const linesFingerprint = readFingerprintsOfTheRun([POLICY, FINE_FOR]).findLinesFingerprint(["FinePolicy#fineFor"], "method", FINE_FILE);
 
   // when
-  const out = render(folder, writeDecidedReview(folder, [{ ...RATE_DECISION, linesFingerprint }]));
+  const out = writeReport([{ ...RATE_DECISION, linesFingerprint }]);
 
   // then
   assert.equal(out.written.counts.decided, 1);
@@ -800,12 +757,8 @@ test("should keep a result decided and print no section apart when its lines sta
 });
 
 test("should print no word of the group when the decided review file holds no lines fingerprint", () => {
-  // given
-  const folder = createRunFolder();
-  giveFineForItsOwnLines(folder);
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [RATE_DECISION]));
+  const out = writeReport([RATE_DECISION]);
 
   // then
   assert.ok(!("decidedChangedSince" in out.written.counts));
@@ -813,12 +766,8 @@ test("should print no word of the group when the decided review file holds no li
 });
 
 test("should read no item from the section of the results decided but changed since", () => {
-  // given
-  const folder = createRunFolder();
-  giveFineForItsOwnLines(folder);
-
   // when
-  const out = render(folder, writeDecidedReview(folder, [{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]));
+  const out = writeReport([{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]);
 
   // then
   assert.equal(readNamedReviewItems(out.review).length, 2);
@@ -827,12 +776,10 @@ test("should read no item from the section of the results decided but changed si
 
 test("should keep the SARIF valid against the schema when a result carries an underReview suppression", { skip: !fs.existsSync(SARIF_SCHEMA) }, () => {
   // given
-  const folder = createRunFolder();
-  giveFineForItsOwnLines(folder);
-  render(folder, writeDecidedReview(folder, [{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]));
+  const out = writeReport([{ ...RATE_DECISION, linesFingerprint: "0a1b2c3d4e5f" }]);
 
   // when
-  const check = spawnSync(process.execPath, [SARIF_CHECK, path.join(folder, "review.sarif")], { encoding: "utf8", cwd: path.resolve(here, "../../scripts/fake-run") });
+  const check = spawnSync(process.execPath, [SARIF_CHECK, path.join(out.runFolder, "review.sarif")], { encoding: "utf8", cwd: path.resolve(here, "../../scripts/fake-run") });
 
   // then
   assert.equal(check.status, 0, check.stdout + check.stderr);

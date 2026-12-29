@@ -20,7 +20,7 @@ const createMethod = (name, parameterType, calls, returns = "void") => ({ visibi
 
 const createTheModel = ({ entryCalls, checkReturns = "void", checkRepresents = "work", callers = ["CartService#addLine"] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: CART, kind: "modified", children: ["CartController", "CartService", "CartLineChecks", "ApiForCartLineChecks"].map(name => ({ name: `${name}.java`, kind: "modified" })) }],
+  folders: [{ path: CART, kind: "modified", innerAbstractions: ["CartController", "CartService", "CartLineChecks", "ApiForCartLineChecks"].map(name => ({ name: `${name}.java`, kind: "modified" })) }],
   classes: [
     { file: `${CART}/CartController.java`, kindWord: "class", name: "CartController", methods: [createMethod("addLine", "CartLineRequest", entryCalls)] },
     { file: `${CART}/CartService.java`, kindWord: "class", name: "CartService", methods: [createMethod("addLine", "CartLine", [CHECK_OF_THE_LINE])] },

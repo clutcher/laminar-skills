@@ -20,11 +20,11 @@ const createAClass = (folder, name, zone, represents, extra = {}) => ({ file: `$
 const createBaseModel = () => ({
   version: 1,
   folders: [
-    { path: `${LIBRARY}/domain`, kind: "created", children: [{ name: "LoanDesk.java", kind: "created" }] },
-    { path: `${LIBRARY}/domain/loan`, kind: "created", children: ["Loan.java", "Copy.java"].map(name => ({ name, kind: "created" })) },
-    { path: `${LIBRARY}/spi`, kind: "created", children: [{ name: "LoanStore.java", kind: "created" }] },
-    { path: `${LIBRARY}/in`, kind: "created", children: [{ name: "LoanController.java", kind: "created" }] },
-    { path: `${LIBRARY}/api`, kind: "created", children: [{ name: "RenewalAnswer.java", kind: "created" }] },
+    { path: `${LIBRARY}/domain`, kind: "created", innerAbstractions: [{ name: "LoanDesk.java", kind: "created" }] },
+    { path: `${LIBRARY}/domain/loan`, kind: "created", innerAbstractions: ["Loan.java", "Copy.java"].map(name => ({ name, kind: "created" })) },
+    { path: `${LIBRARY}/spi`, kind: "created", innerAbstractions: [{ name: "LoanStore.java", kind: "created" }] },
+    { path: `${LIBRARY}/in`, kind: "created", innerAbstractions: [{ name: "LoanController.java", kind: "created" }] },
+    { path: `${LIBRARY}/api`, kind: "created", innerAbstractions: [{ name: "RenewalAnswer.java", kind: "created" }] },
   ],
   classes: [
     createAClass("domain", "LoanDesk", "domain", "work", { does: "coordinates", fields: [{ name: "loanStore", type: "LoanStore" }] }),
@@ -37,15 +37,15 @@ const createBaseModel = () => ({
   decisions: { conventions: { folder: ".claude/rules/conventions", found: false, files: [], zoneOrder: "default" }, exits: [], scriptCases: [] },
 });
 
-const addAClass = (given, theClass, childKind = "created") => {
+const addAClass = (given, theClass, innerAbstractionKind = "created") => {
   const folderPath = path.posix.dirname(theClass.file);
   let folder = given.folders.find(held => held.path === folderPath);
   if (!folder) {
-    folder = { path: folderPath, kind: "created", children: [] };
+    folder = { path: folderPath, kind: "created", innerAbstractions: [] };
     given.folders.push(folder);
   }
   const fileName = path.posix.basename(theClass.file);
-  if (!folder.children.some(child => child.name === fileName)) folder.children.push({ name: fileName, kind: childKind });
+  if (!folder.innerAbstractions.some(innerAbstraction => innerAbstraction.name === fileName)) folder.innerAbstractions.push({ name: fileName, kind: innerAbstractionKind });
   given.classes.push(theClass);
   return theClass;
 };
@@ -569,7 +569,7 @@ test("should print no case of the result of 1 call where the type is nested in a
   const loanReturn = addTheResultOfOneCall(given, "domain object");
   loanReturn.file = findClassIn(given, "LoanDesk").file;
   loanReturn.name = "LoanDesk.LoanReturn";
-  given.folders.forEach(folder => { folder.children = folder.children.filter(child => child.name !== "LoanReturn.java"); });
+  given.folders.forEach(folder => { folder.innerAbstractions = folder.innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "LoanReturn.java"); });
 
   // when
   const result = checkTheModel(given);
@@ -607,7 +607,7 @@ test("should never raise an existing domain object that only 1 call returns", ()
   // given
   const given = createBaseModel();
   addTheResultOfOneCall(given, "domain object");
-  given.folders.find(folder => folder.path === `${LIBRARY}/domain`).children.find(child => child.name === "LoanReturn.java").kind = "modified";
+  given.folders.find(folder => folder.path === `${LIBRARY}/domain`).innerAbstractions.find(innerAbstraction => innerAbstraction.name === "LoanReturn.java").kind = "modified";
 
   // when
   const result = checkTheModel(given);
@@ -662,13 +662,13 @@ test("should report a part that stands loose beside its whole, or apart from it,
   const looseBesideTheWhole = checkTheChangedModel(given => {
     findClassIn(given, "Loan").file = `${LIBRARY}/domain/Loan.java`;
     findClassIn(given, "Copy").file = `${LIBRARY}/domain/Copy.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).children.push({ name: "Loan.java", kind: "created" }, { name: "Copy.java", kind: "created" });
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).innerAbstractions.push({ name: "Loan.java", kind: "created" }, { name: "Copy.java", kind: "created" });
     given.folders = given.folders.filter(folder => folder.path !== `${LIBRARY}/domain/loan`);
   });
   const apartFromTheWhole = checkTheChangedModel(given => {
     findClassIn(given, "Copy").file = `${LIBRARY}/domain/Copy.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).children.push({ name: "Copy.java", kind: "created" });
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).children = [{ name: "Loan.java", kind: "created" }];
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).innerAbstractions.push({ name: "Copy.java", kind: "created" });
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).innerAbstractions = [{ name: "Loan.java", kind: "created" }];
   });
 
   // then
@@ -710,8 +710,8 @@ test("should report a part that stands alone in a folder of its own, apart from 
   // when
   const result = checkTheChangedModel(given => {
     findClassIn(given, "Copy").file = `${LIBRARY}/domain/copy/Copy.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).children = [{ name: "Loan.java", kind: "created" }];
-    given.folders.push({ path: `${LIBRARY}/domain/copy`, kind: "created", children: [{ name: "Copy.java", kind: "created" }] });
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).innerAbstractions = [{ name: "Loan.java", kind: "created" }];
+    given.folders.push({ path: `${LIBRARY}/domain/copy`, kind: "created", innerAbstractions: [{ name: "Copy.java", kind: "created" }] });
   });
 
   // then
@@ -723,8 +723,8 @@ test("should accept a part in a subfolder named for its whole when the whole sta
   // when
   const result = checkTheChangedModel(given => {
     findClassIn(given, "Loan").file = `${LIBRARY}/domain/Loan.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).children.push({ name: "Loan.java", kind: "created" });
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).children = [{ name: "Copy.java", kind: "created" }];
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).innerAbstractions.push({ name: "Loan.java", kind: "created" });
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).innerAbstractions = [{ name: "Copy.java", kind: "created" }];
   });
 
   // then
@@ -735,8 +735,8 @@ test("should accept a part in a folder named for its whole in the plural", () =>
   // when
   const result = checkTheChangedModel(given => {
     findClassIn(given, "Loan").file = `${LIBRARY}/domain/Loan.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).children.push({ name: "Loan.java", kind: "created" });
-    given.folders = given.folders.map(folder => (folder.path === `${LIBRARY}/domain/loan` ? { ...folder, path: `${LIBRARY}/domain/loans`, children: [{ name: "Copy.java", kind: "created" }] } : folder));
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain`).innerAbstractions.push({ name: "Loan.java", kind: "created" });
+    given.folders = given.folders.map(folder => (folder.path === `${LIBRARY}/domain/loan` ? { ...folder, path: `${LIBRARY}/domain/loans`, innerAbstractions: [{ name: "Copy.java", kind: "created" }] } : folder));
     findClassIn(given, "Copy").file = `${LIBRARY}/domain/loans/Copy.java`;
   });
 
@@ -748,8 +748,8 @@ test("should not report a part apart from a whole that has no file", () => {
   // when
   const result = checkTheChangedModel(given => {
     findClassIn(given, "Copy").file = `${LIBRARY}/domain/copy/Copy.java`;
-    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).children = [];
-    given.folders.push({ path: `${LIBRARY}/domain/copy`, kind: "created", children: [{ name: "Copy.java", kind: "created" }] });
+    given.folders.find(folder => folder.path === `${LIBRARY}/domain/loan`).innerAbstractions = [];
+    given.folders.push({ path: `${LIBRARY}/domain/copy`, kind: "created", innerAbstractions: [{ name: "Copy.java", kind: "created" }] });
     delete findClassIn(given, "Loan").file;
   });
 

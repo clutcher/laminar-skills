@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
+const { ReviewFilter } = await import(path.join(scripts, "review/prepare/ReviewFilter.mjs"));
 
 const patchFolders = [];
 
@@ -567,17 +567,22 @@ test("should build no parameter relation when every operation that takes the typ
   assert.deepEqual(relations.parameterRelations, []);
 });
 
+const DESIGN_JUDGES = ["judge-design-over-extraction", "judge-design-scoped-parameters", "judge-design-leaked-details", "judge-design-missing-boundary", "judge-design-type-per-variant"];
+
+const listDesignCalls = review => review.judgeCalls.filter(({ judgeType }) => DESIGN_JUDGES.includes(judgeType));
+
+const readHeadOfTheRelation = ({ text }) => /^### U\d+ · (.+) `(.+)`$/m.exec(text).slice(1);
+
 test("should hand a chain group to the over-extraction judge with D1 and a parameter relation to the scoped parameters judge with D2", () => {
   // given
-  const { step, tree } = relationsOf({ ...REQUESTS, ...TOUR_BASE }, { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE });
-  const extracted = { mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations };
+  const base = { ...REQUESTS, ...TOUR_BASE };
+  const change = { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE };
 
   // when
-  const prepared = new PrepareStep(extracted).run();
+  const designCalls = listDesignCalls(planTheReviewOfAChange(base, change));
 
   // then
-  const everyDesignCodeUnderReview = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "DESIGN");
-  assert.deepEqual(everyDesignCodeUnderReview.map(designCodeUnderReview => [designCodeUnderReview.relation, designCodeUnderReview.displayName, designCodeUnderReview.judgeType, designCodeUnderReview.checks.map(check => check.id)]), [
+  assert.deepEqual(designCalls.map(call => [...readHeadOfTheRelation(call), call.judgeType, call.checkIds]), [
     ["chain group", "HireWindow#resolve", "judge-design-over-extraction", ["D1"]],
     ["parameter type", "TourRequest", "judge-design-scoped-parameters", ["D2"]],
   ]);
@@ -585,17 +590,14 @@ test("should hand a chain group to the over-extraction judge with D1 and a param
 
 test("should schedule only the parameter relation when the review keeps only the scoped parameters judge", () => {
   // given
-  const { step, tree } = relationsOf({ ...REQUESTS, ...TOUR_BASE }, { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE });
-  const extracted = { mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations };
+  const base = { ...REQUESTS, ...TOUR_BASE };
+  const change = { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE };
 
   // when
-  const prepared = new PrepareStep(extracted, { filter: new ReviewFilter({ judges: ["design-scoped-parameters"] }) }).run();
+  const designCalls = listDesignCalls(planTheReviewOfAChange(base, change, { judges: ["design-scoped-parameters"] }));
 
   // then
-  const everyDesignCodeUnderReview = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "DESIGN");
-  assert.deepEqual(everyDesignCodeUnderReview.map(designCodeUnderReview => [designCodeUnderReview.relation, designCodeUnderReview.displayName, designCodeUnderReview.judgeType]), [
-    ["parameter type", "TourRequest", "judge-design-scoped-parameters"],
-  ]);
+  assert.deepEqual(designCalls.map(call => [...readHeadOfTheRelation(call), call.judgeType]), [["parameter type", "TourRequest", "judge-design-scoped-parameters"]]);
 });
 
 test("should keep every design judge of a relation when the review names the retired design-abstraction judge", () => {
@@ -606,18 +608,17 @@ test("should keep every design judge of a relation when the review names the ret
   const kept = retiredNames.map(name => new ReviewFilter({ judges: [name] }).judges);
 
   // then
-  for (const judges of kept) assert.deepEqual(judges, ["judge-design-over-extraction", "judge-design-scoped-parameters", "judge-design-leaked-details", "judge-design-missing-boundary", "judge-design-type-per-variant"]);
+  for (const judges of kept) assert.deepEqual(judges, DESIGN_JUDGES);
 });
 
 test("should schedule the chain group and the parameter relation when the review names the retired design-abstraction judge", () => {
   // given
-  const { step, tree } = relationsOf({ ...REQUESTS, ...TOUR_BASE }, { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE });
-  const extracted = { mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations };
+  const base = { ...REQUESTS, ...TOUR_BASE };
+  const change = { [`${RENTAL}/desk/HireWindow.java`]: HIRE_WINDOW, ...TOUR_CHANGE };
 
   // when
-  const prepared = new PrepareStep(extracted, { filter: new ReviewFilter({ judges: ["simplicity-method", "design-abstraction"] }) }).run();
+  const designCalls = listDesignCalls(planTheReviewOfAChange(base, change, { judges: ["simplicity-method", "design-abstraction"] }));
 
   // then
-  const everyDesignCodeUnderReview = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "DESIGN");
-  assert.deepEqual(everyDesignCodeUnderReview.map(designCodeUnderReview => designCodeUnderReview.judgeType), ["judge-design-over-extraction", "judge-design-scoped-parameters"]);
+  assert.deepEqual(designCalls.map(({ judgeType }) => judgeType), ["judge-design-over-extraction", "judge-design-scoped-parameters"]);
 });

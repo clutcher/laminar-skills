@@ -38,11 +38,11 @@ const SHELF = { file: SHELF_FILE, name: "BreadShelf", methods: [{ visibility: "p
 
 const TIMER = { file: TIMER_FILE, name: "OvenTimer", methods: [{ visibility: "public", name: "readMinutesLeft", parameters: [], returns: "int", unchanged: true }] };
 
-const createModel = ({ bakeMethodName = "bake", ovenChildren = [], timerKind = "unchanged", classes = null, findings = [] } = {}) => ({
+const createModel = ({ bakeMethodName = "bake", ovenInnerAbstractions = [], timerKind = "unchanged", classes = null, findings = [] } = {}) => ({
   version: 1,
   folders: [
-    { path: ORDER_FOLDER, kind: "modified", children: [{ name: "OrderDesk.java", kind: "modified" }, { name: "BreadShelf.java", kind: "unchanged" }] },
-    { path: OVEN_FOLDER, kind: "modified", children: [{ name: "Oven.java", kind: "modified" }, { name: "OvenTimer.java", kind: timerKind }, ...ovenChildren] },
+    { path: ORDER_FOLDER, kind: "modified", innerAbstractions: [{ name: "OrderDesk.java", kind: "modified" }, { name: "BreadShelf.java", kind: "unchanged" }] },
+    { path: OVEN_FOLDER, kind: "modified", innerAbstractions: [{ name: "Oven.java", kind: "modified" }, { name: "OvenTimer.java", kind: timerKind }, ...ovenInnerAbstractions] },
   ],
   classes: classes || [createOven(bakeMethodName), createDesk(bakeMethodName), SHELF, TIMER],
   decisions: { findings },
@@ -80,10 +80,10 @@ test("should list a caller whose method the model marks unchanged when the repos
   assert.deepEqual(shapeRunPaths, [SHELF_FILE, DESK_FILE, OVEN_FILE].sort());
 });
 
-test("should list the folder that gained a child and leave the other folders out when a round creates a file", () => {
+test("should list the folder that gained an inner abstraction and leave the other folders out when a round creates a file", () => {
   // given
   const modelBefore = createModel();
-  const modelNow = createModel({ ovenChildren: [{ name: "OvenSchedule.java", kind: "created" }] });
+  const modelNow = createModel({ ovenInnerAbstractions: [{ name: "OvenSchedule.java", kind: "created" }] });
 
   // when
   const shapeRunPaths = listPaths(modelBefore, modelNow);
@@ -92,12 +92,12 @@ test("should list the folder that gained a child and leave the other folders out
   assert.deepEqual(shapeRunPaths, [OVEN_FOLDER]);
 });
 
-test("should list the created folder and its parent folder when a round creates a folder", () => {
+test("should list the created folder and the folder that is its enclosing abstraction when a round creates a folder", () => {
   // given
   const scheduleFolder = `${OVEN_FOLDER}/schedule`;
   const modelBefore = createModel();
-  const modelNow = createModel({ ovenChildren: [{ name: "schedule", kind: "created" }] });
-  modelNow.folders.push({ path: scheduleFolder, kind: "created", children: [{ name: "BakeSchedule.java", kind: "created" }] });
+  const modelNow = createModel({ ovenInnerAbstractions: [{ name: "schedule", kind: "created" }] });
+  modelNow.folders.push({ path: scheduleFolder, kind: "created", innerAbstractions: [{ name: "BakeSchedule.java", kind: "created" }] });
 
   // when
   const shapeRunPaths = listPaths(modelBefore, modelNow);
@@ -110,7 +110,7 @@ test("should list the folder the file moved to and the folder it left when a rou
   // given
   const modelBefore = createModel();
   const modelNow = createModel({ timerKind: "moved" });
-  modelNow.folders[1].children[1].oldPath = `${ORDER_FOLDER}/OvenTimer.java`;
+  modelNow.folders[1].innerAbstractions[1].oldPath = `${ORDER_FOLDER}/OvenTimer.java`;
 
   // when
   const shapeRunPaths = listPaths(modelBefore, modelNow);
@@ -125,7 +125,7 @@ test("should list the folder of the new file and leave the folder of the split f
   const modelBefore = createModel();
   const loafCounter = { file: `${counterFolder}/LoafCounter.java`, name: "LoafCounter", methods: [{ visibility: "public", name: "countLoaves", parameters: [], returns: "int" }] };
   const modelNow = createModel({ classes: [createOven("bake"), createDesk("bake"), SHELF, TIMER, loafCounter] });
-  modelNow.folders.push({ path: counterFolder, kind: "modified", children: [{ name: "LoafCounter.java", kind: "created", oldPath: OVEN_FILE }] });
+  modelNow.folders.push({ path: counterFolder, kind: "modified", innerAbstractions: [{ name: "LoafCounter.java", kind: "created", oldPath: OVEN_FILE }] });
 
   // when
   const shapeRunPaths = listPaths(modelBefore, modelNow);
@@ -134,7 +134,7 @@ test("should list the folder of the new file and leave the folder of the split f
   assert.deepEqual(shapeRunPaths, [counterFolder]);
 });
 
-test("should list the folder that lost a child when a round removes a file", () => {
+test("should list the folder that lost an inner abstraction when a round removes a file", () => {
   // given
   const modelBefore = createModel();
   const modelNow = createModel({ timerKind: "removed", classes: [createOven("bake"), createDesk("bake"), SHELF] });

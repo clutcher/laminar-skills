@@ -14,7 +14,7 @@ const API = "src/main/java/org/shop/orders/app/api";
 
 const THE_PLACEMENT_SHAPE = {
   version: 1,
-  folders: [{ path: API, kind: "created", children: [{ name: "ApiForOrderPlacement.java", kind: "created" }, { name: "Receipt.java", kind: "created" }] }],
+  folders: [{ path: API, kind: "created", innerAbstractions: [{ name: "ApiForOrderPlacement.java", kind: "created" }, { name: "Receipt.java", kind: "created" }] }],
   classes: [
     { file: `${API}/ApiForOrderPlacement.java`, kindWord: "interface", name: "ApiForOrderPlacement", fields: [], methods: [{ name: "placeOrder", parameters: [{ name: "cartId", type: "String" }], returns: "OrderPlacement" }, { name: "printReceipt", parameters: [{ name: "orderId", type: "String" }], returns: "Receipt" }] },
     { file: `${API}/ApiForOrderPlacement.java`, kindWord: "record", name: "ApiForOrderPlacement.OrderPlacement", fields: [{ name: "orderId", type: "String" }, { name: "isConfirmationSent", type: "boolean" }], methods: [] },
@@ -23,7 +23,7 @@ const THE_PLACEMENT_SHAPE = {
   ],
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children || [])]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions || [])]);
 
 const readTheShapeTypeHeadsOf = displayName => listEveryAbstraction(new ShapeAbstractions(readShapeModel(THE_PLACEMENT_SHAPE), createTemporaryFolder("shape-nested-"), "placement.json").buildReviewAbstractions().abstractions)
   .find(abstraction => abstraction.displayName === displayName)
@@ -53,7 +53,7 @@ test("should give a nested type no head of its own, which its lines name by the 
 
 const THE_SPLIT_SHAPE = {
   version: 1,
-  folders: [{ path: API, kind: "created", children: [{ name: "ApiForOrderSplit.java", kind: "created" }] }],
+  folders: [{ path: API, kind: "created", innerAbstractions: [{ name: "ApiForOrderSplit.java", kind: "created" }] }],
   classes: [
     { file: `${API}/ApiForOrderSplit.java`, kindWord: "interface", name: "ApiForOrderSplit", fields: [], methods: [{ name: "splitOrder", parameters: [{ name: "orderId", type: "String" }], returns: "SplitOrder" }] },
     { file: `${API}/ApiForOrderSplit.java`, kindWord: "record", name: "ApiForOrderSplit.SplitOrder", fields: [{ name: "orderId", type: "String" }, { name: "remainingOrder", type: "SplitOrder" }], methods: [] },

@@ -347,7 +347,7 @@ test("should fall back to the folder listing and say so when the language has no
 
   // then
   assert.equal(read.root, "");
-  assert.deepEqual(slice.sections.map(section => section.section), ["moduleRoot", "fileList", "siblings"]);
+  assert.deepEqual(slice.sections.map(section => section.section), ["moduleRoot", "fileList", "otherInnerAbstractions"]);
   assert.equal(slice.sections[0].lines[0], "root: none · no module form for this language");
   fs.rmSync(repository, { recursive: true, force: true });
 });
@@ -459,6 +459,17 @@ test("should name the module root one segment below the application class of a S
   assert.equal(read.root, `${MAIN}/station`);
   assert.equal(read.applicationPackage, "com.example.bikeshare");
   assert.deepEqual(read.boundaries, []);
+});
+
+test("should name the module root one segment below the application class when the annotation of Spring stands on the line of the class", () => {
+  // given
+  const annotationOnTheLineOfTheClass = THE_APPLICATION_CLASS.join("\n").replace("@SpringBootApplication\n", "@SpringBootApplication ").split("\n");
+
+  // when
+  const read = readingIn({ ...A_SPRING_BOOT_APPLICATION, [`${MAIN}/BikeShareApplication.java`]: annotationOnTheLineOfTheClass }, `${MAIN}/station/internal`);
+
+  // then
+  assert.equal(read.root, `${MAIN}/station`);
 });
 
 test("should give the module root of Spring to Kotlin as to Java, and the named interfaces and the verify test only with Spring Modulith", () => {

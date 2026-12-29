@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
 const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 const ORDERS = "src/main/java/org/shop/orders";
 const SHIPPING_POLICY = `${ORDERS}/ShippingPolicy.java`;
@@ -66,7 +66,7 @@ const writeTheTree = () => {
   return repository;
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children)]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions)]);
 
 const findTheMethodNamed = displayName => {
   const reviewAbstractions = new ShapeAbstractions(readShapeModel(THE_FREE_COUNTRIES_SHAPE), writeTheTree(), "free-countries.json").buildReviewAbstractions();
@@ -76,10 +76,6 @@ const findTheMethodNamed = displayName => {
 const findTheReturnRule = () => findTheMethodNamed("ReturnPolicy#isReturnShippingFree");
 
 const readTheSectionLines = (abstraction, sectionName) => (abstraction.slice.sections.find(section => section.section === sectionName) || { lines: [] }).lines;
-
-const asTheDecisionJudgeReadsIt = abstraction => selectSectionsReadByTheChecks({ ...abstraction, judgeType: "judge-simplicity-decision", checks: [{ id: "S1" }] });
-
-const asTheMethodJudgeReadsIt = abstraction => selectSectionsReadByTheChecks({ ...abstraction, judgeType: "judge-simplicity-method", checks: [{ id: "S2" }, { id: "S5" }] });
 
 test("should show the value of each constant that the judged body and its places name, read from the current tree", () => {
   const returnRule = findTheReturnRule();
@@ -117,10 +113,10 @@ test("should show no body for a called method that the model gives no body", () 
 });
 
 test("should give the constant values and the called bodies to the decision judge only", () => {
-  const returnRule = findTheReturnRule();
-  const readSectionNames = abstraction => abstraction.slice.sections.map(section => section.section);
+  const review = planTheReviewOfAShape(THE_FREE_COUNTRIES_SHAPE, { repository: writeTheTree() });
+  const readTextOfTheJudge = judgeType => review.findJudgeCall(judgeType, "ReturnPolicy#isReturnShippingFree").text;
 
-  assert.ok(readSectionNames(asTheDecisionJudgeReadsIt(returnRule)).includes("shapeConstantValues"));
-  assert.ok(readSectionNames(asTheDecisionJudgeReadsIt(returnRule)).includes("shapeCalledBodies"));
-  assert.equal(readSectionNames(asTheMethodJudgeReadsIt(returnRule)).some(name => name === "shapeConstantValues" || name === "shapeCalledBodies"), false);
+  assert.ok(readTextOfTheJudge("judge-simplicity-decision").includes("--- shapeConstantValues"));
+  assert.ok(readTextOfTheJudge("judge-simplicity-decision").includes("--- shapeCalledBodies"));
+  assert.equal(/--- shape(ConstantValues|CalledBodies)/.test(readTextOfTheJudge("judge-simplicity-method")), false);
 });

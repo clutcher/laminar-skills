@@ -28,7 +28,7 @@ const createTheMemberCard = (methods, extra = {}) => ({ file: MEMBER_CARD_FILE, 
 
 const createTheModel = (classes, kind = "created", decisions = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "MemberCard.java", kind }, { name: "LoanDesk.java", kind: "modified" }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "MemberCard.java", kind }, { name: "LoanDesk.java", kind: "modified" }] }],
   classes,
   decisions,
 });

@@ -47,7 +47,7 @@ const createTree = ({ file = ORDER_DESK_FILE, className = "OrderDesk", treeBody 
 
 const createTheModel = (body, { file = ORDER_DESK_FILE, className = "OrderDesk", otherMethods = [], otherClasses = [], decisions = {} } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: path.posix.dirname(file), kind: "modified", children: [{ name: path.posix.basename(file), kind: "modified" }] }],
+  folders: [{ path: path.posix.dirname(file), kind: "modified", innerAbstractions: [{ name: path.posix.basename(file), kind: "modified" }] }],
   classes: [{ file, kindWord: "class", name: className, methods: [{ visibility: "public", name: "cancelOrder", parameters: [{ name: "orderId", type: "String" }], returns: "Order", body }, ...otherMethods] }, ...otherClasses],
   decisions,
 });

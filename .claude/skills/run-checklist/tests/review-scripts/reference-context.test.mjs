@@ -5,13 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract } from "./scratch-change.mjs";
+import { readSectionOfTheText, writeTextOfAHandMadeAbstraction } from "./text-of-a-hand-made-abstraction.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const fixture = name => path.join(here, "fixtures", `${name}.diff`);
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 const NOTIFICATION = "shop/src/main/java/com/example/shop/notification/NotificationService.java";
 const PERMISSION_TEST = "shop/src/test/java/com/example/shop/notification/EmailPermissionServiceTest.java";
@@ -26,7 +26,7 @@ const extractedFrom = name => {
   return written;
 };
 
-const flatten = abstractions => abstractions.flatMap(abstraction => [abstraction, ...flatten(abstraction.children)]);
+const flatten = abstractions => abstractions.flatMap(abstraction => [abstraction, ...flatten(abstraction.innerAbstractions)]);
 
 const referencesOf = (extracted, displayName) => {
   const reviewAbstraction = flatten(extracted.abstractions).find(abstraction => abstraction.displayName === displayName);
@@ -131,20 +131,18 @@ test("should show no class head when the patch does not show the line of that he
 const PRICING = "shop/src/main/java/com/example/shop/pricing/PriceList.java";
 
 const pricingCodeUnderReview = (judgeType, checkId) => ({
+  name: "PriceList#priceOf",
   path: PRICING,
   judgeType,
-  checks: [{ id: checkId }],
-  slice: {
-    need: "THE_MEMBER_AND_EVERY_REFERENCE",
-    sections: [
-      { section: "ownLines", lines: ["14:     Price priceOf(Product product) {", "15:         return prices.get(product.sku());", "16:     }"] },
-      { section: "typeHeads", lines: ["8: public class PriceList {", "10: private final Map<String, Price> prices;"] },
-      { section: "references", lines: [`${PRICING}:8: public class PriceList {`, "shop/src/main/java/com/example/shop/cart/Cart.java:21: total = total.plus(priceList.priceOf(product));"] },
-    ],
-  },
+  checkIds: [checkId],
+  sections: [
+    { name: "ownLines", lines: ["14:     Price priceOf(Product product) {", "15:         return prices.get(product.sku());", "16:     }"] },
+    { name: "typeHeads", lines: ["8: public class PriceList {", "10: private final Map<String, Price> prices;"] },
+    { name: "references", lines: [`${PRICING}:8: public class PriceList {`, "shop/src/main/java/com/example/shop/cart/Cart.java:21: total = total.plus(priceList.priceOf(product));"] },
+  ],
 });
 
-const referencesReadBy = codeUnderReview => selectSectionsReadByTheChecks(codeUnderReview).slice.sections.find(section => section.section === "references").lines;
+const referencesReadBy = codeUnderReview => readSectionOfTheText(writeTextOfAHandMadeAbstraction(codeUnderReview), "references");
 
 test("should not repeat in the references a line the type heads already show to the same judge", () => {
   // given

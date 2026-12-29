@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeFingerprintOfAnEarlierItem, readFingerprintsOfAnEarlierRun } from "./decided-run-fixture.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,7 +8,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { DecidedResults } = await import(path.join(scripts, "review/render/verdicts/DecidedResults.mjs"));
-const { computeLinesFingerprint, LinesFingerprintsOfTheRun } = await import(path.join(scripts, "review/render/verdicts/LinesFingerprint.mjs"));
 
 // A bakery whose oven schedule the pull request wrote and whose plan leaves it as it is.
 const OVEN_FILE = "bakery/src/main/java/org/example/bakery/OvenSchedule.java";
@@ -22,7 +22,7 @@ const RESERVE_SLOT = ovenCode("OvenSchedule#reserveSlot", "reserveSlot", "METHOD
 const RESERVE_SLOT_WITH_A_LIMIT = ovenCode("OvenSchedule#reserveSlot", "reserveSlot", "METHOD", ["boolean reserveSlot(Slot slot) {", "    if (slots.size() > 8) return false;", "    return slots.add(slot);", "}"]);
 
 const ovenResult = (check, scale, displayName, fields = {}) => ({
-  check, scale, displayName, abstraction: { displayName }, file: OVEN_FILE, line: 31, inChange: true, reviewedKind: "created", evidence: [], ...fields,
+  checkId: check, scale, shownName: displayName, file: OVEN_FILE, line: 31, inChange: true, reviewedKind: "created", citedLines: [], ...fields,
 });
 
 const CHANGE_KINDS = { readKindOfTheFinding: given => given.reviewedKind };
@@ -33,10 +33,10 @@ const matchTheOvenDecisions = (decisions, findings, codeUnderReview, options = {
   { filePath: "decided-review.json", decisions: decisions.map(ovenDecision), overrides: [] },
   findings,
   CHANGE_KINDS,
-  { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview }, null), ...options },
+  { linesFingerprints: readFingerprintsOfAnEarlierRun(codeUnderReview), ...options },
 );
 
-const SLOT_DECISION = { check: "S5", scale: "method", displayName: "OvenSchedule#reserveSlot", linesFingerprint: computeLinesFingerprint(RESERVE_SLOT) };
+const SLOT_DECISION = { check: "S5", scale: "method", displayName: "OvenSchedule#reserveSlot", linesFingerprint: computeFingerprintOfAnEarlierItem(RESERVE_SLOT) };
 
 test("should keep a decision with a lines fingerprint decided when the plan leaves its code unchanged and the review reads it created", () => {
   // given
@@ -101,22 +101,22 @@ const RENAME_MASK = [["countLoaves", "readLoavesOfCustomer"]];
 
 test("should give the same lines fingerprint before and after a planned rename when the rename mask names it", () => {
   // given
-  const before = computeLinesFingerprint(DESK_BEFORE, RENAME_MASK);
+  const before = computeFingerprintOfAnEarlierItem(DESK_BEFORE, RENAME_MASK);
 
   // when
-  const after = computeLinesFingerprint(DESK_RENAMED, RENAME_MASK);
+  const after = computeFingerprintOfAnEarlierItem(DESK_RENAMED, RENAME_MASK);
 
   // then
   assert.equal(after, before);
-  assert.notEqual(computeLinesFingerprint(DESK_RENAMED), computeLinesFingerprint(DESK_BEFORE));
+  assert.notEqual(computeFingerprintOfAnEarlierItem(DESK_RENAMED), computeFingerprintOfAnEarlierItem(DESK_BEFORE));
 });
 
 test("should give another lines fingerprint when the lines change beyond the planned rename", () => {
   // given
-  const before = computeLinesFingerprint(DESK_BEFORE, RENAME_MASK);
+  const before = computeFingerprintOfAnEarlierItem(DESK_BEFORE, RENAME_MASK);
 
   // when
-  const after = computeLinesFingerprint(DESK_CHANGED, RENAME_MASK);
+  const after = computeFingerprintOfAnEarlierItem(DESK_CHANGED, RENAME_MASK);
 
   // then
   assert.notEqual(after, before);
@@ -124,19 +124,19 @@ test("should give another lines fingerprint when the lines change beyond the pla
 
 test("should find the renames of the plan that the lines use as the rename mask of a decision", () => {
   // given
-  const fingerprints = new LinesFingerprintsOfTheRun({ codeUnderReview: [DESK_BEFORE] }, null);
+  const fingerprints = readFingerprintsOfAnEarlierRun([DESK_BEFORE]);
 
   // when
   const found = fingerprints.findLinesFingerprintWithItsRenames(["OrderDesk"], "class", DESK_FILE, [...RENAME_MASK, ["bookSlot", "reserveSlot"]]);
 
   // then
-  assert.deepEqual(found, { linesFingerprint: computeLinesFingerprint(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK });
+  assert.deepEqual(found, { linesFingerprint: computeFingerprintOfAnEarlierItem(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK });
 });
 
 test("should keep a decision decided when the next run's lines differ from its lines only by a rename of its rename mask", () => {
   // given
   const result = { ...ovenResult("S2", "class", "OrderDesk"), file: DESK_FILE };
-  const decision = { check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plannedKind: "modified", linesFingerprint: computeLinesFingerprint(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK };
+  const decision = { check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plannedKind: "modified", linesFingerprint: computeFingerprintOfAnEarlierItem(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK };
 
   // when
   const matched = matchTheOvenDecisions([decision], [result], [DESK_RENAMED]);
@@ -164,10 +164,10 @@ test("should name the plan whose writers wrote the lines of a changed-since resu
   const planFolder = writeThePlanFolderWithASelfCheck(DESK_CHANGED);
   const written = readTheLinesOfTheWriters({ filePath: path.join(planFolder, "decided-review.json"), plan: 1 });
   const result = { ...ovenResult("S2", "class", "OrderDesk"), file: DESK_FILE, summary: "OrderDesk does not say it counts loaves." };
-  const decision = ovenDecision({ check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plan: 1, plannedKind: "modified", linesFingerprint: computeLinesFingerprint(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK });
+  const decision = ovenDecision({ check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plan: 1, plannedKind: "modified", linesFingerprint: computeFingerprintOfAnEarlierItem(DESK_BEFORE, RENAME_MASK), renameMask: RENAME_MASK });
 
   // when
-  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [DESK_CHANGED] }, null), written });
+  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([DESK_CHANGED]), written });
 
   // then
   assert.equal(matched.changedSince.length, 1);
@@ -184,7 +184,7 @@ test("should name no plan when the lines of a changed-since result differ from t
   const decision = ovenDecision({ check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plan: 1, plannedKind: "modified", linesFingerprint: "0a1b2c3d4e5f" });
 
   // when
-  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [DESK_CHANGED] }, null), written });
+  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([DESK_CHANGED]), written });
 
   // then
   assert.equal(matched.changedSince[0].writtenByPlan, null);
@@ -196,10 +196,10 @@ test("should give a lines fingerprint when the own lines hold a blank line outsi
   const withABlankLineAbove = { ...RESERVE_SLOT, slice: { need: "OWN", sections: [{ section: "ownLines", lines: ["29: ", ...RESERVE_SLOT.slice.sections[0].lines] }] } };
 
   // when
-  const linesFingerprint = computeLinesFingerprint(withABlankLineAbove);
+  const linesFingerprint = computeFingerprintOfAnEarlierItem(withABlankLineAbove);
 
   // then
-  assert.equal(linesFingerprint, computeLinesFingerprint(RESERVE_SLOT));
+  assert.equal(linesFingerprint, computeFingerprintOfAnEarlierItem(RESERVE_SLOT));
 });
 
 test("should give no lines fingerprint when a line outside the span holds code", () => {
@@ -207,7 +207,7 @@ test("should give no lines fingerprint when a line outside the span holds code",
   const withACodeLineAbove = { ...RESERVE_SLOT, slice: { need: "OWN", sections: [{ section: "ownLines", lines: ["29: @Override", ...RESERVE_SLOT.slice.sections[0].lines] }] } };
 
   // when
-  const linesFingerprint = computeLinesFingerprint(withACodeLineAbove);
+  const linesFingerprint = computeFingerprintOfAnEarlierItem(withACodeLineAbove);
 
   // then
   assert.equal(linesFingerprint, "");
@@ -232,13 +232,13 @@ const TAKE_ORDER_V1 = { ...deskCode(["void takeOrder(Order order) {", "    desk.
 
 const TAKE_ORDER_V2 = { ...deskCode(["void takeOrder(Order order) {", "    desk.add(order);", "    mail.send(order);", "}"]), displayName: "OrderDesk#takeOrder", name: "takeOrder", scale: "METHOD" };
 
-const takeOrderResult = () => ({ ...ovenResult("S2", "method", "OrderDesk#takeOrder"), file: DESK_FILE, combined: { checks: ["S2", "S5"] } });
+const takeOrderResult = () => ({ ...ovenResult("S2", "method", "OrderDesk#takeOrder"), file: DESK_FILE, combined: { checkIds: ["S2", "S5"] } });
 
 const takeOrderDecision = fields => ({ scale: "method", displayName: "OrderDesk#takeOrder", file: DESK_FILE, plannedKind: "modified", ...fields });
 
 test("should set a combined result apart as changed since when the decision on 1 of its checks was made on lines that changed since", () => {
   // given
-  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeLinesFingerprint(TAKE_ORDER_V1) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: computeLinesFingerprint(TAKE_ORDER_V2) })];
+  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeFingerprintOfAnEarlierItem(TAKE_ORDER_V1) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: computeFingerprintOfAnEarlierItem(TAKE_ORDER_V2) })];
 
   // when
   const matched = matchTheOvenDecisions(decisions, [takeOrderResult()], [TAKE_ORDER_V2]);
@@ -252,7 +252,7 @@ test("should set a combined result apart as changed since when the decision on 1
 
 test("should set a combined result apart as changed since when its first decision holds no lines fingerprint and the other reads changed since", () => {
   // given
-  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeLinesFingerprint(TAKE_ORDER_V1) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: "" })];
+  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeFingerprintOfAnEarlierItem(TAKE_ORDER_V1) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: "" })];
 
   // when
   const matched = matchTheOvenDecisions(decisions, [takeOrderResult()], [TAKE_ORDER_V2]);
@@ -264,7 +264,7 @@ test("should set a combined result apart as changed since when its first decisio
 
 test("should keep a combined result decided when the lines of each of its decisions stand as they were", () => {
   // given
-  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeLinesFingerprint(TAKE_ORDER_V2) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: computeLinesFingerprint(TAKE_ORDER_V2) })];
+  const decisions = [takeOrderDecision({ check: "S5", plan: 1, linesFingerprint: computeFingerprintOfAnEarlierItem(TAKE_ORDER_V2) }), takeOrderDecision({ check: "S2", plan: 2, linesFingerprint: computeFingerprintOfAnEarlierItem(TAKE_ORDER_V2) })];
 
   // when
   const matched = matchTheOvenDecisions(decisions, [takeOrderResult()], [TAKE_ORDER_V2]);
@@ -274,18 +274,18 @@ test("should keep a combined result decided when the lines of each of its decisi
   assert.equal(matched.changedSince.length, 0);
 });
 
-// Fix B2: a folder decision of outside the change with a fingerprint expires only where the child names changed, and one without a fingerprint expires where the change touches it.
+// Fix B2: a folder decision of outside the change with a fingerprint expires only where the names of its inner abstractions changed, and one without a fingerprint expires where the change touches it.
 const ORDERS_FOLDER = "bakery/orders";
 
 const ordersModule = childFiles => ({ displayName: ORDERS_FOLDER, name: "orders", scale: "MODULE", path: ORDERS_FOLDER, slice: { need: "OWN", sections: [{ section: "fileList", lines: childFiles.map(file => `${ORDERS_FOLDER}/${file}`) }] } });
 
 const ORDERS_BEFORE = ordersModule(["OrderDesk.java", "Till.java"]);
 
-const ordersResult = inChange => ({ check: "S5", scale: "module", displayName: ORDERS_FOLDER, abstraction: { displayName: ORDERS_FOLDER }, file: ORDERS_FOLDER, line: 0, inChange, reviewedKind: "modified", evidence: [] });
+const ordersResult = inChange => ({ checkId: "S5", scale: "module", shownName: ORDERS_FOLDER, file: ORDERS_FOLDER, line: 0, inChange, reviewedKind: "modified", citedLines: [] });
 
-const ordersDecision = { check: "S5", scale: "module", displayName: ORDERS_FOLDER, file: "", plannedKind: "", reason: "outside the change", linesFingerprint: computeLinesFingerprint(ORDERS_BEFORE) };
+const ordersDecision = { check: "S5", scale: "module", displayName: ORDERS_FOLDER, file: "", plannedKind: "", reason: "outside the change", linesFingerprint: computeFingerprintOfAnEarlierItem(ORDERS_BEFORE) };
 
-test("should keep an outside-the-change folder decision with a child-names fingerprint applied when the change rewrites files inside the folder and adds none", () => {
+test("should keep an outside-the-change folder decision with a fingerprint of the names of its inner abstractions applied when the change rewrites files inside the folder and adds none", () => {
   // given
   const result = ordersResult(true);
 
@@ -297,7 +297,7 @@ test("should keep an outside-the-change folder decision with a child-names finge
   assert.equal(matched.expired.length, 0);
 });
 
-test("should let an outside-the-change folder decision expire in a shape run when a child joins the folder and the change touches it", () => {
+test("should let an outside-the-change folder decision expire in a shape run when an inner abstraction joins the folder and the change touches it", () => {
   // given
   const result = ordersResult(true);
   const ordersAfter = ordersModule(["OrderDesk.java", "Till.java", "Receipt.java"]);
@@ -322,7 +322,7 @@ test("should let an outside-the-change folder decision without a fingerprint exp
   assert.equal(matched.expired[0].expiry, "the change touches it");
 });
 
-test("should set a folder decision apart as changed since when a child joins the folder outside the change", () => {
+test("should set a folder decision apart as changed since when an inner abstraction joins the folder outside the change", () => {
   // given
   const result = ordersResult(false);
 
@@ -343,7 +343,7 @@ test("should give another lines fingerprint when the lines swap the 2 names of a
   const swapped = MOVE_STOCK(["void moveStock(int count, int total) {", "    store(total, count);", "}"]);
 
   // when
-  const fingerprints = [before, swapped].map(code => computeLinesFingerprint(code, [["count", "total"]]));
+  const fingerprints = [before, swapped].map(code => computeFingerprintOfAnEarlierItem(code, [["count", "total"]]));
 
   // then
   assert.notEqual(fingerprints[1], fingerprints[0]);
@@ -355,7 +355,7 @@ test("should give another lines fingerprint when the lines now hold the new name
   const changed = MOVE_STOCK(["int cap(Loan loan) {", "    int limit = loan.max();", "    return maxLoans;", "}"]);
 
   // when
-  const fingerprints = [before, changed].map(code => computeLinesFingerprint(code, [["limit", "maxLoans"]]));
+  const fingerprints = [before, changed].map(code => computeFingerprintOfAnEarlierItem(code, [["limit", "maxLoans"]]));
 
   // then
   assert.notEqual(fingerprints[1], fingerprints[0]);
@@ -371,10 +371,10 @@ test("should read the lines of the writers from the group of the highest number 
   }
   const written = readTheLinesOfTheWriters({ filePath: path.join(planFolder, "decided-review.json"), plan: 1 });
   const result = { ...ovenResult("S2", "class", "OrderDesk"), file: DESK_FILE };
-  const decision = ovenDecision({ check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plan: 1, plannedKind: "modified", linesFingerprint: computeLinesFingerprint(DESK_BEFORE) });
+  const decision = ovenDecision({ check: "S2", scale: "class", displayName: "OrderDesk", file: DESK_FILE, plan: 1, plannedKind: "modified", linesFingerprint: computeFingerprintOfAnEarlierItem(DESK_BEFORE) });
 
   // when
-  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [DESK_CHANGED] }, null), written });
+  const matched = new DecidedResults({ filePath: path.join(planFolder, "decided-review.json"), decisions: [decision], overrides: [] }, [result], CHANGE_KINDS, { linesFingerprints: readFingerprintsOfAnEarlierRun([DESK_CHANGED]), written });
 
   // then
   assert.equal(matched.changedSince[0].writtenByPlan, 1);

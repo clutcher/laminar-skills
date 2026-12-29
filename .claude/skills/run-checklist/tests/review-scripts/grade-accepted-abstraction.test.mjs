@@ -95,3 +95,24 @@ test("should grade the confidence of the expected item on the accepted abstracti
   assert.equal(result.status, 1);
   assert.ok(result.lines.includes(`FAIL  ${THE_EXPECTED_HEAD} — raised at confidence low, expected moderate`), result.lines.join("\n"));
 });
+
+const expectationAcceptedAsAnotherFailure = expectationWithConfidence("   - Also accepted as: Protect the State");
+
+test("should pass an expected item when the run raises the check it is also accepted as", () => {
+  // when
+  const result = graded(expectationAcceptedAsAnotherFailure, reviewWithItem("Class", "BookedCabin", "", "Protect the State", "High."));
+
+  // then
+  assert.equal(result.status, 0, result.lines.join("\n"));
+  assert.ok(result.lines.includes(`PASS  ${THE_EXPECTED_HEAD} — raised at confidence high, as the accepted Protect the State`), result.lines.join("\n"));
+  assert.ok(result.lines.includes("PASS  Any other finding — none raised"), result.lines.join("\n"));
+});
+
+test("should fail an expected item when the run raises neither of its 2 checks", () => {
+  // when
+  const result = graded(expectationAcceptedAsAnotherFailure, reviewWithItem("Class", "BookedCabin", "", "Fail Fast", "High."));
+
+  // then
+  assert.equal(result.status, 1);
+  assert.ok(result.lines.includes(`FAIL  ${THE_EXPECTED_HEAD} — no finding raised`), result.lines.join("\n"));
+});

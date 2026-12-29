@@ -30,11 +30,11 @@ const createTheTree = textOfFileMap => ({
   readFileText: file => textOfFileMap.get(file) ?? null,
 });
 
-const createTheModel = (classes, testChildren = []) => createDesignModel({
+const createTheModel = (classes, testInnerAbstractions = []) => createDesignModel({
   version: 1,
   folders: [
-    { path: LOANS, kind: "modified", children: classes.filter(theClass => theClass.file.startsWith(LOANS)).map(theClass => ({ name: path.basename(theClass.file), kind: theClass.oldName ? "moved" : "modified", ...(theClass.oldName ? { oldPath: OLD_REMINDER_FILE } : {}) })) },
-    { path: LOAN_TESTS, kind: testChildren.length ? "modified" : "unchanged", children: testChildren },
+    { path: LOANS, kind: "modified", innerAbstractions: classes.filter(theClass => theClass.file.startsWith(LOANS)).map(theClass => ({ name: path.basename(theClass.file), kind: theClass.oldName ? "moved" : "modified", ...(theClass.oldName ? { oldPath: OLD_REMINDER_FILE } : {}) })) },
+    { path: LOAN_TESTS, kind: testInnerAbstractions.length ? "modified" : "unchanged", innerAbstractions: testInnerAbstractions },
   ],
   classes,
   decisions: {},

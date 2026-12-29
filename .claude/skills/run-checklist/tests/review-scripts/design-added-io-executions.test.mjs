@@ -36,7 +36,7 @@ const CURRENT_PARCEL_STORE = "interface ParcelStore {\n  void release(String par
 // A parcel desk whose fix model gives the release of a parcel a second read of the store, which its current body does not run.
 const createParcelModel = (exits, questions = []) => createDesignModel({
   version: 1,
-  folders: [{ path: PARCELS, kind: "modified", children: [{ name: "ParcelDesk.java", kind: "modified" }, { name: "ParcelStore.java", kind: "modified" }] }],
+  folders: [{ path: PARCELS, kind: "modified", innerAbstractions: [{ name: "ParcelDesk.java", kind: "modified" }, { name: "ParcelStore.java", kind: "modified" }] }],
   classes: [
     { file: PARCEL_DESK_FILE, kindWord: "class", name: "ParcelDesk", zone: "domain", does: "coordinates", fields: [{ name: "parcelStore", type: "ParcelStore" }],
       methods: [{ visibility: "public", name: "releaseParcel", parameters: [{ name: "parcelId", type: "String" }], returns: "void", body: "Owner owner = parcelStore.findOwner(parcelId);\nparcelStore.release(parcelId);" }] },

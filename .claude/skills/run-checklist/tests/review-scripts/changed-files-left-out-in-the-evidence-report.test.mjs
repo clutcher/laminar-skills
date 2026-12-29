@@ -1,19 +1,10 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange, REVISIONS_OF_THE_SCRATCH_CHANGE } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const folder of runFolders) fs.rmSync(folder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const MARINA_POM = "marina/pom.xml";
 const BERTH_RATES = "marina/config/berth-rates.csv";
@@ -40,32 +31,21 @@ const MARINA_CHANGE = {
   [BERTH_GUARD]: ["package com.example.marina.berths;", "", "public class BerthGuard {", "    // A boat fits a berth of the same length.", "    public boolean isLongEnough(int berthLength, int boatLength) {", "        return berthLength >= boatLength;", "    }", "}"],
 };
 
-const writeTheRunFolderOf = ({ excluded }) => writeTheRunFolderFrom(new WalkedExtract(ChangeReader.createFromRevisions(scratchChange(MARINA_BASE, MARINA_CHANGE).repository, "main...change", [], [])), { excluded });
+const MARINA_HISTORY = "marina/docs/history.md";
 
-const writeTheRunFolderFrom = (extract, { excluded }) => {
-  extract.run();
-  const folder = createTemporaryFolder("laminar-left-out-files-");
-  runFolders.push(folder);
-  fs.mkdirSync(path.join(folder, "returns"), { recursive: true });
-  fs.writeFileSync(path.join(folder, "review-abstractions.json"), JSON.stringify({ ...extract.walks.buildReviewAbstractions(), excluded }));
-  fs.writeFileSync(path.join(folder, "prepare.json"), JSON.stringify({ mode: "PATCH", notAnswered: [], counts: { codeUnderReview: 0 }, codeUnderReview: [] }));
-  fs.writeFileSync(path.join(folder, "merge.json"), JSON.stringify({ counts: {}, sweep: {}, dropped: [], repaired: [], groups: [], items: [], coveredPaths: [] }));
-  fs.writeFileSync(path.join(folder, "returns", "verdicts.json"), JSON.stringify({ verdicts: [], coveredVerdicts: [] }));
-  return folder;
-};
+const planTheMarinaReview = ({ change = MARINA_CHANGE, ...options } = {}) => planTheReviewOfAChange(MARINA_BASE, change, options);
 
-const readTheNotCheckedSectionOf = folder => {
-  new RenderStep(folder, path.join(folder, "returns", "verdicts.json")).run().writeTo();
-  const evidence = fs.readFileSync(path.join(folder, "review-evidence.md"), "utf8");
+const readTheNotCheckedSectionOf = async planned => {
+  const { evidence } = await answerTheReview(planned);
   return evidence.slice(evidence.indexOf("## Not checked"), evidence.indexOf("## Not scheduled"));
 };
 
-test("should list every changed file the review leaves out with the reason it was left out", () => {
+test("should list every changed file the review leaves out with the reason it was left out", async () => {
   // given
-  const folder = writeTheRunFolderOf({ excluded: [] });
+  const planned = planTheMarinaReview();
 
   // when
-  const notChecked = readTheNotCheckedSectionOf(folder);
+  const notChecked = await readTheNotCheckedSectionOf(planned);
 
   // then
   assert.equal(notChecked, [
@@ -84,12 +64,12 @@ test("should list every changed file the review leaves out with the reason it wa
   ].join("\n"));
 });
 
-test("should name the paths the caller excluded apart from the changed files the review left out", () => {
+test("should name the paths the caller excluded apart from the changed files the review left out", async () => {
   // given
-  const folder = writeTheRunFolderOf({ excluded: ["marina/docs/history.md"] });
+  const planned = planTheMarinaReview({ change: { ...MARINA_CHANGE, [MARINA_HISTORY]: ["# History"] }, source: { revisions: REVISIONS_OF_THE_SCRATCH_CHANGE, exclude: [MARINA_HISTORY] } });
 
   // when
-  const notChecked = readTheNotCheckedSectionOf(folder);
+  const notChecked = await readTheNotCheckedSectionOf(planned);
 
   // then
   assert.equal(notChecked, [
@@ -108,24 +88,23 @@ test("should name the paths the caller excluded apart from the changed files the
   ].join("\n"));
 });
 
-test("should keep the berth guard out of the list when the comment added to it is checked", () => {
+test("should keep the berth guard out of the list when the comment added to it is checked", async () => {
   // given
-  const folder = writeTheRunFolderOf({ excluded: [] });
+  const planned = planTheMarinaReview();
 
   // when
-  const notChecked = readTheNotCheckedSectionOf(folder);
+  const notChecked = await readTheNotCheckedSectionOf(planned);
 
   // then
   assert.equal(notChecked.includes(BERTH_GUARD), false);
 });
 
-test("should say the caller excluded no path when the review left out no changed file", () => {
+test("should say the caller excluded no path when the review left out no changed file", async () => {
   // given
-  const extract = new WalkedExtract(ChangeReader.createFromRevisions(scratchChange({ [BERTH_REQUEST]: MARINA_BASE[BERTH_REQUEST] }, { [BERTH_REQUEST]: MARINA_CHANGE[BERTH_REQUEST] }).repository, "main...change", [], []));
-  const folder = writeTheRunFolderFrom(extract, { excluded: [] });
+  const planned = planTheReviewOfAChange({ [BERTH_REQUEST]: MARINA_BASE[BERTH_REQUEST] }, { [BERTH_REQUEST]: MARINA_CHANGE[BERTH_REQUEST] });
 
   // when
-  const notChecked = readTheNotCheckedSectionOf(folder);
+  const notChecked = await readTheNotCheckedSectionOf(planned);
 
   // then
   assert.equal(notChecked, ["## Not checked", "", "The caller excluded no path.", "", ""].join("\n"));
@@ -133,11 +112,11 @@ test("should say the caller excluded no path when the review left out no changed
 
 test("should still review the berth request the change widens beside the files it leaves out", () => {
   // given
-  const folder = writeTheRunFolderOf({ excluded: [] });
+  const planned = planTheMarinaReview();
 
   // when
-  const reviewed = JSON.parse(fs.readFileSync(path.join(folder, "review-abstractions.json"), "utf8"));
+  const judged = planned.listJudgedAbstractions();
 
   // then
-  assert.equal(reviewed.abstractionsOfTheChange.some(abstraction => abstraction.path === BERTH_REQUEST), true);
+  assert.equal(judged.some(abstraction => abstraction.path === BERTH_REQUEST), true);
 });

@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+
+const { listScreenFields } = await import(path.join(scripts, "review/judges/ScreenGates.mjs"));
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
-const { buildScreenBatches } = await import(path.join(scripts, "review/prepare/agents/ScreenBatch.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -112,7 +112,7 @@ test("should find a private static service method that takes a quote and returns
   assert.deepEqual(relation.callers.map(caller => caller.displayName), ["FeeQuoteService#quote"]);
 });
 
-test("should show the step beside it that adds the port fee as a sibling, and never as a rebuilt value of its own, because it asks the port fees for what it adds", () => {
+test("should show the step beside it that adds the port fee as another inner abstraction of the class, and never as a rebuilt value of its own, because it asks the port fees for what it adds", () => {
   // given
   const change = feeQuoteServiceOf(QUOTE_WITH_TWO_STEPS);
 
@@ -120,8 +120,8 @@ test("should show the step beside it that adds the port fee as a sibling, and ne
   const [relation] = rebuiltValuesOf(HARBOUR, change);
 
   // then
-  assert.deepEqual(relation.siblings.map(sibling => sibling.displayName), ["FeeQuoteService#addPortFee"]);
-  assert.deepEqual(relation.siblings[0].callsOutside.map(call => call.callee), ["portFees.feeCentsFor"]);
+  assert.deepEqual(relation.otherInnerAbstractions.map(otherMethod => otherMethod.displayName), ["FeeQuoteService#addPortFee"]);
+  assert.deepEqual(relation.otherInnerAbstractions[0].callsOutside.map(call => call.callee), ["portFees.feeCentsFor"]);
 });
 
 test("should find no rebuilt value where the step asks a service of its own class for what it adds", () => {
@@ -345,7 +345,7 @@ test("should find a Kotlin copy of a schedule with overflow slots, and leave out
 
   // then
   assert.deepEqual(displayNamesOf(relations), ["BerthScheduleService#addOverflowSlots"]);
-  assert.deepEqual(relations[0].siblings.map(sibling => sibling.displayName), ["BerthScheduleService#addPilotSlots"]);
+  assert.deepEqual(relations[0].otherInnerAbstractions.map(otherMethod => otherMethod.displayName), ["BerthScheduleService#addPilotSlots"]);
 });
 
 test("should list the call on a roster the method takes as a call outside the value, so the judge sees that it gets what it adds from another abstraction", () => {
@@ -412,21 +412,20 @@ test("should find a Python static method that replaces the berths of a plan, and
   assert.deepEqual(displayNamesOf(relations), ["BerthPlanner#add_overflow_berths"]);
 });
 
-test("should write the value type, the method that rebuilds it, its callers and its siblings under their labels, judged for Leaked Details with no screen question", () => {
+test("should write the value type, the method that rebuilds it, its callers and the other inner abstractions of its class under their labels, judged for Leaked Details with no screen question", () => {
   // given
-  const { step, tree } = walkedOf(HARBOUR, feeQuoteServiceOf(QUOTE_WITH_TWO_STEPS));
-  const prepared = new PrepareStep({ mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations }).run();
+  const review = planTheReviewOfAChange(HARBOUR, feeQuoteServiceOf(QUOTE_WITH_TWO_STEPS));
 
   // when
-  const codeUnderReview = prepared.codeUnderReview.find(listedCodeUnderReview => listedCodeUnderReview.relation === "rebuilt value");
-  const text = formatDesignRelationText(codeUnderReview, { repositoryRoot: "/repo" });
+  const [rebuiltValueCall] = review.listJudgeCalls("judge-design-leaked-details").filter(judgeCall => judgeCall.enrichment === "rebuiltValue");
+  const { text } = rebuiltValueCall;
 
   // then
-  assert.match(text, /^### U\d+ · rebuilt value `FeeQuoteService#completeWithMissingTariffLines`\nRepository root: \/repo\nPath: harbour\/src\/main\/java\/com\/example\/harbour\/fees\/FeeQuoteService.java\n/);
+  assert.match(text, /^### U\d+ · rebuilt value `FeeQuoteService#completeWithMissingTariffLines`\nRepository root: \S+\nPath: harbour\/src\/main\/java\/com\/example\/harbour\/fees\/FeeQuoteService.java\n/);
   assert.ok(text.includes(`Value type: \`FeeQuote\` · ${FEES}/FeeQuote.java:5-26\n\`\`\`\n5: public record FeeQuote(String port, Map<String, Line> lines, long portFeeCents) {\n7:     public Builder toBuilder() {`));
   assert.ok(text.includes(`Rebuilt by: \`FeeQuoteService#completeWithMissingTariffLines\` · ${FEE_QUOTE_SERVICE}:20-24 · created · takes \`FeeQuote\`\nCalls outside the value: none\n`));
   assert.ok(text.includes(`Called at: \`FeeQuoteService#quote\` · ${FEE_QUOTE_SERVICE}:17\n\`\`\`\n17:         return addPortFee(completeWithMissingTariffLines(request, tariffBook.price(request)));\n\`\`\``));
-  assert.ok(text.includes(`Siblings: 1\n\nSibling: \`FeeQuoteService#addPortFee\` · ${FEE_QUOTE_SERVICE}:26-28 · Calls outside the value: \`portFees.feeCentsFor\` at line 27`));
-  assert.deepEqual(codeUnderReview.checks, [{ id: "D3", name: "Leaked Details", fields: [] }]);
-  assert.deepEqual(buildScreenBatches([codeUnderReview]), []);
+  assert.ok(text.includes(`Other inner abstractions: 1\n\nOther inner abstraction: \`FeeQuoteService#addPortFee\` · ${FEE_QUOTE_SERVICE}:26-28 · Calls outside the value: \`portFees.feeCentsFor\` at line 27`));
+  assert.deepEqual(rebuiltValueCall.checkIds, ["D3"]);
+  assert.deepEqual(listScreenFields("D3", rebuiltValueCall.judgeCall, review.given), []);
 });

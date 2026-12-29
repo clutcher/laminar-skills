@@ -23,9 +23,9 @@ const createTheSender = (body, extra = {}) => ({
   methods: [{ visibility: "public", name: SEND_PARCEL_NOTICE, parameters: [{ name: "parcel", type: "Parcel" }], returns: "void", body, ...extra }],
 });
 
-const createTheModel = (sender, { childKind = "created", from = `ParcelNoticeSender#${SEND_PARCEL_NOTICE}`, scriptCases = [] } = {}) => createDesignModel({
+const createTheModel = (sender, { innerAbstractionKind = "created", from = `ParcelNoticeSender#${SEND_PARCEL_NOTICE}`, scriptCases = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: SHIPPING, kind: "created", children: [{ name: "ParcelNoticeSender.java", kind: childKind }] }],
+  folders: [{ path: SHIPPING, kind: "created", innerAbstractions: [{ name: "ParcelNoticeSender.java", kind: innerAbstractionKind }] }],
   classes: [sender],
   decisions: { owners: [], scriptCases, exits: [{ exit: "CourierClient#sendNotice", from, does: "sends the parcel notice", failure: { failed: "CourierUnavailable", handledAt: "framework" } }] },
 });
@@ -60,7 +60,7 @@ test("should read the text forms of each stack", () => {
   assert.deepEqual(statements.map(found => found.length), [1, 1, 1, 1, 1, 1, 1]);
 });
 
-test("should report no case on a body of only its I/O line, its failure line, a log line and the calls of named parts", () => {
+test("should report no case on a body of only its I/O line, its failure line, a log line and the calls of private parts", () => {
   // given
   const body = "String noticeText = writeNoticeText(parcel);\ntry {\n    courierClient.sendNotice(parcel.address(), noticeText);\n} catch (CourierUnavailable unavailable) {\n    LOGGER.warn(\"parcel notice not sent for \" + parcel.id(), unavailable);\n    throw new ParcelNoticeFailedException(\"parcel notice not sent for \" + parcel.id(), unavailable);\n}";
 
@@ -88,7 +88,7 @@ test("should read only the body of a changed method that an exit runs from", () 
 
   // when
   const notAnIoBody = findIoBodyTextDefects(createTheModel(createTheSender(body), { from: "ParcelDesk#shipParcel" }));
-  const unchangedFile = findIoBodyTextDefects(createTheModel(createTheSender(body), { childKind: "unchanged" }));
+  const unchangedFile = findIoBodyTextDefects(createTheModel(createTheSender(body), { innerAbstractionKind: "unchanged" }));
   const unchangedMethod = findIoBodyTextDefects(createTheModel(createTheSender(body, { unchanged: true })));
   const changedIoBody = findIoBodyTextDefects(createTheModel(createTheSender(body)));
 

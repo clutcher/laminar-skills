@@ -1,15 +1,13 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
+import { createTemporaryFolder } from "./temporary-folders.mjs";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { writeTheReports } from "./report-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-const { AbstractionsAtPlaces } = await import(path.join(scripts, "review/merge/abstractions/AbstractionsAtPlaces.mjs"));
-const { buildDraftLinesOfCoveredPath } = await import(path.join(scripts, "review/merge/draft/CoveredPath.mjs"));
-const { buildDraftLinesText } = await import(path.join(scripts, "review/merge/draft/DraftLinesText.mjs"));
+const { NamesOfLines } = await import(path.join(scripts, "review/findings/names/NamesOfLines.mjs"));
+const { formatCoveredPathLines } = await import(path.join(scripts, "review/findings/second-look/CoveredPathText.mjs"));
 
 const POM = "ferry/pom.xml";
 const BOOKING = "ferry/src/main/java/org/ferry/FerryBooking.java";
@@ -79,118 +77,60 @@ const THE_HELPER = "FerryBookingTest#bookSeatFor";
 const THE_WRONG_TEST = "FerryBookingTest#shouldConfirmTheSeatWhenTheFerryHasRoom";
 const THE_RIGHT_TEST = "FerryBookingTest#shouldWaitlistThePassengerWhenTheFerryIsFull";
 
-const coveredWaitlist = {
-  id: "P1",
-  number: 1,
-  codeUnderReviewId: "U3",
-  check: "CD4",
-  judgeType: "TEST_PLAN",
-  abstractionPlace: { file: BOOKING, line: BOOK_LINE, displayName: "FerryBooking#book" },
-  test: { file: BOOKING_TEST, line: HELPER_LINE, displayName: THE_WRONG_TEST },
+const createCoveredWaitlist = (shownName, callingTestNames) => ({
+  id: "P1", number: 1, judgeCallId: "U3", checkId: "CD4", judgeType: "judge-correctness-test-plan", file: BOOKING, line: BOOK_LINE, shownName: "FerryBooking#book", citedLines: [],
+  test: { file: BOOKING_TEST, line: HELPER_LINE, shownName, callingTestNames },
   outcome: "a passenger who books a full ferry is waitlisted",
-};
+});
 
-const NO_SWEEP = { selected: 1, withAFinding: 0, noFindingByAJudge: 1, noFindingByTheScreen: 0, failed: 0, noFindingByAJudgeChecks: [{ codeUnderReviewId: "U3", displayName: "ferry", check: "CD4" }], noFindingByTheScreenChecks: [], failedChecks: [] };
+const ON_THE_HELPER = createCoveredWaitlist(THE_HELPER, [THE_WRONG_TEST, THE_RIGHT_TEST]);
 
-const scratch = prefix => createTemporaryFolder(prefix);
+function readNamesOfTheChange() {
+  const runFolder = createTemporaryFolder("laminar-covered-helper-run-");
+  const { repository } = scratchChange({ [POM]: POM_LINES, [BOOKING]: bookingSource("FULL"), [BOOKING_TEST]: BOOKING_TESTS }, { [BOOKING]: bookingSource("WAITLISTED") });
+  const extract = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
+  extract.run();
+  extract.writeTo(runFolder);
+  return new NamesOfLines(runFolder, { runFacts: { mode: "REPOSITORY" } });
+}
 
-const extractedRunFolder = () => {
-  const runFolder = scratch("laminar-covered-helper-run-");
-  const base = { [POM]: POM_LINES, [BOOKING]: bookingSource("FULL"), [BOOKING_TEST]: BOOKING_TESTS };
-  const change = { [BOOKING]: bookingSource("WAITLISTED") };
-  const { repository } = scratchChange(base, change);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  step.run();
-  const reviewed = step.writeTo(runFolder);
-  return { runFolder, repository, reviewed };
-};
-
-const preparedRunFolder = (covered = coveredWaitlist) => {
-  const { runFolder, repository } = extractedRunFolder();
-  fs.writeFileSync(path.join(runFolder, "prepare.json"), JSON.stringify({ mode: "REPOSITORY", target: repository, notAnswered: [], counts: { codeUnderReview: 1 }, codeUnderReview: [] }));
-  fs.writeFileSync(path.join(runFolder, "merge.json"), JSON.stringify({ groups: [], coveredPaths: [covered], dropped: [], sweep: NO_SWEEP }));
-  return runFolder;
-};
-
-const coveringTestAt = line => {
-  const { runFolder, repository, reviewed } = extractedRunFolder();
-  const places = new AbstractionsAtPlaces(runFolder, repository, reviewed.abstractionsOfTheChange);
-  const covering = places.resolveCoveringTestPlace({ file: BOOKING_TEST, line });
-  fs.rmSync(runFolder, { recursive: true, force: true });
-  return covering;
-};
-
-const draftLinesOf = covered => buildDraftLinesText(
-  { mode: "REPOSITORY", target: "/tmp/laminar-review/ferry", rules: {}, items: [], coveredPaths: [buildDraftLinesOfCoveredPath(covered, { readLines: () => [] })] },
-  { draftFile: "/tmp/laminar-review/ferry-run/draft.md", draftText: "", draftLinesFile: "/tmp/laminar-review/ferry-run/draft-lines.md" },
-);
-
-const renderedWith = covered => {
-  const runFolder = preparedRunFolder(covered);
-  const verdictsFile = path.join(runFolder, "verdicts.json");
-  fs.writeFileSync(verdictsFile, JSON.stringify({ verdicts: [], refutations: [{ possibleFinding: 1, answer: "not refuted", line: `${BOOKING_TEST}:${HELPER_LINE}`, rule: "", reason: "The helper books a seat through the booking." }], notVerified: [] }));
-  new RenderStep(runFolder, verdictsFile).run().writeTo();
-  const out = {
-    review: fs.readFileSync(path.join(runFolder, "review.md"), "utf8"),
-    evidence: fs.readFileSync(path.join(runFolder, "review-evidence.md"), "utf8"),
-  };
-  fs.rmSync(runFolder, { recursive: true, force: true });
-  return out;
-};
+const NAMES_OF_LINES = readNamesOfTheChange();
 
 test.after(removeScratchRepositories);
 
-test("should leave the helper as the covering test with the tests that call it when more than 1 test calls the helper", () => {
+for (const { words, line, shownName, callingTestNames } of [
+  { words: "the helper with the tests that call it when more than 1 test calls it", line: HELPER_LINE, shownName: THE_HELPER, callingTestNames: [THE_WRONG_TEST, THE_RIGHT_TEST] },
+  { words: "the only test that calls the helper", line: HELPER_OF_ONE_TEST_LINE, shownName: THE_RIGHT_TEST },
+  { words: "the test itself when the line lies in the test", line: WAITLIST_TEST_LINE, shownName: THE_RIGHT_TEST },
+]) {
+  test(`should name as the covering test ${words}`, () => {
+    // when
+    const covering = NAMES_OF_LINES.nameTheCoveringTest({ file: BOOKING_TEST, line });
+
+    // then
+    assert.deepEqual([covering.shownName, covering.callingTestNames], [shownName, callingTestNames]);
+  });
+}
+
+test("should give the second look the tests that call the helper under the test of a covered path", () => {
   // when
-  const covering = coveringTestAt(HELPER_LINE);
+  const lines = formatCoveredPathLines(ON_THE_HELPER);
 
   // then
-  assert.equal(covering.displayName, THE_HELPER);
-  assert.deepEqual(covering.calledByTests, [THE_WRONG_TEST, THE_RIGHT_TEST]);
+  assert.ok(lines.includes(`Called by tests: ${THE_WRONG_TEST}, ${THE_RIGHT_TEST}`));
 });
 
-test("should name the only test that calls the helper as the covering test", () => {
+test("should give the second look no calling test for a covered path whose test is a test", () => {
   // when
-  const covering = coveringTestAt(HELPER_OF_ONE_TEST_LINE);
+  const lines = formatCoveredPathLines(createCoveredWaitlist(THE_RIGHT_TEST, []));
 
   // then
-  assert.equal(covering.displayName, THE_RIGHT_TEST);
-  assert.equal(covering.calledByTests, undefined);
-});
-
-test("should name the test itself as the covering test when the line lies in the test", () => {
-  // when
-  const covering = coveringTestAt(WAITLIST_TEST_LINE);
-
-  // then
-  assert.equal(covering.displayName, THE_RIGHT_TEST);
-});
-
-test("should list the tests that call the helper under the test of a covered path in the draft lines", () => {
-  // given
-  const covered = { ...coveredWaitlist, test: { file: BOOKING_TEST, line: HELPER_LINE, displayName: THE_HELPER, calledByTests: [THE_WRONG_TEST, THE_RIGHT_TEST] } };
-
-  // when
-  const text = draftLinesOf(covered);
-
-  // then
-  assert.ok(text.includes(`Test: \`${THE_HELPER}\`\nCalled by tests: \`${THE_WRONG_TEST}\`, \`${THE_RIGHT_TEST}\`\nCheck: CD4`));
-});
-
-test("should write no called by tests line for a covered path whose test is a test", () => {
-  // when
-  const text = draftLinesOf(coveredWaitlist);
-
-  // then
-  assert.doesNotMatch(text, /Called by tests/);
+  assert.doesNotMatch(lines.join("\n"), /Called by tests/);
 });
 
 test("should keep a covered path on a helper of several tests under already covered with the calling tests when the refuter does not refute it", () => {
-  // given
-  const covered = { ...coveredWaitlist, test: { file: BOOKING_TEST, line: HELPER_LINE, displayName: THE_HELPER, calledByTests: [THE_WRONG_TEST, THE_RIGHT_TEST] } };
-
   // when
-  const out = renderedWith(covered);
+  const out = writeTheReports({ coveredPaths: [ON_THE_HELPER], secondLook: { refutationAttempts: [{ resultId: "P1", isRefuted: false, line: "11", reason: "The helper books a seat through the booking." }] } });
 
   // then
   assert.doesNotMatch(out.review, /Integration Test Needed/);

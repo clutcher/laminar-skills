@@ -1,12 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { planTheCallsOfTheLoops } from "./planned-relations-fixture.mjs";
+import { scripts } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { readExample, buildIoPaths } = await import(path.join(scripts, "review/prepare/io/IoPaths.mjs"));
+const { findEndMethodOfTheCall } = await import(path.join(scripts, "review/judges/io/EndMethodsOfTheRun.mjs"));
 
 const FERRIES = "ferries/src/main/java/org/harbour/ferries";
 const BERTHS = "berths/src/main/java/org/harbour/berths";
@@ -33,7 +31,15 @@ const ioChainAbstractionOf = (displayName, folder, chains) => ({
   application: { path: folder.split("/")[0], name: folder.split("/")[0] },
 });
 
-const reachingCallsAsText = call => call.reachingCalls.map(reachingCall => `${reachingCall.method} at ${reachingCall.line}: ${reachingCall.loops.map(loop => `${loop.loop.line} ${loop.direction} ${loop.changedMethod} depth ${loop.hops.length}`).join(", ")}`).join(" | ");
+const loopAsText = ({ direction, loop, hops, changedMethod }) => `${loop.place.fromLine} ${direction} ${changedMethod.shownName} depth ${hops.length}`;
+
+const reachingCallAsText = reachingCall => `${reachingCall.hop.name} at ${reachingCall.hop.place.fromLine}: ${reachingCall.listLoops().map(loopAsText).join(", ")}`;
+
+const reachingCallsAsText = endMethod => endMethod.listReachingCalls().map(reachingCallAsText).join(" | ");
+
+const endCallIdsAsText = endMethod => endMethod.listEndCalls().map(({ id }) => id).join(", ");
+
+const listJudgedEndMethods = review => review.judgeCalls.map(({ judgeCall }) => findEndMethodOfTheCall(judgeCall, review.given));
 
 const THE_SAILING_STORE = endIn(FERRIES, "SailingStore.java", 20, "SailingStore#open");
 
@@ -57,10 +63,10 @@ test("should list an end method once and number its end calls by their line", ()
   const ioChainAbstractions = [publishing, reopening];
 
   // when
-  const found = buildIoPaths(ioChainAbstractions);
+  const review = planTheCallsOfTheLoops(ioChainAbstractions);
 
   // then
-  assert.deepEqual(found.ends.map(end => `${end.id} ${end.method} ${end.calls.map(call => `${call.id} ${call.line} ${call.call}`).join(", ")}`), [
+  assert.deepEqual(listJudgedEndMethods(review).map(endMethod => `${endMethod.id} ${endMethod.name} ${endMethod.listEndCalls().map(({ id, place, call }) => `${id} ${place.fromLine} ${call}`).join(", ")}`), [
     "E1 SailingStore#open E1.1 21 log.debug, E1.2 22 db.update",
     "E2 Timetable#reopenWeek E2.1 52 clock.now",
   ]);
@@ -71,15 +77,14 @@ test("should make 1 call of the I/O paths judge per end method, with each method
   const ioChainAbstractions = [mooring, publishing, reopening];
 
   // when
-  const found = buildIoPaths(ioChainAbstractions);
+  const review = planTheCallsOfTheLoops(ioChainAbstractions);
 
   // then
-  assert.deepEqual(found.judgeCalls.map(call => `${call.end.id} ${call.end.method} ${call.calls.map(listed => listed.id).join(", ")} | ${reachingCallsAsText(call)}`), [
+  assert.deepEqual(listJudgedEndMethods(review).map(endMethod => `${endMethod.id} ${endMethod.name} ${endCallIdsAsText(endMethod)} | ${reachingCallsAsText(endMethod)}`), [
     "E1 BerthStore#reserve E1.1 | Mooring#assign at 13: 12 up Mooring#assign depth 1",
     "E2 SailingStore#open E2.1, E2.2 | Timetable#publishDay at 31: 30 down Timetable#publishDay depth 1 | Timetable#reopenWeek at 51: 50 down Timetable#reopenWeek depth 1",
     "E3 Timetable#reopenWeek E3.1 | Timetable#reopenWeek at 52: 50 down Timetable#reopenWeek depth 1",
   ]);
-  assert.ok(!("stops" in found.judgeCalls[1]));
 });
 
 test("should keep the shortest path of a loop that 2 changed methods reach through the same entry", () => {
@@ -95,10 +100,10 @@ test("should keep the shortest path of a loop that 2 changed methods reach throu
   ]);
 
   // when
-  const found = buildIoPaths([throughThePlanner, straightToThePlanner]);
+  const review = planTheCallsOfTheLoops([throughThePlanner, straightToThePlanner]);
 
   // then
-  assert.deepEqual(found.judgeCalls.map(call => `${call.calls.map(listed => listed.id).join(", ")} | ${reachingCallsAsText(call)}`), [
+  assert.deepEqual(listJudgedEndMethods(review).map(endMethod => `${endCallIdsAsText(endMethod)} | ${reachingCallsAsText(endMethod)}`), [
     "E1.1, E1.2 | Planner#plan at 61: 30 up Planner#plan depth 1",
   ]);
 });
@@ -112,12 +117,12 @@ test("should order the loops of an entry by their depth and give the shortest as
   const shallow = chainOf(loopAt(FERRIES, 40), [hopAt(FERRIES, 21, "Planner#plan", "store.open")], THE_SAILING_STORE, [OPEN_CALLS[0]]);
 
   // when
-  const found = buildIoPaths([ioChainAbstractionOf("Timetable#publishDay", FERRIES, [deep, shallow])]);
+  const review = planTheCallsOfTheLoops([ioChainAbstractionOf("Timetable#publishDay", FERRIES, [deep, shallow])]);
 
   // then
-  const reachingCall = found.judgeCalls[0].reachingCalls[0];
-  assert.deepEqual(reachingCall.loops.map(loop => `${loop.loop.line} depth ${loop.hops.length}`), ["40 depth 1", "10 depth 2"]);
-  assert.equal(readExample(reachingCall).loop.line, 40);
+  const [reachingCall] = listJudgedEndMethods(review)[0].listReachingCalls();
+  assert.deepEqual(reachingCall.listLoops().map(({ loop, hops }) => `${loop.place.fromLine} depth ${hops.length}`), ["40 depth 1", "10 depth 2"]);
+  assert.match(review.judgeCalls[0].text, /  - Example path:\n    - \S+Timetable\.java:40 · /);
 });
 
 test("should make 1 call for an end method however many loops reach it", () => {
@@ -126,10 +131,10 @@ test("should make 1 call for an end method however many loops reach it", () => {
   const oneLoop = chainOf(loopAt(FERRIES, 30), [hopAt(FERRIES, 31, "Timetable#publishDay", "clock.now")], endIn(FERRIES, "Clock.java", 5, "Clock#now"), [endCallAt(6, 4, "system.now")]);
 
   // when
-  const found = buildIoPaths([ioChainAbstractionOf("Timetable#publishDay", FERRIES, [...manyLoops, oneLoop])]);
+  const review = planTheCallsOfTheLoops([ioChainAbstractionOf("Timetable#publishDay", FERRIES, [...manyLoops, oneLoop])]);
 
   // then
-  assert.deepEqual(found.judgeCalls.map(call => `${call.end.method}: ${call.reachingCalls.length} reaching calls, ${call.reachingCalls.reduce((total, reachingCall) => total + reachingCall.loops.length, 0)} loops`), [
+  assert.deepEqual(listJudgedEndMethods(review).map(endMethod => `${endMethod.name}: ${endMethod.listReachingCalls().length} reaching calls, ${endMethod.listReachingCalls().flatMap(reachingCall => reachingCall.listLoops()).length} loops`), [
     "SailingStore#open: 70 reaching calls, 70 loops",
     "Clock#now: 1 reaching calls, 1 loops",
   ]);
@@ -149,17 +154,16 @@ const typedStore = ioChainAbstractionOf("Timetable#publishDay", FERRIES, [
   ]),
 ]);
 
-test("should ask for a rule call where an end call has a type or a module, and group those end calls by it for the workflow", () => {
+test("should ask for a rule call where an end call has a type or a module, and group those end calls by it", () => {
   // given
   const ioChainAbstractions = [typedStore];
 
   // when
-  const found = buildIoPaths(ioChainAbstractions);
+  const review = planTheCallsOfTheLoops(ioChainAbstractions);
 
   // then
-  assert.equal(found.needsAnIoRuleScreenCall, true);
-  assert.deepEqual(found.groups, [[["org.harbour.jdbc.Database"], [["update", ["E1.2"]], ["lock", ["E1.3"]]], "G1"]]);
-  assert.ok(!("batches" in found));
+  assert.equal(review.asksForTheIoRules(), true);
+  assert.match(review.writeTextOfTheIoSummary(), /- G1 · `org\.harbour\.jdbc\.Database` · jvm · end calls: 2\n  - `lock` · 1\n  - `update` · 1\n/);
 });
 
 test("should make no rule call where the rules of an earlier run are kept", () => {
@@ -167,9 +171,9 @@ test("should make no rule call where the rules of an earlier run are kept", () =
   const ioChainAbstractions = [typedStore];
 
   // when
-  const found = buildIoPaths(ioChainAbstractions, { rules: SAILING_RULES });
+  const review = planTheCallsOfTheLoops(ioChainAbstractions, { ruleCache: { read: () => SAILING_RULES } });
 
   // then
-  assert.equal(found.needsAnIoRuleScreenCall, false);
-  assert.equal(found.judgeCalls.length, 1);
+  assert.equal(review.asksForTheIoRules(), false);
+  assert.equal(review.judgeCalls.length, 1);
 });

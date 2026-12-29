@@ -9,7 +9,6 @@ const RULES_CHECK_OUTPUT_WITH_A_BOOK_SKIP = [
   "TOTAL     0 defects, 0 informational, 51 advisory",
   BOOK_SKIP_LINE,
 ].join("\n");
-const FINGERPRINT = "3f1c9a";
 
 function cleanResult(skippedChecks = []) {
   return { verdict: { clean: true }, skippedChecks };
@@ -38,7 +37,7 @@ test("should write the stamp when the only skipped checks skipped because the bo
   const commandResults = [cleanResult(skippedChecksOf(RULES_CHECK_OUTPUT_WITH_A_BOOK_SKIP)), cleanResult(), cleanResult()];
 
   // when
-  const refusal = stampRefusalOf({ commandResults, fingerprintBeforeTheRun: FINGERPRINT, fingerprintAfterTheRun: FINGERPRINT });
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: [] });
 
   // then
   assert.equal(refusal, null);
@@ -49,7 +48,7 @@ test("should write no stamp and name the check when a clean command skipped a ch
   const commandResults = [cleanResult(skippedChecksOf(`${BOOK_SKIP_LINE}\n${CLIENT_WORDS_SKIP_LINE}`)), cleanResult(), cleanResult()];
 
   // when
-  const refusal = stampRefusalOf({ commandResults, fingerprintBeforeTheRun: FINGERPRINT, fingerprintAfterTheRun: FINGERPRINT });
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: [] });
 
   // then
   assert.equal(refusal, "STAMP not written: SKIPPED client-words, so a check did not run");
@@ -60,7 +59,7 @@ test("should write no stamp when a command failed beside a skip because the book
   const commandResults = [cleanResult(skippedChecksOf(RULES_CHECK_OUTPUT_WITH_A_BOOK_SKIP)), failedResult(), cleanResult()];
 
   // when
-  const refusal = stampRefusalOf({ commandResults, fingerprintBeforeTheRun: FINGERPRINT, fingerprintAfterTheRun: FINGERPRINT });
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: [] });
 
   // then
   assert.equal(refusal, "STAMP not written: a command is not clean");
@@ -71,19 +70,19 @@ test("should write the stamp when every command is clean and no check was skippe
   const commandResults = [cleanResult(), cleanResult(), cleanResult()];
 
   // when
-  const refusal = stampRefusalOf({ commandResults, fingerprintBeforeTheRun: FINGERPRINT, fingerprintAfterTheRun: FINGERPRINT });
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: [] });
 
   // then
   assert.equal(refusal, null);
 });
 
-test("should write no stamp when a shipped file changed during the run", () => {
+test("should write no stamp and name the file when a file changed during the run", () => {
   // given
   const commandResults = [cleanResult(), cleanResult(), cleanResult()];
 
   // when
-  const refusal = stampRefusalOf({ commandResults, fingerprintBeforeTheRun: FINGERPRINT, fingerprintAfterTheRun: "8be04d" });
+  const refusal = stampRefusalOf({ commandResults, pathsChangedDuringTheRun: ["AGENTS.md"] });
 
   // then
-  assert.equal(refusal, "STAMP not written: a shipped file changed during the run, so run the checklist again");
+  assert.equal(refusal, "STAMP not written: AGENTS.md changed during the run, so run the checklist again");
 });

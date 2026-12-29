@@ -22,7 +22,7 @@ const createMethod = name => ({ visibility: "public", name, returns: "Order", pa
 
 const createTheModel = storeMethods => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: "created" }, { name: "OpenOrderRepository.java", kind: "removed" }, { name: "ArchivedOrderRepository.java", kind: "removed" }] }],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderStore.java", kind: "created" }, { name: "OpenOrderRepository.java", kind: "removed" }, { name: "ArchivedOrderRepository.java", kind: "removed" }] }],
   classes: [{ file: ORDER_STORE_FILE, kindWord: "class", name: "OrderStore", group: 2, methods: storeMethods }],
   decisions: {},
 });
@@ -60,8 +60,8 @@ test("should write no step for a finding on a method of a removed class that no 
 const createTheModelOfTwoClasses = (replacedBy, otherName = "OrderArchive", otherKindWord = "class", otherFile = `${ORDERS}/${otherName}.java`) => createDesignModel({
   version: 1,
   folders: [
-    { path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: "created" }, { name: "OpenOrderRepository.java", kind: "removed" }] },
-    { path: path.posix.dirname(otherFile), kind: "modified", children: [{ name: `${otherName}.java`, kind: "created" }] },
+    { path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderStore.java", kind: "created" }, { name: "OpenOrderRepository.java", kind: "removed" }] },
+    { path: path.posix.dirname(otherFile), kind: "modified", innerAbstractions: [{ name: `${otherName}.java`, kind: "created" }] },
   ],
   classes: [
     { file: ORDER_STORE_FILE, kindWord: "class", name: "OrderStore", group: 2, methods: [createMethod("findOrder")], ...(replacedBy ? { replacedBy } : {}) },
@@ -129,7 +129,7 @@ const createRunWithAFindingOnTheOpenOrders = () => {
 
 const createTheModelOfTheNextPlan = () => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "OrderStore.java", kind: "modified" }] }],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "OrderStore.java", kind: "modified" }] }],
   classes: [{ file: ORDER_STORE_FILE, kindWord: "class", name: "OrderStore", group: 2, methods: [createMethod("findOrder")] }],
   decisions: { stops: [{ reason: "behavior-the-design-did-not-decide", at: "migration group 3", says: "no rule orders the lines", plan: 1, group: 3 }] },
 });

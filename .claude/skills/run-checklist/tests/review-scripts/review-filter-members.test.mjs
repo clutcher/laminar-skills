@@ -4,14 +4,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { listWhatTheShapeShows, readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
-const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
+const { ReviewFilter } = await import(path.join(scripts, "review/prepare/ReviewFilter.mjs"));
 
 const HIVES = "src/main/kotlin/org/apiary/hives";
 
@@ -29,11 +27,8 @@ const classes = [{ file: HIVE_INSPECTOR_FILE, kindWord: "class", name: "HiveInsp
 const listJudgedNames = paths => {
   const repository = createTemporaryFolder("shape-apiary-");
   fs.writeFileSync(path.join(repository, "README.md"), "apiary\n");
-  const shapeModel = readShapeModel({ version: 1, classes });
-  const reviewAbstractions = new ShapeAbstractions(shapeModel, repository, "hives.json").buildReviewAbstractions();
-  const filter = ReviewFilter.createForAShapeRun({ paths }, listWhatTheShapeShows(shapeModel));
-  const prepared = new PrepareStep(reviewAbstractions, { filter, ioCachedRules: null }).run();
-  return [...new Set(prepared.codeUnderReview.map(unit => unit.displayName || unit.name))];
+  const review = planTheReviewOfAShape({ version: 1, classes }, { repository, paths });
+  return [...new Set(review.judgeCalls.map(judgeCall => judgeCall.shownName))];
 };
 
 test("should judge every method of a file when the path names no method", () => {

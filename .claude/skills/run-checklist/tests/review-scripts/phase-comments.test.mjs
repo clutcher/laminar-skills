@@ -1,47 +1,57 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-const { findJudgedComments } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
+const COMMENT_JUDGE = "judge-simplicity-comment";
 
-const phaseComments = [
-  { text: "given", line: 12, isPhaseComment: true },
-  { text: "when", line: 15, isPhaseComment: true },
-  { text: "then", line: 17, isPhaseComment: true },
+const LOANS = "library/src/main/java/com/example/library/LoanDesk.java";
+
+const LOANS_TEST = "library/src/test/java/com/example/library/LoanDeskTest.java";
+
+const createClass = (name, methodLines) => ["package com.example.library;", "", `public class ${name} {`, "", ...methodLines, "}"];
+
+const SETTLE_LOAN = [
+  "    public int settleLoan(Loan loan) {",
+  "        // given",
+  "        int fee = loan.days() * 2;",
+  "        // when",
+  "        loan.close();",
+  "        // then",
+  "        return fee;",
+  "    }",
 ];
 
-test("should leave the phase comments of a production method to the script, which raises them itself", () => {
-  // given
-  const settleLoan = { isTest: false, comments: phaseComments };
+const SHOULD_CHARGE_NOTHING = ["    @Test", "    void shouldChargeNothingWhenTheLoanIsClosed() {", ...SETTLE_LOAN.slice(1, -2), "        assertThat(fee).isZero();", "    }"];
 
+const RATE_FOR = ["    public int rateFor(Loan loan) {", "        // rates change every quarter", "        return loan.days() * 2;", "    }"];
+
+const planTheReviewOf = (file, name, methodLines) => planTheReviewOfAChange({ "library/pom.xml": ["<project/>"] }, { [file]: createClass(name, methodLines) });
+
+test.after(removeScratchRepositories);
+
+test("should leave the phase comments of a production method to the script, which raises them itself", () => {
   // when
-  const judged = findJudgedComments(settleLoan);
+  const review = planTheReviewOf(LOANS, "LoanDesk", SETTLE_LOAN);
 
   // then
-  assert.deepEqual(judged, []);
+  assert.deepEqual(review.listJudgeCalls(COMMENT_JUDGE), []);
+  assert.deepEqual(review.listFoundByTheScript("phaseCommentInProductionCode").map(({ shownName }) => shownName), ["LoanDesk#settleLoan"]);
 });
 
 test("should leave the phase comments of a test body unjudged because they show its schema", () => {
-  // given
-  const shouldChargeNothingWhenTheLoanIsClosed = { isTest: true, comments: phaseComments };
-
   // when
-  const judged = findJudgedComments(shouldChargeNothingWhenTheLoanIsClosed);
+  const review = planTheReviewOf(LOANS_TEST, "LoanDeskTest", SHOULD_CHARGE_NOTHING);
 
   // then
-  assert.deepEqual(judged, []);
+  assert.deepEqual(review.listJudgeCalls(COMMENT_JUDGE), []);
+  assert.deepEqual(review.listFoundByTheScript("phaseCommentInProductionCode"), []);
 });
 
 test("should judge every other comment of a production method as before", () => {
-  // given
-  const rateFor = { isTest: false, comments: [{ text: "rates change every quarter", line: 4, isPhaseComment: false }] };
-
   // when
-  const judged = findJudgedComments(rateFor);
+  const review = planTheReviewOf(LOANS, "LoanDesk", RATE_FOR);
 
   // then
-  assert.equal(judged.length, 1);
+  assert.deepEqual(review.listJudgeCalls(COMMENT_JUDGE).map(({ shownName }) => shownName), ["LoanDesk#rateFor"]);
 });

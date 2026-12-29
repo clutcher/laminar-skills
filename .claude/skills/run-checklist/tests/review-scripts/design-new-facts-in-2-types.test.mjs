@@ -47,7 +47,7 @@ const createTheTree = (context, textByFile) => {
 
 const createTheModel = (classes, textByFile) => createDesignModel({
   version: 1,
-  folders: [...new Set(classes.map(theClass => theClass.file))].map(file => ({ path: path.dirname(file), kind: "modified", children: [{ name: path.basename(file), kind: textByFile[file] ? "modified" : "created" }] })),
+  folders: [...new Set(classes.map(theClass => theClass.file))].map(file => ({ path: path.dirname(file), kind: "modified", innerAbstractions: [{ name: path.basename(file), kind: textByFile[file] ? "modified" : "created" }] })),
   classes,
   decisions: {},
 });

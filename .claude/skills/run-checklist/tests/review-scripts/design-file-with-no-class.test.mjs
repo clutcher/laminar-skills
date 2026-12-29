@@ -42,9 +42,9 @@ const createRentalRepository = () => {
 const createRentalModel = ({ withSettings = true, withGuide = true, settingsGroup = GROUP_OF_THE_LATE_FEE_KEY } = {}) => ({
   version: 1,
   folders: [
-    { path: RENTALS_FOLDER, kind: "modified", children: [{ name: "ReturnDesk.java", kind: "modified" }] },
-    ...(withSettings ? [{ path: SETTINGS_FOLDER, kind: "modified", children: [{ name: "application.yml", kind: "modified", ...(settingsGroup === null ? {} : { group: settingsGroup }) }] }] : []),
-    ...(withGuide ? [{ path: GUIDE_FOLDER, kind: "modified", children: [{ name: "return-desk.md", kind: "modified" }] }] : []),
+    { path: RENTALS_FOLDER, kind: "modified", innerAbstractions: [{ name: "ReturnDesk.java", kind: "modified" }] },
+    ...(withSettings ? [{ path: SETTINGS_FOLDER, kind: "modified", innerAbstractions: [{ name: "application.yml", kind: "modified", ...(settingsGroup === null ? {} : { group: settingsGroup }) }] }] : []),
+    ...(withGuide ? [{ path: GUIDE_FOLDER, kind: "modified", innerAbstractions: [{ name: "return-desk.md", kind: "modified" }] }] : []),
   ],
   classes: [{
     file: RETURN_DESK_FILE, kindWord: "class", name: "ReturnDesk", group: 1, zone: "domain", exposed: true, does: "computes",
@@ -77,7 +77,7 @@ const runDesignCheck = model => {
 
 const listDefectCodes = output => output.split("\n").filter(line => line.startsWith("defect\t")).map(line => line.split("\t")[1]);
 
-test("should give a finding on a key of a config file the group that the child of the file gives", () => {
+test("should give a finding on a key of a config file the group that the inner abstraction of the file gives", () => {
   // when
   const { planned, steps } = runPlanMigration(createRentalModel());
 
@@ -87,7 +87,7 @@ test("should give a finding on a key of a config file the group that the child o
   assert.deepEqual([findingStep.group, findingStep.files], [GROUP_OF_THE_LATE_FEE_KEY, [SETTINGS_FILE]]);
 });
 
-test("should give a finding on a key of a config file the group of its folder where the child of the file gives none", () => {
+test("should give a finding on a key of a config file the group of its folder where the inner abstraction of the file gives none", () => {
   // when
   const { planned, steps } = runPlanMigration(createRentalModel({ settingsGroup: null }));
 
@@ -102,24 +102,26 @@ test("should report a finding on a key of a config file that the model does not 
 
   // then
   assert.equal(planned.status, 1, planned.stdout + planned.stderr);
-  assert.match(planned.stdout, /^defect\tfinding-without-group\tfinding 3: S2 on rentals#late-fee stands in src\/main\/resources\/application.yml, .*; list the file as a modified child of its folder, with the group of the class whose change goes with it$/m);
+  assert.match(planned.stdout, /^defect\tfinding-without-group\tfinding 3: S2 on rentals#late-fee stands in src\/main\/resources\/application.yml, .*; list the file as a modified inner abstraction of its folder, with the group of the class whose change goes with it$/m);
 });
 
-test("should report a document that a rename updates where the model does not list it", () => {
+test("should ask for no listing of a document when a rename leaves its old name in it", () => {
   // when
-  const { planned } = runPlanMigration(createRentalModel({ withGuide: false }));
+  const { planned, steps } = runPlanMigration(createRentalModel({ withGuide: false }));
 
   // then
-  assert.match(planned.stdout, /^defect\tstep-on-unlisted-file\tstep \d+ of migration group 1 changes docs\/return-desk.md, which the model does not list/m);
+  assert.doesNotMatch(planned.stdout, /step-on-unlisted-file/);
+  assert.deepEqual(steps.filter(step => step.files.includes(GUIDE_FILE)).map(step => step.says.split(":")[0]), ["updates the documents that still hold a name this group renames or removes"]);
 });
 
-test("should pass a document that a rename updates where the model lists it as modified", () => {
+test("should keep a listed document out of the step of the rename and in the step of the documents", () => {
   // when
   const { planned, steps } = runPlanMigration(createRentalModel());
 
   // then
   assert.doesNotMatch(planned.stdout, /step-on-unlisted-file/);
-  assert.ok(steps.find(step => step.says.startsWith("renames ReturnDesk#closeRental to closeLoan")).files.includes(GUIDE_FILE));
+  assert.ok(!steps.find(step => step.says.startsWith("renames ReturnDesk#closeRental to closeLoan")).files.includes(GUIDE_FILE));
+  assert.ok(steps.find(step => step.says.startsWith("updates the documents that still hold a name")).files.includes(GUIDE_FILE));
 });
 
 test("should read no class from the code example of a modified document", () => {
@@ -130,21 +132,21 @@ test("should read no class from the code example of a modified document", () => 
   assert.ok(!listDefectCodes(checked.stdout).includes("current-class-unaccounted"), checked.stdout);
 });
 
-test("should report a migration group on the child of a file that holds a class of the model", () => {
+test("should report a migration group on the inner abstraction of a file that holds a class of the model", () => {
   // given
   const model = createRentalModel();
-  model.folders[0].children[0].group = 1;
+  model.folders[0].innerAbstractions[0].group = 1;
 
   // when
   const checked = runDesignCheck(model);
 
   // then
-  const groupLines = checked.stdout.split("\n").filter(line => line.startsWith("defect\tgroup-on-modelled-child\t"));
+  const groupLines = checked.stdout.split("\n").filter(line => line.startsWith("defect\tgroup-on-modelled-inner-abstraction\t"));
   assert.equal(groupLines.length, 1, checked.stdout);
-  assert.match(groupLines[0], /\tsrc\/main\/java\/rentals\/ReturnDesk.java holds group 1 on its child/);
+  assert.match(groupLines[0], /\tsrc\/main\/java\/rentals\/ReturnDesk.java holds group 1 on its inner abstraction/);
 });
 
-test("should write into findings.json the group that the child of a config file gives", () => {
+test("should write into findings.json the group that the inner abstraction of a config file gives", () => {
   // given
   const model = createDesignModel(createRentalModel());
   const run = {

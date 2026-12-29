@@ -37,11 +37,11 @@ const createTheTree = textOfFileMap => ({
 
 const createTheHoldScheduler = (file, fields) => ({ file, kindWord: "class", name: "HoldScheduler", exposed: true, fields, methods: [] });
 
-const createTheModel = (classes, children, decisions = {}) => createDesignModel({ version: 1, folders: children, classes, decisions });
+const createTheModel = (classes, folders, decisions = {}) => createDesignModel({ version: 1, folders, classes, decisions });
 
-const SCHEDULER_MOVED = { path: HOLDS, kind: "created", children: [{ name: "HoldScheduler.java", kind: "moved", oldPath: HOLD_SCHEDULER_FILE }] };
+const SCHEDULER_MOVED = { path: HOLDS, kind: "created", innerAbstractions: [{ name: "HoldScheduler.java", kind: "moved", oldPath: HOLD_SCHEDULER_FILE }] };
 
-const SCHEDULER_MODIFIED = { path: LOANS, kind: "modified", children: [{ name: "HoldScheduler.java", kind: "modified" }] };
+const SCHEDULER_MODIFIED = { path: LOANS, kind: "modified", innerAbstractions: [{ name: "HoldScheduler.java", kind: "modified" }] };
 
 const listSentences = defects => defects.map(defect => `${defect.code} ${defect.recheck} ${defect.path} ${defect.sentence}`);
 
@@ -83,7 +83,7 @@ test("should report a defect when the model gives the separated field the visibi
 
 test("should place a reader of the tree at the file the model moves it to", () => {
   // given
-  const model = createTheModel([createTheHoldScheduler(HOLD_SCHEDULER_FILE, [HELD_COPY_RETURN_TIME])], [SCHEDULER_MODIFIED, { path: SHELF, kind: "created", children: [{ name: "ShelfRepository.java", kind: "moved", oldPath: SHELF_REPOSITORY_FILE }] }]);
+  const model = createTheModel([createTheHoldScheduler(HOLD_SCHEDULER_FILE, [HELD_COPY_RETURN_TIME])], [SCHEDULER_MODIFIED, { path: SHELF, kind: "created", innerAbstractions: [{ name: "ShelfRepository.java", kind: "moved", oldPath: SHELF_REPOSITORY_FILE }] }]);
   const tree = createTheTree(new Map([[HOLD_SCHEDULER_FILE, HOLD_SCHEDULER_TEXT], [SHELF_REPOSITORY_FILE, SHELF_REPOSITORY_TEXT]]));
 
   // when
@@ -109,7 +109,7 @@ test("should report nothing when a file of the tree already reads the field from
 test("should report a defect when a body of the model reads a new field from another folder", () => {
   // given
   const shelfReader = { file: MOVED_SHELF_REPOSITORY_FILE, kindWord: "class", name: "ShelfRepository", exposed: false, fields: [], methods: [{ visibility: "public", name: "releaseHeldCopies", parameters: [], returns: "int", body: "return copies.releaseAt(HoldScheduler.HELD_COPY_RETURN_TIME);" }] };
-  const model = createTheModel([createTheHoldScheduler(HOLD_SCHEDULER_FILE, [HELD_COPY_RETURN_TIME]), shelfReader], [SCHEDULER_MODIFIED, { path: SHELF, kind: "created", children: [{ name: "ShelfRepository.java", kind: "created" }] }]);
+  const model = createTheModel([createTheHoldScheduler(HOLD_SCHEDULER_FILE, [HELD_COPY_RETURN_TIME]), shelfReader], [SCHEDULER_MODIFIED, { path: SHELF, kind: "created", innerAbstractions: [{ name: "ShelfRepository.java", kind: "created" }] }]);
 
   // when
   const defects = findSharedMemberDefects(model, null);

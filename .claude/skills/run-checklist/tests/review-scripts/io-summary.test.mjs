@@ -6,10 +6,13 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { buildIoSummary, buildWorkflowGroups } = await import(path.join(scripts, "review/prepare/io/IoSummary.mjs"));
-const { formatIoSummaryText } = await import(path.join(scripts, "review/prepare/io/IoReachText.mjs"));
+const { IoSummary } = await import(path.join(scripts, "review/judges/io/IoSummary.mjs"));
 
-const endCall = (id, callee, on) => ({ id, callee, on, call: callee, line: 1, col: 1, text: callee });
+const endCall = (id, callee, on) => ({ id, callee, on });
+
+const createEndMethods = ends => ends.map(({ path: source, calls }) => ({ place: { source }, listEndCalls: () => calls }));
+
+const writeSummary = (ends, dependencies) => new IoSummary(createEndMethods(ends)).writeText({ mode: "REPOSITORY", target: "/repo", dependencies });
 
 const TIMETABLE_ENDS = [
   { id: "E1", path: "ferries/Timetable.java", calls: [
@@ -34,16 +37,20 @@ test("should group the end calls by the language family and the first type or mo
   const ends = TIMETABLE_ENDS;
 
   // when
-  const summary = buildIoSummary(ends, DEPENDENCIES);
+  const text = writeSummary(ends, DEPENDENCIES);
 
   // then
-  assert.deepEqual(summary.groups.map(group => `${group.id} ${group.family} ${group.name} ${group.count} [${group.names.join(", ")}] ${group.callees.map(callee => `${callee.text}:${callee.count}`).join(" ")}`), [
-    "G1 jvm org.example.store.CrudStore 3 [ferries.SailingRepository, ferries.TicketRepository] findBySailing:2 save:1",
-    "G2 jvm org.example.http.Client 1 [] post:1",
-    "G3 python remote 1 [] post:1",
-  ]);
-  assert.equal(summary.endCalls, 5);
-  assert.equal(summary.leftOver, 1);
+  assert.ok(text.startsWith("I/O summary: 3 groups · End calls: 5 · left over: 1\n"), text);
+  assert.ok(text.includes([
+    "- G1 · `org.example.store.CrudStore` · jvm · end calls: 3",
+    "  - also on: `ferries.SailingRepository`, `ferries.TicketRepository`",
+    "  - `findBySailing` · 2",
+    "  - `save` · 1",
+    "- G2 · `org.example.http.Client` · jvm · end calls: 1",
+    "  - `post` · 1",
+    "- G3 · `remote` · python · end calls: 1",
+    "  - `post` · 1",
+  ].join("\n")), text);
 });
 
 test("should list each dependency line once, in the first file that declares it, and count the lines a later file repeats", () => {
@@ -51,7 +58,7 @@ test("should list each dependency line once, in the first file that declares it,
   const ends = TIMETABLE_ENDS;
 
   // when
-  const text = formatIoSummaryText(buildIoSummary(ends, DEPENDENCIES), { repositoryRoot: "/repo" });
+  const text = writeSummary(ends, DEPENDENCIES);
 
   // then
   assert.ok(text.includes([
@@ -76,12 +83,11 @@ test("should list every group and every callee of a group, with no limit on eith
   const ends = [{ id: "E1", path: "a/A.java", calls: manyTypes }, { id: "E2", path: "a/B.java", calls: manyCallees }];
 
   // when
-  const summary = buildIoSummary(ends, { files: [] });
+  const text = writeSummary(ends, { files: [] });
 
   // then
-  assert.equal(summary.groups.length, TYPES_PAST_THE_OLD_GROUP_LIMIT + 1);
-  assert.equal(summary.groups[0].callees.length, CALLEES_PAST_THE_OLD_CALLEE_LIMIT);
-  assert.ok(!("stops" in summary));
+  assert.equal(text.match(/^- G\d+ · /gm).length, TYPES_PAST_THE_OLD_GROUP_LIMIT + 1);
+  assert.equal(text.match(/^ {2}- `call\d+` · 1$/gm).length, CALLEES_PAST_THE_OLD_CALLEE_LIMIT);
 });
 
 const DOCK_COUNTER_ENDS = [
@@ -98,25 +104,21 @@ test("should give the bare calls of each language family a group of their own, m
   const ends = DOCK_COUNTER_ENDS;
 
   // when
-  const text = formatIoSummaryText(buildIoSummary(ends, { files: [] }), { repositoryRoot: "/repo" });
+  const text = writeSummary(ends, { files: [] });
 
   // then
   assert.ok(text.includes("- G1 · `bare:python` · python · unresolved · end calls: 3\n  - `len` · 2\n  - `open` · 1"), text);
   assert.ok(text.includes("- G2 · `bare:golang` · golang · unresolved · end calls: 1\n  - `append` · 1"), text);
 });
 
-test("should hand the workflow 1 group per exact set of names with the id of its group in the summary, so the workflow covers each end call by every name it has", () => {
+test("should name the groups with an end call that no rule answers, so a second call of the screen is asked about them", () => {
   // given
-  const ends = TIMETABLE_ENDS;
+  const summary = new IoSummary(createEndMethods(TIMETABLE_ENDS));
+  const rules = [{ id: "R1", on: "org.example.store.*", callee: ["*"], answer: "io" }, { id: "R2", on: "remote", callee: ["post"], answer: "io" }];
 
   // when
-  const groups = buildWorkflowGroups(ends);
+  const uncovered = summary.listIdsOfTheUncoveredGroups(rules);
 
   // then
-  assert.deepEqual(groups, [
-    [["org.example.store.CrudStore", "ferries.SailingRepository"], [["findBySailing", ["E1.1"]], ["save", ["E1.2"]]], "G1"],
-    [["org.example.store.CrudStore", "ferries.TicketRepository"], [["findBySailing", ["E2.1"]]], "G1"],
-    [["org.example.http.Client"], [["post", ["E2.2"]]], "G2"],
-    [["remote"], [["post", ["E3.1"]]], "G3"],
-  ]);
+  assert.deepEqual(uncovered, ["G2"]);
 });

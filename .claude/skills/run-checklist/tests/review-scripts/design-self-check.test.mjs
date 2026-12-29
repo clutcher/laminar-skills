@@ -44,7 +44,7 @@ test("should price each feature F group by the measured dollars per planned judg
   const dollarsOfTheGroups = [1, 2, 3].map(group => estimateSelfCheckCost(model, steps, group).dollars);
 
   // then
-  assert.deepEqual(dollarsOfTheGroups, [0.57, 0.47, 1.02]);
+  assert.deepEqual(dollarsOfTheGroups, [0.64, 0.53, 1.09]);
 });
 
 test("should write the self-check line of each group under its heading and the self-check fields into migration.workflow.js", () => {

@@ -38,8 +38,8 @@ const createClass = (file, name, methodName) => ({ file, name, group: 1, methods
 const createModel = feeTableFile => ({
   version: 1,
   folders: [
-    { path: RENTALS_FOLDER, kind: "modified", children: [{ name: "ReturnDesk.java", kind: "modified" }] },
-    ...(feeTableFile ? [{ path: path.posix.dirname(feeTableFile), kind: "modified", children: [{ name: path.posix.basename(feeTableFile), kind: "modified" }] }] : []),
+    { path: RENTALS_FOLDER, kind: "modified", innerAbstractions: [{ name: "ReturnDesk.java", kind: "modified" }] },
+    ...(feeTableFile ? [{ path: path.posix.dirname(feeTableFile), kind: "modified", innerAbstractions: [{ name: path.posix.basename(feeTableFile), kind: "modified" }] }] : []),
   ],
   classes: [createClass(RETURN_DESK_FILE, "ReturnDesk", "closeRental"), ...(feeTableFile ? [createClass(feeTableFile, "LateFeeTable", "lookUpFee")] : [])],
   decisions: { stops: [] },

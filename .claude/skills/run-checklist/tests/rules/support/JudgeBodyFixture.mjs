@@ -26,6 +26,22 @@ export function judgeBodyOf(sections = JUDGE_SECTIONS) {
   return Object.values(sections).flat().join("\n");
 }
 
+export const LONE_TEST_SENTENCE = "is it for the whole itself, or only for 1 thing inside it?";
+
+export const REVIEW_OF_ANY_ABSTRACTION_RULED_SENTENCES_TEXT = [
+  "# Ruled sentences",
+  "",
+  "## The test of 1 alone",
+  "",
+  "Bodies: plugins/laminar/agents/abstraction-review/analyse-abstractions/simplicity/unnamed-part-failure/UP2-whether-each-is-a-direct-part.md; plugins/laminar/skills/abstraction-guide/references/parts-and-names.md",
+  "Form: sentence",
+  "",
+  "````text",
+  LONE_TEST_SENTENCE,
+  "````",
+  "",
+].join("\n");
+
 export const RULED_SENTENCES_TEXT = [
   "# Ruled sentences",
   "",

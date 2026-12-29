@@ -11,7 +11,7 @@ const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/design
 const FIXTURE = path.join(here, "fixtures/design/repair-jobs-design-model.json");
 
 const { createDesignModel } = await import(path.join(scripts, "model/DesignModel.mjs"));
-const { findTriedNameDefects, listClassesOfTheAbstractions } = await import(path.join(scripts, "check/TriedNames.mjs"));
+const { findTriedNameDefects } = await import(path.join(scripts, "check/TriedNames.mjs"));
 
 const PRICING_FILE = "src/main/java/com/example/workshop/invoicing/InvoicePricing.java";
 
@@ -79,26 +79,21 @@ test("should report a recheck case when the rename happened between rounds and t
   assert.deepEqual(defects.map(defect => defect.code), ["renamed-class-raised-again"]);
 });
 
-test("should read the classes of a shape run from review-abstractions.json beside its review.md when the design check runs", () => {
+test("should go on with no class of the shape run when a release before the version of the file wrote its review-abstractions.json", () => {
   // given
-  const resultsFolder = createTemporaryFolder("design-tried-names-");
-  fs.writeFileSync(path.join(resultsFolder, "design-model.json"), JSON.stringify(readFixture()));
-  const writeTheRunFolder = (run, className) => {
-    const runFolder = path.join(resultsFolder, "shape-runs", String(run));
-    fs.mkdirSync(runFolder, { recursive: true });
-    const methods = PRICING_METHODS.map(method => ({ scale: "METHOD", name: method.name, children: [] }));
-    const abstractions = [{ scale: "MODULE", name: "invoicing", children: [{ scale: "CLASS", name: className, path: PRICING_FILE, children: methods }] }];
-    fs.writeFileSync(path.join(runFolder, "review-abstractions.json"), JSON.stringify({ abstractions }));
-    fs.writeFileSync(path.join(runFolder, "review.md"), createClassReview(className));
-    return ["--shape-review", path.join(runFolder, "review.md")];
-  };
-  const shapeArguments = [...writeTheRunFolder(1, "InvoiceCalculation"), ...writeTheRunFolder(2, "InvoicePricing")];
+  const resultsFolder = createTemporaryFolder("design-earlier-run-");
+  const modelPath = path.join(resultsFolder, "design-model.json");
+  fs.writeFileSync(modelPath, JSON.stringify(readFixture()));
+  const runFolder = path.join(resultsFolder, "shape-runs", "1");
+  fs.mkdirSync(runFolder, { recursive: true });
+  fs.writeFileSync(path.join(runFolder, "review-abstractions.json"), '{"abstractions":[{"scale":"MODULE","name":"invoicing","children":[]}]}');
+  fs.writeFileSync(path.join(runFolder, "review.md"), createClassReview("InvoicePricing"));
 
   // when
-  const checked = spawnSync(process.execPath, [path.join(scripts, "checkDesign.mjs"), "--model", path.join(resultsFolder, "design-model.json"), ...shapeArguments], { encoding: "utf8" });
+  const checked = spawnSync(process.execPath, [path.join(scripts, "checkDesign.mjs"), "--model", modelPath, "--shape-review", path.join(runFolder, "review.md")], { encoding: "utf8" });
 
   // then
-  assert.equal(checked.status, 1, checked.stderr);
-  assert.deepEqual(checked.stdout.split("\n").filter(line => line.startsWith("recheck\trenamed-class-raised-again")).map(line => line.split("\t")[2]), ["InvoicePricing"]);
-  assert.deepEqual(listClassesOfTheAbstractions({ abstractions: [] }), []);
+  assert.equal(checked.stderr, "");
+  assert.ok(checked.stdout.includes(`no class read: ${runFolder} holds the run of an earlier version of the review`));
 });
+

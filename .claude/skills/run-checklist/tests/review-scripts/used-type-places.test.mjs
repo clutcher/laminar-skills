@@ -110,7 +110,7 @@ const bikeRentalRepository = () => {
 
 const flatten = abstractions => {
   const found = [];
-  const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+  const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
   for (const root of abstractions) visit(root);
   return found;
 };

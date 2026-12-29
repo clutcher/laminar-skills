@@ -39,7 +39,7 @@ const createBakeryRun = () => {
 
 const BAKERY_MODEL = {
   version: 1,
-  folders: [{ path: BAKERY_FOLDER, kind: "modified", children: [{ name: "OrderDesk.java", kind: "modified" }, { name: "OvenSchedule.java", kind: "modified" }] }],
+  folders: [{ path: BAKERY_FOLDER, kind: "modified", innerAbstractions: [{ name: "OrderDesk.java", kind: "modified" }, { name: "OvenSchedule.java", kind: "modified" }] }],
   classes: [
     { file: DESK_FILE, name: "OrderDesk", methods: [{ name: "takeOrder", parameters: [], returns: "void", body: "same body" }] },
     { file: OVEN_FILE, name: "OvenSchedule", methods: [] },
@@ -111,7 +111,7 @@ test("should name the check of a combined result in the decided-not-carried sent
 });
 
 // The render: the self-check of a plan whose merge combined S2 and S5 on LoanRenewalController#renewLoan, as run-004 group 2 did, in the bakery.
-const renderResult = { check: "S2", combined: { checks: ["S2", "S5"] }, scale: "method", displayName: "OrderDesk#takeOrder", abstraction: { displayName: "OrderDesk#takeOrder" }, file: DESK_FILE, line: 12, inChange: true, reviewedKind: "modified", evidence: [] };
+const renderResult = { checkId: "S2", combined: { checkIds: ["S2", "S5"] }, scale: "method", shownName: "OrderDesk#takeOrder", file: DESK_FILE, line: 12, inChange: true, reviewedKind: "modified", citedLines: [] };
 
 const renderDecision = check => ({ check, scale: "method", displayName: "OrderDesk#takeOrder", formerNames: [], file: DESK_FILE, reason: "fix apart", says: "fixed apart", decidedBy: "caller", plan: 1, source: "findings.json", plannedKind: "modified", classDisplayName: "", classFormerNames: [], linesFingerprint: "", renameMask: [] });
 

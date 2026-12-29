@@ -125,7 +125,7 @@ test("should carry the answers, the renamed names and the reason classes of plan
   assert.equal(lineRequest.oldName, undefined);
   assert.equal(secondModel.classes.find(theClass => theClass.name === "OrderDraft").removed, undefined);
   const giftCardFolder = secondModel.folders.find(folder => folder.path.endsWith("/giftcard"));
-  assert.ok(giftCardFolder.children.every(child => child.kind !== "created"));
+  assert.ok(giftCardFolder.innerAbstractions.every(innerAbstraction => innerAbstraction.kind !== "created"));
   assert.ok(secondModel.classes.find(theClass => theClass.name === "OrderPaymentService").methods.every(method => method.unchanged === true && method.body === undefined));
   assert.equal(fs.readFileSync(path.join(resultsFolder, "base-commit.txt"), "utf8").trim(), shop.baseCommit);
   assert.equal(fs.readFileSync(path.join(resultsFolder, "plan-commit.txt"), "utf8").trim(), shop.headCommit);
@@ -312,7 +312,7 @@ test("should write a class that the plan adds into the migration of the finish c
   changeTheModel(resultsFolder, given => {
     const orderService = given.classes.find(theClass => theClass.name === "OrderService");
     const orderFolder = path.posix.dirname(orderService.file);
-    given.folders.find(folder => folder.path === orderFolder).children.push({ name: "OrderNumbers.kt", kind: "created" });
+    given.folders.find(folder => folder.path === orderFolder).innerAbstractions.push({ name: "OrderNumbers.kt", kind: "created" });
     given.classes.push({ file: path.posix.join(orderFolder, "OrderNumbers.kt"), kindWord: "interface", name: "OrderNumbers", represents: "contract", exposed: true, group: 1, methods: [{ visibility: "public", name: "createOrderNumber", parameters: [], returns: "String" }] });
   });
 
@@ -608,7 +608,7 @@ const createRentalPlanResults = () => {
   fs.writeFileSync(shapeReviewPath, "# Review\n\n1. Variable `DAYPASS` in `RentalPlan`\n   - Prediction Failure: the name hides the length of the rental.\n");
   const given = {
     version: 1,
-    folders: [{ path: path.dirname(RENTAL_PLAN_FILE), kind: "modified", children: [{ name: path.basename(RENTAL_PLAN_FILE), kind: "modified" }] }],
+    folders: [{ path: path.dirname(RENTAL_PLAN_FILE), kind: "modified", innerAbstractions: [{ name: path.basename(RENTAL_PLAN_FILE), kind: "modified" }] }],
     classes: [{ file: RENTAL_PLAN_FILE, kindWord: "enum", name: "RentalPlan", zone: "domain", exposed: true, does: "computes", fields: [{ name: "HOURLY" }, { name: "DAYPASS" }, { name: "hours", type: "int" }],
       methods: [{ visibility: "public", name: "getHours", parameters: [], returns: "int", body: "return hours;" }] }],
     decisions: {

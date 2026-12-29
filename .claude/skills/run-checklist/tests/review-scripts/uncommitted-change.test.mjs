@@ -4,12 +4,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createTemporaryFolder } from "./temporary-folders.mjs";
-import { scripts, WalkedExtract } from "./scratch-change.mjs";
+import { scripts } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { CachedSourceIndex } = await import(path.join(scripts, "code/inputs/repository/index/CachedSourceIndex.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
 
 const writeFiles = (repository, filesByPath) => {
   for (const [file, lines] of Object.entries(filesByPath)) {
@@ -93,15 +92,12 @@ test("should find the other place of a rule in an untracked file of an earlier g
   const earlierGroupShelf = ["package shop;", "", "class ShelfLabels {", "  String formatShelfLabel(String code) {", "    return \"shelf \" + code.trim().toUpperCase();", "  }", "}"];
   const laterGroupDesk = ["package shop;", "", "class Desk {", "  String formatDeskShelfLabel(String code) {", "    return \"shelf \" + code.trim().toUpperCase();", "  }", "}"];
   const repository = createRepositoryWithUncommittedFiles({ "src/shop/Ledger.java": LEDGER_LINES }, { "src/shop/ShelfLabels.java": earlierGroupShelf, "src/shop/Desk.java": laterGroupDesk });
-  const runFolder = createTemporaryFolder("laminar-uncommitted-run-");
-  const walked = new WalkedExtract(ChangeReader.createFromUncommittedFiles(repository, ["src/shop/Desk.java"], []), { indexCacheFolder: createTemporaryFolder("laminar-uncommitted-cache-") });
-  walked.run();
-  const extracted = walked.writeTo(runFolder);
 
   // when
-  const prepared = new PrepareStep(extracted, { filter: new ReviewFilter({ judges: ["simplicity-decision"] }) }).run();
+  const review = planTheReviewOfTheRepository(repository, { source: { uncommitted: ["src/shop/Desk.java"] }, judges: ["simplicity-decision"] });
 
   // then
-  const decisionCalls = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-decision");
-  assert.ok(decisionCalls.some(codeUnderReview => JSON.stringify(codeUnderReview).includes("src/shop/ShelfLabels.java")), JSON.stringify(decisionCalls.map(codeUnderReview => codeUnderReview.displayName)));
+  const decisionCalls = review.listJudgeCalls("judge-simplicity-decision");
+  const readByTheJudge = judgeCall => [judgeCall.text, ...judgeCall.filesBeside].join("\n");
+  assert.ok(decisionCalls.some(judgeCall => readByTheJudge(judgeCall).includes("src/shop/ShelfLabels.java")), JSON.stringify(decisionCalls.map(judgeCall => judgeCall.shownName)));
 });

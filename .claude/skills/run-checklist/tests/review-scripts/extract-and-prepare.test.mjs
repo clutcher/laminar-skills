@@ -5,20 +5,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { codeUnderReviewOfThePrepareReturn } from "./prepare-return.mjs";
-import { graphOfFiles, WalkedExtract } from "./scratch-change.mjs";
+import { graphOfFiles, removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfAChange, planTheReviewOfAPatch, planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const fixture = name => path.join(here, "fixtures", `${name}.diff`);
 
+const { CHECKS_BY_ID_MAP } = await import(path.join(scripts, "checks/CheckCatalog.mjs"));
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { SliceBuilder } = await import(path.join(scripts, "review/prepare/abstractions/slices/CodeSlice.mjs"));
 const { readBoundaryRank } = await import(path.join(scripts, "code/extract/tree/BoundaryRank.mjs"));
 const { countBranches } = await import(path.join(scripts, "code/extract/abstractions/method/generic/measures/MethodMeasures.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
-const { formatChangedTestListText, formatTestListText, formatTestNameListText, formatTestPlanText } = await import(path.join(scripts, "review/prepare/relations/TestPlanText.mjs"));
 const { DIFF_DRIVER_BY_EXTENSION_MAP } = await import(path.join(scripts, "code/inputs/source/Languages.mjs"));
 const { findDriver } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 
@@ -31,15 +28,25 @@ const extractedFrom = name => {
   return written;
 };
 
-const preparedFrom = name => new PrepareStep(extractedFrom(name)).run();
+const planFrom = name => planTheReviewOfAPatch(fixture(name));
 
-const checksOf = (step, displayName, track) => step.codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.displayName === displayName && codeUnderReview.track === track)
-  .flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+const listChecks = (review, judgeType, shownName) => review.listJudgeCalls(judgeType).filter(call => call.shownName === shownName).flatMap(({ checkIds }) => checkIds);
+
+const METHOD_JUDGE = "judge-simplicity-method";
+
+const COMMENT_CHECKS_OF_THE_SCRIPT = ["phaseCommentInProductionCode", "noteOfWorkWithNoTicket"];
+
+const COMMENT_JUDGE = "judge-simplicity-comment";
+
+const DECISION_JUDGE = "judge-simplicity-decision";
+
+const TEST_METHOD_JUDGE = "judge-correctness-simplicity-test-method";
+
+const TEST_PLAN_JUDGE = "judge-correctness-test-plan";
 
 const flatten = abstractions => {
   const found = [];
-  const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+  const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
   for (const root of abstractions) visit(root);
   return found;
 };
@@ -53,14 +60,13 @@ test("should schedule the changed method and no boundary above it when only a me
   const extracted = extractedFrom("internals-changed");
 
   // when
-  const everyCodeUnderReview = preparedFrom("internals-changed").codeUnderReview;
-  const prepared = everyCodeUnderReview.map(codeUnderReview => codeUnderReview.displayName);
+  const judged = planFrom("internals-changed").judgeCalls.filter(({ judgeType }) => judgeType !== TEST_PLAN_JUDGE).map(({ shownName }) => shownName);
 
   // then
   assert.equal(abstractionNamed(extracted, "LoanLedger").changeKind, "INTERNALS_CHANGED");
   assert.equal(abstractionNamed(extracted, "outstandingBalance").changeKind, "INTERNALS_CHANGED");
-  assert.deepEqual(everyCodeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === "LoanLedger"), []);
-  assert.ok(prepared.includes("LoanLedger#outstandingBalance"));
+  assert.ok(!judged.includes("LoanLedger"));
+  assert.ok(judged.includes("LoanLedger#outstandingBalance"));
 });
 
 test("should name the created variable inside the created private method when a private method is added", () => {
@@ -96,12 +102,12 @@ test("should schedule nothing when the change only reorders imports", () => {
   const extracted = extractedFrom("import-reorder");
 
   // when
-  const everyCodeUnderReview = preparedFrom("import-reorder").codeUnderReview;
+  const { judgeCalls } = planFrom("import-reorder");
 
   // then
   assert.equal(extracted.counts.trivialHunks, 1);
   assert.equal(extracted.counts.droppedAsTrivial, 1);
-  assert.equal(everyCodeUnderReview.length, 0);
+  assert.equal(judgeCalls.length, 0);
 });
 
 test("should list every other place of one rule when the same decision stands in three places", () => {
@@ -124,8 +130,7 @@ test("should open no same rule entry when a created variable is used on the next
 
   // when
   const variable = abstractionNamed(extracted, "fee");
-  const checks = preparedFrom("literal-in-another-class").codeUnderReview
-    .filter(codeUnderReview => codeUnderReview.displayName === variable.displayName).flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const checks = planFrom("literal-in-another-class").judgeCalls.filter(({ shownName }) => shownName === variable.displayName).flatMap(({ checkIds }) => checkIds);
 
   // then
   assert.equal(variable.changeKind, "CREATED");
@@ -167,8 +172,7 @@ test("should make the bare nested name an abstraction of its own when the change
 
   // when
   const form = abstractionNamed(extracted, "Renewed");
-  const checks = preparedFrom("bare-nested-name").codeUnderReview
-    .filter(codeUnderReview => codeUnderReview.displayName === "LoanEvent.Renewed").flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const checks = planFrom("bare-nested-name").judgeCalls.filter(({ shownName }) => shownName === "LoanEvent.Renewed").flatMap(({ checkIds }) => checkIds);
 
   // then
   assert.equal(form.scale, "CLASS");
@@ -244,96 +248,60 @@ test("should give a local variable the boundary rank of the method that holds it
 });
 
 test("should name the screen field a prevention check needs and leave validate at the boundary to its own judge when a private method is created", () => {
-  // given
-  const prepared = preparedFrom("created-private-method");
-
   // when
-  const prevention = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.track === "PREVENTION");
-  const excludeIllegalStates = prevention.checks.find(check => check.id === "CP1");
-  const removeHiddenDependencies = prevention.checks.find(check => check.id === "CP5");
+  const [prevention] = planFrom("created-private-method").listJudgeCalls("judge-correctness-prevention");
 
   // then
-  assert.equal(prevention.displayName, "LoanLedger#accruedFees");
-  assert.deepEqual(excludeIllegalStates.fields, ["encodesCaseAsPrimitiveOrFallback"]);
-  assert.deepEqual(removeHiddenDependencies.fields, []);
-  assert.ok(!prevention.checks.some(check => check.id === "CP6"));
+  assert.equal(prevention.shownName, "LoanLedger#accruedFees");
+  assert.ok(prevention.checkIds.includes("CP1"));
+  assert.ok(prevention.checkIds.includes("CP5"));
+  assert.deepEqual(CHECKS_BY_ID_MAP.CP1.gate.fields, ["encodesCaseAsPrimitiveOrFallback"]);
+  assert.notEqual(CHECKS_BY_ID_MAP.CP5.gate?.kind, CHECKS_BY_ID_MAP.CP1.gate.kind);
+  assert.ok(!prevention.checkIds.includes("CP6"));
 });
 
 test("should write the run files and print the counts when the command line runs both steps", () => {
   // given
-  const runFolder = createTemporaryFolder("laminar-review-cli-");
+  const runFolder = path.join(createTemporaryFolder("laminar-review-cli-"), "run");
+  const runCommand = (command, words) => execFileSync("node", [path.join(scripts, "runReview.mjs"), command, "--run", runFolder, ...words], { encoding: "utf8" });
 
   // when
-  const extracted = execFileSync("node", [path.join(scripts, "runReview.mjs"), "extract", "--run", runFolder, "--diff", fixture("created-private-method")], { encoding: "utf8" });
-  const preparedOutput = execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder], { encoding: "utf8" });
+  const extracted = runCommand("extract", ["--diff", fixture("created-private-method")]);
+  const planned = runCommand("plan", []);
 
   // then
   assert.match(extracted, /extract: mode PATCH/);
-  assert.match(preparedOutput, /prepare: \d+ abstraction\(s\) under review/);
+  assert.match(planned, /plan: \d+ judge call\(s\)/);
   assert.ok(fs.existsSync(path.join(runFolder, "code-graph.json")));
-  assert.ok(fs.existsSync(path.join(runFolder, "review-abstractions.json")));
+  assert.ok(fs.existsSync(path.join(runFolder, "abstractions.json")));
   assert.equal(fs.existsSync(path.join(runFolder, "tree.json")), false);
-  assert.ok(fs.existsSync(path.join(runFolder, "prepare.json")));
-  const written = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8"));
-  assert.ok(written.codeUnderReview.length > 0);
-  assert.ok(fs.readdirSync(path.join(runFolder, "screen-batches")).length > 0);
-  assert.doesNotMatch(preparedOutput, /"judgeCalls"/);
-  assert.doesNotMatch(preparedOutput, /"slice"/);
-  fs.rmSync(runFolder, { recursive: true, force: true });
+  assert.ok(JSON.parse(fs.readFileSync(path.join(runFolder, "run-facts.json"), "utf8")).judgeCalls.length > 0);
+  assert.ok(planned.split("\n").find(line => line.startsWith("RESULT ")).length < 4096);
+  assert.doesNotMatch(planned, /"judgeCalls"/);
+  assert.doesNotMatch(planned, /"slice"/);
 });
 
-test("should write one file of the code under review per abstraction and judge type and name no slice in what it prints", () => {
-  // given
-  const runFolder = createTemporaryFolder("laminar-review-code-");
-  execFileSync("node", [path.join(scripts, "runReview.mjs"), "extract", "--run", runFolder, "--diff", fixture("created-private-method")], { encoding: "utf8" });
-
+test("should write one text per abstraction and judge type, with its slice and no answer of the screen", () => {
   // when
-  const prepared = execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder], { encoding: "utf8" });
+  const review = planFrom("created-private-method");
 
   // then
-  const resultLine = prepared.split("\n").find(line => line.startsWith("RESULT "));
-  const result = JSON.parse(resultLine.slice("RESULT ".length));
-  const written = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8")).codeUnderReview;
-  assert.equal(result.counts.codeUnderReview, written.length);
-  assert.equal(result.codeUnderReview.list.length, written.length);
-  assert.ok(resultLine.length < 4096);
-  assert.doesNotMatch(resultLine, /"slice"/);
-  assert.deepEqual(codeUnderReviewOfThePrepareReturn(result)[0], {
-    id: written[0].id,
-    abstraction: Number(written[0].abstractionId.replace("A", "")),
-    judgeType: written[0].judgeType,
-    checks: written[0].checks.map(check => check.id),
-  });
-  assert.equal(result.fileForm, "code-under-review/{id}-{judgeType}.md");
-  assert.deepEqual(result.gate.CP1, ["encodesCaseAsPrimitiveOrFallback"]);
-  assert.equal(result.gate.CP6, undefined);
-  const fileOfTheFirst = result.fileForm.replace("{id}", written[0].id).replace("{judgeType}", written[0].judgeType);
-  assert.equal(fileOfTheFirst, `code-under-review/${written[0].id}-${written[0].judgeType}.md`);
-  const text = fs.readFileSync(path.join(runFolder, fileOfTheFirst), "utf8");
-  assert.match(text, /^### U1 · /m);
-  assert.match(text, /^Slice:$/m);
-  assert.doesNotMatch(text, /Screen answers/);
-  fs.rmSync(runFolder, { recursive: true, force: true });
+  const [first] = review.judgeCalls;
+  assert.equal(new Set(review.judgeCalls.map(({ judgeType, target }) => `${judgeType} ${target.ids.join()}`)).size, review.judgeCalls.length);
+  assert.equal(first.id, "U1");
+  assert.match(first.text, /^### U1 · /m);
+  assert.match(first.text, /^Slice:$/m);
+  assert.doesNotMatch(first.text, /Screen answers/);
 });
 
 test("should write its own file and name no screen field when the searches found a second place for a decision", () => {
-  // given
-  const step = preparedFrom("second-owner-by-name-words");
-  const runFolder = createTemporaryFolder("laminar-review-decision-");
-
   // when
-  const owner = step.codeUnderReview.find(codeUnderReview => codeUnderReview.track === "DECISION");
-  const prepared = step.buildPreparedReturn(step.writeTo(runFolder));
+  const [owner] = planFrom("second-owner-by-name-words").listJudgeCalls(DECISION_JUDGE);
 
   // then
-  assert.ok(owner.sameDecisionAt.length > 0);
-  assert.deepEqual(owner.checks.map(check => check.fields), [[]]);
-  assert.deepEqual(codeUnderReviewOfThePrepareReturn(prepared).find(judgeCall => judgeCall.id === owner.id),
-    { id: owner.id, abstraction: Number(owner.abstractionId.replace("A", "")), judgeType: "judge-simplicity-decision", checks: ["S1"] });
-  const fileOfTheOwner = prepared.fileForm.replace("{id}", owner.id).replace("{judgeType}", "judge-simplicity-decision");
-  assert.equal(fileOfTheOwner, `code-under-review/${owner.id}-judge-simplicity-decision.md`);
-  assert.ok(fs.existsSync(path.join(runFolder, fileOfTheOwner)));
-  fs.rmSync(runFolder, { recursive: true, force: true });
+  assert.deepEqual(owner.checkIds, ["S1"]);
+  assert.deepEqual(CHECKS_BY_ID_MAP.S1.gate.fields, []);
+  assert.match(owner.text, /PricingOutcome\.java/);
 });
 
 test("should name a second owner that shares two name words when no identifier and no literal reaches it", () => {
@@ -343,9 +311,7 @@ test("should name a second owner that shares two name words when no identifier a
   // when
   const method = abstractionNamed(extracted, "suppressRebateWhenTariffFailed");
   const occurrence = method.sameDecisionAt.find(found => found.kind === "NAME_STEMS");
-  const owner = preparedFrom("second-owner-by-name-words").codeUnderReview
-    .filter(codeUnderReview => codeUnderReview.displayName === "RebateResolver#suppressRebateWhenTariffFailed" && codeUnderReview.track === "DECISION");
-  const checks = owner.flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const owner = planFrom("second-owner-by-name-words").listJudgeCalls(DECISION_JUDGE).filter(({ shownName }) => shownName === "RebateResolver#suppressRebateWhenTariffFailed");
 
   // then
   assert.ok(!method.sameDecisionAt.some(found => found.kind === "LITERAL" || found.kind === "WINDOW"));
@@ -353,8 +319,7 @@ test("should name a second owner that shares two name words when no identifier a
   assert.equal(path.posix.basename(occurrence.places[0].path), "PricingOutcome.java");
   assert.equal(occurrence.places[0].line, 19);
   assert.ok(occurrence.places[0].text.includes("hasAnyPricingFailure"));
-  assert.deepEqual(checks, ["S1"]);
-  assert.deepEqual(owner.map(codeUnderReview => codeUnderReview.judgeType), ["judge-simplicity-decision"]);
+  assert.deepEqual(owner.map(({ checkIds }) => checkIds), [["S1"]]);
 });
 
 test("should name a method of a nested type by the whole chain of its holders when the extract lists the declarations", () => {
@@ -373,20 +338,15 @@ test("should name a method of a nested type by the whole chain of its holders wh
 });
 
 test("should give Incomplete Mental Model to one decision judge and to no other code under review", () => {
-  // given
-  const prepared = preparedFrom("one-rule-three-places");
-
   // when
-  const owners = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "DECISION");
-  const elsewhere = prepared.codeUnderReview
-    .filter(codeUnderReview => codeUnderReview.track !== "DECISION")
-    .flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const { judgeCalls } = planFrom("one-rule-three-places");
 
   // then
+  const owners = judgeCalls.filter(({ judgeType }) => judgeType === DECISION_JUDGE);
+  const elsewhere = judgeCalls.filter(({ judgeType }) => judgeType !== DECISION_JUDGE).flatMap(({ checkIds }) => checkIds);
   assert.ok(owners.length > 0);
-  assert.ok(owners.every(decisionCodeUnderReview => decisionCodeUnderReview.judgeType === "judge-simplicity-decision"));
-  assert.ok(owners.every(decisionCodeUnderReview => decisionCodeUnderReview.sameDecisionAt.length > 0));
-  assert.ok(owners.every(decisionCodeUnderReview => decisionCodeUnderReview.checks.map(check => check.id).join(",") === "S1"));
+  assert.ok(owners.every(({ text }) => text.includes("OverdueNotice.java")));
+  assert.ok(owners.every(({ checkIds }) => checkIds.join(",") === "S1"));
   assert.ok(!elsewhere.includes("S1"));
 });
 
@@ -403,78 +363,60 @@ test("should name no second owner by name words when the two names share one wor
 
 test("should send a created test method to 1 judge that answers its Simplicity questions and Test Behavior in 1 call", () => {
   // given
-  const step = preparedFrom("test-holds-a-literal");
+  const testMethod = "LoanLedgerTest#shouldFlagTheLoanWhenTheTariffIsTierB";
 
   // when
-  const displayName = "LoanLedgerTest#shouldFlagTheLoanWhenTheTariffIsTierB";
-  const codeUnderReviewOfTheDisplayName = step.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === displayName);
+  const review = planFrom("test-holds-a-literal");
 
   // then
-  assert.deepEqual(codeUnderReviewOfTheDisplayName.map(codeUnderReview => codeUnderReview.judgeType), ["judge-correctness-simplicity-test-method"]);
-  assert.deepEqual(checksOf(step, displayName, "TEST_METHOD"), ["S2", "S5", "CD2"]);
+  assert.deepEqual(review.listJudgeTypesAbout(testMethod), [TEST_METHOD_JUDGE]);
+  assert.deepEqual(listChecks(review, TEST_METHOD_JUDGE, testMethod), ["S2", "S5", "CD2"]);
 });
 
 test("should schedule no schema check on a test method with no blank line and no phase comment, nor on a method of production code", () => {
-  // given
-  const testMethod = preparedFrom("test-holds-a-literal");
-  const productionMethod = preparedFrom("internals-changed");
-
   // when
-  const onTheTest = checksOf(testMethod, "LoanLedgerTest#shouldFlagTheLoanWhenTheTariffIsTierB", "TEST_METHOD");
-  const onTheProduction = checksOf(productionMethod, "LoanLedger#outstandingBalance", "SIMPLICITY");
+  const onTheTest = listChecks(planFrom("test-holds-a-literal"), TEST_METHOD_JUDGE, "LoanLedgerTest#shouldFlagTheLoanWhenTheTariffIsTierB");
+  const onTheProduction = listChecks(planFrom("internals-changed"), METHOD_JUDGE, "LoanLedger#outstandingBalance");
 
   // then
-  assert.ok(!onTheTest.includes("S4"));
+  assert.ok(onTheTest.length > 0 && !onTheTest.includes("S4"));
   assert.ok(!onTheProduction.includes("S4"));
   assert.deepEqual(onTheProduction, ["S2", "S5"]);
 });
 
 test("should schedule the schema check on no test class, because a class holds no schema a reader carries", () => {
-  // given
-  const step = preparedFrom("test-class-created");
-
   // when
-  const onTheTestClass = checksOf(step, "LateFeeTest", "SIMPLICITY");
+  const onTheTestClass = planFrom("test-class-created").judgeCalls.filter(({ shownName }) => shownName === "LateFeeTest").flatMap(({ checkIds }) => checkIds);
 
   // then
-  assert.ok(!onTheTestClass.includes("S4"));
+  assert.ok(onTheTestClass.length > 0 && !onTheTestClass.includes("S4"));
 });
 
 test("should make a created test class a class scale abstraction carrying the naming questions and no detection check", () => {
-  // given
-  const step = preparedFrom("test-class-created");
-
   // when
-  const classes = step.codeUnderReview.filter(codeUnderReview => codeUnderReview.scale === "CLASS");
+  const classes = planFrom("test-class-created").judgeCalls.filter(({ judged, judgeType }) => judged.isAClass && judgeType !== TEST_PLAN_JUDGE);
 
   // then
-  assert.deepEqual(classes.map(type => [type.displayName, type.judgeType, type.checks.map(check => check.id)]), [
+  assert.deepEqual(classes.map(({ shownName, judgeType, checkIds }) => [shownName, judgeType, checkIds]), [
     ["LateFeeTest", "judge-simplicity-class", ["S2", "S5"]],
     ["LateFeeTest", "judge-simplicity-class-inner-abstractions", ["S5"]],
   ]);
 });
 
 test("should give a test class whose body changed no call of its own when only one of its methods changed", () => {
-  // given
-  const step = preparedFrom("test-holds-a-literal");
-
   // when
-  const onTheTestClass = step.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === "LoanLedgerTest");
+  const review = planFrom("test-holds-a-literal");
 
   // then
-  assert.deepEqual(onTheTestClass, []);
+  assert.deepEqual(review.listJudgeTypesAbout("LoanLedgerTest"), []);
 });
 
 test("should schedule every judge type the run needs and name it on every abstraction", () => {
-  // given
-  const step = preparedFrom("created-private-method");
-
   // when
-  const types = [...new Set(step.codeUnderReview.map(codeUnderReview => codeUnderReview.judgeType))].sort();
+  const types = planFrom("created-private-method").judgeCalls.map(({ judgeType }) => judgeType);
 
   // then
-  assert.ok(step.codeUnderReview.every(codeUnderReview => codeUnderReview.judgeType));
-  assert.ok(types.includes("judge-simplicity-method"));
+  assert.ok(types.includes(METHOD_JUDGE));
   assert.ok(types.includes("judge-correctness-prevention"));
   assert.ok(types.every(type => type.startsWith("judge-")));
 });
@@ -491,7 +433,7 @@ test("should give a module its own listing and the names beside it when the slic
   const slice = builder.buildSlice({ scale: "MODULE", path: "lending/orders" });
 
   // then
-  assert.deepEqual(slice.sections.map(section => section.section), ["fileList", "siblings"]);
+  assert.deepEqual(slice.sections.map(section => section.section), ["fileList", "otherInnerAbstractions"]);
   assert.deepEqual(slice.sections[0].lines, ["lending/orders/Order.java"]);
   assert.deepEqual(slice.sections[1].lines, ["lending/pricing"]);
   fs.rmSync(repository, { recursive: true, force: true });
@@ -605,30 +547,7 @@ const SHIPPING_CHANGE = {
   ],
 };
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
-
-const shippingRepository = () => {
-  const repository = createTemporaryFolder("laminar-reach-test-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, SHIPPING_BASE);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, SHIPPING_CHANGE);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
-
-const writtenFrom = change => {
+const extractedTreeOf = change => {
   const step = new WalkedExtract(change);
   const tree = step.run();
   const folder = createTemporaryFolder("laminar-review-test-");
@@ -637,23 +556,44 @@ const writtenFrom = change => {
   return written;
 };
 
-const shippingExtracted = repository => writtenFrom(ChangeReader.createFromRevisions(repository, "main...change", [], []));
+const extractedFromTheRepository = ({ repository }) => extractedTreeOf(ChangeReader.createFromRevisions(repository, "main...change", [], []));
 
-const shippingPatchExtracted = repository => {
-  const patch = path.join(repository, "change.diff");
-  fs.writeFileSync(patch, execFileSync("git", ["diff", "main...change"], { cwd: repository, encoding: "utf8" }));
-  return writtenFrom(ChangeReader.createFromPatch(patch, null, []));
+const extractedFromThePatch = ({ diff }) => {
+  const patchFile = path.join(createTemporaryFolder("laminar-review-patch-"), "change.diff");
+  fs.writeFileSync(patchFile, diff);
+  return extractedTreeOf(ChangeReader.createFromPatch(patchFile, null, []));
 };
+
+test.after(removeScratchRepositories);
 
 const testsFoundBySearchOf = reach => reach.ranked
   .filter(reachingTest => reachingTest.kind !== "ONLY_IN_THE_CHANGE")
   .map(reachingTest => path.posix.basename(reachingTest.path));
 
-const testsMarkedFor = (extracted, displayName) => {
-  const testPlan = new PrepareStep(extracted).run().codeUnderReview.find(codeUnderReview => codeUnderReview.track === "TEST_PLAN");
-  const boundary = testPlan.boundaries.find(boundary => boundary.displayName === displayName);
-  return testPlan.tests.filter(plannedTest => boundary.testMarks.includes(plannedTest.mark)).map(plannedTest => path.posix.basename(plannedTest.path));
+const findTestPlan = review => review.listJudgeCalls(TEST_PLAN_JUDGE)[0];
+
+const readTestPlanTexts = review => {
+  const { text, filesBeside } = findTestPlan(review);
+  return [text, ...filesBeside];
 };
+
+const TEST_LINE_PATTERN = /^([TW]\d+)\. (\S+)/gm;
+
+const listPlannedTests = review => new Map(readTestPlanTexts(review).flatMap(text => [...text.matchAll(TEST_LINE_PATTERN)]).map(([, mark, testPath]) => [mark, testPath]));
+
+const readBoundary = (review, shownName) => findTestPlan(review).text.split("\n#### ").find(boundary => boundary.split("\n")[0].includes(`\`${shownName}\``));
+
+const listTestPathsMarkedFor = (review, shownName) => {
+  const marks = /^Tests: (.*)$/m.exec(readBoundary(review, shownName))[1];
+  const testPathByMarkMap = listPlannedTests(review);
+  return marks === "none" ? [] : marks.split(", ").map(mark => testPathByMarkMap.get(mark));
+};
+
+const testsMarkedFor = (review, shownName) => listTestPathsMarkedFor(review, shownName).map(testPath => path.posix.basename(testPath));
+
+const boundariesOf = review => [...findTestPlan(review).text.matchAll(/^#### B\d+ · \S+ `([^`]+)`/gm)].map(([, shownName]) => shownName);
+
+const listTestMethodNames = review => readTestPlanTexts(review).flatMap(text => [...text.matchAll(/^ {4}- (\S+)$/gm)]).map(([, name]) => name);
 
 test("should rank a folder codebases use for an entry boundary as an in adapter", () => {
   // given
@@ -706,55 +646,56 @@ test("should not rank a Python class as an entry boundary for a Spring annotatio
 
 test("should name the test that drives the entry boundary above a service when the test reaches it in two hops", () => {
   // given
-  const repository = shippingRepository();
+  const change = scratchChange(SHIPPING_BASE, SHIPPING_CHANGE);
 
   // when
-  const extracted = shippingExtracted(repository);
+  const extracted = extractedFromTheRepository(change);
+  const review = planTheReviewOfTheRepository(change.repository);
   const reach = abstractionNamed(extracted, "DispatchService").reachingTests;
 
   // then
   assert.equal(reach.known, true);
   assert.deepEqual(testsFoundBySearchOf(reach), ["DispatchControllerTest.java"]);
-  assert.deepEqual(testsMarkedFor(extracted, "DispatchService"), ["DispatchControllerTest.java"]);
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.deepEqual(testsMarkedFor(review, "DispatchService"), ["DispatchControllerTest.java"]);
 });
 
 test("should mark no test for a boundary when no test in the repository reaches it", () => {
   // given
-  const repository = shippingRepository();
+  const change = scratchChange(SHIPPING_BASE, SHIPPING_CHANGE);
 
   // when
-  const extracted = shippingExtracted(repository);
+  const extracted = extractedFromTheRepository(change);
+  const review = planTheReviewOfTheRepository(change.repository);
   const reach = abstractionNamed(extracted, "LabelService").reachingTests;
 
   // then
   assert.equal(reach.known, true);
   assert.deepEqual(testsFoundBySearchOf(reach), []);
-  assert.deepEqual(testsMarkedFor(extracted, "LabelService"), []);
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.deepEqual(testsMarkedFor(review, "LabelService"), []);
 });
 
 test("should count a test the change itself adds as a test that reaches the boundary", () => {
   // given
-  const repository = shippingRepository();
+  const change = scratchChange(SHIPPING_BASE, SHIPPING_CHANGE);
 
   // when
-  const extracted = shippingExtracted(repository);
+  const extracted = extractedFromTheRepository(change);
+  const review = planTheReviewOfTheRepository(change.repository);
   const reach = abstractionNamed(extracted, "ReceiptService").reachingTests;
 
   // then
   assert.equal(reach.known, true);
   assert.deepEqual(reach.files.map(given => path.posix.basename(given)), ["ReceiptServiceTest.java"]);
-  assert.deepEqual(testsMarkedFor(extracted, "ReceiptService"), ["ReceiptServiceTest.java"]);
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.deepEqual(testsMarkedFor(review, "ReceiptService"), ["ReceiptServiceTest.java"]);
 });
 
 test("should search only the patch and mark no test for a boundary when the patch carries no test that reaches it", () => {
   // given
-  const repository = shippingRepository();
+  const change = scratchChange(SHIPPING_BASE, SHIPPING_CHANGE);
 
   // when
-  const extracted = shippingPatchExtracted(repository);
+  const extracted = extractedFromThePatch(change);
+  const review = planTheReviewOfAPatch(change.diff);
   const label = abstractionNamed(extracted, "LabelService").reachingTests;
   const receipt = abstractionNamed(extracted, "ReceiptService").reachingTests;
 
@@ -763,9 +704,8 @@ test("should search only the patch and mark no test for a boundary when the patc
   assert.deepEqual([label.known, label.onlyThePatch], [true, true]);
   assert.deepEqual(testsFoundBySearchOf(label), []);
   assert.deepEqual(testsFoundBySearchOf(receipt), ["ReceiptServiceTest.java"]);
-  assert.deepEqual(testsMarkedFor(extracted, "LabelService"), []);
-  assert.deepEqual(testsMarkedFor(extracted, "ReceiptService"), ["ReceiptServiceTest.java"]);
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.deepEqual(testsMarkedFor(review, "LabelService"), []);
+  assert.deepEqual(testsMarkedFor(review, "ReceiptService"), ["ReceiptServiceTest.java"]);
 });
 
 const ZONES_PRICED_BY_A_TEST_OF_THEIR_OWN = 15;
@@ -889,27 +829,7 @@ const PRICING_CHANGE = {
   ],
 };
 
-const pricingRepository = () => {
-  const repository = createTemporaryFolder("laminar-obligation-test-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, PRICING_BASE);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, PRICING_CHANGE);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  return repository;
-};
-
-const testPlanOf = step => step.codeUnderReview.find(codeUnderReview => codeUnderReview.track === "TEST_PLAN");
-
-const boundariesOf = step => testPlanOf(step).boundaries.map(boundary => boundary.displayName);
-
-const NO_LIST_FILES = { repositoryRoot: "", changedTestListFile: "", testListFile: "", testNameListFile: "" };
+const planThePricing = () => planTheReviewOfAChange(PRICING_BASE, PRICING_CHANGE);
 
 test("should count an explicit branch, a short-circuit operator and a catch clause as the branch forms a regular expression reads", () => {
   // given
@@ -939,106 +859,84 @@ test("should count an explicit branch, a short-circuit operator and a catch clau
 
 test("should plan the tests of a created class and of a class whose method body changed in 1 test plan call", () => {
   // given
-  const repository = pricingRepository();
+  const change = scratchChange(PRICING_BASE, PRICING_CHANGE);
 
   // when
-  const extracted = shippingExtracted(repository);
-  const step = new PrepareStep(extracted).run();
+  const extracted = extractedFromTheRepository(change);
+  const review = planTheReviewOfTheRepository(change.repository);
 
   // then
-  assert.deepEqual(boundariesOf(step), ["SurchargeRules", "TariffService"]);
-  assert.equal(step.codeUnderReview.filter(codeUnderReview => codeUnderReview.track === "TEST_PLAN").length, 1);
+  assert.deepEqual(boundariesOf(review), ["SurchargeRules", "TariffService"]);
+  assert.equal(review.listJudgeCalls(TEST_PLAN_JUDGE).length, 1);
   assert.equal(abstractionNamed(extracted, "SurchargeRules").measures.explicitBranchCount, 1);
-  fs.rmSync(repository, { recursive: true, force: true });
 });
 
 test("should plan no test for a test class the change touched and give it no detection check", () => {
-  // given
-  const repository = pricingRepository();
-
   // when
-  const step = new PrepareStep(shippingExtracted(repository)).run();
-  const onTheTestClass = step.codeUnderReview
-    .filter(codeUnderReview => codeUnderReview.displayName === "PriceControllerTest")
-    .flatMap(codeUnderReview => codeUnderReview.checks.map(check => check.id));
+  const review = planThePricing();
 
   // then
-  assert.ok(!boundariesOf(step).includes("PriceControllerTest"));
-  assert.ok(onTheTestClass.every(check => !check.startsWith("CD")));
-  fs.rmSync(repository, { recursive: true, force: true });
+  const onTheTestClass = review.judgeCalls.filter(({ judgeType, shownName }) => judgeType !== TEST_PLAN_JUDGE && shownName === "PriceControllerTest").flatMap(({ checkIds }) => checkIds);
+  assert.ok(!boundariesOf(review).includes("PriceControllerTest"));
+  assert.ok(onTheTestClass.every(checkId => !checkId.startsWith("CD")));
 });
 
 test("should list every reaching test file with the names of its test methods and no test body in the test plan", () => {
   // given
-  const repository = pricingRepository();
+  const testFile = "pricing/src/test/java/com/example/pricing/web/PriceControllerTest.java";
 
   // when
-  const step = new PrepareStep(shippingExtracted(repository)).run();
-  const testPlan = testPlanOf(step);
-  const text = formatTestNameListText(testPlan);
+  const call = findTestPlan(planThePricing());
 
   // then
-  assert.ok(formatChangedTestListText(testPlan).includes("pricing/src/test/java/com/example/pricing/web/PriceControllerTest.java"));
-  assert.ok(!formatTestListText(testPlan).includes("pricing/src/test/java/com/example/pricing/web/PriceControllerTest.java"));
-  assert.ok(text.includes("pricing/src/test/java/com/example/pricing/web/PriceControllerTest.java"));
-  assert.ok(text.includes("- shouldPriceACityZoneAtTheBaseTariff"));
-  assert.ok(text.includes("- shouldAddTheRuralSurchargeToTheBaseTariff"));
-  assert.ok(!text.includes("isEqualTo(500)"));
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.ok(call.readSection("Tests in the change:").some(line => line.includes(testFile)));
+  assert.ok(call.text.includes("\nTests file: none\n"));
+  assert.deepEqual(call.filesBeside, []);
+  const names = call.readSection("Names from the change file:");
+  assert.ok(names.some(line => line.includes(testFile)));
+  assert.ok(names.includes("    - shouldPriceACityZoneAtTheBaseTariff"));
+  assert.ok(names.includes("    - shouldAddTheRuralSurchargeToTheBaseTariff"));
+  assert.ok(!call.text.includes("isEqualTo(500)"));
 });
 
 test("should list every test method name a reaching test class declares, with no cap", () => {
-  // given
-  const repository = pricingRepository();
-
   // when
-  const step = new PrepareStep(shippingExtracted(repository)).run();
-  const testPlan = testPlanOf(step);
-  const names = testPlan.tests.flatMap(plannedTest => plannedTest.methods);
-  const text = formatTestNameListText(testPlan);
+  const review = planThePricing();
 
   // then
+  const names = listTestMethodNames(review);
   assert.equal(names.length, ZONES_PRICED_BY_A_TEST_OF_THEIR_OWN + 3);
-  assert.ok(text.includes(`    - shouldPriceZone${ZONES_PRICED_BY_A_TEST_OF_THEIR_OWN}AtTheBaseTariff`));
-  assert.ok(!text.includes("more the file declares"));
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.ok(names.includes(`shouldPriceZone${ZONES_PRICED_BY_A_TEST_OF_THEIR_OWN}AtTheBaseTariff`));
+  assert.ok(!findTestPlan(review).text.includes("more the file declares"));
 });
 
 test("should read no test method name from an annotation standing above a test method", () => {
-  // given
-  const repository = pricingRepository();
-
   // when
-  const step = new PrepareStep(shippingExtracted(repository)).run();
-  const testPlan = testPlanOf(step);
-  const names = testPlan.tests.flatMap(plannedTest => plannedTest.methods);
+  const names = listTestMethodNames(planThePricing());
 
   // then
+  assert.ok(names.length > 0);
   assert.ok(!names.includes("EnumSource"));
   assert.ok(!names.includes("ParameterizedTest"));
-  assert.ok(!formatTestNameListText(testPlan).includes("- EnumSource"));
-  fs.rmSync(repository, { recursive: true, force: true });
 });
 
 test("should count the branches of a changed class that stand on lines the change created and every branch of a created class", () => {
   // given
-  const repository = pricingRepository();
+  const change = scratchChange(PRICING_BASE, PRICING_CHANGE);
 
   // when
-  const extracted = shippingExtracted(repository);
-  const step = new PrepareStep(extracted).run();
-  const changed = abstractionNamed(extracted, "TariffService").changedBranches;
-  const created = abstractionNamed(extracted, "SurchargeRules").changedBranches;
-  const testPlan = testPlanOf(step);
+  const extracted = extractedFromTheRepository(change);
+  const review = planTheReviewOfTheRepository(change.repository);
 
   // then
+  const changed = abstractionNamed(extracted, "TariffService").changedBranches;
+  const created = abstractionNamed(extracted, "SurchargeRules").changedBranches;
   assert.equal(changed.counted, 3);
   assert.equal(changed.onChangedLines, 1);
   assert.equal(changed.lines.length, 1);
   assert.equal(created.counted, 1);
   assert.equal(created.onChangedLines, 1);
-  assert.ok(formatTestPlanText(testPlan, NO_LIST_FILES).includes("Branches on changed lines: 1 of 3 · lines: "));
-  fs.rmSync(repository, { recursive: true, force: true });
+  assert.ok(readBoundary(review, "TariffService").includes("Branches on changed lines: 1 of 3 · lines: "));
 });
 
 const CREATED_CLASSES = {
@@ -1090,53 +988,25 @@ const CREATED_CLASSES = {
   ],
 };
 
-const createdClassesPatchExtracted = () => {
-  const repository = createTemporaryFolder("laminar-created-test-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  fs.writeFileSync(path.join(repository, "README.md"), "the base state\n");
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, CREATED_CLASSES);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  const patch = path.join(repository, "change.diff");
-  fs.writeFileSync(patch, execFileSync("git", ["diff", "main...change"], { cwd: repository, encoding: "utf8" }));
-  const extracted = writtenFrom(ChangeReader.createFromPatch(patch, null, []));
-  fs.rmSync(repository, { recursive: true, force: true });
-  return extracted;
-};
+const planTheCreatedClasses = () => planTheReviewOfAPatch(scratchChange({ "README.md": ["the base state"] }, CREATED_CLASSES).diff);
 
 test("should link the test a patch carries to the class it tests and say that only the patch was searched", () => {
-  // given
-  const extracted = createdClassesPatchExtracted();
-
   // when
-  const step = new PrepareStep(extracted).run();
-  const testPlan = testPlanOf(step);
-  const rounding = testPlan.boundaries.find(boundary => boundary.displayName === "RoundingPolicy");
+  const review = planTheCreatedClasses();
 
   // then
-  assert.deepEqual(testPlan.tests.filter(plannedTest => rounding.testMarks.includes(plannedTest.mark)).map(plannedTest => plannedTest.path), ["billing/src/test/java/com/example/billing/app/RoundingPolicyTest.java"]);
-  assert.equal(testPlan.onlyThePatch, true);
-  assert.ok(formatTestPlanText(testPlan, NO_LIST_FILES).includes("Mode: patch"));
-  assert.deepEqual(step.listNotAnswered(), []);
+  assert.deepEqual(listTestPathsMarkedFor(review, "RoundingPolicy"), ["billing/src/test/java/com/example/billing/app/RoundingPolicyTest.java"]);
+  assert.ok(findTestPlan(review).text.includes("Mode: patch"));
+  assert.equal(review.runFacts.notAnswered, undefined);
 });
 
 test("should plan a created class the patch carries no test for with no test marked for it", () => {
-  // given
-  const extracted = createdClassesPatchExtracted();
-
   // when
-  const step = new PrepareStep(extracted).run();
-  const surcharge = testPlanOf(step).boundaries.find(boundary => boundary.displayName === "SurchargePolicy");
+  const review = planTheCreatedClasses();
 
   // then
-  assert.deepEqual(surcharge.testMarks, []);
-  assert.ok(step.codeUnderReview.every(codeUnderReview => codeUnderReview.checks.every(check => check.id !== "CD1" && check.id !== "CD3")));
+  assert.deepEqual(listTestPathsMarkedFor(review, "SurchargePolicy"), []);
+  assert.ok(review.judgeCalls.every(({ checkIds }) => !checkIds.includes("CD1") && !checkIds.includes("CD3")));
 });
 
 const commentsOfAbstraction = (extracted, name) => abstractionNamed(extracted, name).comments;
@@ -1213,70 +1083,58 @@ test("should read no comment where the marker sits inside a text value", () => {
 test("should mark every phase comment of a test body and schedule no comment judge on the test", () => {
   // given
   const extracted = extractedFrom("comments-in-three-languages");
-  const prepared = preparedFrom("comments-in-three-languages");
+  const review = planFrom("comments-in-three-languages");
 
   // when
   const phases = commentsOfAbstraction(extracted, "shouldChargeNothingWhenTheLoanIsClosed");
-  const judged = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-comment");
+  const commented = review.listJudgeCalls(COMMENT_JUDGE);
 
   // then
   assert.deepEqual(phases.map(comment => comment.text), ["given", "when", "then"]);
   assert.ok(phases.every(comment => comment.isPhaseComment));
-  assert.ok(judged.every(codeUnderReview => !codeUnderReview.isTest));
-  assert.ok(!judged.some(codeUnderReview => codeUnderReview.displayName.includes("Test")));
+  assert.ok(commented.every(({ judged }) => !judged.isTest));
+  assert.ok(!commented.some(({ shownName }) => shownName.includes("Test")));
 });
 
 test("should schedule one comment judge call per production abstraction that holds a comment the script does not raise itself", () => {
-  // given
-  const prepared = preparedFrom("comments-in-three-languages");
-
   // when
-  const judged = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-comment");
-  const raisedByTheScript = prepared.scriptFindings.filter(scriptFinding => scriptFinding.codeUnderReview.track === "COMMENT").map(scriptFinding => scriptFinding.codeUnderReview.displayName);
+  const review = planFrom("comments-in-three-languages");
 
   // then
-  assert.deepEqual(judged.map(codeUnderReview => codeUnderReview.displayName).sort(),
+  const commented = review.listJudgeCalls(COMMENT_JUDGE);
+  const raisedByTheScript = COMMENT_CHECKS_OF_THE_SCRIPT.flatMap(name => review.listFoundByTheScript(name)).map(({ shownName }) => shownName);
+  assert.deepEqual(commented.map(({ shownName }) => shownName).sort(),
     ["LoanLedger#TARIFF_CODE", "LoanLedger#settle", "Tariff#rate_for", "tariffPanel#tariffLabel"]);
   assert.deepEqual(raisedByTheScript, ["LoanLedger#feeFor"]);
-  assert.ok(judged.every(codeUnderReview => codeUnderReview.checks.map(check => check.id).join(" ") === "S2 S5"));
-  assert.ok(judged.every(codeUnderReview => codeUnderReview.track === "COMMENT"));
+  assert.ok(commented.every(({ checkIds }) => checkIds.join(" ") === "S2 S5"));
 });
 
 test("should write the count of lines and of words of each comment beside it for the comment judge", () => {
-  // given
-  const prepared = preparedFrom("comments-in-three-languages");
-
   // when
-  const written = formatCodeUnderReviewText(prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "LoanLedger#settle" && codeUnderReview.track === "COMMENT"));
+  const { text } = planFrom("comments-in-three-languages").findJudgeCall(COMMENT_JUDGE, "LoanLedger#settle");
 
   // then
-  assert.match(written, /^9: check the loan is still open and the borrower is not blocked\n {4}size: 1 lines, 12 words\n {4}below 10: /m);
+  assert.match(text, /^9: check the loan is still open and the borrower is not blocked\n {4}size: 1 lines, 12 words\n {4}below 10: /m);
 });
 
 test("should write the comment reading with the comments and the reference and nothing else", () => {
-  // given
-  const prepared = preparedFrom("comments-in-three-languages");
-
   // when
-  const written = formatCodeUnderReviewText(prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "LoanLedger#settle" && codeUnderReview.track === "COMMENT"));
+  const { text } = planFrom("comments-in-three-languages").findJudgeCall(COMMENT_JUDGE, "LoanLedger#settle");
 
   // then
-  assert.match(written, /^### U\d+ · method `LoanLedger#settle`$/m);
-  assert.match(written, /^9: check the loan is still open and the borrower is not blocked$/m);
-  assert.match(written, /^ {4}below 10: if \(loan\.isClosed\(\)\) return Money\.zero\("EUR"\);$/m);
-  assert.ok(!written.includes("Facts:"));
-  assert.ok(!written.includes("Slice:"));
+  assert.match(text, /^### U\d+ · method `LoanLedger#settle`$/m);
+  assert.match(text, /^9: check the loan is still open and the borrower is not blocked$/m);
+  assert.match(text, /^ {4}below 10: if \(loan\.isClosed\(\)\) return Money\.zero\("EUR"\);$/m);
+  assert.ok(!text.includes("Facts:"));
+  assert.ok(!text.includes("Slice:"));
 });
 
 test("should schedule no comment judge where the change carries no comment", () => {
-  // given
-  const prepared = preparedFrom("created-private-method");
-
   // when
-  const judged = prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-comment");
+  const review = planFrom("created-private-method");
 
   // then
-  assert.equal(judged.length, 0);
+  assert.deepEqual(review.listJudgeCalls(COMMENT_JUDGE), []);
 });
 
 test("should know a comment form for every language the registry reads", () => {

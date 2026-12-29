@@ -24,7 +24,7 @@ const createTheOptions = (secondShape, secondCode) => [
 
 const createTheModel = (options = createTheOptions("adds a new record SeedlingBatches that holds the list")) => createDesignModel({
   version: 1,
-  folders: [{ path: STOCK, kind: "modified", children: [{ name: "BatchShelf.java", kind: "modified" }, { name: "BatchPricing.java", kind: "created" }, { name: "BatchPricingByAge.java", kind: "created" }] }],
+  folders: [{ path: STOCK, kind: "modified", innerAbstractions: [{ name: "BatchShelf.java", kind: "modified" }, { name: "BatchPricing.java", kind: "created" }, { name: "BatchPricingByAge.java", kind: "created" }] }],
   classes: [
     { file: `${STOCK}/BatchShelf.java`, kindWord: "class", name: "BatchShelf", exposed: true, fields: [], methods: [] },
     { file: `${STOCK}/BatchPricing.java`, kindWord: "interface", name: "BatchPricing", exposed: true, fields: [], methods: [] },
@@ -67,7 +67,7 @@ test("should print the code of an option under its line in the questions of desi
   assert.ok(text.includes("- a separate type: adds a new record SeedlingBatches that holds the list\n\n  ```\n  public record SeedlingBatches(List<SeedlingBatch> batches) {\n  }\n  ```\n"), text);
 });
 
-test("should print the unlisted files of a modified folder and the implementations of an interface when the render reads the current tree", () => {
+test("should print the count of the unlisted files of a modified folder and the implementations of an interface when the render reads the current tree", () => {
   // given
   const repositoryRoot = createTemporaryFolder("design-end-tree-");
   for (const file of ["BatchShelf.java", "SeedlingBatch.java", "release/BatchRelease.java"]) {
@@ -80,8 +80,8 @@ test("should print the unlisted files of a modified folder and the implementatio
   const withoutTree = writeDesignText(createTheModel());
 
   // then
-  assert.ok(withTree.includes("  SeedlingBatch.java [unchanged, not in the model]"), withTree);
-  assert.ok(!withTree.includes("BatchRelease.java"), withTree);
+  assert.ok(withTree.includes("  1 more file [unchanged, not in the model]"), withTree);
+  assert.ok(!withTree.includes("SeedlingBatch.java") && !withTree.includes("BatchRelease.java"), withTree);
   assert.ok(withTree.includes("implemented by BatchPricingByAge"), withTree);
   assert.ok(!withoutTree.includes("not in the model") && !withoutTree.includes("implemented by"), withoutTree);
 });

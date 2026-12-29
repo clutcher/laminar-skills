@@ -1,23 +1,14 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { restatesItsType } = await import(path.join(scripts, "code/extract/abstractions/variable/generic/fields/FieldItems.mjs"));
 const { MAX_DECLARED_LINES } = await import(path.join(scripts, "review/prepare/abstractions/walks/entryBoundaries/ConditionReading.mjs"));
-const { buildEntryBoundaryCodeUnderReview } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryCodeUnderReview.mjs"));
-const { formatEntryBoundaryText } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryText.mjs"));
 
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const runFolder of runFolders) fs.rmSync(runFolder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const SCHEMA = "nursery-api/src/main/resources/graphql/nursery.graphqls";
 const WEB = "nursery-api/src/main/java/org/nursery/web";
@@ -121,15 +112,6 @@ const abstractionNamed = (tree, displayName) => tree.listEveryAbstraction().find
 
 const sectionOf = (abstraction, sectionName) => (abstraction.slice.sections.find(section => section.section === sectionName) || { lines: [] }).lines;
 
-const preparedTextsOf = (base, change) => {
-  const { step, tree } = extractedOf(base, change);
-  const runFolder = createTemporaryFolder("laminar-field-readings-run-");
-  runFolders.push(runFolder);
-  const prepared = new PrepareStep(step.writeTo(runFolder, tree)).run();
-  prepared.writeTo(runFolder);
-  return prepared.codeUnderReview.map(codeUnderReview => ({ codeUnderReview, text: fs.readFileSync(path.join(runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8") }));
-};
-
 const THE_SEEDLING_BASE = { ...NURSERY_BUILD, [SCHEMA]: schemaOf({}) };
 
 const THE_SEEDLING_CHANGE = { [SCHEMA]: schemaOf({ types: THE_SEEDLING_TYPE }), [SEEDLING_FIELDS]: SEEDLING_FIELDS_JAVA };
@@ -222,10 +204,10 @@ test("should write the same name on other types to the variable judge and the 2 
   const change = THE_SEEDLING_CHANGE;
 
   // when
-  const written = preparedTextsOf(THE_SEEDLING_BASE, change);
+  const { judgeCalls } = planTheReviewOfAChange(THE_SEEDLING_BASE, change);
 
   // then
-  const holdingSameName = written.filter(({ text }) => text.includes("--- sameName")).map(({ codeUnderReview }) => `${codeUnderReview.judgeType} ${codeUnderReview.displayName}`);
+  const holdingSameName = judgeCalls.filter(({ text }) => text.includes("--- sameName")).map(({ judgeType, shownName }) => `${judgeType} ${shownName}`);
   assert.deepEqual(holdingSameName.sort(), [
     "judge-simplicity-class nursery-api:Seedling",
     "judge-simplicity-class-inner-abstractions nursery-api:Seedling",
@@ -274,14 +256,24 @@ test("should follow no import to a file whose name the import line does not name
 
 test("should write the constant of another file under its own label below the fill and below the read place", () => {
   // given
-  const { step } = extractedOf(THE_SOWING_BASE, THE_FROST_COVERS_CHANGE);
-  const [entryBoundaryCodeUnderReview] = buildEntryBoundaryCodeUnderReview({ entryBoundaries: step.relations.entryBoundaries }, { keeps: () => true, firstNumber: 1 }).judgeCalls;
+  const [entryBoundaryCall] = planTheReviewOfAChange(THE_SOWING_BASE, THE_FROST_COVERS_CHANGE).listJudgeCalls("judge-design-entry-boundary");
 
   // when
-  const text = formatEntryBoundaryText(entryBoundaryCodeUnderReview);
+  const { text } = entryBoundaryCall;
 
   // then
   assert.ok(text.includes(`    }\n\`\`\`\nDeclared in another file: ${NURSERY_CONSTANTS}\n\`\`\`\n6:     public static final ClimateZone FROST_COVER_ZONE = ClimateZone.UPLAND;\n\`\`\``));
   assert.ok(text.includes(`Declared in another file: ${GROWER_CONSTANTS}\n\`\`\`\n1: export const UPLAND_ZONE = "UPLAND";\n\`\`\``));
   assert.equal(MAX_DECLARED_LINES, 4);
+});
+
+test("should judge a field whose name restates its type when the field holds a literal value, which the type does not say", () => {
+  // given
+  const priceTag = ["export class PriceTag {", "  private currency: Currency = \"EUR\";", "  private cents: number = 0;", "}"];
+
+  // when
+  const review = planTheReviewOfAChange({ "README.md": ["# Shop"] }, { "shop-web/src/priceTag.ts": priceTag });
+
+  // then
+  assert.deepEqual(review.listJudgeCalls("judge-simplicity-variable").map(({ shownName }) => shownName), ["PriceTag#currency, cents"]);
 });

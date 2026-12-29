@@ -94,9 +94,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 11 · files: 3 · folders: 8"
+       "inner abstractions: 11 · files: 3 · folders: 8"
       ]
      },
      {
@@ -193,9 +193,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 3 · files: 3 · folders: 0"
+       "inner abstractions: 3 · files: 3 · folders: 0"
       ]
      },
      {
@@ -429,9 +429,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 5 · files: 5 · folders: 0"
+       "inner abstractions: 5 · files: 5 · folders: 0"
       ]
      },
      {
@@ -445,7 +445,7 @@
       ]
      },
      {
-      "section": "siblings",
+      "section": "otherInnerAbstractions",
       "lines": [
        "src/main/kotlin/com/example/shop/ShopApplication.kt",
        "src/main/kotlin/com/example/shop/ShopClockConfiguration.kt",

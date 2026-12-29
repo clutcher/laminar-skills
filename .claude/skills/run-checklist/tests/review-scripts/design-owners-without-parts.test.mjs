@@ -29,16 +29,16 @@ const createTheOrder = (cancelMethod, { kindWord = "class", extraMethods = [] } 
 
 const createTheOwners = decisions => decisions.map(decision => ({ decision, owner: CANCEL_ORDER, callers: ["CancelOrderUseCase#cancelOrder"] }));
 
-const createTheModel = (order, { decisions = [REFUSE_A_SHIPPED_ORDER, REFUSE_A_LATE_CANCEL], childKind = "modified", scriptCases = [] } = {}) => createDesignModel({
+const createTheModel = (order, { decisions = [REFUSE_A_SHIPPED_ORDER, REFUSE_A_LATE_CANCEL], innerAbstractionKind = "modified", scriptCases = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: [{ name: "Order.java", kind: childKind }] }],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: [{ name: "Order.java", kind: innerAbstractionKind }] }],
   classes: [order],
   decisions: { owners: createTheOwners(decisions), scriptCases },
 });
 
 const CHECK_THE_CANCEL_WINDOW = { visibility: "private", name: "checkCancelWindow", parameters: [{ name: "today", type: "LocalDate" }], returns: "void" };
 
-test("should report a recheck case when a method owns 2 decisions and has no body and no named part", () => {
+test("should report a recheck case when a method owns 2 decisions and has no body and names no private part", () => {
   // given
   const model = createTheModel(createTheOrder({}));
 
@@ -96,7 +96,7 @@ test("should report no case when the method holds a body", () => {
 
 test("should read only a method the change writes outside an interface", () => {
   // when
-  const unchangedFile = findOwnerWithoutPartsDefects(createTheModel(createTheOrder({}), { childKind: "unchanged" }));
+  const unchangedFile = findOwnerWithoutPartsDefects(createTheModel(createTheOrder({}), { innerAbstractionKind: "unchanged" }));
   const unchangedMethod = findOwnerWithoutPartsDefects(createTheModel(createTheOrder({ unchanged: true })));
   const interfaceMethod = findOwnerWithoutPartsDefects(createTheModel(createTheOrder({}, { kindWord: "interface" })));
   const writtenMethod = findOwnerWithoutPartsDefects(createTheModel(createTheOrder({})));

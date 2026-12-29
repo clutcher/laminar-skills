@@ -63,7 +63,7 @@ const createParcelModel = (classes, listedClasses = classes) => {
   const folderPaths = [...new Set(listedClasses.map(theClass => path.posix.dirname(theClass.file)))];
   return {
     version: 1,
-    folders: folderPaths.map(folderPath => ({ path: folderPath, kind: "modified", children: listedClasses.filter(theClass => path.posix.dirname(theClass.file) === folderPath).map(theClass => ({ name: path.posix.basename(theClass.file), kind: "modified" })) })),
+    folders: folderPaths.map(folderPath => ({ path: folderPath, kind: "modified", innerAbstractions: listedClasses.filter(theClass => path.posix.dirname(theClass.file) === folderPath).map(theClass => ({ name: path.posix.basename(theClass.file), kind: "modified" })) })),
     classes,
     decisions: {},
   };

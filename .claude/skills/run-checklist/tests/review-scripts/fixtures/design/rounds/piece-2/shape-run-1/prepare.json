@@ -92,9 +92,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 6 · files: 0 · folders: 6"
+       "inner abstractions: 6 · files: 0 · folders: 6"
       ]
      },
      {
@@ -176,9 +176,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 1 · files: 1 · folders: 0"
+       "inner abstractions: 1 · files: 1 · folders: 0"
       ]
      },
      {
@@ -427,9 +427,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 4 · files: 3 · folders: 1"
+       "inner abstractions: 4 · files: 3 · folders: 1"
       ]
      },
      {
@@ -445,7 +445,7 @@
       ]
      },
      {
-      "section": "siblings",
+      "section": "otherInnerAbstractions",
       "lines": [
        "src/main/java/com/example/workshop/checkout",
        "src/main/java/com/example/workshop/customer",
@@ -505,9 +505,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 3 · files: 3 · folders: 0"
+       "inner abstractions: 3 · files: 3 · folders: 0"
       ]
      },
      {
@@ -1000,9 +1000,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 6 · files: 6 · folders: 0"
+       "inner abstractions: 6 · files: 6 · folders: 0"
       ]
      },
      {
@@ -1017,7 +1017,7 @@
       ]
      },
      {
-      "section": "siblings",
+      "section": "otherInnerAbstractions",
       "lines": [
        "src/main/java/com/example/workshop/checkout",
        "src/main/java/com/example/workshop/customer",
@@ -1604,9 +1604,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 3 · files: 3 · folders: 0"
+       "inner abstractions: 3 · files: 3 · folders: 0"
       ]
      },
      {
@@ -1618,7 +1618,7 @@
       ]
      },
      {
-      "section": "siblings",
+      "section": "otherInnerAbstractions",
       "lines": [
        "src/main/java/com/example/workshop/checkout",
        "src/main/java/com/example/workshop/customer",

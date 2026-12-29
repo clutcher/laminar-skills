@@ -6,12 +6,12 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract, extractedChange, abstractionsOf, removeScratchRepositories } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 const { readApplicationName, readDeclaredAbstractions, findDeployableRoots, findNamedPlaces } = await import(path.join(scripts, "code/index.mjs"));
 const { findDriver } = await import(path.join(scripts, "code/inputs/source/drivers/LanguageRegistry.mjs"));
 
@@ -142,13 +142,9 @@ const repositoryOf = () => {
 
 const reviewOf = () => {
   const repository = repositoryOf();
-  const runFolder = createTemporaryFolder("laminar-graphql-run-");
-  foldersToRemove.push(runFolder);
   const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { repository, runFolder, step, prepared };
+  step.run();
+  return { repository, step, planned: planTheReviewOfTheRepository(repository) };
 };
 
 const treeAbstractionsOf = review => review.step.tree.listEveryAbstraction()
@@ -244,14 +240,13 @@ test("should read every type of a schema file the change creates as created, wit
 
 test("should keep the service and the extended mark on the head line of the class judge's input", () => {
   // given
-  const review = reviewOf();
-  const classCodeUnderReview = review.prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.displayName === "ticketing:Sailing (extended)" && codeUnderReview.judgeType === "judge-simplicity-class");
+  const { planned } = reviewOf();
 
   // when
-  const input = fs.readFileSync(path.join(review.runFolder, "code-under-review", `${classCodeUnderReview.id}-judge-simplicity-class.md`), "utf8");
+  const { id, text } = planned.findJudgeCall("judge-simplicity-class", "ticketing:Sailing (extended)");
 
   // then
-  assert.equal(input.split("\n")[0], `### ${classCodeUnderReview.id} · class \`ticketing:Sailing (extended)\``);
+  assert.equal(text.split("\n")[0], `### ${id} · class \`ticketing:Sailing (extended)\``);
 });
 
 test("should name a type and each of its fields in a schema outside the change by its service, so a place in another service never reads as the type of this one", () => {
@@ -300,7 +295,7 @@ test("should give no field of a schema its own abstraction when the change only 
   const extended = abstractionAt(review, "ticketing:Sailing (extended)");
 
   // then
-  assert.deepEqual(extended.children.map(child => child.name), ["boardingClosed"]);
+  assert.deepEqual(extended.innerAbstractions.map(innerAbstraction => innerAbstraction.name), ["boardingClosed"]);
   assert.equal(extended.changeKind, "BOUNDARY_CHANGED");
 });
 
@@ -340,8 +335,8 @@ test("should judge a schema field that takes arguments by its head alone and its
   const review = reviewOf();
 
   // when
-  const judged = review.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.displayName === "ticketing:Query#seatsLeftOn").map(codeUnderReview => `${codeUnderReview.judgeType} ${codeUnderReview.checks.map(check => check.id).join(",")}`);
-  const testPlans = review.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.judgeType === "judge-correctness-test-plan");
+  const judged = review.planned.judgeCalls.filter(({ shownName }) => shownName === "ticketing:Query#seatsLeftOn").map(({ judgeType, checkIds }) => `${judgeType} ${checkIds.join(",")}`);
+  const testPlans = review.planned.listJudgeCalls("judge-correctness-test-plan");
 
   // then
   assert.deepEqual(judged, ["judge-simplicity-method S2", "judge-simplicity-comment S2,S5"]);

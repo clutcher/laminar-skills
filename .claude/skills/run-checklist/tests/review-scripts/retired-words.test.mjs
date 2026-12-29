@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { RepositoryFiles } from "../../scripts/files/RepositoryFiles.mjs";
 import { readMaintainerSettings } from "../../scripts/settings/MaintainerSettings.mjs";
 import { readVocabulary, retiredScriptListsOf } from "../../scripts/vocabulary/VocabularyTable.mjs";
 
@@ -11,7 +12,8 @@ const CONFIG = readMaintainerSettings({ repositoryRoot: REPOSITORY_ROOT });
 const SCRIPTS = CONFIG.reviewScripts.folder;
 const WORKFLOWS = path.resolve(SCRIPTS, "../../../workflows");
 const DESIGN_SCRIPTS = path.resolve(SCRIPTS, "../../design/scripts");
-const RETIRED_SCRIPT_LISTS = retiredScriptListsOf(readVocabulary(path.join(REPOSITORY_ROOT, CONFIG.vocabulary.file)).rows);
+const VOCABULARY_ROWS = readVocabulary(path.join(REPOSITORY_ROOT, CONFIG.vocabulary.file)).rows;
+const RETIRED_SCRIPT_LISTS = retiredScriptListsOf(VOCABULARY_ROWS);
 
 const RETIRED_EVERYWHERE = RETIRED_SCRIPT_LISTS.everywhere;
 const RETIRED_OUTSIDE_THE_BOOK_SENSE = RETIRED_SCRIPT_LISTS.outsideTheBookSense;
@@ -24,8 +26,48 @@ const WORD_AFTER_THE_BOOKS_UNIT = "test";
 const WORDS_ALLOWED_AS_THE_FIRST_VERB = ["record", "schedule"];
 const FILE_OF_THE_SARIF_LOCATIONS = "review/render/reports/SarifReport.mjs";
 const FOLDER_OF_THE_DESIGN_SCRIPTS = "design/scripts/";
+const FOLDERS_OF_THE_DOCUMENT_SCRIPTS = ["document/", "abstractions/", "run-files/abstractions/"];
+const FOLDERS_OF_THE_ENGINE = ["ask/", "checks/check-result/", "cli/", "report/", "results/decided/", "results/joins/", "results/second-look/", "review/prepare/abstractions/statements/"];
+const FILES_OF_THE_ENGINE = ["AnswerForm", "CheckFolder", "DeclarationKey", "StepForm"].map(name => `checks/${name}.mjs`).concat(["CheckResults", "JudgedRecords", "SlotCalls", "StandingFindings"].map(name => `results/${name}.mjs`), "enrichments/StatedTextReading.mjs", "review/judges/PresenceScreen.mjs");
 // The design model names the book's single owner of a decision, entry boundary, part of a method and unit test by its keys owners, entries, uses and tests.unit, so the design scripts keep these words in the book's sense.
 const BOOK_SENSE_WORDS_OF_THE_DESIGN_MODEL = ["owner", "entry", "part", "unit"];
+
+const SCRIPT_FILE_NAME = /\.m?js$/;
+const REVIEW_SCRIPTS = "plugins/laminar/skills/review/scripts";
+const NAMES_OF_A_FOLDER_ABOVE = [
+  `${REVIEW_SCRIPTS}/cli/RunFolders.mjs:parent`,
+  "plugins/laminar/skills/review/scripts/document/extract/DocumentOutline.mjs:parentFolder",
+  "plugins/laminar/skills/design/scripts/round/RunFolder.mjs:parentFolder",
+  ".claude/skills/check-consistency/scripts/find-churn.mjs:parentFolder",
+  ".claude/skills/run-checklist/scripts/settings/MaintainerSettings.mjs:parentFolder",
+  ".claude/skills/hook-scripts/tests/hooksFailClosed.test.mjs:getCopyParentFolder",
+];
+// Union-find names the link from a key toward the root of its set the parent of the key.
+const NAMES_OF_THE_UNION_FIND = ["plugins/laminar/skills/review/scripts/collections/UnionFind.mjs:parentByKeyMap"];
+// Claude Code writes the field parent_tool_use_id into each event of a session log.
+const NAMES_FIXED_BY_CLAUDE_CODE = [
+  ".claude/skills/run-eval/scripts/one-shot/read-operator-log.mjs:parent_tool_use_id",
+  ".claude/skills/run-eval/tests/one-shot/read-operator-log.test.mjs:parent_tool_use_id",
+];
+// Node writes the field parentPath, the folder that holds the entry, into each directory entry it reads.
+const NAMES_FIXED_BY_NODE = [
+  ".claude/skills/check-before-push/scripts/excluded-content-check.mjs:parentPath",
+  ".claude/skills/run-checklist/scripts/text/ManuscriptText.mjs:parentPath",
+];
+// The tree of a run folder of an earlier version holds its inner abstractions under the retired key.
+const NAMES_OF_AN_EARLIER_FORM = ["plugins/laminar/skills/review/scripts/review/render/verdicts/LinesFingerprint.mjs:children"];
+const KEPT_NAMES_IN_WHOLE_SCOPES = new Set([...NAMES_OF_A_FOLDER_ABOVE, ...NAMES_OF_THE_UNION_FIND, ...NAMES_FIXED_BY_CLAUDE_CODE, ...NAMES_FIXED_BY_NODE, ...NAMES_OF_AN_EARLIER_FORM]);
+
+const REFUSED_KEYS_AND_COLUMNS = [
+  "plugins/laminar/skills/review/scripts/review/abstractions/StoredCodeGraph.mjs:children",
+  "plugins/laminar/skills/review/scripts/review/abstractions/StoredCodeGraph.mjs:parent",
+  "plugins/laminar/skills/review/scripts/review/abstractions/StoredCodeGraph.mjs:onParentBoundary",
+  "plugins/laminar/skills/review/scripts/code/inputs/shape/ShapeModel.mjs:children",
+  "plugins/laminar/skills/design/scripts/model/DesignModelForm.mjs:children",
+  ".claude/skills/run-eval/scripts/make-pass-sample.mjs:children",
+  ".claude/skills/run-eval/scripts/abstraction-eval/ExpectedAbstractionsTable.mjs:Parent",
+];
+const KEPT_LITERALS_IN_WHOLE_SCOPES = new Set(REFUSED_KEYS_AND_COLUMNS);
 
 const BOOK_SENSE_NAMES = RETIRED_SCRIPT_LISTS.bookSenseNames;
 const JAVASCRIPT_NAMES = RETIRED_SCRIPT_LISTS.javaScriptNames;
@@ -38,9 +80,12 @@ const listScriptFiles = folder => fs.readdirSync(folder, { withFileTypes: true }
   return child.name.endsWith(".mjs") ? [childPath] : [];
 });
 
-const readIdentifiers = source => {
+const IS_1_IDENTIFIER = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
+
+const readNames = source => {
   const text = source.startsWith("#!") ? source.slice(source.indexOf("\n")) : source;
   const identifiers = [];
+  const literals = [];
   const templateDepths = [];
   let last = null;
   let at = 0;
@@ -59,8 +104,10 @@ const readIdentifiers = source => {
     if (text.startsWith("//", at)) { at = text.indexOf("\n", at); if (at < 0) break; continue; }
     if (text.startsWith("/*", at)) { at = text.indexOf("*/", at) + 2; continue; }
     if (character === "'" || character === '"') {
+      const start = at + 1;
       at++;
       while (text[at] !== character) at += text[at] === "\\" ? 2 : 1;
+      literals.push(text.slice(start, at));
       at++; last = { kind: "string" }; continue;
     }
     if (character === "`") { at++; skipTemplateText(); last = { kind: "string" }; continue; }
@@ -91,7 +138,7 @@ const readIdentifiers = source => {
     last = { kind: "punct", text: text.startsWith("?.", at) ? "?." : character };
     at++;
   }
-  return identifiers;
+  return { identifiers, identifierLiterals: literals.filter(literal => IS_1_IDENTIFIER.test(literal)) };
 };
 
 const splitIntoWords = name => name
@@ -104,6 +151,11 @@ const splitIntoWords = name => name
 const singularOf = word => (word.endsWith("ies") ? `${word.slice(0, -3)}y` : word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word);
 
 const asScriptPath = file => path.relative(SCRIPTS, file).split(path.sep).join("/");
+
+// The scripts that read a document, and the abstraction records they fill, name the forms of a text, such as the part of a line, the row of a table and the link, which the words of the code review do not cover.
+const READERS_OF_ANY_ABSTRACTION = [...FOLDERS_OF_THE_DOCUMENT_SCRIPTS, ...FOLDERS_OF_THE_ENGINE, ...FILES_OF_THE_ENGINE];
+
+const listReviewScriptFiles = () => listScriptFiles(SCRIPTS).filter(file => !READERS_OF_ANY_ABSTRACTION.some(prefix => asScriptPath(file).startsWith(prefix)));
 
 const isTheBooksSense = (words, at, scriptPath) => {
   const word = words[at];
@@ -131,7 +183,13 @@ const findRetiredWordPairs = name => {
     .map(pair => pair.join(" "));
 };
 
-const ALLOWED_NAMES = new Set([...BOOK_SENSE_NAMES, ...JAVASCRIPT_NAMES]);
+// The vocabulary names the listing of the folders and files by its own row, which the retired word of the file list does not reach.
+const NAMES_OF_THE_FOLDER_LISTING = ["FolderListing", "folderListing", "FOLDER_LISTING_FILE"];
+
+// The mention of the abstractions file keeps this value for a namespace.
+const NAMES_OF_THE_ABSTRACTIONS_FILE = ["review/prepare/abstractions/AbstractionsOfTheRun.mjs:NOT_AS_A_PART"];
+
+const ALLOWED_NAMES = new Set([...BOOK_SENSE_NAMES, ...JAVASCRIPT_NAMES, ...NAMES_OF_THE_FOLDER_LISTING, ...NAMES_OF_THE_ABSTRACTIONS_FILE]);
 
 const isAllowed = (name, scriptPath) => ALLOWED_NAMES.has(name) || ALLOWED_NAMES.has(`${scriptPath}:${name}`);
 
@@ -143,21 +201,122 @@ const asDesignScriptPath = file => `design/scripts/${path.relative(DESIGN_SCRIPT
 
 const listRetiredUsesIn = (file, filePath) => {
   const segments = filePath.replace(/\.m?js$/, "").split("/");
-  const names = [...new Set([...segments, ...readIdentifiers(fs.readFileSync(file, "utf8"))])];
+  const names = [...new Set([...segments, ...readNames(fs.readFileSync(file, "utf8")).identifiers])];
   return names
     .filter(name => (findRetiredWords(name, filePath).length > 0 || findRetiredWordPairs(name).length > 0) && !isAllowed(name, filePath))
     .map(name => `${filePath}: ${name}`);
 };
 
 const listRetiredUses = () => [
-  ...listScriptFiles(SCRIPTS).flatMap(file => listRetiredUsesIn(file, asScriptPath(file))),
+  ...listReviewScriptFiles().flatMap(file => listRetiredUsesIn(file, asScriptPath(file))),
   ...listWorkflowFiles().flatMap(file => listRetiredUsesIn(file, asWorkflowPath(file))),
   ...listScriptFiles(DESIGN_SCRIPTS).flatMap(file => listRetiredUsesIn(file, asDesignScriptPath(file))),
 ];
 
+const RETIRED_PHRASES_IN_WHOLE_SCOPES = RETIRED_SCRIPT_LISTS.inWholeScopes.map(splitIntoWords);
+
+const SENSES_ALLOWED_IN_EVERY_NAME = ["child process", "child processes", "child workflow", "parent commit", "contents line"].map(splitIntoWords);
+
+const isTheWordOrItsPlural = (word, expected) => word === expected || word === `${expected}s`;
+
+const holdsThePhraseFrom = (words, start, phraseWords) => phraseWords.every((phraseWord, offset) => start + offset < words.length && isTheWordOrItsPlural(words[start + offset], phraseWord));
+
+const standsInAnAllowedSense = (words, at) => SENSES_ALLOWED_IN_EVERY_NAME.some(senseWords => senseWords
+  .some((senseWord, offset) => at - offset >= 0 && holdsThePhraseFrom(words, at - offset, senseWords)));
+
+const findWordsRetiredInWholeScopes = name => {
+  const words = splitIntoWords(name);
+  return words.filter((word, at) => RETIRED_PHRASES_IN_WHOLE_SCOPES.some(phraseWords => holdsThePhraseFrom(words, at, phraseWords)) && !standsInAnAllowedSense(words, at));
+};
+
+const listScriptPathsInWholeScopes = () => RepositoryFiles.forEveryPublishableFile(REPOSITORY_ROOT)
+  .textFilesIn(CONFIG.words.wholeScopes, CONFIG.words.wholeScopesLeftOut)
+  .map(file => file.path)
+  .filter(filePath => SCRIPT_FILE_NAME.test(filePath));
+
+const listUsesOfWordsRetiredInWholeScopes = filePath => {
+  const segments = filePath.replace(SCRIPT_FILE_NAME, "").split("/");
+  const { identifiers, identifierLiterals } = readNames(fs.readFileSync(path.join(REPOSITORY_ROOT, filePath), "utf8"));
+  const isRetiredAndNotKept = (name, keptNames) => findWordsRetiredInWholeScopes(name).length > 0 && !keptNames.has(`${filePath}:${name}`);
+  return [
+    ...[...new Set([...segments, ...identifiers])].filter(name => isRetiredAndNotKept(name, KEPT_NAMES_IN_WHOLE_SCOPES)).map(name => `${filePath}: ${name}`),
+    ...[...new Set(identifierLiterals)].filter(literal => isRetiredAndNotKept(literal, KEPT_LITERALS_IN_WHOLE_SCOPES)).map(literal => `${filePath}: "${literal}"`),
+  ];
+};
+
+test("should hold no word retired in whole scopes in a file name, a folder name, an identifier or a string that is 1 identifier of a script in a whole scope", () => {
+  // given
+  const scriptPaths = listScriptPathsInWholeScopes();
+
+  // when
+  const retiredUses = scriptPaths.flatMap(listUsesOfWordsRetiredInWholeScopes);
+
+  // then
+  assert.ok(scriptPaths.length > 0);
+  assert.deepEqual(retiredUses, []);
+});
+
+test("should find a word retired in whole scopes in a camel case name and in an upper snake case name", () => {
+  // given
+  const camelCase = "listChildrenOfTheParent";
+  const upperSnakeCase = "CHILD_ANSWER_KEYS";
+
+  // when
+  const inCamelCase = findWordsRetiredInWholeScopes(camelCase);
+  const inUpperSnakeCase = findWordsRetiredInWholeScopes(upperSnakeCase);
+
+  // then
+  assert.deepEqual(inCamelCase, ["children", "parent"]);
+  assert.deepEqual(inUpperSnakeCase, ["child"]);
+});
+
+test("should find a phrase of 2 words retired in whole scopes when a name holds its words in a row", () => {
+  // given
+  const names = ["namedParts", "NAMED_PART_LIMIT", "namedValuePart"];
+
+  // when
+  const retired = names.map(name => findWordsRetiredInWholeScopes(name).length > 0);
+
+  // then
+  assert.deepEqual(retired, [true, true, false]);
+});
+
+test("should read a string as a name only when it is exactly 1 identifier", () => {
+  // given
+  const source = "const sections = { \"siblings\": 1, label: 'children of the folder', key: 'parentId', option: \"--first-parent\" };";
+
+  // when
+  const { identifierLiterals } = readNames(source);
+
+  // then
+  assert.deepEqual(identifierLiterals, ["siblings", "parentId"]);
+});
+
+test("should allow a word retired in whole scopes where it stands in a sense that every name may hold", () => {
+  // given
+  const names = ["runChildWorkflow", "CHILD_WORKFLOW", "childProcess", "child-processes", "child_process", "lacksContentsLine"];
+
+  // when
+  const retired = names.flatMap(findWordsRetiredInWholeScopes);
+
+  // then
+  assert.deepEqual(retired, []);
+});
+
+test("should find a word retired in whole scopes beside a word of an allowed sense that is not the whole sense", () => {
+  // given
+  const names = ["readChildOfTheProcess", "parentPath", "contentsOfTheLine"];
+
+  // when
+  const retired = names.flatMap(findWordsRetiredInWholeScopes);
+
+  // then
+  assert.deepEqual(retired, ["child", "parent", "contents"]);
+});
+
 test("should hold no retired word in a file name, a folder name or an identifier of the review scripts, the design scripts and the workflows", () => {
   // given
-  const scriptFiles = [...listScriptFiles(SCRIPTS), ...listWorkflowFiles(), ...listScriptFiles(DESIGN_SCRIPTS)];
+  const scriptFiles = [...listReviewScriptFiles(), ...listWorkflowFiles(), ...listScriptFiles(DESIGN_SCRIPTS)];
 
   // when
   const retiredUses = listRetiredUses();

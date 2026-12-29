@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatEveryItem } from "./settled-findings-fixture.mjs";
 import { readMaintainerSettings } from "../../scripts/settings/MaintainerSettings.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -12,8 +13,7 @@ const MANUSCRIPT = book.found ? book.manuscriptFolder : null;
 
 const { DIRECTION_BY_CHECK_MAP, DIRECTION_BY_JUDGE_TYPE_MAP, DIRECTION_BY_DESIGN_RELATION_MAP, DIRECTION_BY_SCALE_MAP, PRINCIPLES } = await import(path.join(scripts, "checks/CheckWords.mjs"));
 const { CHECKS_BY_ID_MAP } = await import(path.join(scripts, "checks/CheckCatalog.mjs"));
-const { buildFixGroups } = await import(path.join(scripts, "review/merge/draft/FixGroup.mjs"));
-const { buildDraftReport } = await import(path.join(scripts, "review/merge/draft/DraftReport.mjs"));
+const { createFixGroups } = await import(path.join(scripts, "review/findings/groups/FixGroups.mjs"));
 const { formatDirectionText } = await import(path.join(scripts, "review/render/sections/ItemText.mjs"));
 const { BOOK_FIXES } = await import("./book-fixes.mjs");
 
@@ -32,19 +32,19 @@ const readManuscript = () => fs.readdirSync(MANUSCRIPT)
 const countInTheBook = (chapters, passage) => chapters.reduce((count, chapter) => count + chapter.split("\n").filter(line => line.includes(passage)).length, 0);
 
 const listOverrides = (overridesBySituationMap, situationOf) => Object.entries(overridesBySituationMap)
-  .flatMap(([situation, directions]) => Object.entries(directions).map(([check, direction]) => ({ key: `${situation} ${check}`, check, situation: situationOf(situation), direction })));
+  .flatMap(([situation, directions]) => Object.entries(directions).map(([check, direction]) => ({ key: `${situation} ${check}`, check, direction, situation: situationOf(situation) })));
 
 const listEveryDirection = () => [
-  ...Object.entries(DIRECTION_BY_CHECK_MAP).map(([check, direction]) => ({ key: check, check, situation: {}, direction })),
+  ...Object.entries(DIRECTION_BY_CHECK_MAP).map(([check, direction]) => ({ key: check, check, direction, situation: {} })),
   ...listOverrides(DIRECTION_BY_JUDGE_TYPE_MAP, judgeType => ({ judgeType })),
   ...listOverrides(DIRECTION_BY_DESIGN_RELATION_MAP,relation => ({ relation })),
   ...listOverrides(DIRECTION_BY_SCALE_MAP, scale => ({ scale })),
 ];
 
-const testNameFindingOf = ({ judgeType, standsInFor }) => ({
-  possibleFindingId: "R1|S2", check: "S2", track: "TEST_METHOD", judgeType, ...(standsInFor ? { standsInFor } : {}),
-  summary: "shouldAdmit states no outcome in the should form", displayName: "BoardingGateTest#admitsValidTicket", line: 18, file: BOARDING_TEST, scale: "METHOD", confidence: "high",
-  quotes: [{ file: BOARDING_TEST, line: 18, text: "void admitsValidTicket() {" }],
+const testNameFindingOf = ({ judgeType, scriptCheck }) => ({
+  id: "R1|S2", checkId: "S2", track: "TEST_METHOD", judgeType, ...(scriptCheck ? { scriptCheck } : {}),
+  summary: "shouldAdmit states no outcome in the should form", shownName: "BoardingGateTest#admitsValidTicket", line: 18, file: BOARDING_TEST, scale: "method", confidence: "high",
+  citedLines: [{ file: BOARDING_TEST, line: 18, text: "void admitsValidTicket() {" }],
 });
 
 test("should find every passage of every fixed direction on a line of the book's manuscript", { skip: !MANUSCRIPT && book.reason }, () => {
@@ -113,10 +113,10 @@ test("should lead every fix of a cognitive failure by 1 of the 2 principles and 
 
 test("should print the book's fix of a test name when the script settles a test name in place of the test method judge", () => {
   // given
-  const settledByTheScript = testNameFindingOf({ judgeType: "script", standsInFor: TEST_METHOD_JUDGE });
+  const settledByTheScript = testNameFindingOf({ judgeType: "script", scriptCheck: "testNameWithNoShould" });
 
   // when
-  const draft = buildDraftReport(buildFixGroups([settledByTheScript]));
+  const draft = formatEveryItem(createFixGroups([settledByTheScript]));
 
   // then
   assert.ok(draft.split("\n").includes(`   - Direction: ${BOOK_FIXES.S2_OF_A_TEST_NAME}`));
@@ -127,7 +127,7 @@ test("should print the general fix of a prediction failure when the method judge
   const judgedByTheMethodJudge = testNameFindingOf({ judgeType: "judge-simplicity-method" });
 
   // when
-  const draft = buildDraftReport(buildFixGroups([judgedByTheMethodJudge]));
+  const draft = formatEveryItem(createFixGroups([judgedByTheMethodJudge]));
 
   // then
   assert.ok(draft.split("\n").includes(`   - Direction: ${BOOK_FIXES.S2}`));
@@ -139,16 +139,16 @@ const LOAN_TERMS_EDITOR = "lending/src/main/java/com/example/lending/loans/LoanT
 const OVERDUE_MAPPER = "lending/src/main/java/com/example/lending/notices/out/mail/OverdueNoticeMapper.java";
 
 const aFindingOf = fields => ({
-  possibleFindingId: `${fields.codeUnderReviewId}|${fields.check}`, confidence: "high", line: 1, quotes: [], ...fields,
+  id: `${fields.judgeCallId}|${fields.checkId}`, confidence: "high", line: 1, citedLines: [], ...fields,
 });
 
-const printedDirectionOf = finding => buildDraftReport(buildFixGroups([finding])).split("\n").find(line => line.startsWith("   - Direction: "));
+const printedDirectionOf = finding => formatEveryItem(createFixGroups([finding])).split("\n").find(line => line.startsWith("   - Direction: "));
 
 test("should print the fix of a folder when the module judge finds a file that belongs to another folder", () => {
   // given
   const lateFeeTableInTheDesk = aFindingOf({
-    codeUnderReviewId: "U9", check: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-module", scale: "MODULE",
-    summary: "The desk folder holds a late fee table that a sibling fees folder names", displayName: DESK, file: DESK,
+    judgeCallId: "U9", checkId: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-module", scale: "module",
+    summary: "The desk folder holds a late fee table that a sibling fees folder names", shownName: DESK, file: DESK,
   });
 
   // when
@@ -161,8 +161,8 @@ test("should print the fix of a folder when the module judge finds a file that b
 test("should print the fix of a class when the class judge finds members that belong to an unnamed part", () => {
   // given
   const reminderSendingInACalculator = aFindingOf({
-    codeUnderReviewId: "U4", check: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-class", scale: "CLASS",
-    summary: "Reminder sending and its sender field do not belong to a loan charge calculator", displayName: "LoanChargeCalculator", file: LOAN_TERMS_EDITOR,
+    judgeCallId: "U4", checkId: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-class", scale: "class",
+    summary: "Reminder sending and its sender field do not belong to a loan charge calculator", shownName: "LoanChargeCalculator", file: LOAN_TERMS_EDITOR,
   });
 
   // when
@@ -175,12 +175,12 @@ test("should print the fix of a class when the class judge finds members that be
 test("should print the move of other work, then the removal of a wrapper of 1 value, before the rename when the class judge finds a prediction failure, and keep the general fix for a method", () => {
   // given
   const calculatorThatSends = aFindingOf({
-    codeUnderReviewId: "U4", check: "S2", track: "SIMPLICITY", judgeType: "judge-simplicity-class", scale: "CLASS",
-    summary: "The name LoanChargeCalculator predicts a calculation, and the class also sends reminders", displayName: "LoanChargeCalculator", file: LOAN_TERMS_EDITOR,
+    judgeCallId: "U4", checkId: "S2", track: "SIMPLICITY", judgeType: "judge-simplicity-class", scale: "class",
+    summary: "The name LoanChargeCalculator predicts a calculation, and the class also sends reminders", shownName: "LoanChargeCalculator", file: LOAN_TERMS_EDITOR,
   });
   const methodThatSends = aFindingOf({
-    codeUnderReviewId: "U5", check: "S2", track: "SIMPLICITY", judgeType: "judge-simplicity-method", scale: "METHOD",
-    summary: "The name calculateCharge predicts a calculation, and the method also sends a reminder", displayName: "LoanChargeCalculator#calculateCharge", file: LOAN_TERMS_EDITOR,
+    judgeCallId: "U5", checkId: "S2", track: "SIMPLICITY", judgeType: "judge-simplicity-method", scale: "method",
+    summary: "The name calculateCharge predicts a calculation, and the method also sends a reminder", shownName: "LoanChargeCalculator#calculateCharge", file: LOAN_TERMS_EDITOR,
   });
 
   // when
@@ -195,8 +195,8 @@ test("should print the move of other work, then the removal of a wrapper of 1 va
 test("should print the move onto the value type when a method outside the value rebuilds it", () => {
   // given
   const rebuiltLoanTerms = aFindingOf({
-    codeUnderReviewId: "U3", check: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", relation: "rebuilt value", scale: "METHOD",
-    summary: "The editor builds the loan terms again from their own fields", displayName: "LoanTermsEditor#extendDueDate", file: LOAN_TERMS_EDITOR,
+    judgeCallId: "U3", checkId: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", designRelation: "rebuilt value", scale: "method",
+    summary: "The editor builds the loan terms again from their own fields", shownName: "LoanTermsEditor#extendDueDate", file: LOAN_TERMS_EDITOR,
   });
 
   // when
@@ -209,8 +209,8 @@ test("should print the move onto the value type when a method outside the value 
 test("should print the narrowing of the parameter before the grouping when the scoped parameters judge finds a parameter type the change widened", () => {
   // given
   const widenedLoanTerms = aFindingOf({
-    codeUnderReviewId: "U7", check: "D2", track: "DESIGN", judgeType: "judge-design-scoped-parameters", scale: "CLASS",
-    summary: "The loan terms now carry a member tier and a branch code that no due date calculation reads", displayName: "LoanTerms", file: LOAN_TERMS,
+    judgeCallId: "U7", checkId: "D2", track: "DESIGN", judgeType: "judge-design-scoped-parameters", scale: "class",
+    summary: "The loan terms now carry a member tier and a branch code that no due date calculation reads", shownName: "LoanTerms", file: LOAN_TERMS,
   });
 
   // when
@@ -223,8 +223,8 @@ test("should print the narrowing of the parameter before the grouping when the s
 test("should print the move of the rule into the domain when an operation at the edge decides a business rule", () => {
   // given
   const mapperThatDecides = aFindingOf({
-    codeUnderReviewId: "U5", check: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", relation: "in or out operation", scale: "METHOD",
-    summary: "The mail mapper decides which loans are overdue enough for a notice", displayName: "OverdueNoticeMapper#toMail", file: OVERDUE_MAPPER,
+    judgeCallId: "U5", checkId: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", designRelation: "in or out operation", scale: "method",
+    summary: "The mail mapper decides which loans are overdue enough for a notice", shownName: "OverdueNoticeMapper#toMail", file: OVERDUE_MAPPER,
   });
 
   // when
@@ -237,8 +237,8 @@ test("should print the move of the rule into the domain when an operation at the
 test("should print the move up or down when a core operation holds a step of its caller", () => {
   // given
   const coreWithCallerWork = aFindingOf({
-    codeUnderReviewId: "U6", check: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", relation: "core operation", scale: "METHOD",
-    summary: "The core takes back its own output to format it for the caller", displayName: "LoanTerms#describe", file: LOAN_TERMS,
+    judgeCallId: "U6", checkId: "D3", track: "DESIGN", judgeType: "judge-design-leaked-details", designRelation: "core operation", scale: "method",
+    summary: "The core takes back its own output to format it for the caller", shownName: "LoanTerms#describe", file: LOAN_TERMS,
   });
 
   // when
@@ -251,8 +251,8 @@ test("should print the move up or down when a core operation holds a step of its
 test("should print the test runner first when an application has no test runner and no test", () => {
   // given
   const applicationWithNoTestRunner = aFindingOf({
-    codeUnderReviewId: "S1", check: "CD4", track: "TEST_PLAN", judgeType: "script", standsInFor: "judge-correctness-test-plan", scale: "APPLICATION",
-    summary: "lending has no test runner and no test", displayName: "lending", file: "lending",
+    judgeCallId: "S1", checkId: "CD4", track: "TEST_PLAN", judgeType: "script", scriptCheck: "applicationRoot", scale: "system",
+    summary: "lending has no test runner and no test", shownName: "lending", file: "lending",
   });
 
   // when
@@ -268,8 +268,8 @@ const LOAN_DESK_TEST = "lending/src/test/java/com/example/lending/desk/LoanDeskT
 test("should print the move of the rule to the serving application when a calling application decides a business rule on an entry boundary value", () => {
   // given
   const consoleDecidesTheOverdueFee = aFindingOf({
-    codeUnderReviewId: "U8", check: "D3", track: "ENTRY_BOUNDARY", judgeType: "judge-design-entry-boundary", scale: "METHOD",
-    summary: "The branch console decides which loans owe a late fee from the due date the lending application returns", displayName: "LoanBadge#feeLabel", file: BRANCH_CONSOLE,
+    judgeCallId: "U8", checkId: "D3", track: "ENTRY_BOUNDARY", judgeType: "judge-design-entry-boundary", scale: "method",
+    summary: "The branch console decides which loans owe a late fee from the due date the lending application returns", shownName: "LoanBadge#feeLabel", file: BRANCH_CONSOLE,
   });
 
   // when
@@ -282,8 +282,8 @@ test("should print the move of the rule to the serving application when a callin
 test("should print the naming of the hidden part when the test method judge finds a line in the wrong phase block", () => {
   // given
   const assertionInTheGiven = aFindingOf({
-    codeUnderReviewId: "U2", check: "S5", track: "TEST_METHOD", judgeType: TEST_METHOD_JUDGE, scale: "METHOD",
-    summary: "The given block of the test checks the due date before the loan is extended", displayName: "LoanDeskTest#shouldExtendTheDueDateWhenNoReservationWaits", file: LOAN_DESK_TEST,
+    judgeCallId: "U2", checkId: "S5", track: "TEST_METHOD", judgeType: TEST_METHOD_JUDGE, scale: "method",
+    summary: "The given block of the test checks the due date before the loan is extended", shownName: "LoanDeskTest#shouldExtendTheDueDateWhenNoReservationWaits", file: LOAN_DESK_TEST,
   });
 
   // when

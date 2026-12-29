@@ -26,7 +26,7 @@ const FIND_CARD_PROBLEM = { visibility: "package-private", name: "findCardProble
 
 const createTheModel = (methods, kind = "created", overrides = []) => createDesignModel({
   version: 1,
-  folders: [{ path: LOANS, kind: "modified", children: [{ name: "LoanDesk.java", kind }] }],
+  folders: [{ path: LOANS, kind: "modified", innerAbstractions: [{ name: "LoanDesk.java", kind }] }],
   classes: [{ file: LOAN_DESK_FILE, kindWord: "class", name: "LoanDesk", methods }],
   decisions: { conventions: { overrides } },
 });

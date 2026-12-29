@@ -16,8 +16,8 @@ const LOAN_TESTS = "src/test/java/com/example/library/loan";
 const createTheModel = (classes, kind) => createDesignModel({
   version: 1,
   folders: [
-    { path: LOANS, kind: "modified", children: classes.filter(theClass => theClass.file.startsWith(LOANS)).map(theClass => ({ name: path.basename(theClass.file), kind })) },
-    { path: LOAN_TESTS, kind: "created", children: classes.filter(theClass => theClass.file.startsWith(LOAN_TESTS)).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })) },
+    { path: LOANS, kind: "modified", innerAbstractions: classes.filter(theClass => theClass.file.startsWith(LOANS)).map(theClass => ({ name: path.basename(theClass.file), kind })) },
+    { path: LOAN_TESTS, kind: "created", innerAbstractions: classes.filter(theClass => theClass.file.startsWith(LOAN_TESTS)).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })) },
   ],
   classes,
   decisions: {},

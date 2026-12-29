@@ -6,47 +6,47 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { buildFixGroups } = await import(path.join(scripts, "review/merge/draft/FixGroup.mjs"));
+const { createFixGroups } = await import(path.join(scripts, "review/findings/groups/FixGroups.mjs"));
 
 const GATE = "harbour-ferry/src/main/java/com/example/ferry/boarding/BoardingGate.java";
 
-const findingOf = ({ possibleFindingId, check, track, judgeType, displayName = "BoardingGate#admits", line = 14, summary }) => ({
-  possibleFindingId, check, track, judgeType, displayName, line, summary, file: GATE, scale: "METHOD",
-  quotes: [{ file: GATE, line, text: "// check the vessel has free seats and the ticket is for this sailing" }],
+const findingOf = ({ id, checkId, track, judgeType, shownName = "BoardingGate#admits", line = 14, summary }) => ({
+  id, checkId, track, judgeType, shownName, line, summary, file: GATE, scale: "method",
+  citedLines: [{ file: GATE, line, text: "// check the vessel has free seats and the ticket is for this sailing" }],
 });
 
-const METHOD_S5 = findingOf({ possibleFindingId: "U2|S5", check: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-method", summary: "admits holds an unnamed seat check under a comment" });
-const COMMENT_S5 = findingOf({ possibleFindingId: "U7|S5", check: "S5", track: "COMMENT", judgeType: "judge-simplicity-comment", summary: "the comment says what the block does and names a missing part" });
+const METHOD_S5 = findingOf({ id: "U2|S5", checkId: "S5", track: "SIMPLICITY", judgeType: "judge-simplicity-method", summary: "admits holds an unnamed seat check under a comment" });
+const COMMENT_S5 = findingOf({ id: "U7|S5", checkId: "S5", track: "COMMENT", judgeType: "judge-simplicity-comment", summary: "the comment says what the block does and names a missing part" });
 
 test("should print 1 item with both pieces of evidence when the method judge and the comment judge raise the same check on the same lines", () => {
   // given
   const findings = [METHOD_S5, COMMENT_S5];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
   assert.equal(groups.length, 1);
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U2|S5", "U7|S5"]);
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U2|S5", "U7|S5"]);
 });
 
 test("should keep 2 items when findings on the same abstraction belong to checks of different tracks", () => {
   // given
-  const preventionFinding = findingOf({ possibleFindingId: "U3|CP6", check: "CP6", track: "PREVENTION", judgeType: "judge-correctness-prevention", summary: "admits repeats the ticket check the boundary already made" });
+  const preventionFinding = findingOf({ id: "U3|CP6", checkId: "CP6", track: "PREVENTION", judgeType: "judge-correctness-prevention", summary: "admits repeats the ticket check the boundary already made" });
 
   // when
-  const groups = buildFixGroups([METHOD_S5, preventionFinding]);
+  const groups = createFixGroups([METHOD_S5, preventionFinding]);
 
   // then
-  assert.deepEqual(groups.map(group => group.possibleFindings.map(possibleFinding => possibleFinding.check)), [["S5"], ["CP6"]]);
+  assert.deepEqual(groups.map(group => group.findings.map(finding => finding.checkId)), [["S5"], ["CP6"]]);
 });
 
 test("should keep 2 items when the same check lands on 2 different abstractions", () => {
   // given
-  const otherMethod = { ...COMMENT_S5, displayName: "BoardingGate#closeGate" };
+  const otherMethod = { ...COMMENT_S5, shownName: "BoardingGate#closeGate" };
 
   // when
-  const groups = buildFixGroups([METHOD_S5, otherMethod]);
+  const groups = createFixGroups([METHOD_S5, otherMethod]);
 
   // then
   assert.equal(groups.length, 2);
@@ -60,15 +60,15 @@ const TICKET_HEAD = ticketLineOf(7, "public record SailingTicket(String sailingC
 const SEAT_DEFAULT = ticketLineOf(31, "return new SailingTicket(sailingCode, seatCount == null ? ONE_SEAT : seatCount);");
 const SAILING_CHECK = ticketLineOf(12, "if (sailingCode == null || sailingCode.isBlank()) {");
 
-const boundaryFindingOf = ({ possibleFindingId, displayName, quotes, alsoAt }) => ({
-  possibleFindingId, displayName, quotes, alsoAt, check: "CP6", track: "PREVENTION", judgeType: "judge-correctness-prevention", file: TICKET, line: 7, scale: displayName.includes("#") ? "METHOD" : "CLASS",
+const boundaryFindingOf = ({ id, shownName, citedLines, alsoAt }) => ({
+  id, shownName, citedLines, alsoAt, checkId: "CP6", track: "PREVENTION", judgeType: "judge-correctness-prevention", file: TICKET, line: 7, scale: shownName.includes("#") ? "method" : "class",
   summary: "the ticket trusts the seat count of the booking request without a check at the entry boundary",
 });
 
-const ON_THE_TICKET = boundaryFindingOf({ possibleFindingId: "U4|CP6", displayName: "SailingTicket", quotes: [TICKET_HEAD, SEAT_DEFAULT] });
+const ON_THE_TICKET = boundaryFindingOf({ id: "U4|CP6", shownName: "SailingTicket", citedLines: [TICKET_HEAD, SEAT_DEFAULT] });
 const ON_THE_CONVERSION = boundaryFindingOf({
-  possibleFindingId: "U9|CP6", displayName: "SailingTicket#from", quotes: [TICKET_HEAD, SEAT_DEFAULT],
-  alsoAt: [{ file: TICKET, line: 7, displayName: "SailingTicket" }],
+  id: "U9|CP6", shownName: "SailingTicket#from", citedLines: [TICKET_HEAD, SEAT_DEFAULT],
+  alsoAt: [{ file: TICKET, line: 7, shownName: "SailingTicket" }],
 });
 
 test("should print 1 item held by the method when its finding names the class as also at and both rest on the same lines", () => {
@@ -76,36 +76,36 @@ test("should print 1 item held by the method when its finding names the class as
   const findings = [ON_THE_TICKET, ON_THE_CONVERSION];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "SailingTicket#from");
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U9|CP6", "U4|CP6"]);
+  assert.equal(groups[0].shownName, "SailingTicket#from");
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U9|CP6", "U4|CP6"]);
 });
 
 test("should keep 2 items when the class and the method each hold a misleading name on the same lines and neither names the other as also at", () => {
   // given
-  const nameFindingOf = ({ possibleFindingId, displayName, judgeType }) => ({
-    possibleFindingId, displayName, judgeType, check: "S2", track: "SIMPLICITY", file: TICKET, line: 7, scale: displayName.includes("#") ? "METHOD" : "CLASS",
-    quotes: [TICKET_HEAD, SEAT_DEFAULT], summary: "the name predicts a plain value but the code also fills a default seat count",
+  const nameFindingOf = ({ id, shownName, judgeType }) => ({
+    id, shownName, judgeType, checkId: "S2", track: "SIMPLICITY", file: TICKET, line: 7, scale: shownName.includes("#") ? "method" : "class",
+    citedLines: [TICKET_HEAD, SEAT_DEFAULT], summary: "the name predicts a plain value but the code also fills a default seat count",
   });
-  const ticketName = nameFindingOf({ possibleFindingId: "U4|S2", displayName: "SailingTicket", judgeType: "judge-simplicity-class" });
-  const conversionName = nameFindingOf({ possibleFindingId: "U9|S2", displayName: "SailingTicket#from", judgeType: "judge-simplicity-method" });
+  const ticketName = nameFindingOf({ id: "U4|S2", shownName: "SailingTicket", judgeType: "judge-simplicity-class" });
+  const conversionName = nameFindingOf({ id: "U9|S2", shownName: "SailingTicket#from", judgeType: "judge-simplicity-method" });
 
   // when
-  const groups = buildFixGroups([ticketName, conversionName]);
+  const groups = createFixGroups([ticketName, conversionName]);
 
   // then
-  assert.deepEqual(groups.map(group => group.displayName).sort(), ["SailingTicket", "SailingTicket#from"]);
+  assert.deepEqual(groups.map(group => group.shownName).sort(), ["SailingTicket", "SailingTicket#from"]);
 });
 
 test("should keep 2 items when the method names the class as also at but their findings rest on different lines", () => {
   // given
-  const sailingCodeFinding = { ...ON_THE_TICKET, quotes: [SAILING_CHECK] };
+  const sailingCodeFinding = { ...ON_THE_TICKET, citedLines: [SAILING_CHECK] };
 
   // when
-  const groups = buildFixGroups([sailingCodeFinding, ON_THE_CONVERSION]);
+  const groups = createFixGroups([sailingCodeFinding, ON_THE_CONVERSION]);
 
   // then
   assert.equal(groups.length, 2);
@@ -119,42 +119,42 @@ const CHOICE_KEY = cabinLineOf(9, "private static final String CHOSEN_CABIN = \"
 const FROM_HEAD = cabinLineOf(19, "public static Optional<CabinChoice> from(VoyageSession session) {");
 const CABIN_CAST = cabinLineOf(20, "return Optional.ofNullable(session.attribute(CHOSEN_CABIN)).map(CabinChoice.class::cast);");
 
-const castFindingOf = ({ possibleFindingId, file = CABIN, displayName, scale, confidence, quotes }) => ({
-  possibleFindingId, file, displayName, scale, confidence, quotes, line: quotes[0].line, check: "CP4", track: "PREVENTION", judgeType: "judge-correctness-prevention",
+const castFindingOf = ({ id, file = CABIN, shownName, scale, confidence, citedLines }) => ({
+  id, file, shownName, scale, confidence, citedLines, line: citedLines[0].line, checkId: "CP4", track: "PREVENTION", judgeType: "judge-correctness-prevention",
   summary: "the session value is cast to a cabin choice with no type check, so a value of another type fails the booking",
 });
 
-const CAST_ON_THE_CLASS = castFindingOf({ possibleFindingId: "U3|CP4", displayName: "CabinChoice", scale: "CLASS", confidence: "moderate", quotes: [CHOICE_KEY, CABIN_CAST] });
-const CAST_ON_THE_METHOD = castFindingOf({ possibleFindingId: "U8|CP4", displayName: "CabinChoice#from", scale: "METHOD", confidence: "high", quotes: [FROM_HEAD, CABIN_CAST] });
+const CAST_ON_THE_CLASS = castFindingOf({ id: "U3|CP4", shownName: "CabinChoice", scale: "class", confidence: "moderate", citedLines: [CHOICE_KEY, CABIN_CAST] });
+const CAST_ON_THE_METHOD = castFindingOf({ id: "U8|CP4", shownName: "CabinChoice#from", scale: "method", confidence: "high", citedLines: [FROM_HEAD, CABIN_CAST] });
 
 test("should print 1 item held by the method with the class as also at when the class and the method raise the same check on the same quoted cast line", () => {
   // given
   const findings = [CAST_ON_THE_CLASS, CAST_ON_THE_METHOD];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "CabinChoice#from");
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U8|CP4", "U3|CP4"]);
-  assert.deepEqual(groups[0].possibleFindings[0].alsoAt.map(place => place.displayName), ["CabinChoice"]);
+  assert.equal(groups[0].shownName, "CabinChoice#from");
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U8|CP4", "U3|CP4"]);
+  assert.deepEqual(groups[0].findings[0].alsoAt.map(place => place.shownName), ["CabinChoice"]);
 });
 
 test("should print 1 item held by the method when a judge of another file quotes only the cast lines of that method", () => {
   // given
   const castSeenFromTheFare = castFindingOf({
-    possibleFindingId: "U24|CP4", file: "harbour-ferry/src/main/java/com/example/ferry/cabin/CabinFare.java", displayName: "CabinFare#from", scale: "METHOD", confidence: "moderate",
-    quotes: [FROM_HEAD, CABIN_CAST],
+    id: "U24|CP4", file: "harbour-ferry/src/main/java/com/example/ferry/cabin/CabinFare.java", shownName: "CabinFare#from", scale: "method", confidence: "moderate",
+    citedLines: [FROM_HEAD, CABIN_CAST],
   });
 
   // when
-  const groups = buildFixGroups([castSeenFromTheFare, CAST_ON_THE_METHOD]);
+  const groups = createFixGroups([castSeenFromTheFare, CAST_ON_THE_METHOD]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "CabinChoice#from");
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U8|CP4", "U24|CP4"]);
+  assert.equal(groups[0].shownName, "CabinChoice#from");
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U8|CP4", "U24|CP4"]);
 });
 
 const BOOKING_REQUEST = "harbour-ferry/src/main/java/com/example/ferry/booking/BookingRequest.java";
@@ -165,45 +165,45 @@ const SEAT_COUNT_READ = { file: BOOKING_REQUEST, line: 14, text: "public Integer
 test("should keep 2 items when the same check lands on the same seat count at 2 separate boundaries", () => {
   // given
   const atTheDesk = {
-    ...ON_THE_TICKET, possibleFindingId: "U2|CP6", file: BOOKING_DESK, displayName: "BookingDesk#book", scale: "METHOD", line: 22,
-    quotes: [{ file: BOOKING_DESK, line: 22, text: "Booking booking = bookings.open(request.getSailingCode(), request.getSeatCount());" }, SEAT_COUNT_READ],
+    ...ON_THE_TICKET, id: "U2|CP6", file: BOOKING_DESK, shownName: "BookingDesk#book", scale: "method", line: 22,
+    citedLines: [{ file: BOOKING_DESK, line: 22, text: "Booking booking = bookings.open(request.getSailingCode(), request.getSeatCount());" }, SEAT_COUNT_READ],
   };
-  const atTheTicket = { ...ON_THE_CONVERSION, alsoAt: [], quotes: [SEAT_DEFAULT, SEAT_COUNT_READ] };
+  const atTheTicket = { ...ON_THE_CONVERSION, alsoAt: [], citedLines: [SEAT_DEFAULT, SEAT_COUNT_READ] };
 
   // when
-  const groups = buildFixGroups([atTheDesk, atTheTicket]);
+  const groups = createFixGroups([atTheDesk, atTheTicket]);
 
   // then
-  assert.deepEqual(groups.map(group => group.displayName).sort(), ["BookingDesk#book", "SailingTicket#from"]);
+  assert.deepEqual(groups.map(group => group.shownName).sort(), ["BookingDesk#book", "SailingTicket#from"]);
 });
 
 test("should move only the joined check into the method's item and keep the class's other check in an item of its own", () => {
   // given
-  const keyCheckOnTheClass = castFindingOf({ possibleFindingId: "U3|CP6", displayName: "CabinChoice", scale: "CLASS", confidence: "high", quotes: [CHOICE_KEY] });
-  const findings = [CAST_ON_THE_CLASS, { ...keyCheckOnTheClass, check: "CP6" }, CAST_ON_THE_METHOD];
+  const keyCheckOnTheClass = castFindingOf({ id: "U3|CP6", shownName: "CabinChoice", scale: "class", confidence: "high", citedLines: [CHOICE_KEY] });
+  const findings = [CAST_ON_THE_CLASS, { ...keyCheckOnTheClass, checkId: "CP6" }, CAST_ON_THE_METHOD];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
-  assert.deepEqual(groups.map(group => [group.displayName, group.possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId)]), [
+  assert.deepEqual(groups.map(group => [group.shownName, group.findings.map(finding => finding.id)]), [
     ["CabinChoice#from", ["U8|CP4", "U3|CP4"]],
     ["CabinChoice", ["U3|CP6"]],
   ]);
-  assert.deepEqual(groups[0].possibleFindings[0].alsoAt.map(place => place.displayName), ["CabinChoice"]);
+  assert.deepEqual(groups[0].findings[0].alsoAt.map(place => place.shownName), ["CabinChoice"]);
 });
 
 test("should give the leading finding of a check the second places of every finding folded into it without repeating one", () => {
   // given
-  const methodSeesTheGate = { ...METHOD_S5, alsoAt: [{ file: GATE, line: 30, displayName: "BoardingGate#closeGate" }] };
-  const commentSeesTwoPlaces = { ...COMMENT_S5, alsoAt: [{ file: GATE, line: 30, displayName: "BoardingGate#closeGate" }, { file: GATE, line: 44, displayName: "BoardingGate#reopen" }] };
+  const methodSeesTheGate = { ...METHOD_S5, alsoAt: [{ file: GATE, line: 30, shownName: "BoardingGate#closeGate" }] };
+  const commentSeesTwoPlaces = { ...COMMENT_S5, alsoAt: [{ file: GATE, line: 30, shownName: "BoardingGate#closeGate" }, { file: GATE, line: 44, shownName: "BoardingGate#reopen" }] };
 
   // when
-  const groups = buildFixGroups([methodSeesTheGate, commentSeesTwoPlaces]);
+  const groups = createFixGroups([methodSeesTheGate, commentSeesTwoPlaces]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.deepEqual(groups[0].possibleFindings[0].alsoAt.map(place => place.displayName), ["BoardingGate#closeGate", "BoardingGate#reopen"]);
+  assert.deepEqual(groups[0].findings[0].alsoAt.map(place => place.shownName), ["BoardingGate#closeGate", "BoardingGate#reopen"]);
 });
 
 const CROSSING = "harbour-ferry/src/main/java/com/example/ferry/crossing/Crossing.java";
@@ -224,62 +224,62 @@ const CROSSING_LINES = { from: 3, to: 24 };
 const CONSTRUCTOR_LINES = { from: 8, to: 10 };
 const DEPART_LINES = { from: 21, to: 23 };
 
-const statusFindingOf = ({ possibleFindingId, check = "CP1", displayName, ownLines, quotes }) => ({
-  possibleFindingId, check, displayName, ownLines, quotes, file: CROSSING, line: quotes[0].line, track: "PREVENTION", judgeType: "judge-correctness-prevention",
-  scale: displayName.includes("#") ? "METHOD" : "CLASS", confidence: "high",
+const statusFindingOf = ({ id, checkId = "CP1", shownName, ownLines, citedLines }) => ({
+  id, checkId, shownName, ownLines, citedLines, file: CROSSING, line: citedLines[0].line, track: "PREVENTION", judgeType: "judge-correctness-prevention",
+  scale: shownName.includes("#") ? "method" : "class", confidence: "high",
   summary: "the crossing status is a free text compared with literals, so a misspelt status passes unseen",
 });
 
 test("should print the item under the class when the defect needs the lines of 2 of its members and a member raised the same check", () => {
   // given
-  const onTheClass = statusFindingOf({ possibleFindingId: "U4|CP1", displayName: "Crossing", ownLines: CROSSING_LINES, quotes: [STATUS_FIELD, STATUS_SET, BOARDING_COMPARED, DEPARTED_COMPARED] });
-  const onTheConstructor = statusFindingOf({ possibleFindingId: "U8|CP1", displayName: "Crossing#Crossing", ownLines: CONSTRUCTOR_LINES, quotes: [STATUS_SET, BOARDING_COMPARED, DEPARTED_COMPARED] });
+  const onTheClass = statusFindingOf({ id: "U4|CP1", shownName: "Crossing", ownLines: CROSSING_LINES, citedLines: [STATUS_FIELD, STATUS_SET, BOARDING_COMPARED, DEPARTED_COMPARED] });
+  const onTheConstructor = statusFindingOf({ id: "U8|CP1", shownName: "Crossing#Crossing", ownLines: CONSTRUCTOR_LINES, citedLines: [STATUS_SET, BOARDING_COMPARED, DEPARTED_COMPARED] });
 
   // when
-  const groups = buildFixGroups([onTheConstructor, onTheClass]);
+  const groups = createFixGroups([onTheConstructor, onTheClass]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "Crossing");
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U4|CP1", "U8|CP1"]);
+  assert.equal(groups[0].shownName, "Crossing");
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U4|CP1", "U8|CP1"]);
 });
 
 test("should print the item under the member when every quoted line of the defect lies inside that member", () => {
   // given
-  const onTheClass = statusFindingOf({ possibleFindingId: "U4|CP6", check: "CP6", displayName: "Crossing", ownLines: CROSSING_LINES, quotes: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
-  const onTheDeparture = statusFindingOf({ possibleFindingId: "U12|CP6", check: "CP6", displayName: "Crossing#depart", ownLines: DEPART_LINES, quotes: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
+  const onTheClass = statusFindingOf({ id: "U4|CP6", checkId: "CP6", shownName: "Crossing", ownLines: CROSSING_LINES, citedLines: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
+  const onTheDeparture = statusFindingOf({ id: "U12|CP6", checkId: "CP6", shownName: "Crossing#depart", ownLines: DEPART_LINES, citedLines: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
 
   // when
-  const groups = buildFixGroups([onTheClass, onTheDeparture]);
+  const groups = createFixGroups([onTheClass, onTheDeparture]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "Crossing#depart");
-  assert.deepEqual(groups[0].possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId), ["U12|CP6", "U4|CP6"]);
+  assert.equal(groups[0].shownName, "Crossing#depart");
+  assert.deepEqual(groups[0].findings.map(finding => finding.id), ["U12|CP6", "U4|CP6"]);
 });
 
 test("should print the item under the member when it also quotes a line of another file that calls it", () => {
   // given
-  const onTheClass = statusFindingOf({ possibleFindingId: "U4|CP6", check: "CP6", displayName: "Crossing", ownLines: CROSSING_LINES, quotes: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
-  const onTheDeparture = statusFindingOf({ possibleFindingId: "U12|CP6", check: "CP6", displayName: "Crossing#depart", ownLines: DEPART_LINES, quotes: [DEPARTURE_HEAD, DEPARTURE_WRITE, TIMETABLE_READ] });
+  const onTheClass = statusFindingOf({ id: "U4|CP6", checkId: "CP6", shownName: "Crossing", ownLines: CROSSING_LINES, citedLines: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
+  const onTheDeparture = statusFindingOf({ id: "U12|CP6", checkId: "CP6", shownName: "Crossing#depart", ownLines: DEPART_LINES, citedLines: [DEPARTURE_HEAD, DEPARTURE_WRITE, TIMETABLE_READ] });
 
   // when
-  const groups = buildFixGroups([onTheClass, onTheDeparture]);
+  const groups = createFixGroups([onTheClass, onTheDeparture]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "Crossing#depart");
+  assert.equal(groups[0].shownName, "Crossing#depart");
 });
 
 test("should print the item under the member when it also quotes the annotation directly above its declaration", () => {
   // given
-  const onTheClass = statusFindingOf({ possibleFindingId: "U4|CP6", check: "CP6", displayName: "Crossing", ownLines: CROSSING_LINES, quotes: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
-  const onTheDeparture = statusFindingOf({ possibleFindingId: "U12|CP6", check: "CP6", displayName: "Crossing#depart", ownLines: DEPART_LINES, quotes: [DEPARTURE_ROUTE, DEPARTURE_HEAD, DEPARTURE_WRITE] });
+  const onTheClass = statusFindingOf({ id: "U4|CP6", checkId: "CP6", shownName: "Crossing", ownLines: CROSSING_LINES, citedLines: [DEPARTURE_HEAD, DEPARTURE_WRITE] });
+  const onTheDeparture = statusFindingOf({ id: "U12|CP6", checkId: "CP6", shownName: "Crossing#depart", ownLines: DEPART_LINES, citedLines: [DEPARTURE_ROUTE, DEPARTURE_HEAD, DEPARTURE_WRITE] });
 
   // when
-  const groups = buildFixGroups([onTheClass, onTheDeparture]);
+  const groups = createFixGroups([onTheClass, onTheDeparture]);
 
   // then
   assert.equal(groups.length, 1);
-  assert.equal(groups[0].displayName, "Crossing#depart");
+  assert.equal(groups[0].shownName, "Crossing#depart");
 });

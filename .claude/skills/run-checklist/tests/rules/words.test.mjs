@@ -397,3 +397,107 @@ test("should give no long-sentence advice in the mode that checks every file", (
   // then
   assert.deepEqual(longSentencePlacesOf(result), []);
 });
+
+const MAINTAINER_PATH = ".claude/rules/orders.md";
+
+const WHOLE_WORD_ROWS = [
+  "| inner abstraction | — | See the slice entry. | book: abstraction | inner [prose, whole inner abstraction]; child [in whole scopes] | inner class; inner one; inner methods; inner code | in force |",
+  "| enclosing abstraction | — | See the slice entry. | book: abstraction | enclosing [prose, whole enclosing abstraction] | — | in force |",
+  "| visible part of the abstraction | — | See the slice entry. | book: encapsulation | visible part [prose, whole visible part of the abstraction] | — | in force |",
+  "| internals of the abstraction | — | See the slice entry. | book: encapsulation | internals [prose, whole internals of the abstraction]; contents [in whole scopes] | Contents: | in force |",
+];
+
+function checkWordsWithWholeScopes(context, { wholeScopes, wholeScopesLeftOut = [], filePath = SKILL_PATH, lines }) {
+  const repository = writeVocabularyFixture(new FixtureRepository(), { rows: WHOLE_WORD_ROWS })
+    .writeConfig((config) => ({ ...config, words: { ...config.words, wholeScopes, wholeScopesLeftOut } }))
+    .writeFile(filePath, `${lines.join("\n")}\n`);
+  context.after(() => repository.remove());
+
+  return repository.check("words");
+}
+
+test("should report a bare use of each term, also after the whole term stood in the file", (context) => {
+  // given
+  const lines = [
+    "# Orders",
+    "",
+    "The inner abstraction of a cart has a name, and the inner one too.",
+    "An inner name, an enclosing name, its visible part and its internals.",
+  ];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: ["plugins/**"], lines });
+
+  // then
+  assert.deepEqual(result.items.map((item) => `${item.key} ${item.className} ${item.message}`), [
+    `${SKILL_PATH}:4 bare-whole-word "inner" stands bare; write "inner abstraction"`,
+    `${SKILL_PATH}:4 bare-whole-word "enclosing" stands bare; write "enclosing abstraction"`,
+    `${SKILL_PATH}:4 bare-whole-word "visible part" stands bare; write "visible part of the abstraction"`,
+    `${SKILL_PATH}:4 bare-whole-word "internals" stands bare; write "internals of the abstraction"`,
+  ]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("should report nothing when each term stands whole or in an allowed sense", (context) => {
+  // given
+  const lines = [
+    "# Orders",
+    "",
+    "Contents: 1. Carts · 2. Orders",
+    "",
+    "Read the inner abstractions of the enclosing abstraction, an inner class and the inner code.",
+    "Read the visible part of each abstraction and the visible parts of the enclosing abstraction.",
+    "Read the internals of the inner abstraction.",
+  ];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: ["plugins/**"], lines });
+
+  // then
+  assert.deepEqual(result.places, []);
+});
+
+test("should report a term of 2 parts whose abstraction stands more than 3 words after of", (context) => {
+  // given
+  const lines = ["# Orders", "", "Read the internals of a very large order abstraction."];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: ["plugins/**"], lines });
+
+  // then
+  assert.deepEqual(result.places, [`${SKILL_PATH}:3 bare-whole-word`]);
+});
+
+test("should report no bare word and no tree word in a path outside the whole scopes", (context) => {
+  // given
+  const lines = ["# Orders", "", "Each child of the cart has its internals."];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: [], lines });
+
+  // then
+  assert.deepEqual(result.places, []);
+});
+
+test("should report a bare word and a tree word of a maintainer file in the whole scopes", (context) => {
+  // given
+  const lines = ["# Orders", "", "Each child of the cart has its internals."];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: [".claude/rules/**"], filePath: MAINTAINER_PATH, lines });
+
+  // then
+  assert.deepEqual(result.places, [`${MAINTAINER_PATH}:3 retired-word-in-whole-scope`, `${MAINTAINER_PATH}:3 bare-whole-word`]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("should report nothing in a path that the whole scopes leave out", (context) => {
+  // given
+  const lines = ["# Orders", "", "Each child of the cart has its internals."];
+
+  // when
+  const result = checkWordsWithWholeScopes(context, { wholeScopes: [".claude/rules/**"], wholeScopesLeftOut: [MAINTAINER_PATH], filePath: MAINTAINER_PATH, lines });
+
+  // then
+  assert.deepEqual(result.places, []);
+});

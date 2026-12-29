@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { computeFingerprintOfAnEarlierItem, readFingerprintsOfAnEarlierRun } from "./decided-run-fixture.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,6 @@ const { checkDecidedListForm, resolveDecidedList, DecidedListStop } = await impo
 const { buildDecidedReview } = await import(path.join(designScripts, "plan/DecidedReview.mjs"));
 const { readRunFolder, createFinderOfTheRunHoldingTheKey } = await import(path.join(designScripts, "round/RunFolder.mjs"));
 const { createDesignModel } = await import(path.join(designScripts, "model/DesignModel.mjs"));
-const { LinesFingerprintsOfTheRun, computeLinesFingerprint } = await import(path.resolve(designScripts, "../../review/scripts/review/render/verdicts/LinesFingerprint.mjs"));
 
 // A bakery run whose render set apart 1 result as decided and 1 as decided but changed since, and kept 1 finding.
 const DESK_FILE = "src/main/java/org/example/bakery/OrderDesk.java";
@@ -158,12 +158,12 @@ test("should export a refreshed result as a decision of this plan with the lines
   const model = createDesignModel(BAKERY_MODEL);
 
   // when
-  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CARRIED_CLOSE_DAY] }, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [CLOSE_DAY] }, null), refreshed });
+  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CARRIED_CLOSE_DAY] }, linesFingerprints: readFingerprintsOfAnEarlierRun([CLOSE_DAY]), refreshed });
 
   // then
   assert.equal(decidedReview.decided.length, 1);
   const [decision] = decidedReview.decided;
-  assert.deepEqual([decision.plan, decision.source, decision.says, decision.linesFingerprint], [2, "decided list round 2", "the close is fixed apart, also with the new ledger", computeLinesFingerprint(CLOSE_DAY)]);
+  assert.deepEqual([decision.plan, decision.source, decision.says, decision.linesFingerprint], [2, "decided list round 2", "the close is fixed apart, also with the new ledger", computeFingerprintOfAnEarlierItem(CLOSE_DAY)]);
 });
 
 test("should name the run beside the given one that holds a key no finding of the given run holds", () => {
@@ -186,7 +186,7 @@ test("should keep the carried decision and print 1 line when this run gives a re
   const model = createDesignModel(BAKERY_MODEL);
 
   // when
-  const { decidedReview, droppedLines } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CARRIED_CLOSE_DAY] }, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [] }, null), refreshed });
+  const { decidedReview, droppedLines } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CARRIED_CLOSE_DAY] }, linesFingerprints: readFingerprintsOfAnEarlierRun([]), refreshed });
 
   // then
   assert.deepEqual(decidedReview.decided, [CARRIED_CLOSE_DAY]);
@@ -203,12 +203,12 @@ const BOOK_SLOT = { displayName: "OvenSchedule#bookSlot", name: "bookSlot", scal
 
 const RENAMING_MODEL = {
   version: 1,
-  folders: [{ path: BAKERY_FOLDER, kind: "modified", children: [{ name: "OvenSchedule.java", kind: "modified" }] }],
+  folders: [{ path: BAKERY_FOLDER, kind: "modified", innerAbstractions: [{ name: "OvenSchedule.java", kind: "modified" }] }],
   classes: [{ file: OVEN_FILE, name: "OvenSchedule", methods: [{ name: "reserveSlot", oldName: "bookSlot", parameters: [], returns: "boolean", body: "same body" }] }],
   decisions: {},
 };
 
-const exportTheEntries = (model, entries, codeUnderReview) => buildDecidedReview({ model: createDesignModel(model), modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview }, null) }).decidedReview.decided;
+const exportTheEntries = (model, entries, codeUnderReview) => buildDecidedReview({ model: createDesignModel(model), modelBefore: null, plan: 1, inputRun: null, entries, readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: null, linesFingerprints: readFingerprintsOfAnEarlierRun(codeUnderReview) }).decidedReview.decided;
 
 const SLOT_ENTRY = { number: 1, check: "S5", displayName: "OvenSchedule#bookSlot", scale: "method", file: OVEN_FILE, reason: "project convention", says: "the project books and checks a slot in 1 method" };
 
@@ -238,7 +238,7 @@ test("should keep the old name of a decision without a lines fingerprint on a me
 
 const movingModel = classes => ({
   version: 1,
-  folders: [{ path: BAKERY_FOLDER, kind: "modified", children: classes.map(theClass => ({ name: path.basename(theClass.file), kind: "created", oldPath: MIXER_FILE })) }],
+  folders: [{ path: BAKERY_FOLDER, kind: "modified", innerAbstractions: classes.map(theClass => ({ name: path.basename(theClass.file), kind: "created", oldPath: MIXER_FILE })) }],
   classes,
   decisions: {},
 });
@@ -444,11 +444,11 @@ const CLOSE_DAY_NOW = createDeskCode("OrderDesk#closeDay", "closeDay", "METHOD",
 
 const ORDER_DESK_NOW = createDeskCode("OrderDesk", "OrderDesk", "CLASS", ["class OrderDesk {", "  void closeDay() {", "    till.close();", "    mail.send();", "  }", "}"]);
 
-const ORDER_DESK_RESULT = { check: "S2", scale: "class", displayName: "OrderDesk", abstraction: { displayName: "OrderDesk" }, file: DESK_FILE, line: 10, inChange: true, reviewedKind: "modified", evidence: [{ text: "OrderDesk also closes the day in closeDay and mails it" }] };
+const ORDER_DESK_RESULT = { checkId: "S2", scale: "class", shownName: "OrderDesk", file: DESK_FILE, line: 10, inChange: true, reviewedKind: "modified", citedLines: [{ text: "OrderDesk also closes the day in closeDay and mails it" }] };
 
-const CLOSE_DAY_DECISION_OF_PLAN_1 = { check: "S2", scale: "method", displayName: "OrderDesk#closeDay", formerNames: [], classDisplayName: "OrderDesk", classFormerNames: [], file: DESK_FILE, reason: "fix apart", says: "the close is fixed apart", decidedBy: "caller", plan: 1, source: "input run item 1", plannedKind: "modified", renameMask: [], linesFingerprint: computeLinesFingerprint(CLOSE_DAY_OF_PLAN_1) };
+const CLOSE_DAY_DECISION_OF_PLAN_1 = { check: "S2", scale: "method", displayName: "OrderDesk#closeDay", formerNames: [], classDisplayName: "OrderDesk", classFormerNames: [], file: DESK_FILE, reason: "fix apart", says: "the close is fixed apart", decidedBy: "caller", plan: 1, source: "input run item 1", plannedKind: "modified", renameMask: [], linesFingerprint: computeFingerprintOfAnEarlierItem(CLOSE_DAY_OF_PLAN_1) };
 
-const renderTheOrderDesk = decisions => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [ORDER_DESK_RESULT], { readKindOfTheFinding: finding => finding.reviewedKind }, { linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [CLOSE_DAY_NOW, ORDER_DESK_NOW] }, null) });
+const renderTheOrderDesk = decisions => new DecidedResults({ filePath: "decided-review.json", decisions, overrides: [] }, [ORDER_DESK_RESULT], { readKindOfTheFinding: finding => finding.reviewedKind }, { linesFingerprints: readFingerprintsOfAnEarlierRun([CLOSE_DAY_NOW, ORDER_DESK_NOW]) });
 
 const writeTheRunOfTheMark = mark => readRunFolder(writeRunFolder(createTemporaryFolder("decided-carry-class-of-method-"), [{
   ruleId: "S2", level: "warning", message: { text: "S2 on OrderDesk" },
@@ -463,7 +463,7 @@ test("should read a result decided in the next render when the decided list refr
   const run = writeTheRunOfTheMark(markOfRunN);
   const { refreshed } = resolveDecidedList({ round: 2, decided: [{ displayName: "OrderDesk", check: "S2", reason: "fix apart", says: "the close stays apart, also with the mail", round: 2, linesFingerprintNow: markOfRunN.linesFingerprintNow }] }, run);
   const model = createDesignModel(BAKERY_MODEL);
-  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CLOSE_DAY_DECISION_OF_PLAN_1] }, linesFingerprints: new LinesFingerprintsOfTheRun({ codeUnderReview: [CLOSE_DAY_NOW, ORDER_DESK_NOW] }, null), refreshed });
+  const { decidedReview } = buildDecidedReview({ model, modelBefore: null, plan: 2, inputRun: run, entries: [], readShapeRun: () => null, baseCommit: "a1", planCommit: "b2", earlier: { model, decided: [CLOSE_DAY_DECISION_OF_PLAN_1] }, linesFingerprints: readFingerprintsOfAnEarlierRun([CLOSE_DAY_NOW, ORDER_DESK_NOW]), refreshed });
 
   // when
   const renderOfRunNPlus1 = renderTheOrderDesk(decidedReview.decided);
@@ -499,7 +499,7 @@ test("should leave a rename of another class out of the rename mask of a decisio
   const [decision] = exportTheEntries(TILL_RENAMING_MODEL, [CAP_ENTRY], codeUnderReview);
 
   // then
-  assert.equal(decision.linesFingerprint, computeLinesFingerprint(DESK_CAP));
+  assert.equal(decision.linesFingerprint, computeFingerprintOfAnEarlierItem(DESK_CAP));
   assert.equal(decision.renameMask, undefined);
 });
 

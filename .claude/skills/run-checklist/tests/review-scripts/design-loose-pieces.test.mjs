@@ -45,21 +45,21 @@ const API_FOR_STAY_BOOKING = {
 
 const DOG_NOT_FOUND = { file: `${API}/DogNotFoundException.java`, kindWord: "class", name: "DogNotFoundException", zone: "api", extends: ["RuntimeException"], methods: [] };
 
-const createTheChildren = (classes, kindOfFileMap) => {
-  const childrenOfFolderMap = new Map();
+const createTheFolders = (classes, kindOfFileMap) => {
+  const innerAbstractionsOfFolderMap = new Map();
   for (const theClass of classes) {
     const folder = path.posix.dirname(theClass.file);
     const name = path.posix.basename(theClass.file);
-    const children = childrenOfFolderMap.get(folder) || [];
-    if (!children.some(child => child.name === name)) children.push({ name, kind: kindOfFileMap[name] || "created" });
-    childrenOfFolderMap.set(folder, children);
+    const innerAbstractions = innerAbstractionsOfFolderMap.get(folder) || [];
+    if (!innerAbstractions.some(innerAbstraction => innerAbstraction.name === name)) innerAbstractions.push({ name, kind: kindOfFileMap[name] || "created" });
+    innerAbstractionsOfFolderMap.set(folder, innerAbstractions);
   }
-  return [...childrenOfFolderMap].map(([folderPath, children]) => ({ path: folderPath, kind: "modified", children }));
+  return [...innerAbstractionsOfFolderMap].map(([folderPath, innerAbstractions]) => ({ path: folderPath, kind: "modified", innerAbstractions }));
 };
 
 const createTheModel = (classes, { kindOfFileMap = {}, scriptCases = [] } = {}) => createDesignModel({
   version: 1,
-  folders: createTheChildren(classes, kindOfFileMap),
+  folders: createTheFolders(classes, kindOfFileMap),
   classes,
   decisions: { scriptCases },
 });

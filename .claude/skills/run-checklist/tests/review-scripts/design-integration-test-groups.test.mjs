@@ -26,12 +26,12 @@ const LATER_GROUP = 2;
 const createPumpModel = ({ pipePumpFields = [], substitutes = [], testClass = null }) => ({
   version: 1,
   folders: [
-    { path: ORCHARD, kind: "modified", children: [
+    { path: ORCHARD, kind: "modified", innerAbstractions: [
       { name: "WateringJob.java", kind: "modified" },
       { name: "Pump.java", kind: "unchanged" },
       { name: "PipePump.java", kind: "modified" },
     ] },
-    ...(testClass ? [{ path: ORCHARD_TESTS, kind: "modified", children: [{ name: "WateringJobTest.java", kind: "created" }] }] : []),
+    ...(testClass ? [{ path: ORCHARD_TESTS, kind: "modified", innerAbstractions: [{ name: "WateringJobTest.java", kind: "created" }] }] : []),
   ],
   classes: [
     { file: `${ORCHARD}/WateringJob.java`, kindWord: "class", name: "WateringJob", zone: "domain", exposed: true, group: ENTRY_GROUP,

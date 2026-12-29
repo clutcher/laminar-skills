@@ -3,12 +3,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
-const { buildFixGroups } = await import(path.join(scripts, "review/merge/draft/FixGroup.mjs"));
+const { createFixGroups } = await import(path.join(scripts, "review/findings/groups/FixGroups.mjs"));
 const { formatHead } = await import(path.join(scripts, "review/render/sections/ItemText.mjs"));
 
 const SHELF = "library/src/shelf.mjs";
@@ -46,23 +46,18 @@ const SHELF_TESTS = [
 
 const scratch = prefix => createTemporaryFolder(prefix);
 
-const preparedOf = (base, change) => {
-  const { repository } = scratchChange(base, change);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(scratch("laminar-test-calls-extract-"), step.run());
-  return new PrepareStep(extracted, { ruleCache: new IoRuleCache(scratch("laminar-test-calls-rules-")) }).run();
-};
+const preparedOf = (base, change) => ({ codeUnderReview: listCodeUnderReview(planTheReviewOfAChange(base, change)) });
 
 const testMethodsOf = prepared => prepared.codeUnderReview
   .filter(codeUnderReview => codeUnderReview.track === "TEST_METHOD")
   .map(codeUnderReview => codeUnderReview.displayName);
 
-const nameFindingOf = (displayName, from, to) => ({
-  possibleFindingId: `${displayName}|S2`, check: "S2", track: "TEST_METHOD", judgeType: "judge-correctness-simplicity-test-method",
-  summary: "the test name states no expected outcome", direction: "name the outcome the test expects",
-  displayName, line: from, file: SHELF_TEST, scale: "METHOD", confidence: "moderate",
-  ownLines: { from, to }, abstraction: { enclosing: "shelf.test" },
-  quotes: [{ file: SHELF_TEST, line: from, text: SHELF_TESTS[from - 1] }],
+const nameFindingOf = (shownName, from, to) => ({
+  id: `${shownName}|S2`, checkId: "S2", track: "TEST_METHOD", judgeType: "judge-correctness-simplicity-test-method",
+  summary: "the test name states no expected outcome",
+  shownName, line: from, file: SHELF_TEST, scale: "method", confidence: "moderate",
+  ownLines: { from, to }, enclosingName: "shelf.test",
+  citedLines: [{ file: SHELF_TEST, line: from, text: SHELF_TESTS[from - 1] }],
 });
 
 test.after(removeScratchRepositories);
@@ -92,7 +87,7 @@ test("should keep one item per test when 3 tests written as calls each get a nam
   ];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
   assert.equal(groups.length, 3);
@@ -106,7 +101,7 @@ test("should keep one item per test when 2 tests share 1 description in 1 file",
   ];
 
   // when
-  const groups = buildFixGroups(findings);
+  const groups = createFixGroups(findings);
 
   // then
   assert.equal(groups.length, 2);
@@ -114,7 +109,7 @@ test("should keep one item per test when 2 tests share 1 description in 1 file",
 
 test("should name the test by its whole description when the description holds the word in", () => {
   // given
-  const finding = { scale: "METHOD", displayName: "shelf.test#rejects a book in a full shelf", abstraction: { enclosing: "" } };
+  const finding = { scale: "method", shownName: "shelf.test#rejects a book in a full shelf", enclosingName: "" };
 
   // when
   const head = formatHead(finding);

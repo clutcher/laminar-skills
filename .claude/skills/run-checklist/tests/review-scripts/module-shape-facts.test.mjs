@@ -1,23 +1,11 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { answerTheReview } from "./answered-review-fixture.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { scratchChange, WalkedExtract, removeScratchRepositories } = await import("./scratch-change.mjs");
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { AbstractionTreeWalk } = await import(path.join(scripts, "review/prepare/selection/AbstractionTreeWalk.mjs"));
-const { listTracks } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
-const fs = (await import("node:fs")).default;
-const os = (await import("node:os")).default;
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
-const { MergeStep } = await import(path.join(scripts, "review/merge/MergeStep.mjs"));
-const { RenderStep } = await import(path.join(scripts, "review/render/RenderStep.mjs"));
-
 
 test.after(removeScratchRepositories);
 
@@ -238,20 +226,31 @@ test("should hand the design judge no adapter method that only maps its input", 
   assert.deepEqual(walked.relations.inOutOperations, []);
 });
 
+const REPORTS = `${MAIN}/reports`;
 
-const aModuleWhoseFilesChanged = module => ({ id: "A1", scale: "MODULE", path: "greenhouse/src/greenhouse/app/domain", changeKind: "INTERNALS_CHANGED", module, children: [] });
+const SIMPLICITY_JUDGES_OF_A_FOLDER = ["judge-simplicity-module", "judge-simplicity-module-inner-abstractions"];
 
 test("should judge a folder whose files only changed when it holds a boundary fact, and only for simplicity", () => {
   // given
-  const importing = aModuleWhoseFilesChanged({ appImportsInOut: ["greenhouse/src/greenhouse/app/domain/watering_service.py:4: from greenhouse.out.sensors.soil_probe_client import SoilProbeClient", "  imports greenhouse/src/greenhouse/out/sensors/soil_probe_client.py from the out folder"] });
-  const publishedOnly = aModuleWhoseFilesChanged({ crossings: ["billing/out/Lookup.java:3: import shop.order.in.modules.OrderLookup;", "  reaches shop/order/in/modules/OrderLookup.java · published by shop/order/in/modules/package-info.java:1"] });
+  const HIDDEN_LOOKUP = `${BILLING}/out/OrderLookup.java`;
+  const PUBLISHED_LOOKUP = `${REPORTS}/out/SalesLookup.java`;
+  const base = {
+    ...THE_SHOP,
+    ...WITH_SPRING_MODULITH,
+    [HIDDEN_LOOKUP]: java("billing.out", ["import com.example.shop.order.app.domain.model.Order;", "", "public class OrderLookup {", "    public Order findOrder(String id) { return new Order(id); }", "}"]),
+    [`${ORDER}/in/modules/package-info.java`]: ["@org.springframework.modulith.NamedInterface(\"orders\")", "package com.example.shop.order.in.modules;"],
+    [`${ORDER}/in/modules/OrderRequests.java`]: java("order.in.modules", ["public interface OrderRequests {", "    String find(String id);", "}"]),
+    [PUBLISHED_LOOKUP]: java("reports.out", ["import com.example.shop.order.in.modules.OrderRequests;", "", "public class SalesLookup {", "    private OrderRequests orders;", "    public String findSale(String id) { return orders.find(id); }", "}"]),
+  };
+  const trimTheId = (file, call) => ({ [file]: base[file].map(line => line.replace(`${call}(id)`, `${call}(id.trim())`)) });
 
   // when
-  const selected = new AbstractionTreeWalk([importing, publishedOnly]).collectSelectedAbstractions();
+  const planned = planTheReviewOfAChange(base, { ...trimTheId(HIDDEN_LOOKUP, "new Order"), ...trimTheId(PUBLISHED_LOOKUP, "orders.find") });
 
   // then
-  assert.deepEqual(selected, [importing]);
-  assert.deepEqual(listTracks(importing), ["SIMPLICITY"]);
+  const judgeTypes = planned.listJudgeTypesAbout(`${BILLING}/out`);
+  assert.ok(judgeTypes.length > 0 && judgeTypes.every(judgeType => SIMPLICITY_JUDGES_OF_A_FOLDER.includes(judgeType)), judgeTypes.join());
+  assert.deepEqual(planned.listJudgeTypesAbout(`${REPORTS}/out`), []);
 });
 
 const RENTAL = "bikes/src/rental";
@@ -310,20 +309,9 @@ test("should judge the folder whose package-info gains a named interface as a mo
   assert.equal(moduleAt(walked, `${ORDER}/app/domain/model`).changeKind, "BOUNDARY_CHANGED");
 });
 
+const reviewedWithNoJudgeFinding = (base, change) => answerTheReview(planTheReviewOfAChange(base, change));
 
-const reviewedWithNoJudgeFinding = walked => {
-  const runFolder = createTemporaryFolder("laminar-script-finding-");
-  const written = walked.writeTo(runFolder);
-  new PrepareStep(written, { ruleCache: new IoRuleCache(path.join(runFolder, "rules")) }).run().writeTo(runFolder);
-  fs.writeFileSync(path.join(runFolder, "returns", "possible-findings.json"), JSON.stringify({ findings: [], covered: [], notRun: [] }));
-  fs.writeFileSync(path.join(runFolder, "returns", "verdicts.json"), JSON.stringify({ verifierVerdict: "", verdicts: [] }));
-  new MergeStep(runFolder, path.join(runFolder, "returns", "possible-findings.json"), { ruleCache: new IoRuleCache(path.join(runFolder, "rules")) }).run().writeTo();
-  new RenderStep(runFolder, path.join(runFolder, "returns", "verdicts.json")).run().writeTo();
-  const read = name => fs.readFileSync(path.join(runFolder, name), "utf8");
-  return { review: read("review.md"), draft: read("draft.md"), sarif: JSON.parse(read("review.sarif")) };
-};
-
-test("should report a domain type a declaration opens to other modules with no judge and no verifier", () => {
+test("should report a domain type a declaration opens to other modules with no judge and no verifier", async () => {
   // given
   const change = {
     [`${ORDER}/app/domain/model/package-info.java`]: ["@org.springframework.modulith.NamedInterface(\"order-model\")", "package com.example.shop.order.app.domain.model;"],
@@ -331,11 +319,12 @@ test("should report a domain type a declaration opens to other modules with no j
   };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(walkedChangeOf({ ...THE_SHOP, ...WITH_SPRING_MODULITH }, change));
+  const reported = await reviewedWithNoJudgeFinding({ ...THE_SHOP, ...WITH_SPRING_MODULITH }, change);
 
   // then
   assert.match(reported.review, /`Order` is hidden behind the boundary of `order`, yet a declaration opens it to other modules/);
-  assert.doesNotMatch(reported.draft, /`Order` is hidden behind the boundary/);
+  assert.deepEqual(reported.groupsOfTheJudges, []);
+  assert.equal(reported.countCallsOf("refuter"), 0);
   assert.deepEqual(reported.sarif.runs[0].results.map(result => result.ruleId), ["S2", "CD4"]);
 });
 
@@ -353,7 +342,7 @@ test("should settle a needed port implemented inside the app even where an out a
   assert.deepEqual(settledSpiTypes.map(spiType => [spiType.apiSpiTypeName, spiType.implementations.map(implementation => implementation.name)]), [["OrderStore", ["OrderStoreInMemory"]]]);
 });
 
-test("should report an import of an out adapter from the app with no judge and no verifier", () => {
+test("should report an import of an out adapter from the app with no judge and no verifier", async () => {
   // given
   const change = {
     [`${ORDER}/app/domain/OrderPlacingService.java`]: java("order.app.domain", [
@@ -369,7 +358,7 @@ test("should report an import of an out adapter from the app with no judge and n
   };
 
   // when
-  const reported = reviewedWithNoJudgeFinding(walkedChangeOf(THE_SHOP, change));
+  const reported = await reviewedWithNoJudgeFinding(THE_SHOP, change);
 
   // then
   assert.match(reported.review, /`OrderPlacingService.java` of the app imports `OrderStoreUsingJpa.java` from the out folder of its own module/);

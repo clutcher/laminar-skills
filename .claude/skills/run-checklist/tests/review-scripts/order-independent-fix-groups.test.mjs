@@ -6,23 +6,23 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { buildFixGroups } = await import(path.join(scripts, "review/merge/draft/FixGroup.mjs"));
+const { createFixGroups } = await import(path.join(scripts, "review/findings/groups/FixGroups.mjs"));
 
 const MAPPER = "tide-tables/src/main/java/com/example/tides/harbour/out/soap/TideForecastSoapMapper.java";
 
-const preventionFindingOf = ({ possibleFindingId, displayName, line, quotedLines }) => ({
-  possibleFindingId, displayName, line, file: MAPPER, check: "CP7", track: "PREVENTION", judgeType: "judge-correctness-prevention",
-  scale: displayName.includes("#") ? "METHOD" : "CLASS", confidence: "moderate",
+const preventionFindingOf = ({ id, shownName, line, quotedLines }) => ({
+  id, shownName, line, file: MAPPER, checkId: "CP7", track: "PREVENTION", judgeType: "judge-correctness-prevention",
+  scale: shownName.includes("#") ? "method" : "class", confidence: "moderate",
   summary: "the mapper turns a missing tide value into a default instead of failing at once",
-  quotes: quotedLines.map(quotedLine => ({ file: MAPPER, line: quotedLine, text: `line ${quotedLine}` })),
+  citedLines: quotedLines.map(quotedLine => ({ file: MAPPER, line: quotedLine, text: `line ${quotedLine}` })),
 });
 
-const ON_THE_MAPPER = preventionFindingOf({ possibleFindingId: "U41|CP7", displayName: "TideForecastSoapMapper", line: 12, quotedLines: [35, 48, 49, 50, 61, 64, 65] });
-const ON_THE_HEIGHTS = preventionFindingOf({ possibleFindingId: "U48|CP7", displayName: "TideForecastSoapMapper#toHeightsByHarbour", line: 30, quotedLines: [33, 34, 35, 36, 37] });
-const ON_THE_HARBOUR_CODE = preventionFindingOf({ possibleFindingId: "U55|CP7", displayName: "TideForecastSoapMapper#parseHarbourCode", line: 45, quotedLines: [46, 47, 48, 49, 50, 33] });
-const ON_THE_HIGH_WATER_TIME = preventionFindingOf({ possibleFindingId: "U59|CP7", displayName: "TideForecastSoapMapper#parseHighWaterTime", line: 60, quotedLines: [61, 62, 64, 65] });
+const ON_THE_MAPPER = preventionFindingOf({ id: "U41|CP7", shownName: "TideForecastSoapMapper", line: 12, quotedLines: [35, 48, 49, 50, 61, 64, 65] });
+const ON_THE_HEIGHTS = preventionFindingOf({ id: "U48|CP7", shownName: "TideForecastSoapMapper#toHeightsByHarbour", line: 30, quotedLines: [33, 34, 35, 36, 37] });
+const ON_THE_HARBOUR_CODE = preventionFindingOf({ id: "U55|CP7", shownName: "TideForecastSoapMapper#parseHarbourCode", line: 45, quotedLines: [46, 47, 48, 49, 50, 33] });
+const ON_THE_HIGH_WATER_TIME = preventionFindingOf({ id: "U59|CP7", shownName: "TideForecastSoapMapper#parseHighWaterTime", line: 60, quotedLines: [61, 62, 64, 65] });
 
-const listGroupedIds = findings => buildFixGroups(findings).map(group => group.possibleFindings.map(possibleFinding => possibleFinding.possibleFindingId).sort());
+const listGroupedIds = findings => createFixGroups(findings).map(group => group.findings.map(finding => finding.id).sort());
 
 test("should print 1 item when a class and 3 of its methods hold the same prevention defect and a method comes first", () => {
   // given

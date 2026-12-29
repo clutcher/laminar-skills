@@ -43,7 +43,7 @@ const createBakeryRepository = () => {
 
 const createBakeryModel = unitTests => ({
   version: 1,
-  folders: [{ path: BAKERY, kind: "modified", children: [{ name: "OvenSchedule.java", kind: "modified" }, { name: "BakeryDesk.java", kind: "unchanged" }] }],
+  folders: [{ path: BAKERY, kind: "modified", innerAbstractions: [{ name: "OvenSchedule.java", kind: "modified" }, { name: "BakeryDesk.java", kind: "unchanged" }] }],
   classes: [
     { file: OVEN_SCHEDULE_FILE, kindWord: "class", name: "OvenSchedule", zone: "domain", exposed: true, does: "computes", group: 1,
       methods: [{ visibility: "public", name: "bookOven", parameters: [{ name: "trayId", type: "String" }], returns: "void" }] },

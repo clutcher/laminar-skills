@@ -4,12 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { LOCAL_SETTINGS_PATH, PROJECTS_FOLDER_PATH, SHARED_SETTINGS_PATH, findRepositoryRoot } from "../../../scripts/settings/MaintainerSettings.mjs";
-import { readShippedChanges } from "../../../scripts/files/ShippedFiles.mjs";
+import { readWorkingTreeContent } from "../../../scripts/files/TreeContent.mjs";
 import { writeCleanCheckStamp } from "../../../scripts/report/CleanCheckStamp.mjs";
 
 const supportFolder = path.dirname(fileURLToPath(import.meta.url));
 const checkScript = path.resolve(supportFolder, "../../../scripts/check.mjs");
 const liveSharedSettingsFile = path.join(findRepositoryRoot(supportFolder), SHARED_SETTINGS_PATH);
+const CHECKS_OF_ABSENT_FILES = ["manifest-versions", "vocabulary-consistency", "guide-records", "question-agents", "skill-inputs"];
 const FIXTURE_HOME = "/tmp/laminar-review/fixture-home";
 
 export const BANNED_PROMPT_SOURCE = "copied out of the vendor program";
@@ -90,6 +91,12 @@ export class FixtureRepository {
     return this;
   }
 
+  writeConfigWithoutChecksOfAbsentFiles(change = (config) => config) {
+    const checksOfAbsentFiles = Object.fromEntries(CHECKS_OF_ABSENT_FILES.map((checkName) => [checkName, "off"]));
+
+    return this.writeConfig((config) => change({ ...config, checks: { ...config.checks, ...checksOfAbsentFiles } }));
+  }
+
   writeLocalSettings(change) {
     this.#localSettings = change(this.#localSettings ?? {});
     fs.writeFileSync(this.localSettingsFile, JSON.stringify(this.#localSettings, null, 2));
@@ -107,8 +114,8 @@ export class FixtureRepository {
   }
 
   writeChecklistStamp(skippedChecks = []) {
-    const { shipped, checklist } = JSON.parse(fs.readFileSync(this.settingsFile, "utf8"));
-    writeCleanCheckStamp(path.join(this.repositoryRoot, checklist.stampFile), readShippedChanges(this.repositoryRoot, shipped, checklist.gatedPaths), skippedChecks);
+    const { checklist } = JSON.parse(fs.readFileSync(this.settingsFile, "utf8"));
+    writeCleanCheckStamp(path.join(this.repositoryRoot, checklist.stampFile), readWorkingTreeContent(this.repositoryRoot), skippedChecks);
     return this;
   }
 

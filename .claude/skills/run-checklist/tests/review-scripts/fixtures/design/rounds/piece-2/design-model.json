@@ -4,7 +4,7 @@
     {
       "path": "src/main/java/com/example/workshop",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "checkout",
           "kind": "created"
@@ -14,7 +14,7 @@
     {
       "path": "src/main/java/com/example/workshop/checkout",
       "kind": "created",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "JobCheckout.java",
           "kind": "created"
@@ -24,7 +24,7 @@
     {
       "path": "src/main/java/com/example/workshop/invoicing",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "issuing",
           "kind": "created"
@@ -46,7 +46,7 @@
     {
       "path": "src/main/java/com/example/workshop/invoicing/issuing",
       "kind": "created",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "JobInvoicing.java",
           "kind": "created"
@@ -64,7 +64,7 @@
     {
       "path": "src/main/java/com/example/workshop/repair",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "RepairDesk.java",
           "kind": "modified"
@@ -94,7 +94,7 @@
     {
       "path": "src/main/java/com/example/workshop/web",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "RepairJobController.java",
           "kind": "modified"
@@ -112,7 +112,7 @@
     {
       "path": "src/main/java/com/example/workshop/parts",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "Part.java",
           "kind": "unchanged"
@@ -126,7 +126,7 @@
     {
       "path": "src/main/java/com/example/workshop/customer",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "CustomerMessenger.java",
           "kind": "unchanged"

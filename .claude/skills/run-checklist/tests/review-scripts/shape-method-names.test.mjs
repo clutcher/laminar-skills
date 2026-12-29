@@ -4,14 +4,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
+import { listEveryScriptFinding } from "./script-findings-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { listWhatTheShapeShows, readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
+const { readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
 const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const WATERING = "src/main/kotlin/org/greenhouse/watering";
 
@@ -21,7 +21,7 @@ const SCHEDULE_BODY = "val litres = measureLitres(bed)\nreturn Watering(bed, lit
 
 const createTheWateringShape = privateMethodName => ({
   version: 1,
-  folders: [{ path: WATERING, kind: "created", children: [{ name: "WateringPlanner.kt", kind: "created" }] }],
+  folders: [{ path: WATERING, kind: "created", innerAbstractions: [{ name: "WateringPlanner.kt", kind: "created" }] }],
   classes: [{
     file: PLANNER_FILE,
     kindWord: "class",
@@ -34,30 +34,27 @@ const createTheWateringShape = privateMethodName => ({
   }],
 });
 
-const prepareTheWateringRun = privateMethodName => {
-  const shapeModel = readShapeModel(createTheWateringShape(privateMethodName));
-  const reviewAbstractions = new ShapeAbstractions(shapeModel, createTemporaryFolder("shape-method-names-"), "watering.json").buildReviewAbstractions();
-  return new PrepareStep(reviewAbstractions, { filter: ReviewFilter.createForAShapeRun({}, listWhatTheShapeShows(shapeModel)), ioCachedRules: null }).run();
-};
+const reviewTheWateringShape = privateMethodName => planTheReviewOfAShape(createTheWateringShape(privateMethodName));
 
-const listDisplayNamesUnderReview = prepared => prepared.codeUnderReview.map(codeUnderReview => codeUnderReview.displayName);
+const listNamesUnderReview = review => review.judgeCalls.map(judgeCall => judgeCall.shownName);
 
 test("should settle the name of a private method with no body that ends with a relating word, at its signature line", () => {
-  const prepared = prepareTheWateringRun("measureLitresFor");
+  const review = reviewTheWateringShape("measureLitresFor");
 
-  assert.deepEqual(prepared.scriptFindings.map(({ codeUnderReview, finding }) => [codeUnderReview.displayName, finding.found, finding.evidence]), [
+  const findings = listEveryScriptFinding(review);
+  assert.deepEqual(findings.map(finding => [finding.shownName, finding.found, finding.evidence]), [
     ["WateringPlanner#measureLitresFor", "`measureLitresFor` ends with `for`.", [{ file: PLANNER_FILE, lines: [7] }]],
   ]);
-  assert.deepEqual(prepared.scriptFindings[0].codeUnderReview.slice.sections[0].lines, [`${PLANNER_FILE}:7: private measureLitresFor(bed: Bed): Int`]);
+  assert.equal(findings[0].citations[0].text, "private measureLitresFor(bed: Bed): Int");
 });
 
 test("should plan no judge call for a private method with no body, whatever its name", () => {
-  const settled = prepareTheWateringRun("measureLitresFor");
-  const named = prepareTheWateringRun("measureLitres");
+  const settled = reviewTheWateringShape("measureLitresFor");
+  const named = reviewTheWateringShape("measureLitres");
 
-  assert.deepEqual(listDisplayNamesUnderReview(settled), listDisplayNamesUnderReview(named));
-  assert.ok(!listDisplayNamesUnderReview(named).some(displayName => displayName.startsWith("WateringPlanner#measureLitres")));
-  assert.deepEqual(named.scriptFindings, []);
+  assert.deepEqual(listNamesUnderReview(settled), listNamesUnderReview(named));
+  assert.ok(!listNamesUnderReview(named).some(shownName => shownName.startsWith("WateringPlanner#measureLitres")));
+  assert.deepEqual(listEveryScriptFinding(named), []);
 });
 
 const ROTA_FILE = `${WATERING}/WateringRota.kt`;
@@ -66,7 +63,7 @@ const ROTA_SOURCE = "package org.greenhouse.watering\n\ninterface WateringRota {
 
 const createTheRotaShape = unchanged => ({
   version: 1,
-  folders: [{ path: WATERING, kind: "modified", children: [{ name: "WateringRota.kt", kind: "modified" }, { name: "WateringPlanner.kt", kind: "created" }] }],
+  folders: [{ path: WATERING, kind: "modified", innerAbstractions: [{ name: "WateringRota.kt", kind: "modified" }, { name: "WateringPlanner.kt", kind: "created" }] }],
   classes: [createTheWateringShape("measureLitres").classes[0], {
     file: ROTA_FILE,
     kindWord: "interface",
@@ -79,26 +76,25 @@ const createTheRotaShape = unchanged => ({
   }],
 });
 
-const prepareTheRotaRun = unchanged => {
+const reviewTheRotaShape = unchanged => {
   const repository = createTemporaryFolder("shape-method-names-rota-");
   fs.mkdirSync(path.join(repository, WATERING), { recursive: true });
   fs.writeFileSync(path.join(repository, ROTA_FILE), ROTA_SOURCE);
-  const shapeModel = readShapeModel(createTheRotaShape(unchanged));
-  const reviewAbstractions = new ShapeAbstractions(shapeModel, repository, "rota.json").buildReviewAbstractions();
-  return { reviewAbstractions, prepared: new PrepareStep(reviewAbstractions, { filter: ReviewFilter.createForAShapeRun({}, listWhatTheShapeShows(shapeModel)), ioCachedRules: null }).run() };
+  const reviewAbstractions = new ShapeAbstractions(readShapeModel(createTheRotaShape(unchanged)), repository, "rota.json").buildReviewAbstractions();
+  return { reviewAbstractions, review: planTheReviewOfAShape(createTheRotaShape(unchanged), { repository }) };
 };
 
 test("should settle no name form on a method of a modified file that the model marks unchanged, because the change does not write its name", () => {
-  const { reviewAbstractions, prepared } = prepareTheRotaRun(true);
+  const { reviewAbstractions, review } = reviewTheRotaShape(true);
 
-  assert.deepEqual(prepared.scriptFindings, []);
+  assert.deepEqual(listEveryScriptFinding(review), []);
   assert.deepEqual(reviewAbstractions.methodsWithNoBody.map(method => method.displayName), ["WateringPlanner#measureLitres", "WateringRota#listDryBeds"]);
 });
 
 test("should settle the name form of the same method where the model does not mark it unchanged", () => {
-  const { prepared } = prepareTheRotaRun(undefined);
+  const { review } = reviewTheRotaShape(undefined);
 
-  assert.deepEqual(prepared.scriptFindings.map(({ codeUnderReview, finding }) => [codeUnderReview.displayName, codeUnderReview.changeKind, finding.found]), [
+  assert.deepEqual(listEveryScriptFinding(review).map(finding => [finding.shownName, review.findJudgedAbstraction(finding.shownName).changeWord, finding.found]), [
     ["WateringRota#bedsFor", "CREATED", "`bedsFor` ends with `for`."],
   ]);
 });

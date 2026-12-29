@@ -2,35 +2,35 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { formatEveryItem } from "./settled-findings-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { formatItem } = await import(path.join(scripts, "review/render/sections/ItemText.mjs"));
-const { buildDraftReport } = await import(path.join(scripts, "review/merge/draft/DraftReport.mjs"));
 
 const FACTORY = "lighthouse-rota/src/test/java/com/example/rota/in/graphql/KeeperShiftRequestFactory.java";
 
-const findingOf = ({ possibleFindingId, displayName, from, to, confidence = "high", whatWouldConfirm }) => ({
-  possibleFindingId, displayName, file: FACTORY, line: from, ownLines: { from, to }, check: "S2", track: "SIMPLICITY",
-  judgeType: "judge-simplicity-method", scale: "METHOD", confidence, whatWouldConfirm,
-  summary: "the request factory builds the shift request from 6 loose values", direction: "pass the shift as 1 value",
+const findingOf = ({ id, shownName, from, to, confidence = "high", whatWouldConfirm }) => ({
+  id, shownName, file: FACTORY, line: from, ownLines: { from, to }, checkId: "S2", track: "SIMPLICITY",
+  judgeType: "judge-simplicity-method", scale: "method", confidence, whatWouldConfirm,
+  summary: "the request factory builds the shift request from 6 loose values",
 });
 
-const groupOf = (id, finding) => ({ id, inChange: true, possibleFindings: [finding] });
+const groupOf = (id, finding) => ({ id, inChange: true, findings: [finding] });
 
 const readHeads = draft => draft.split("\n").filter(line => /^\d+\. /.test(line));
 
 test("should add the line of the abstraction to the head when 2 items sit on overloads of 1 method in 1 file", () => {
   // given
   const groups = [
-    groupOf("G1", findingOf({ possibleFindingId: "U1|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 })),
-    groupOf("G2", findingOf({ possibleFindingId: "U2|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 85, to: 91 })),
-    groupOf("G3", findingOf({ possibleFindingId: "U3|S2", displayName: "KeeperShiftRequestFactory#anyShiftRequestFor", from: 93, to: 97 })),
+    groupOf("G1", findingOf({ id: "U1|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 })),
+    groupOf("G2", findingOf({ id: "U2|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 85, to: 91 })),
+    groupOf("G3", findingOf({ id: "U3|S2", shownName: "KeeperShiftRequestFactory#anyShiftRequestFor", from: 93, to: 97 })),
   ];
 
   // when
-  const heads = readHeads(buildDraftReport(groups));
+  const heads = readHeads(formatEveryItem(groups));
 
   // then
   assert.deepEqual(heads, [
@@ -42,11 +42,11 @@ test("should add the line of the abstraction to the head when 2 items sit on ove
 
 test("should keep the head as it is when 2 items of different checks sit on the same method", () => {
   // given
-  const sameMethod = findingOf({ possibleFindingId: "U6|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 });
-  const groups = [groupOf("G1", sameMethod), groupOf("G2", { ...sameMethod, possibleFindingId: "U7|S5", check: "S5", judgeType: "judge-simplicity-comment" })];
+  const sameMethod = findingOf({ id: "U6|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 });
+  const groups = [groupOf("G1", sameMethod), groupOf("G2", { ...sameMethod, id: "U7|S5", checkId: "S5", judgeType: "judge-simplicity-comment" })];
 
   // when
-  const heads = readHeads(buildDraftReport(groups));
+  const heads = readHeads(formatEveryItem(groups));
 
   // then
   assert.deepEqual(heads, [
@@ -57,12 +57,12 @@ test("should keep the head as it is when 2 items of different checks sit on the 
 
 test("should keep the head as it is when only 1 of 2 items on the same name knows where its abstraction starts", () => {
   // given
-  const withItsLines = findingOf({ possibleFindingId: "U8|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 });
-  const withAQuotedLineOnly = { ...withItsLines, possibleFindingId: "U9|CD2", check: "CD2", ownLines: null, line: 78 };
+  const withItsLines = findingOf({ id: "U8|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83 });
+  const withAQuotedLineOnly = { ...withItsLines, id: "U9|CD2", checkId: "CD2", ownLines: null, line: 78 };
   const groups = [groupOf("G1", withItsLines), groupOf("G2", withAQuotedLineOnly)];
 
   // when
-  const heads = readHeads(buildDraftReport(groups));
+  const heads = readHeads(formatEveryItem(groups));
 
   // then
   assert.deepEqual(heads, [
@@ -73,7 +73,7 @@ test("should keep the head as it is when only 1 of 2 items on the same name know
 
 test("should print only the confidence word when a moderate finding has nothing written on what would confirm it", () => {
   // given
-  const finding = findingOf({ possibleFindingId: "U4|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83, confidence: "moderate", whatWouldConfirm: "" });
+  const finding = findingOf({ id: "U4|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83, confidence: "moderate", whatWouldConfirm: "" });
 
   // when
   const confidenceLine = formatItem([finding], 1).split("\n").find(line => line.includes("Confidence"));
@@ -84,7 +84,7 @@ test("should print only the confidence word when a moderate finding has nothing 
 
 test("should print what would confirm a low finding after its confidence word when the judge wrote it", () => {
   // given
-  const finding = findingOf({ possibleFindingId: "U5|S2", displayName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83, confidence: "low", whatWouldConfirm: "a caller that passes the keeper and the shift apart" });
+  const finding = findingOf({ id: "U5|S2", shownName: "KeeperShiftRequestFactory#shiftRequestFor", from: 74, to: 83, confidence: "low", whatWouldConfirm: "a caller that passes the keeper and the shift apart" });
 
   // when
   const confidenceLine = formatItem([finding], 1).split("\n").find(line => line.includes("Confidence"));

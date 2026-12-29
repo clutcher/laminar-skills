@@ -82,7 +82,7 @@ test("should list each removed name of a class with the replacement the model na
   // given
   const model = createDesignModel({
     version: 1,
-    folders: [{ path: "src/main/java/lockers", kind: "modified", children: [{ name: "LockerDesk.java", kind: "modified" }] }],
+    folders: [{ path: "src/main/java/lockers", kind: "modified", innerAbstractions: [{ name: "LockerDesk.java", kind: "modified" }] }],
     classes: [{ file: LOCKER_DESK_FILE, kindWord: "class", name: "LockerDesk", removed: ["findLocker", "closeLocker"], replacedBy: [{ removed: "findLocker", by: "LockerShelf#getLocker" }] }],
     decisions: {},
   });

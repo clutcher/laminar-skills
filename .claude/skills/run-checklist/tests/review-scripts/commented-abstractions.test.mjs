@@ -1,65 +1,23 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { WalkedExtract } from "./scratch-change.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
-
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
+const { COMMENTS_WITH_THE_CODE_BELOW } = await import(path.join(scripts, "enrichments/declarations/CommentsWithTheCodeBelow.mjs"));
 
 const MAIN = "harbour/src/main/java/com/example/harbour/berth";
 
 const BERTH_SERVICE = `${MAIN}/BerthService.java`;
 
-const writeAll = (repository, files) => {
-  for (const [given, lines] of Object.entries(files)) {
-    fs.mkdirSync(path.join(repository, path.dirname(given)), { recursive: true });
-    fs.writeFileSync(path.join(repository, given), lines.join("\n") + "\n");
-  }
-};
+const reviewOf = (base, change) => planTheReviewOfAChange({ "harbour/README.md": ["# harbour"], ...base }, change);
 
-const foldersToRemove = [];
+test.after(removeScratchRepositories);
 
-test.after(() => {
-  for (const folder of foldersToRemove) fs.rmSync(folder, { recursive: true, force: true });
-});
+const commentedAbstractionsOf = review => Object.fromEntries(review.listJudgeCalls("judge-simplicity-comment")
+  .map(call => [call.shownName, call.judged.listItems(COMMENTS_WITH_THE_CODE_BELOW, "comment").map(({ place }) => place.fromLine)]));
 
-const reviewOf = (base, change) => {
-  const repository = createTemporaryFolder("laminar-comment-owners-");
-  const git = (...args) => execFileSync("git",
-    ["-c", "user.name=fixture", "-c", "user.email=fixture@example.com", ...args],
-    { cwd: repository, stdio: ["ignore", "pipe", "pipe"] });
-  git("init", "--quiet", "--initial-branch=main");
-  writeAll(repository, { "harbour/README.md": ["# harbour"], ...base });
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the base state");
-  git("checkout", "--quiet", "-b", "change");
-  writeAll(repository, change);
-  git("add", "-A");
-  git("commit", "--quiet", "-m", "the change under review");
-  const runFolder = createTemporaryFolder("laminar-comment-owners-run-");
-  foldersToRemove.push(repository, runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { extracted, prepared, runFolder };
-};
-
-
-const commentedAbstractionsOf = review => Object.fromEntries(review.prepared.codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.judgeType === "judge-simplicity-comment")
-  .map(codeUnderReview => [codeUnderReview.displayName, codeUnderReview.comments.map(comment => comment.from)]));
-
-const judgeTypesOn = (review, displayName) => review.prepared.codeUnderReview
-  .filter(codeUnderReview => codeUnderReview.displayName === displayName)
-  .map(codeUnderReview => codeUnderReview.judgeType);
+const judgeTypesOn = (review, shownName) => review.listJudgeTypesAbout(shownName);
 
 const berthServiceWith = methodLines => [
   "package com.example.harbour.berth;",

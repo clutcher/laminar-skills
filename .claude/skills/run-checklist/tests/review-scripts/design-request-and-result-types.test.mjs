@@ -45,7 +45,7 @@ const createTheModel = (classes, kindOfFileMap = new Map(), decisions = {}) => {
   const folders = [...new Set(classes.map(theClass => path.posix.dirname(theClass.file)))].map(folder => ({
     path: folder,
     kind: "modified",
-    children: [...new Set(classes.filter(theClass => path.posix.dirname(theClass.file) === folder).map(theClass => theClass.file))]
+    innerAbstractions: [...new Set(classes.filter(theClass => path.posix.dirname(theClass.file) === folder).map(theClass => theClass.file))]
       .map(file => ({ name: path.posix.basename(file), kind: kindOfFileMap.get(file) || "created" })),
   }));
   return createDesignModel({ version: 1, folders, classes, decisions: { conventions: { folder: ".claude/rules/conventions", found: false, files: [], zoneOrder: "default" }, exits: [], scriptCases: [], ...decisions } });

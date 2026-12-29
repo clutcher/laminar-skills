@@ -2,11 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createGroupOfAll, settleTheFindings } from "./settled-findings-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { SettledFindings } = await import(path.join(scripts, "review/render/verdicts/SettledFindings.mjs"));
 const { foldTheSameDetails } = await import(path.join(scripts, "review/render/verdicts/SameDetailFold.mjs"));
 const { buildReaderReport } = await import(path.join(scripts, "review/render/reports/ReaderReport.mjs"));
 
@@ -17,8 +17,8 @@ const FOUND_BY_THE_FOLDER_JUDGE = "The labels folder also holds 2 fee files that
 const FOUND_BY_THE_INNER_JUDGE = "The folder claims labels but holds the fees.";
 
 const folderFinding = fields => ({
-  check: "S5", scale: "MODULE", displayName: LABELS, file: LABELS, line: 1, confidence: "high", track: "SIMPLICITY",
-  judgeType: "judge-simplicity-module", summary: FOUND_BY_THE_FOLDER_JUDGE, quotes: [],
+  checkId: "S5", scale: "module", shownName: LABELS, file: LABELS, line: 1, confidence: "high", track: "SIMPLICITY",
+  judgeType: "judge-simplicity-module", summary: FOUND_BY_THE_FOLDER_JUDGE, citedLines: [],
   belongingAnswers: ["LabelPrinter.java: yes", "FeeTable.java: detail of fees", "FeeRate.java: detail of fees"],
   ...fields,
 });
@@ -30,15 +30,15 @@ const innerFolderFinding = fields => folderFinding({
 });
 
 const classFinding = fields => ({
-  check: "S5", scale: "CLASS", displayName: "ParcelDesk", file: PARCEL_DESK, line: 12, confidence: "high", track: "SIMPLICITY",
-  judgeType: "judge-simplicity-class", summary: "ParcelDesk also prices parcels.", quotes: [],
+  checkId: "S5", scale: "class", shownName: "ParcelDesk", file: PARCEL_DESK, line: 12, confidence: "high", track: "SIMPLICITY",
+  judgeType: "judge-simplicity-class", summary: "ParcelDesk also prices parcels.", citedLines: [],
   belongingAnswers: ["ParcelDesk.takeIn: yes", "ParcelDesk.priceOf: detail of pricing"],
   ...fields,
 });
 
 const innerClassFinding = fields => classFinding({ judgeType: "judge-simplicity-class-inner-abstractions", summary: "ParcelDesk claims a desk and holds pricing.", ...fields });
 
-const listKept = findings => new SettledFindings([{ id: "G1", possibleFindings: findings }], new Map()).kept;
+const listKept = findings => settleTheFindings(createGroupOfAll(findings)).kept;
 
 const listSummaries = findings => findings.map(finding => finding.summary);
 
@@ -66,7 +66,7 @@ test("should report 1 finding when both judges of a class name the same method, 
 
 test("should report 1 finding when both judges of a class quote the same line and name no same detail", () => {
   // given
-  const sameLine = { quotes: [{ file: PARCEL_DESK, line: 12, text: "int priceOf(Parcel parcel) {" }] };
+  const sameLine = { citedLines: [{ file: PARCEL_DESK, line: 12, text: "int priceOf(Parcel parcel) {" }] };
   const findings = [classFinding({ ...sameLine, belongingAnswers: [] }), innerClassFinding({ ...sameLine, details: ["price"] })];
 
   // when
@@ -89,7 +89,7 @@ test("should report 2 findings when the 2 judges of a class name different metho
 
 test("should report 2 findings when the 2 judges of a class name different fields that stand on 1 line", () => {
   // given
-  const sameLine = { quotes: [{ file: PARCEL_DESK, line: 3, text: "public record ParcelDesk(String iban, String bic, String street, String city) {}" }] };
+  const sameLine = { citedLines: [{ file: PARCEL_DESK, line: 3, text: "public record ParcelDesk(String iban, String bic, String street, String city) {}" }] };
   const account = classFinding({ ...sameLine, belongingAnswers: ["iban: detail of bank account", "bic: detail of bank account"] });
   const address = innerClassFinding({ ...sameLine, details: ["street", "city"] });
 
@@ -126,8 +126,8 @@ for (const method of ["priceOf(int weight, int size)", "priceOf(weight: number, 
   test(`should report 1 finding when both judges of a class name the method ${method} and quote different lines of it`, () => {
     // given
     const findings = [
-      classFinding({ quotes: [{ file: PARCEL_DESK, line: 20, text: "head" }], belongingAnswers: [`${method}: detail of pricing`] }),
-      innerClassFinding({ quotes: [{ file: PARCEL_DESK, line: 21, text: "body" }], details: [method] }),
+      classFinding({ citedLines: [{ file: PARCEL_DESK, line: 20, text: "head" }], belongingAnswers: [`${method}: detail of pricing`] }),
+      innerClassFinding({ citedLines: [{ file: PARCEL_DESK, line: 21, text: "body" }], details: [method] }),
     ];
 
     // when
@@ -138,7 +138,7 @@ for (const method of ["priceOf(int weight, int size)", "priceOf(weight: number, 
   });
 }
 
-test("should report 2 findings when the class judge answers yes for the method with parameters that the inner judge names", () => {
+test("should report 2 findings when the class judge answers yes for the method with parameters that the inner abstractions judge names", () => {
   // given
   const priceBelongs = classFinding({ belongingAnswers: ["priceOf(weight: number): yes", "printLabel(): detail of labels"] });
   const findings = [priceBelongs, innerClassFinding({ details: ["priceOf(weight: number)"] })];
@@ -150,14 +150,14 @@ test("should report 2 findings when the class judge answers yes for the method w
   assert.equal(kept.length, 2);
 });
 
-test("should show each missing part once in the review when both findings of the inner judge quote lines of the finding of the folder judge", () => {
+test("should show each missing part once in the review when both findings of the inner abstractions judge quote lines of the finding of the folder judge", () => {
   // given
   const feeLine = { file: `${LABELS}/FeeTable.java`, line: 1, text: "class FeeTable {" };
   const routeLine = { file: `${LABELS}/CourierRoute.java`, line: 1, text: "class CourierRoute {" };
-  const bothParts = folderFinding({ possibleFindingId: "U1|S5", quotes: [feeLine, routeLine], belongingAnswers: ["FeeTable.java: detail of fees", "CourierRoute.java: detail of routes"] });
-  const fees = innerFolderFinding({ possibleFindingId: "U2|S5", quotes: [feeLine] });
-  const routes = innerFolderFinding({ possibleFindingId: "U2|S5", quotes: [routeLine], summary: "The folder claims labels but holds the routes.", details: ["CourierRoute"] });
-  const settled = new SettledFindings([{ id: "G1", possibleFindings: [bothParts, fees, routes] }], new Map());
+  const bothParts = folderFinding({ id: "U1|S5", citedLines: [feeLine, routeLine], belongingAnswers: ["FeeTable.java: detail of fees", "CourierRoute.java: detail of routes"] });
+  const fees = innerFolderFinding({ id: "U2|S5", citedLines: [feeLine] });
+  const routes = innerFolderFinding({ id: "U2|S5", citedLines: [routeLine], summary: "The folder claims labels but holds the routes.", details: ["CourierRoute"] });
+  const settled = settleTheFindings(createGroupOfAll([bothParts, fees, routes]));
 
   // when
   const review = buildReaderReport({ banner: "**Run**", settled, covered: [] });
@@ -167,7 +167,7 @@ test("should show each missing part once in the review when both findings of the
   assert.equal(review.split(routes.summary).length - 1, 1);
 });
 
-test("should report the second missing part of the inner judge on its own when the folder judge found both in 1 finding", () => {
+test("should report the second missing part of the inner abstractions judge on its own when the folder judge found both in 1 finding", () => {
   // given
   const bothParts = folderFinding({ belongingAnswers: ["FeeTable.java: detail of fees", "CourierRoute.java: detail of routes"] });
   const routes = "The folder claims labels but holds the routes.";
@@ -180,7 +180,7 @@ test("should report the second missing part of the inner judge on its own when t
   assert.deepEqual(listSummaries(kept), [FOUND_BY_THE_FOLDER_JUDGE, routes]);
 });
 
-test("should keep the finding of the inner judge when the finding of the folder judge was not verified", () => {
+test("should keep the finding of the inner abstractions judge when the finding of the folder judge was not verified", () => {
   // given
   const standing = [{ finding: folderFinding({ notVerified: true }) }, { finding: innerFolderFinding() }];
 
@@ -202,7 +202,7 @@ test("should lead with the verified finding when the finding that was not verifi
   assert.deepEqual(folded.map(({ finding }) => [finding.summary, finding.confidence]), [[FOUND_BY_THE_FOLDER_JUDGE, "low"]]);
 });
 
-test("should lead with the finding of the inner judge when its confidence is higher", () => {
+test("should lead with the finding of the inner abstractions judge when its confidence is higher", () => {
   // given
   const findings = [folderFinding({ confidence: "low", whatWouldConfirm: "a second fee file" }), innerFolderFinding({ confidence: "moderate" })];
 

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
+const { ReviewFilter } = await import(path.join(scripts, "review/prepare/ReviewFilter.mjs"));
 
 const temporaryFolder = prefix => createTemporaryFolder(prefix);
 const leftovers = [];

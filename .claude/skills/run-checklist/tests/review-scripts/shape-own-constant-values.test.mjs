@@ -4,16 +4,13 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 const designScripts = path.resolve(here, "../../../../../plugins/laminar/skills/design/scripts");
 
-const { listWhatTheShapeShows, readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
-const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { ReviewFilter } = await import(path.join(scripts, "review/prepare/selection/ReviewFilter.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { buildScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
+const { createScope, formatScopeLine } = await import(path.join(scripts, "review/render/sections/ScopeLine.mjs"));
 const { findDesignModelFormProblems, findUnknownDesignModelKeys } = await import(path.join(designScripts, "model/DesignModelForm.mjs"));
 
 const PARCEL_REPOSITORY = "src/main/java/org/shop/parcels/ParcelRepositoryUsingJdbc.java";
@@ -34,7 +31,7 @@ const PARCEL_REPOSITORY_IN_THE_TREE = [
   "",
 ].join("\n");
 
-const createParcelShape = fields => readShapeModel({
+const createParcelShape = fields => ({
   version: 1,
   classes: [{
     file: PARCEL_REPOSITORY, name: "ParcelRepositoryUsingJdbc",
@@ -54,28 +51,34 @@ const createShopRepository = (textByPath = {}) => {
   return repository;
 };
 
-const prepareTheShapeRun = (shapeModel, repository = createShopRepository()) => {
-  const reviewAbstractions = new ShapeAbstractions(shapeModel, repository, "parcels.json").buildReviewAbstractions();
-  return new PrepareStep(reviewAbstractions, { filter: ReviewFilter.createForAShapeRun({}, listWhatTheShapeShows(shapeModel)), ioCachedRules: null }).run();
-};
+const reviewTheShape = (shapeModel, repository = createShopRepository()) => planTheReviewOfAShape(shapeModel, { repository });
 
-const findCodeUnderReview = (prepared, judgeType, namePart) => prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.judgeType === judgeType && codeUnderReview.displayName.includes(namePart));
+const findCall = (review, judgeType, namePart) => review.listJudgeCalls(judgeType).find(judgeCall => judgeCall.shownName.includes(namePart));
 
-const readSectionLines = (codeUnderReview, sectionName) => (codeUnderReview.slice.sections.find(section => section.section === sectionName) || { lines: [] }).lines;
+// The lines of 1 section, where the text that the judge reads holds it.
+const readSectionLines = (judgeCall, sectionName) => (judgeCall.text.split("\n").includes(`--- ${sectionName}`)
+  ? judgeCall.judged.listSections().find(section => section.name === sectionName).lines.map(({ place, text }) => `${place.source}:${place.fromLine}: ${text}`)
+  : []);
+
+const FILTER_OF_THE_RUN = { judges: [], paths: [], scales: ["method"] };
+
+const NO_COST_PLAN = { costPlan: null, fullCostPlan: null, leftOutCountByScaleMap: null };
+
+const readTheScopeOfTheMethodScale = review => createScope({ ...review.runFacts, filter: FILTER_OF_THE_RUN }, NO_COST_PLAN);
 
 test("should show the text of the query to the variable judge when the shape model holds its value", () => {
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String", value: WAITING_PARCELS_QUERY }]));
+  const review = reviewTheShape(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String", value: WAITING_PARCELS_QUERY }]));
 
-  const fields = findCodeUnderReview(prepared, "judge-simplicity-variable", "PARCEL_IDS_SQL");
+  const fields = findCall(review, "judge-simplicity-variable", "PARCEL_IDS_SQL");
 
   assert.deepEqual(readSectionLines(fields, "shapeOwnConstantValues"), [`${PARCEL_REPOSITORY}:2: PARCEL_IDS_SQL: String = select id from parcels where handed_over_at is null`]);
 });
 
 test("should show the text of the query to the method judge and on the variable of the body when the body names its constant", () => {
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String", value: WAITING_PARCELS_QUERY }]));
+  const review = reviewTheShape(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String", value: WAITING_PARCELS_QUERY }]));
 
-  const method = findCodeUnderReview(prepared, "judge-simplicity-method", "findWaitingParcelIds");
-  const parcelIds = findCodeUnderReview(prepared, "judge-simplicity-variable", "parcelIds");
+  const method = findCall(review, "judge-simplicity-method", "findWaitingParcelIds");
+  const parcelIds = findCall(review, "judge-simplicity-variable", "parcelIds");
 
   assert.match(readSectionLines(method, "shapeOwnConstantValues").join("\n"), /where handed_over_at is null/);
   assert.match(readSectionLines(parcelIds, "shapeOwnConstantValues").join("\n"), /where handed_over_at is null/);
@@ -84,28 +87,28 @@ test("should show the text of the query to the method judge and on the variable 
 test("should show the query of the repository when the shape renames its constant", () => {
   const repository = createShopRepository({ [PARCEL_REPOSITORY]: PARCEL_REPOSITORY_IN_THE_TREE });
 
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "HEAVY_PARCEL_IDS_SQL", type: "String", oldName: "PARCEL_IDS_SQL" }]), repository);
+  const review = reviewTheShape(createParcelShape([{ name: "HEAVY_PARCEL_IDS_SQL", type: "String", oldName: "PARCEL_IDS_SQL" }]), repository);
 
-  const fields = findCodeUnderReview(prepared, "judge-simplicity-variable", "HEAVY_PARCEL_IDS_SQL");
+  const fields = findCall(review, "judge-simplicity-variable", "HEAVY_PARCEL_IDS_SQL");
   assert.match(readSectionLines(fields, "shapeOwnConstantValues").join("\n"), /where weight_in_grams > 0/);
 });
 
 test("should leave the constant out of the variable judge and name it when nobody holds its value", () => {
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]));
+  const review = reviewTheShape(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]));
 
-  const method = findCodeUnderReview(prepared, "judge-simplicity-method", "findWaitingParcelIds");
+  const method = findCall(review, "judge-simplicity-method", "findWaitingParcelIds");
 
-  assert.equal(findCodeUnderReview(prepared, "judge-simplicity-variable", "PARCEL_IDS_SQL"), undefined);
-  assert.deepEqual(prepared.buildPreparedFields().constantsWithNoValue, { count: 1, names: ["ParcelRepositoryUsingJdbc#PARCEL_IDS_SQL"] });
+  assert.equal(findCall(review, "judge-simplicity-variable", "PARCEL_IDS_SQL"), undefined);
+  assert.deepEqual(readTheScopeOfTheMethodScale(review).constantsWithNoValue, { count: 1, names: ["ParcelRepositoryUsingJdbc#PARCEL_IDS_SQL"] });
   assert.deepEqual(readSectionLines(method, "shapeConstantsWithNoValue"), [`${PARCEL_REPOSITORY}:2: PARCEL_IDS_SQL: String`]);
-  assert.match(formatScopeLine(buildScope(prepared.buildPreparedFields(), null, null)), /constants with no value left out: 1 \(ParcelRepositoryUsingJdbc#PARCEL_IDS_SQL\)/);
+  assert.match(formatScopeLine(createScope({ mode: "SHAPE", filter: FILTER_OF_THE_RUN, constantsWithNoValue: [{ name: "ParcelRepositoryUsingJdbc#PARCEL_IDS_SQL", path: PARCEL_REPOSITORY }] }, NO_COST_PLAN)), /constants with no value left out: 1 \(ParcelRepositoryUsingJdbc#PARCEL_IDS_SQL\)/);
 });
 
 test("should keep judging the name of an enum value and of a field that is no constant", () => {
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]));
+  const review = reviewTheShape(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]));
 
-  assert.ok(findCodeUnderReview(prepared, "judge-simplicity-variable", "HANDED_OVER"));
-  assert.ok(findCodeUnderReview(prepared, "judge-simplicity-variable", "storeClock"));
+  assert.ok(findCall(review, "judge-simplicity-variable", "HANDED_OVER"));
+  assert.ok(findCall(review, "judge-simplicity-variable", "storeClock"));
 });
 
 test("should know the value of a field as a key of the design model", () => {
@@ -115,13 +118,13 @@ test("should know the value of a field as a key of the design model", () => {
   assert.deepEqual(findDesignModelFormProblems(designModel), []);
 });
 
-const prepareTheConstants = ({ filePath, className, kindWord, names, lines }) => {
+const reviewTheConstants = ({ filePath, className, kindWord, names, lines }) => {
   const fields = [...names.map(name => ({ name })), { name: "storeClock", type: "Clock" }];
-  const shapeModel = readShapeModel({ version: 1, classes: [{ file: filePath, name: className, kindWord, fields, methods: [] }] });
-  return prepareTheShapeRun(shapeModel, createShopRepository({ [filePath]: `${lines.join("\n")}\n` }));
+  const shapeModel = { version: 1, classes: [{ file: filePath, name: className, kindWord, fields, methods: [] }] };
+  return reviewTheShape(shapeModel, createShopRepository({ [filePath]: `${lines.join("\n")}\n` }));
 };
 
-const readShownValues = (prepared, name) => readSectionLines(findCodeUnderReview(prepared, "judge-simplicity-variable", name), "shapeOwnConstantValues").map(line => line.slice(line.indexOf(" = ") + " = ".length));
+const readShownValues = (review, name) => readSectionLines(findCall(review, "judge-simplicity-variable", name), "shapeOwnConstantValues").map(line => line.slice(line.indexOf(" = ") + " = ".length));
 
 const FORMS_WITH_A_VALUE = [
   { form: "members of a TypeScript object", filePath: "src/parcelKeys.ts", className: "ParcelKeys", kindWord: "const", names: ["PARCEL_KEY", "ROUTE_LIMITS", "CARRIER_KEY"], lines: ["export const ParcelKeys = {", "  PARCEL_KEY: 'parcel=id',", "  ROUTE_LIMITS: {", "    stops: 12,", "  },", "  CARRIER_KEY: carrierKey,", "};"], values: ["'parcel=id'", "{ stops: 12, }", "carrierKey"] },
@@ -132,10 +135,10 @@ const FORMS_WITH_A_VALUE = [
 
 for (const { form, names, values, ...declared } of FORMS_WITH_A_VALUE) {
   test(`should show the value of the constants to the variable judge when the repository declares them as ${form}`, () => {
-    const prepared = prepareTheConstants({ ...declared, names });
+    const review = reviewTheConstants({ ...declared, names });
 
-    assert.deepEqual(readShownValues(prepared, names[0]), values);
-    assert.equal(prepared.buildPreparedFields().constantsWithNoValue, undefined);
+    assert.deepEqual(readShownValues(review, names[0]), values);
+    assert.equal(readTheScopeOfTheMethodScale(review).constantsWithNoValue, null);
   });
 }
 
@@ -146,22 +149,22 @@ const FORMS_NOT_READ = [
 
 for (const { form, ...declared } of FORMS_NOT_READ) {
   test(`should say that the value could not be read, and not that it is missing, when the repository holds ${form}`, () => {
-    const prepared = prepareTheConstants({ ...declared, names: ["PARCEL_SQL"] });
+    const review = reviewTheConstants({ ...declared, names: ["PARCEL_SQL"] });
 
-    const preparedFields = prepared.buildPreparedFields();
-    assert.equal(findCodeUnderReview(prepared, "judge-simplicity-variable", "PARCEL_SQL"), undefined);
-    assert.equal(preparedFields.constantsWithNoValue, undefined);
-    assert.deepEqual(preparedFields.constantsNotRead, { count: 1, names: ["ParcelQueries#PARCEL_SQL"] });
-    assert.match(formatScopeLine(buildScope(preparedFields, null, null)), /constants whose value was not read left out: 1 \(ParcelQueries#PARCEL_SQL\)/);
+    const scope = readTheScopeOfTheMethodScale(review);
+    assert.equal(findCall(review, "judge-simplicity-variable", "PARCEL_SQL"), undefined);
+    assert.equal(scope.constantsWithNoValue, null);
+    assert.deepEqual(scope.constantsNotRead, { count: 1, names: ["ParcelQueries#PARCEL_SQL"] });
+    assert.match(formatScopeLine(createScope({ mode: "SHAPE", filter: FILTER_OF_THE_RUN, constantsNotRead: [{ name: "ParcelQueries#PARCEL_SQL", path: "ParcelQueries" }] }, NO_COST_PLAN)), /constants whose value was not read left out: 1 \(ParcelQueries#PARCEL_SQL\)/);
   });
 }
 
 test("should list the constant under the constants not read for the method judge when the repository declares it and its value was not read", () => {
   const repository = createShopRepository({ [PARCEL_REPOSITORY]: "class ParcelRepositoryUsingJdbc {\n  ParcelRepositoryUsingJdbc() { load(PARCEL_IDS_SQL); }\n}\n" });
 
-  const prepared = prepareTheShapeRun(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]), repository);
+  const review = reviewTheShape(createParcelShape([{ name: "PARCEL_IDS_SQL", type: "String" }]), repository);
 
-  const method = findCodeUnderReview(prepared, "judge-simplicity-method", "findWaitingParcelIds");
+  const method = findCall(review, "judge-simplicity-method", "findWaitingParcelIds");
   assert.deepEqual(readSectionLines(method, "shapeConstantsNotRead"), [`${PARCEL_REPOSITORY}:2: PARCEL_IDS_SQL: String`]);
   assert.deepEqual(readSectionLines(method, "shapeConstantsWithNoValue"), []);
 });

@@ -4,7 +4,7 @@
     {
       "path": "src/main/kotlin/com/example/shop",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "giftcard",
           "kind": "modified"
@@ -22,7 +22,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/giftcard",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "GiftCardService.kt",
           "kind": "modified"
@@ -40,7 +40,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/giftcard/model",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "GiftCard.kt",
           "kind": "modified"
@@ -58,7 +58,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/giftcard/repository",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "GiftCardRepository.kt",
           "kind": "modified"
@@ -68,7 +68,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/orderpayment",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "OrderPaymentService.kt",
           "kind": "modified"
@@ -82,7 +82,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/orderpayment/model",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "OrderPayment.kt",
           "kind": "modified"
@@ -96,7 +96,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/payment",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "PaymentClient.kt",
           "kind": "unchanged"
@@ -114,7 +114,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/order",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "PlaceOrderController.kt",
           "kind": "modified"
@@ -148,7 +148,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/invoice",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "Invoice.kt",
           "kind": "modified"
@@ -166,7 +166,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/catalog",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "ProductRepository.kt",
           "kind": "unchanged"
@@ -176,7 +176,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/coupon",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "CouponRepository.kt",
           "kind": "unchanged"
@@ -186,7 +186,7 @@
     {
       "path": "src/main/kotlin/com/example/shop/shipping",
       "kind": "unchanged",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "ShipmentScheduler.kt",
           "kind": "unchanged"
@@ -200,7 +200,7 @@
     {
       "path": "src/test/kotlin/com/example/shop/order",
       "kind": "modified",
-      "children": []
+      "innerAbstractions": []
     }
   ],
   "classes": [

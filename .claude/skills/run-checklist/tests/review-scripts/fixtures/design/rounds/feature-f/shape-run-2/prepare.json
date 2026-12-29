@@ -96,9 +96,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 12 · files: 3 · folders: 9"
+       "inner abstractions: 12 · files: 3 · folders: 9"
       ]
      },
      {
@@ -195,9 +195,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 2 · folders: 0"
+       "inner abstractions: 2 · files: 2 · folders: 0"
       ]
      },
      {
@@ -375,9 +375,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 2 · files: 1 · folders: 1"
+       "inner abstractions: 2 · files: 1 · folders: 1"
       ]
      },
      {
@@ -701,9 +701,9 @@
       ]
      },
      {
-      "section": "childCount",
+      "section": "innerAbstractionCount",
       "lines": [
-       "children: 4 · files: 4 · folders: 0"
+       "inner abstractions: 4 · files: 4 · folders: 0"
       ]
      },
      {

@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { FixtureRepository } from "./support/FixtureRepository.mjs";
+import { agentFileHashesOf } from "../../scripts/records/AgentFileHashes.mjs";
 
 const JUDGE_PATH = "plugins/laminar/agents/review/simplicity/judge-variable.md";
-const VERIFY_WORKFLOW_PATH = "plugins/laminar/workflows/review-verify.js";
-const JUDGE_WORKFLOW_PATH = "plugins/laminar/workflows/review-judge.js";
+const QUESTION_AGENT_PATH = "plugins/laminar/agents/abstraction-review/analyse-abstractions/incomplete-mental-model/who-writes-the-same-data.md";
+const OTHER_QUESTION_AGENT_PATH = "plugins/laminar/agents/abstraction-review/analyse-abstractions/incomplete-mental-model/where-else-it-is-decided.md";
+const AGENTS_OF_THE_REVIEW_PATH = "plugins/laminar/skills/review/scripts/review/judges/agents-of-the-review.json";
 const RECORD_PATH = ".workspace/wording-tests/2026-10-29-judge-variable-type-name.md";
 const TRACKED_RECORD_PATH = ".claude/skills/test-agent-wording/records/2026-12-07-judge-variable-type-name.md";
 const ROLE_RECORD_PATH = ".workspace/wording-tests/2026-10-29-verifier-effort.md";
@@ -49,19 +51,19 @@ function bodyRecord({ newBodyHash = sha256Of(CHANGED_BODY), newBehaviourHash = b
   ].join("\n");
 }
 
-function verifyWorkflow(verifierEffort) {
-  return `const DEFAULT_MODELS = { refuter: 'sonnet', verifier: 'opus' }\n\nconst DEFAULT_EFFORT = { refuter: 'medium', verifier: '${verifierEffort}' }\n`;
-}
-
-function judgeWorkflow(classModel) {
-  return `const DEFAULT_MODELS = {\n  'judge-simplicity-variable': 'sonnet',\n  'judge-simplicity-class': '${classModel}',\n}\n\nconst DEFAULT_EFFORT = {\n  'judge-simplicity-variable': 'medium',\n  'judge-simplicity-class': 'high',\n}\n`;
+function agentsOfTheReview({ verifierEffort = "medium", classModel = "sonnet", question = "Rules on the refuted findings." } = {}) {
+  return JSON.stringify([
+    { role: "judge-simplicity-class", question: "Judges 1 class.", model: classModel, effort: "high" },
+    { role: "refuter", question: "Tries to show that 1 finding is wrong.", model: "sonnet", effort: "medium" },
+    { role: "verifier", question, model: "opus", effort: verifierEffort },
+  ]);
 }
 
 function roleRecord({ role = "verifier", oldEffort = "medium", newEffort = "high", newModel = "opus", kind = "no A/B: the author ruled the verifier effort after the run of 2026-10-28" } = {}) {
   return [
     "# Wording test: the verifier effort",
     "",
-    `- File: ${VERIFY_WORKFLOW_PATH}`,
+    `- File: ${AGENTS_OF_THE_REVIEW_PATH}`,
     `- Role: ${role}`,
     "- Old model: opus",
     `- New model: ${newModel}`,
@@ -81,9 +83,8 @@ function roleRecord({ role = "verifier", oldEffort = "medium", newEffort = "high
 function repositoryWithCommittedJudge(context) {
   const repository = new FixtureRepository()
     .writeFile(JUDGE_PATH, judgeFile(COMMITTED_BODY, SONNET_MEDIUM))
-    .writeFile(VERIFY_WORKFLOW_PATH, verifyWorkflow("medium"))
-    .writeFile(JUDGE_WORKFLOW_PATH, judgeWorkflow("sonnet"))
-    .stage([JUDGE_PATH, VERIFY_WORKFLOW_PATH, JUDGE_WORKFLOW_PATH])
+    .writeFile(AGENTS_OF_THE_REVIEW_PATH, agentsOfTheReview())
+    .stage([JUDGE_PATH, AGENTS_OF_THE_REVIEW_PATH])
     .commit();
   context.after(() => repository.remove());
   return repository;
@@ -265,23 +266,23 @@ test("should refuse the commit when the agent starts to read CLAUDE.md and no re
 test("should refuse the commit when the default effort of a role changes and no record names the role", (context) => {
   // given
   const repository = repositoryWithCommittedJudge(context)
-    .writeFile(VERIFY_WORKFLOW_PATH, verifyWorkflow("high"))
-    .stage([VERIFY_WORKFLOW_PATH]);
+    .writeFile(AGENTS_OF_THE_REVIEW_PATH, agentsOfTheReview({ verifierEffort: "high" }))
+    .stage([AGENTS_OF_THE_REVIEW_PATH]);
 
   // when
   const result = checkStaged(repository);
 
   // then
-  assert.deepEqual(result.places, [`${VERIFY_WORKFLOW_PATH} role verifier wording-test-record-missing`]);
+  assert.deepEqual(result.places, [`${AGENTS_OF_THE_REVIEW_PATH} role verifier wording-test-record-missing`]);
   assert.match(result.items[0].message, /New model opus and New effort high/);
 });
 
 test("should pass the commit when a role record names the old and the new default effort", (context) => {
   // given
   const repository = repositoryWithCommittedJudge(context)
-    .writeFile(VERIFY_WORKFLOW_PATH, verifyWorkflow("high"))
+    .writeFile(AGENTS_OF_THE_REVIEW_PATH, agentsOfTheReview({ verifierEffort: "high" }))
     .writeFile(ROLE_RECORD_PATH, roleRecord())
-    .stage([VERIFY_WORKFLOW_PATH]);
+    .stage([AGENTS_OF_THE_REVIEW_PATH]);
 
   // when
   const result = checkStaged(repository);
@@ -294,9 +295,9 @@ test("should pass the commit when a role record names the old and the new defaul
 test("should refuse the commit when the default model of a judge changes and the role record names another model", (context) => {
   // given
   const repository = repositoryWithCommittedJudge(context)
-    .writeFile(JUDGE_WORKFLOW_PATH, judgeWorkflow("opus"))
-    .writeFile(ROLE_RECORD_PATH, roleRecord({ role: "judge-simplicity-class", oldEffort: "high", newEffort: "high", newModel: "haiku" }).replace(VERIFY_WORKFLOW_PATH, JUDGE_WORKFLOW_PATH))
-    .stage([JUDGE_WORKFLOW_PATH]);
+    .writeFile(AGENTS_OF_THE_REVIEW_PATH, agentsOfTheReview({ classModel: "opus" }))
+    .writeFile(ROLE_RECORD_PATH, roleRecord({ role: "judge-simplicity-class", oldEffort: "high", newEffort: "high", newModel: "haiku" }))
+    .stage([AGENTS_OF_THE_REVIEW_PATH]);
 
   // when
   const result = checkStaged(repository);
@@ -306,11 +307,11 @@ test("should refuse the commit when the default model of a judge changes and the
   assert.match(result.items[0].message, /`New model` holds haiku/);
 });
 
-test("should need no role record when a workflow changes outside its 2 default constants", (context) => {
+test("should need no role record when an agent of the review changes in another key than its model and its effort", (context) => {
   // given
   const repository = repositoryWithCommittedJudge(context)
-    .writeFile(VERIFY_WORKFLOW_PATH, `${verifyWorkflow("medium")}\nconst DECISIONS = ['keep', 'lower', 'combine', 'reject']\n`)
-    .stage([VERIFY_WORKFLOW_PATH]);
+    .writeFile(AGENTS_OF_THE_REVIEW_PATH, agentsOfTheReview({ question: "Rules on each refuted finding of 1 item." }))
+    .stage([AGENTS_OF_THE_REVIEW_PATH]);
 
   // when
   const result = checkStaged(repository);
@@ -413,4 +414,33 @@ test("should refuse the commit when the record states the reading of its A/B on 
 
   // then
   assert.deepEqual(result.items.map((item) => item.message), ["the line `Reading` is missing or empty"]);
+});
+
+test("should ask for 1 record, on the agent of that question, when the agent of 1 question changes", (context) => {
+  // given
+  const repository = repositoryWithCommittedJudge(context)
+    .writeFile(QUESTION_AGENT_PATH, judgeFile(COMMITTED_BODY, SONNET_MEDIUM))
+    .writeFile(OTHER_QUESTION_AGENT_PATH, judgeFile(COMMITTED_BODY, SONNET_MEDIUM))
+    .stage([QUESTION_AGENT_PATH, OTHER_QUESTION_AGENT_PATH])
+    .commit()
+    .writeFile(QUESTION_AGENT_PATH, judgeFile(CHANGED_BODY, SONNET_MEDIUM))
+    .stage([QUESTION_AGENT_PATH]);
+
+  // when
+  const result = checkStaged(repository);
+
+  // then
+  assert.deepEqual(result.places, [`${QUESTION_AGENT_PATH} wording-test-record-missing`]);
+  assert.equal(result.exitCode, 1);
+});
+
+test("should hash a behaviour field on 1 line as its line alone", () => {
+  // given
+  const behaviourFields = ["model", "effort", "omitClaudeMd", "tools"];
+
+  // when
+  const hashes = agentFileHashesOf(judgeFile(COMMITTED_BODY, SONNET_MEDIUM), behaviourFields);
+
+  // then
+  assert.equal(hashes.behaviourHash, behaviourHashOf(SONNET_MEDIUM));
 });

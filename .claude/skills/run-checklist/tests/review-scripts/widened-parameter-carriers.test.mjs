@@ -2,11 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 const { findTheEnclosingConstruction } = await import(path.join(scripts, "review/prepare/abstractions/walks/parameters/ParameterReads.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatDesignRelationText } = await import(path.join(scripts, "review/prepare/relations/DesignRelationText.mjs"));
 
 test.after(() => removeScratchRepositories());
 
@@ -172,15 +171,14 @@ test("should build no parameter relation for a type the change created, even whe
 
 test("should write the carried members, what reads them after carrying and the called operations into the relation text", () => {
   // given
-  const { step, tree } = extractedOf(CINEMA_BASE, wideningWith("return key.cinemaCode().length() + key.showDate().length();"));
-  const prepared = new PrepareStep({ mode: "REPOSITORY", target: "/repo", abstractions: tree.convertToJson(), ...step.relations }).run();
-  const relationCodeUnderReview = prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.relation === "parameter type" && codeUnderReview.name === "ScreeningInput");
+  const review = planTheReviewOfAChange(CINEMA_BASE, wideningWith("return key.cinemaCode().length() + key.showDate().length();"));
+  const relationCall = review.listJudgeCalls("judge-design-scoped-parameters").find(judgeCall => judgeCall.name === "ScreeningInput");
 
   // when
-  const text = formatDesignRelationText(relationCodeUnderReview);
+  const { text } = relationCall;
 
   // then
-  assert.deepEqual(relationCodeUnderReview.checks.map(check => check.id), ["D2"]);
+  assert.deepEqual(relationCall.checkIds, ["D2"]);
   assert.ok(text.includes(`Carried into: \`ScreeningKey\` · ${CINEMA}/ScreeningKey.java:3-8`));
   assert.ok(text.includes(`Carried: \`seatCount\` as \`seatCount\` at ${CINEMA}/ScreeningKey.java:6, \`voucherCode\` as \`voucherCode\` at ${CINEMA}/ScreeningKey.java:6`));
   assert.ok(text.includes("Read after carrying: none"));

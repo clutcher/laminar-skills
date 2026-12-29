@@ -1,29 +1,12 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { removeScratchRepositories, scratchChange, scripts, WalkedExtract } from "./scratch-change.mjs";
+import { removeScratchRepositories } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-
-const runFolders = [];
-
-test.after(() => {
-  removeScratchRepositories();
-  for (const runFolder of runFolders) fs.rmSync(runFolder, { recursive: true, force: true });
-});
+test.after(removeScratchRepositories);
 
 const placeListOfTheNearTwin = (base, change) => {
-  const { repository } = scratchChange(base, change);
-  const runFolder = createTemporaryFolder("laminar-near-twin-evidence-run-");
-  runFolders.push(runFolder);
-  const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
-  const extracted = step.writeTo(runFolder, step.run());
-  new PrepareStep(extracted).run().writeTo(runFolder);
-  const folder = path.join(runFolder, "code-under-review");
-  const texts = fs.readdirSync(folder).filter(name => name.endsWith("-judge-simplicity-decision.md")).map(name => fs.readFileSync(path.join(folder, name), "utf8"));
+  const texts = planTheReviewOfAChange(base, change).listJudgeCalls("judge-simplicity-decision").map(({ text }) => text);
   const text = texts.find(written => written.includes("\nNear twin "));
   return text ? text.slice(text.indexOf("Near twin "), text.indexOf("Repository root: ")).trimEnd().split("\n") : [];
 };

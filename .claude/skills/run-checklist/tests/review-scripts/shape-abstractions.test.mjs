@@ -5,14 +5,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { planTheReviewOfAShape } from "./review-of-a-change-fixture.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { readShapeModel } = await import(path.join(scripts, "code/inputs/shape/ShapeModel.mjs"));
 const { ShapeAbstractions } = await import(path.join(scripts, "review/prepare/abstractions/shape/ShapeAbstractions.mjs"));
-const { listTracks } = await import(path.join(scripts, "review/prepare/selection/TrackSelection.mjs"));
-const { TRACKS } = await import(path.join(scripts, "checks/CheckCatalog.mjs"));
 
 const LIBRARY = "src/main/kotlin/org/library";
 const CATALOG = `${LIBRARY}/catalog`;
@@ -39,7 +38,7 @@ const THE_LENDING_SHAPE = {
   version: 1,
   folders: [{
     path: LENDING, kind: "created",
-    children: [
+    innerAbstractions: [
       { name: "Loan.kt", kind: "created" },
       { name: "LoanPolicy.kt", kind: "moved", oldPath: `${CATALOG}/LoanPolicy.kt` },
       { name: "LoanDesk.kt", kind: "created" },
@@ -51,7 +50,7 @@ const THE_LENDING_SHAPE = {
   ],
 };
 
-const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.children)]);
+const listEveryAbstraction = abstractions => abstractions.flatMap(abstraction => [abstraction, ...listEveryAbstraction(abstraction.innerAbstractions)]);
 
 const findNamed = (reviewAbstractions, displayName) => listEveryAbstraction(reviewAbstractions.abstractions).find(abstraction => abstraction.displayName === displayName);
 
@@ -78,11 +77,11 @@ test("should judge the created folder as created and the folder it joins as a ch
   assert.deepEqual(readSectionLines(findNamed(reviewAbstractions, LIBRARY), "createdSubfolders"), [`subfolder: ${LENDING}/`, `${LENDING}/Loan.kt`, `${LENDING}/LoanDesk.kt`, `${LENDING}/LoanPolicy.kt`]);
 });
 
-test("should list the children of a created folder from the repository and the shape, with their count", () => {
+test("should list the inner abstractions of a created folder from the repository and the shape, with their count", () => {
   const { reviewAbstractions } = buildTheLendingRun();
   const lending = findNamed(reviewAbstractions, LENDING);
 
-  assert.deepEqual(readSectionLines(lending, "childCount"), ["children: 3 · files: 3 · folders: 0"]);
+  assert.deepEqual(readSectionLines(lending, "innerAbstractionCount"), ["inner abstractions: 3 · files: 3 · folders: 0"]);
   assert.deepEqual(readSectionLines(lending, "fileList"), [`${LENDING}/Loan.kt`, `${LENDING}/LoanDesk.kt`, `${LENDING}/LoanPolicy.kt`]);
 });
 
@@ -110,17 +109,22 @@ test("should build a method only where the shape gives its body", () => {
   assert.deepEqual(readSectionLines(findNamed(reviewAbstractions, "LoanDesk#renew"), "ownLines"), ["4:     fun renew(loan: Loan): Loan {", "5:         val days = policy.allowedDays(loan.book)", "6:         return loan.extend(days)", "7:     }"]);
 });
 
-test("should plan no performance unit for a class whose methods the shape gives with no body", () => {
-  const { reviewAbstractions } = buildTheLendingRun();
+const PERFORMANCE_JUDGE = "judge-performance-abstraction";
 
-  assert.equal(listTracks(findNamed(reviewAbstractions, "Loan")).includes(TRACKS.PERFORMANCE), false);
+const reviewTheLendingShape = (repository = writeTheLibraryRepository()) => planTheReviewOfAShape(THE_LENDING_SHAPE, { repository });
+
+test("should plan no performance unit for a class whose methods the shape gives with no body", () => {
+  const review = reviewTheLendingShape();
+
+  assert.ok(review.listJudgeTypesAbout("Loan").length > 0);
+  assert.equal(review.listJudgeTypesAbout("Loan").includes(PERFORMANCE_JUDGE), false);
 });
 
 test("should plan the performance unit of a class and of a method where the shape gives a method body", () => {
-  const { reviewAbstractions } = buildTheLendingRun();
+  const review = reviewTheLendingShape();
 
-  assert.ok(listTracks(findNamed(reviewAbstractions, "LoanDesk")).includes(TRACKS.PERFORMANCE));
-  assert.ok(listTracks(findNamed(reviewAbstractions, "LoanDesk#renew")).includes(TRACKS.PERFORMANCE));
+  assert.ok(review.listJudgeTypesAbout("LoanDesk").includes(PERFORMANCE_JUDGE));
+  assert.ok(review.listJudgeTypesAbout("LoanDesk#renew").includes(PERFORMANCE_JUDGE));
 });
 
 test("should mark every line of a created file as added and changed", () => {
@@ -132,16 +136,12 @@ test("should mark every line of a created file as added and changed", () => {
 
 test("should prepare a shape run outside the repository and leave the repository as it was", () => {
   const repository = writeTheLibraryRepository();
-  const shapeFolder = createTemporaryFolder("shape-model-");
-  const shapeModelPath = path.join(shapeFolder, "lending.json");
-  fs.writeFileSync(shapeModelPath, JSON.stringify(THE_LENDING_SHAPE));
-  const runFolder = path.join(createTemporaryFolder("shape-run-"), "run");
   const before = fs.readdirSync(repository, { recursive: true }).sort();
 
-  execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", runFolder, "--repo", repository, "--shape", shapeModelPath], { encoding: "utf8" });
+  const review = reviewTheLendingShape(repository);
 
   assert.deepEqual(fs.readdirSync(repository, { recursive: true }).sort(), before);
-  assert.deepEqual(fs.readdirSync(path.join(runFolder, "code-under-review")).sort(), ["U1-judge-simplicity-module.md", "U10-judge-performance-abstraction.md", "U11-judge-simplicity-variable.md", "U12-judge-simplicity-method.md", "U13-judge-correctness-prevention.md", "U14-judge-performance-abstraction.md", "U15-judge-simplicity-variable.md", "U16-judge-simplicity-module.md", "U17-judge-simplicity-module-inner-abstractions.md", "U18-judge-simplicity-module.md", "U19-judge-simplicity-module-inner-abstractions.md", "U2-judge-simplicity-module-inner-abstractions.md", "U3-judge-simplicity-class.md", "U4-judge-simplicity-class-inner-abstractions.md", "U5-judge-correctness-prevention.md", "U6-judge-simplicity-variable.md", "U7-judge-simplicity-class.md", "U8-judge-simplicity-class-inner-abstractions.md", "U9-judge-correctness-prevention.md"]);
+  assert.deepEqual(review.judgeCalls.map(judgeCall => `${judgeCall.id}-${judgeCall.judgeType}.md`).sort(), ["U1-judge-simplicity-module.md", "U10-judge-performance-abstraction.md", "U11-judge-simplicity-variable.md", "U12-judge-simplicity-method.md", "U13-judge-correctness-prevention.md", "U14-judge-performance-abstraction.md", "U15-judge-simplicity-variable.md", "U16-judge-simplicity-module.md", "U17-judge-simplicity-module-inner-abstractions.md", "U18-judge-simplicity-module.md", "U19-judge-simplicity-module-inner-abstractions.md", "U2-judge-simplicity-module-inner-abstractions.md", "U3-judge-simplicity-class.md", "U4-judge-simplicity-class-inner-abstractions.md", "U5-judge-correctness-prevention.md", "U6-judge-simplicity-variable.md", "U7-judge-simplicity-class.md", "U8-judge-simplicity-class-inner-abstractions.md", "U9-judge-correctness-prevention.md"]);
 });
 
 test("should refuse a run folder inside the repository", () => {
@@ -149,7 +149,7 @@ test("should refuse a run folder inside the repository", () => {
   const shapeModelPath = path.join(createTemporaryFolder("shape-model-"), "lending.json");
   fs.writeFileSync(shapeModelPath, JSON.stringify(THE_LENDING_SHAPE));
 
-  assert.throws(() => execFileSync("node", [path.join(scripts, "runReview.mjs"), "prepare", "--run", path.join(repository, "run"), "--repo", repository, "--shape", shapeModelPath], { stdio: "pipe" }), /outside --repo/);
+  assert.throws(() => execFileSync("node", [path.join(scripts, "runReview.mjs"), "plan", "--run", path.join(repository, "run"), "--repo", repository, "--shape", shapeModelPath], { stdio: "pipe" }), /outside --repo/);
   assert.equal(fs.existsSync(path.join(repository, "run")), false);
 });
 
@@ -196,7 +196,7 @@ const createdClass = (name, fields, methods = []) => ({ file: `${LENDING}/${name
 
 const buildTheLedgerShape = ledgerTypeNames => ({
   version: 1,
-  folders: [{ path: LENDING, kind: "created", children: ["Loan", "Reader", "Fine", "LoanLedger"].map(name => ({ name: `${name}.kt`, kind: "created" })) }],
+  folders: [{ path: LENDING, kind: "created", innerAbstractions: ["Loan", "Reader", "Fine", "LoanLedger"].map(name => ({ name: `${name}.kt`, kind: "created" })) }],
   classes: [
     createdClass("Loan", [{ name: "due", type: "Date" }]),
     createdClass("Reader", [{ name: "cardNumber", type: "String" }]),

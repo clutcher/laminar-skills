@@ -40,7 +40,7 @@ const readFixture = () => JSON.parse(fs.readFileSync(FIXTURE, "utf8"));
 const KINDS_OF_A_FILE_IN_THE_TREE = new Set(["modified", "unchanged", "removed"]);
 
 // The current tree holds each file that the fixture modifies, keeps or removes, empty where a test gives no text for it.
-const listFilesOfTheFixtureInTheTree = () => readFixture().folders.flatMap(folder => folder.children.filter(child => KINDS_OF_A_FILE_IN_THE_TREE.has(child.kind)).map(child => `${folder.path}/${child.name}`));
+const listFilesOfTheFixtureInTheTree = () => readFixture().folders.flatMap(folder => folder.innerAbstractions.filter(innerAbstraction => KINDS_OF_A_FILE_IN_THE_TREE.has(innerAbstraction.kind)).map(innerAbstraction => `${folder.path}/${innerAbstraction.name}`));
 
 const createRepository = filesByPath => {
   const repositoryRoot = createTemporaryFolder("design-overrides-");

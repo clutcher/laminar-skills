@@ -21,7 +21,7 @@ const SCALE_WORDS = Object.freeze({ application: "Application", module: "Module"
 
 const createModel = () => ({
   version: 1,
-  folders: [{ path: SHOP, kind: "modified", children: [
+  folders: [{ path: SHOP, kind: "modified", innerAbstractions: [
     { name: "Till.java", kind: "modified", removedClasses: ["Receipt"] },
     { name: "Basket.java", kind: "created" },
     { name: "Shelf.java", kind: "unchanged" },
@@ -219,9 +219,9 @@ const RENTAL = "src/main/java/rental";
 const writeLanesModel = (resultsFolder, scoreboardFolder) => writeJson(path.join(resultsFolder, "design-model.json"), {
   version: 1,
   folders: [
-    { path: BOOKING, kind: "modified", children: [{ name: "LaneBooking.java", kind: "modified" }, ...(scoreboardFolder === BOOKING ? [{ name: "Scoreboard.java", kind: "created" }] : [])] },
-    { path: SCORING, kind: scoreboardFolder === SCORING ? "created" : "modified", children: scoreboardFolder === SCORING ? [{ name: "Scoreboard.java", kind: "created" }] : [] },
-    { path: RENTAL, kind: "modified", children: [{ name: "ShoeRental.java", kind: "modified" }] },
+    { path: BOOKING, kind: "modified", innerAbstractions: [{ name: "LaneBooking.java", kind: "modified" }, ...(scoreboardFolder === BOOKING ? [{ name: "Scoreboard.java", kind: "created" }] : [])] },
+    { path: SCORING, kind: scoreboardFolder === SCORING ? "created" : "modified", innerAbstractions: scoreboardFolder === SCORING ? [{ name: "Scoreboard.java", kind: "created" }] : [] },
+    { path: RENTAL, kind: "modified", innerAbstractions: [{ name: "ShoeRental.java", kind: "modified" }] },
   ],
   classes: [
     { file: `${BOOKING}/LaneBooking.java`, name: "LaneBooking", methods: [{ name: "book" }] },
@@ -425,7 +425,7 @@ test("should close a still-open key by the model when the model removed or renam
   assert.equal(third.loop, "loop\tpass\topen-count-zero\tno finding is open after round 3");
 });
 
-test("should close a still-open key by the model when the removedClasses of a file child lists its class", () => {
+test("should close a still-open key by the model when the removedClasses of the inner abstraction of a file lists its class", () => {
   // given
   const resultsFolder = createResults();
   recordRound(resultsFolder, createRun([["Receipt", "class"]], [{ displayName: "Receipt", scale: "class", check: "S5" }]), { dispositions: [{ number: 1, to: "designer" }] });
@@ -552,22 +552,23 @@ test("should print outside-the-change-but-changed when a finding left outside th
   assert.deepEqual(round.lines.filter(line => line.startsWith("defect\t")), [`defect\toutside-the-change-but-changed\tTill\titem 1 is left as outside the change, and the change since the base commit changed ${SHOP}/Till.java:4`]);
 });
 
-test("should judge only the classes under the given folder when the prepare command takes --scales class --paths", () => {
+test("should judge only the classes under the given folder when the plan command takes --scales class --paths", () => {
   // given
   const { repositoryRoot, baseCommit, moveShelfAndCreateBasket } = createRepositoryWithFixes();
   moveShelfAndCreateBasket();
   const runFolder = path.join(createTemporaryFolder("design-round-class-check-"), "run");
-  const runReview = (...words) => spawnSync(process.execPath, [RUN_REVIEW, ...words, "--run", runFolder, "--repo", repositoryRoot, "--range", `${baseCommit}..HEAD`], { encoding: "utf8" });
+  const runReview = (command, ...words) => spawnSync(process.execPath, [RUN_REVIEW, command, "--run", runFolder, ...words], { encoding: "utf8" });
 
   // when
-  const extracted = runReview("extract");
-  const prepared = runReview("prepare", "--scales", "class", "--paths", `${SHOP}/Basket.java,${SHOP}/Till.java`);
+  const extracted = runReview("extract", "--repo", repositoryRoot, "--range", `${baseCommit}..HEAD`);
+  const planned = runReview("plan", "--scales", "class", "--paths", `${SHOP}/Basket.java,${SHOP}/Till.java`);
 
   // then
   assert.equal(extracted.status, 0, extracted.stderr);
-  assert.equal(prepared.status, 0, prepared.stderr);
-  const codeUnderReview = JSON.parse(fs.readFileSync(path.join(runFolder, "prepare.json"), "utf8")).codeUnderReview;
-  assert.deepEqual([...new Set(codeUnderReview.map(code => `${code.displayName} ${code.scale}`))].sort(), ["Basket CLASS", "Till CLASS"]);
+  assert.equal(planned.status, 0, planned.stderr);
+  const [{ judgeCalls }, { abstractions }] = ["run-facts.json", "abstractions.json"].map(file => JSON.parse(fs.readFileSync(path.join(runFolder, file), "utf8")));
+  const judgedNames = judgeCalls.flatMap(({ target: { ids } }) => ids).map(id => abstractions.find(abstraction => abstraction.id === id)).map(({ name, scale }) => `${name} ${scale}`);
+  assert.deepEqual([...new Set(judgedNames)].sort(), ["Basket class", "Till class"]);
 });
 
 const replayFeatureF = resultsFolder => {

@@ -29,61 +29,42 @@ const runFolderHolding = files => {
 
 const stepRun = (step, folder, ...more) => spawnSync(process.execPath, [REVIEW_SCRIPT, step, "--run", folder, ...more], { encoding: "utf8" });
 
-const A_CUT_TREE = "{\"mode\": \"PATCH\", \"abstractions\": [{\"reference\": \"Crossing#depart\"";
+const FACTS_OF_A_CROSSING = JSON.stringify({ mode: "PATCH", modeReason: "no tree was given", target: "", counts: {}, excluded: [], notParsed: [], dependencies: { identity: "", files: [] }, publicChangeKinds: { kindBase: null, files: [], folders: [] } });
 
-const A_PREPARED_CROSSING = JSON.stringify({ mode: "PATCH", target: "", counts: {}, codeUnderReview: [] });
+for (const [reason, codeGraph, message] of [
+  ["was cut off while it was written", '{"abstractions": [{"id": "Crossing#depart"', "cannot parse FILE as JSON: "],
+  ["holds the retired key parent", '{"abstractions":[{"id":"system"},{"id":"crossing","parent":"system"}]}', "FILE holds the retired key parent, as a review of 0.80.2 or earlier writes it; run the review again"],
+  ["is missing", undefined, "cannot read FILE: ENOENT"],
+]) {
+  test(`should stop the plan in 1 line that names the code graph when that file ${reason}`, () => {
+    // given
+    const folder = runFolderHolding({ "run-facts.json": FACTS_OF_A_CROSSING, ...(codeGraph === undefined ? {} : { "code-graph.json": codeGraph }) });
 
-const NO_FINDINGS = JSON.stringify({ findings: [], notRun: [] });
+    // when
+    const planned = stepRun("plan", folder);
 
-test("should stop the merge and name the file of prepare when that file was cut off while it was written", () => {
-  // given
-  const folder = runFolderHolding({ "review-abstractions.json": A_CUT_TREE, "prepare.json": A_PREPARED_CROSSING, "returns/possible-findings.json": NO_FINDINGS });
+    // then
+    assert.equal(planned.status, 1, planned.stdout);
+    assert.equal(planned.stderr.trim().split("\n").length, 1, planned.stderr);
+    assert.ok(planned.stderr.includes(message.replace("FILE", path.join(folder, "code-graph.json"))), planned.stderr);
+    assert.equal(fs.existsSync(path.join(folder, "abstractions.json")), false);
+  });
+}
 
-  // when
-  const merged = stepRun("merge", folder, "--findings", path.join(folder, "returns/possible-findings.json"));
+for (const command of ["plan", "next", "results"]) {
+  test(`should stop the ${command} and ask for a new review when an earlier version wrote the run folder`, () => {
+    // given
+    const folder = runFolderHolding({ "review-abstractions.json": '{"abstractions":[]}', "prepare.json": '{"mode":"PATCH","codeUnderReview":[]}' });
 
-  // then
-  assert.equal(merged.status, 2);
-  assert.match(merged.stderr, new RegExp(`^merge: cannot parse ${path.join(folder, "review-abstractions.json")} as JSON: `));
-  assert.equal(fs.existsSync(path.join(folder, "merge.json")), false);
-});
+    // when
+    const finished = stepRun(command, folder);
 
-test("should stop the prepare and name the graph file when the extract step wrote no graph", () => {
-  // given
-  const folder = runFolderHolding({});
-
-  // when
-  const prepared = stepRun("prepare", folder);
-
-  // then
-  assert.equal(prepared.status, 2);
-  assert.match(prepared.stderr, new RegExp(`^prepare: cannot read ${path.join(folder, "code-graph.json")}: ENOENT`));
-});
-
-test("should stop the render and name the merge file when the run was never merged", () => {
-  // given
-  const folder = runFolderHolding({ "review-abstractions.json": "{}", "prepare.json": A_PREPARED_CROSSING, "returns/verdicts.json": JSON.stringify({ verifierVerdict: "", verdicts: [] }) });
-
-  // when
-  const rendered = stepRun("render", folder, "--verdicts", path.join(folder, "returns/verdicts.json"));
-
-  // then
-  assert.equal(rendered.status, 2);
-  assert.match(rendered.stderr, new RegExp(`^render: cannot read ${path.join(folder, "merge.json")}: ENOENT`));
-  assert.equal(fs.existsSync(path.join(folder, "review.md")), false);
-});
-
-test("should stop the merge and name the findings file when the return of the judges is not JSON", () => {
-  // given
-  const folder = runFolderHolding({ "review-abstractions.json": "{}", "prepare.json": A_PREPARED_CROSSING, "returns/possible-findings.json": "the judges returned nothing" });
-
-  // when
-  const merged = stepRun("merge", folder, "--findings", path.join(folder, "returns/possible-findings.json"));
-
-  // then
-  assert.equal(merged.status, 2);
-  assert.match(merged.stderr, new RegExp(`^merge: cannot parse ${path.join(folder, "returns/possible-findings.json")} as JSON: `));
-});
+    // then
+    assert.equal(finished.status, 1, finished.stdout);
+    assert.match(finished.stderr, /an earlier version of the plugin laminar started.*start the review again with a new run folder/);
+    assert.deepEqual(fs.readdirSync(folder).sort(), ["prepare.json", "review-abstractions.json"]);
+  });
+}
 
 test("should give the fallback for a run file that is absent and stop on one that is present and broken", () => {
   // given
@@ -100,11 +81,11 @@ test("should give the fallback for a run file that is absent and stop on one tha
 
 test("should read a whole run file as the value it holds", () => {
   // given
-  const folder = runFolderHolding({ "prepare.json": A_PREPARED_CROSSING });
+  const folder = runFolderHolding({ "prepare.json": '{"mode":"PATCH","target":""}' });
 
   // when
   const prepared = readJsonFile(path.join(folder, "prepare.json"));
 
   // then
-  assert.deepEqual(prepared, { mode: "PATCH", target: "", counts: {}, codeUnderReview: [] });
+  assert.deepEqual(prepared, { mode: "PATCH", target: "" });
 });

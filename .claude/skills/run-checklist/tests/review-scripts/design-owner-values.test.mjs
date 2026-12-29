@@ -39,8 +39,8 @@ const createTheDesk = (method, extra = {}) => ({ file: `${CHECK_IN}/CheckInDesk.
 
 const createTheModel = (classes, { owner = "CheckInDesk#readBaggageAllowance", deskKind = "created", fareClassClass = null } = {}) => {
   const folders = [
-    { path: CHECK_IN, kind: deskKind, children: [{ name: "CheckInDesk.js", kind: deskKind }] },
-    { path: PASSES, kind: "unchanged", children: [{ name: "FareClass.js", kind: "unchanged" }, { name: "BoardingPass.js", kind: "unchanged" }] },
+    { path: CHECK_IN, kind: deskKind, innerAbstractions: [{ name: "CheckInDesk.js", kind: deskKind }] },
+    { path: PASSES, kind: "unchanged", innerAbstractions: [{ name: "FareClass.js", kind: "unchanged" }, { name: "BoardingPass.js", kind: "unchanged" }] },
   ];
   const owners = [{ decision: BAGGAGE_ALLOWANCE, owner }];
   return createDesignModel({ version: 1, folders, classes: fareClassClass ? [...classes, fareClassClass] : classes, decisions: { owners } });

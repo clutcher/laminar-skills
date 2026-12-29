@@ -25,12 +25,12 @@ const OVEN_SCHEDULE_TEST_FILE = `${BAKERY_TESTS}/OvenScheduleTest.java`;
 
 const REMOVED_TEST = { class: "OvenSchedule", file: OVEN_SCHEDULE_TEST_FILE, test: "shouldRefuseABookingWhenTheTrayIdIsBlank", why: "the request type now checks the tray id at the entry" };
 
-// A bakery whose oven schedule now books an oven for a day; the bakery desk calls it, and the test folder lists the given children.
-const createBakeryModel = testChildren => ({
+// A bakery whose oven schedule now books an oven for a day; the bakery desk calls it, and the test folder lists the given inner abstractions.
+const createBakeryModel = testInnerAbstractions => ({
   version: 1,
   folders: [
-    { path: BAKERY, kind: "modified", children: [{ name: "OvenSchedule.java", kind: "modified" }, { name: "BakeryDesk.java", kind: "unchanged" }] },
-    ...(testChildren.length ? [{ path: BAKERY_TESTS, kind: "modified", children: testChildren }] : []),
+    { path: BAKERY, kind: "modified", innerAbstractions: [{ name: "OvenSchedule.java", kind: "modified" }, { name: "BakeryDesk.java", kind: "unchanged" }] },
+    ...(testInnerAbstractions.length ? [{ path: BAKERY_TESTS, kind: "modified", innerAbstractions: testInnerAbstractions }] : []),
   ],
   classes: [
     { file: OVEN_SCHEDULE_FILE, kindWord: "class", name: "OvenSchedule", zone: "domain", exposed: true, does: "computes",
@@ -115,8 +115,8 @@ test("should report the caller update when a changed signature reaches a file th
 
 const createModelWithTheBakeryDeskAs = bakeryDeskKind => {
   const given = createModelWithoutRemovedTests();
-  const bakeryChildren = given.folders[0].children.filter(child => child.name !== "BakeryDesk.java");
-  given.folders[0].children = bakeryDeskKind ? [...bakeryChildren, { name: "BakeryDesk.java", kind: bakeryDeskKind }] : bakeryChildren;
+  const bakeryInnerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "BakeryDesk.java");
+  given.folders[0].innerAbstractions = bakeryDeskKind ? [...bakeryInnerAbstractions, { name: "BakeryDesk.java", kind: bakeryDeskKind }] : bakeryInnerAbstractions;
   return given;
 };
 
@@ -168,8 +168,8 @@ const OVEN_SCHEDULE_MOVED_FILE = `${BAKERY_MODEL}/OvenSchedule.java`;
 test("should report nothing when a move lists the old path of the file it moves", () => {
   // given
   const given = createModelWithTheBakeryDeskAs("modified");
-  given.folders[0].children = given.folders[0].children.filter(child => child.name !== "OvenSchedule.java");
-  given.folders.push({ path: BAKERY_MODEL, kind: "created", children: [{ name: "OvenSchedule.java", kind: "moved", oldPath: OVEN_SCHEDULE_FILE }] });
+  given.folders[0].innerAbstractions = given.folders[0].innerAbstractions.filter(innerAbstraction => innerAbstraction.name !== "OvenSchedule.java");
+  given.folders.push({ path: BAKERY_MODEL, kind: "created", innerAbstractions: [{ name: "OvenSchedule.java", kind: "moved", oldPath: OVEN_SCHEDULE_FILE }] });
   given.classes[0].file = OVEN_SCHEDULE_MOVED_FILE;
   const currentTree = readCurrentTree(createRepository({ [OVEN_SCHEDULE_FILE]: `package bakery; ${OVEN_SCHEDULE_TEXT}`, [BAKERY_DESK_FILE]: `package bakery; ${BAKERY_DESK_TEXT}` }));
   const model = createDesignModel(given);
@@ -203,10 +203,10 @@ test("should report nothing when the step that updates the tests of a changed si
 const BOOKING_TESTS = ["shouldBookTheOvenWhenTheTrayIsReady", "shouldRefuseABookingWhenTheOvenIsFull"];
 
 // The model of the plan before, which lists the unit tests of OvenSchedule in its test file, and the model now, rebuilt from the tree with no test object of that file.
-const createModelsWithTestsDroppedSinceThePlanBefore = testChildren => {
-  const given = createBakeryModel(testChildren);
+const createModelsWithTestsDroppedSinceThePlanBefore = testInnerAbstractions => {
+  const given = createBakeryModel(testInnerAbstractions);
   given.decisions.tests.removed = [];
-  const givenBefore = createBakeryModel(testChildren);
+  const givenBefore = createBakeryModel(testInnerAbstractions);
   givenBefore.decisions.tests = { unit: [{ class: "OvenSchedule", file: OVEN_SCHEDULE_TEST_FILE, tests: BOOKING_TESTS }], integration: [], removed: [] };
   return { model: createDesignModel(given), modelBefore: createDesignModel(givenBefore) };
 };

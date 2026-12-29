@@ -12,7 +12,7 @@ const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review
 const { isADependencyFile } = await import(path.join(scripts, "code/extract/abstractions/application/generic/dependencies/DependencyFiles.mjs"));
 const { readDependencies } = await import(path.join(scripts, "code/extract/abstractions/application/generic/dependencies/RepositoryDependencies.mjs"));
 const { CHANGE_MODES } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { createRuleKey, IoRuleCache } = await import(path.join(scripts, "review/prepare/io/IoRuleCache.mjs"));
+const { createRuleKey, IoRuleCache } = await import(path.join(scripts, "review/judges/io/IoRuleCache.mjs"));
 
 const leftovers = [];
 

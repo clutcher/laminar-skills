@@ -21,7 +21,7 @@ const PACKING_METHOD = { visibility: "public", name: "changePacking", parameters
 
 const createOrderModel = ({ query = WEIGHT_QUERY, orderMethods = [WEIGHT_IN_CODE], packingMethod = PACKING_METHOD, scriptCases = [] } = {}) => createDesignModel({
   version: 1,
-  folders: [{ path: ORDERS, kind: "modified", children: ["Order.java", "OrderRepository.java", "PackingService.java"].map(name => ({ name, kind: "modified" })) }],
+  folders: [{ path: ORDERS, kind: "modified", innerAbstractions: ["Order.java", "OrderRepository.java", "PackingService.java"].map(name => ({ name, kind: "modified" })) }],
   classes: [
     { file: `${ORDERS}/Order.java`, kindWord: "class", name: "Order", methods: orderMethods },
     { file: `${ORDERS}/OrderRepository.java`, kindWord: "interface", name: "OrderRepository", methods: [query] },

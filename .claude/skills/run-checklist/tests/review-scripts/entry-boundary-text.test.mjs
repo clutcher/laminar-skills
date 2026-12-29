@@ -2,13 +2,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { planTheCallsOfTheEntryBoundaries } from "./planned-relations-fixture.mjs";
 
-const { buildEntryBoundaryCodeUnderReview, MAX_ENTRY_BOUNDARIES_PER_JUDGE_CALL, MAX_ENTRY_BOUNDARY_JUDGE_CALLS } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryCodeUnderReview.mjs"));
-const { formatEntryBoundaryText } = await import(path.join(scripts, "review/prepare/relations/EntryBoundaryText.mjs"));
-const { ChangedLinesText } = await import(path.join(scripts, "review/prepare/formats/ChangedLinesText.mjs"));
+const { CHECKS_BY_ID_MAP } = await import(path.join(scripts, "checks/CheckCatalog.mjs"));
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
 
 test.after(() => removeScratchRepositories());
+
+// The limits of the calls on entry boundaries, as the choice of the judge calls holds them.
+const MAX_ENTRY_BOUNDARIES_PER_JUDGE_CALL = 6;
+const MAX_ENTRY_BOUNDARY_JUDGE_CALLS = 12;
 
 const SCHEMA = "fleet-api/src/main/resources/graphql/fleet.graphqls";
 const BIKE_FIELDS = "fleet-api/src/main/java/org/bikes/fleet/web/BikeFields.java";
@@ -30,22 +33,22 @@ const aField = (typeName, name, line, given) => ({
   ...given,
 });
 
-const KEEP_EVERY_PATH = () => true;
+const listEntryBoundaryCalls = (entryBoundaries, given) => planTheCallsOfTheEntryBoundaries(entryBoundaries, given).judgeCalls;
 
-const codeUnderReviewBuiltFrom = (entryBoundaries, given) => buildEntryBoundaryCodeUnderReview({ entryBoundaries }, { keeps: KEEP_EVERY_PATH, firstNumber: 1, ...given });
+const readText = (entryBoundaries, given) => listEntryBoundaryCalls(entryBoundaries, given)[0].text;
 
 test("should put the fields of 1 schema type into 1 call and start a second call past the limit of fields", () => {
   // given
   const fields = Array.from({ length: MAX_ENTRY_BOUNDARIES_PER_JUDGE_CALL + 1 }, (unused, at) => aField("Bike", `frameField${at}`, at + 2));
 
   // when
-  const { judgeCalls: everyCodeUnderReview } = codeUnderReviewBuiltFrom(fields);
+  const calls = listEntryBoundaryCalls(fields);
 
   // then
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => codeUnderReview.boundaries.length), [MAX_ENTRY_BOUNDARIES_PER_JUDGE_CALL, 1]);
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => codeUnderReview.id), ["U1", "U2"]);
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => codeUnderReview.judgeType), ["judge-design-entry-boundary", "judge-design-entry-boundary"]);
-  assert.deepEqual(everyCodeUnderReview[0].checks.map(check => check.id), ["S1", "CP1", "D3"]);
+  assert.deepEqual(calls.map(({ target }) => target.ids.length), [MAX_ENTRY_BOUNDARIES_PER_JUDGE_CALL, 1]);
+  assert.deepEqual(calls.map(({ id }) => id), ["U1", "U2"]);
+  assert.deepEqual(calls.map(({ judgeType }) => judgeType), ["judge-design-entry-boundary", "judge-design-entry-boundary"]);
+  assert.deepEqual(calls[0].checkIds, ["S1", "CP1", "D3"]);
 });
 
 test("should ask the entry boundary judge for a business rule its caller decides on a value it receives, beside the copy and the closed set", () => {
@@ -53,22 +56,21 @@ test("should ask the entry boundary judge for a business rule its caller decides
   const fields = [aField("Bike", "frameClass", 2)];
 
   // when
-  const [entryBoundaryCodeUnderReview] = codeUnderReviewBuiltFrom(fields).judgeCalls;
+  const [call] = listEntryBoundaryCalls(fields);
 
   // then
-  assert.deepEqual(entryBoundaryCodeUnderReview.checks.map(check => `${check.id} ${check.name}`), ["S1 Incomplete Mental Model", "CP1 Exclude Illegal States", "D3 Leaked Details"]);
+  assert.deepEqual(call.checkIds.map(checkId => `${checkId} ${CHECKS_BY_ID_MAP[checkId].name}`), ["S1 Incomplete Mental Model", "CP1 Exclude Illegal States", "D3 Leaked Details"]);
 });
 
-test("should make no call for an entry boundary with no caller and count it apart", () => {
+test("should make no call for an entry boundary with no caller", () => {
   // given
   const fields = [aField("Bike", "frameClass", 2), aField("Bike", "serialCode", 3, { callers: [] })];
 
   // when
-  const { judgeCalls: everyCodeUnderReview, counts } = codeUnderReviewBuiltFrom(fields);
+  const calls = listEntryBoundaryCalls(fields);
 
   // then
-  assert.deepEqual(everyCodeUnderReview.map(codeUnderReview => codeUnderReview.boundaries.map(boundary => boundary.name)), [["frameClass"]]);
-  assert.deepEqual(counts, { boundaries: 2, applications: 2, judged: 1, noCaller: 1, notJudged: 0 });
+  assert.deepEqual(calls.map(({ name }) => name), ["frameClass"]);
 });
 
 test("should keep at most 12 calls in a run, the entry boundaries with the most caller applications first", () => {
@@ -78,24 +80,22 @@ test("should keep at most 12 calls in a run, the entry boundaries with the most 
   const widelyCalled = { ...fields[MAX_ENTRY_BOUNDARY_JUDGE_CALLS], callers: [...fields[0].callers, { application: "staff-app", reached: [aPlace("staff-app/src/dock.graphql", 3, "dockCount", "", false)], readPlaces: [] }] };
 
   // when
-  const { judgeCalls: everyCodeUnderReview, counts } = codeUnderReviewBuiltFrom([...fields.slice(0, MAX_ENTRY_BOUNDARY_JUDGE_CALLS), widelyCalled]);
+  const calls = listEntryBoundaryCalls([...fields.slice(0, MAX_ENTRY_BOUNDARY_JUDGE_CALLS), widelyCalled]);
 
   // then
-  assert.equal(everyCodeUnderReview.length, MAX_ENTRY_BOUNDARY_JUDGE_CALLS);
-  assert.deepEqual(everyCodeUnderReview[0].callerApplications, ["rider-web", "staff-app"]);
-  assert.equal(counts.notJudged, 1);
+  assert.equal(calls.length, MAX_ENTRY_BOUNDARY_JUDGE_CALLS);
+  assert.deepEqual(calls[0].text.split("\n").filter(line => line.startsWith("Caller application: ")).map(line => line.split(" ")[2]), ["rider-web", "staff-app"]);
 });
 
-test("should make no call and count every entry boundary as not judged when the filter leaves out the entry boundary judge", () => {
+test("should make no call when the filter leaves out the entry boundary judge", () => {
   // given
   const fields = [aField("Bike", "frameClass", 2)];
 
   // when
-  const { judgeCalls: everyCodeUnderReview, counts } = codeUnderReviewBuiltFrom(fields, { judged: false });
+  const calls = listEntryBoundaryCalls(fields, { filter: { judges: ["judge-simplicity-method"] } });
 
   // then
-  assert.deepEqual(everyCodeUnderReview, []);
-  assert.deepEqual(counts, { boundaries: 1, applications: 2, judged: 0, noCaller: 0, notJudged: 1 });
+  assert.deepEqual(calls, []);
 });
 
 test("should write a GraphQL field with its fill, its callers and the lines the change touched under the labels the judge body names", () => {
@@ -107,11 +107,10 @@ test("should write a GraphQL field with its fill, its callers and the lines the 
     stopped: ["read place limit in rider-web"],
   });
   const station = aField("Bike", "station", 11, { changeKind: "INTERNALS_CHANGED" });
-  const [entryBoundaryCodeUnderReview] = codeUnderReviewBuiltFrom([frameClass, station]).judgeCalls;
-  const changedLines = new ChangedLinesText({ [SCHEMA]: { lines: [[10, 10]], removedAfter: [] }, [BIKE_CARD]: { lines: [[5, 5]], removedAfter: [] } });
+  const changedLines = { [SCHEMA]: { lines: [[10, 10]], removedAfter: [] }, [BIKE_CARD]: { lines: [[5, 5]], removedAfter: [] } };
 
   // when
-  const text = formatEntryBoundaryText(entryBoundaryCodeUnderReview, { repositoryRoot: "/repositories/bike-rental", changedLines });
+  const text = readText([frameClass, station], { target: "/repositories/bike-rental", changedLines });
 
   // then
   assert.deepEqual(text.split("\n\n"), [
@@ -122,7 +121,7 @@ test("should write a GraphQL field with its fill, its callers and the lines the 
     `Query: ${BIKE_QUERY}:4\n\`\`\`\n4:     frameClass\n\`\`\``,
     `Read: \`BikeCard\` · ${BIKE_CARD}:5 · decision\n\`\`\`\n5:   const isCargo = bike.frameClass === CARGO_FRAME;\n\`\`\``,
     "Stopped: read place limit in rider-web",
-    `Entry boundary: \`fleet-api:Bike#station\` · ${SCHEMA}:11 · internals changed\nSame name on other types: none\n\`\`\`\n11:   station: String\n\`\`\``,
+    `Entry boundary: \`fleet-api:Bike#station\` · ${SCHEMA}:11 · the internals of the abstraction changed\nSame name on other types: none\n\`\`\`\n11:   station: String\n\`\`\``,
     "Fill: none found",
     "Caller application: rider-web · query places: 1 · read places: 0",
     `Query: ${BIKE_QUERY}:4\n\`\`\`\n4:     station\n\`\`\``,
@@ -142,15 +141,14 @@ test("should write a REST endpoint with the method and the path it serves, what 
     callers: [{ application: "rider-web", reached: [aPlace(DOCK_CLIENT, 2, "  const response = await fetch(`/api/fleet/bikes/${bikeId}/dock`);", "dockOf", false)], readPlaces: [] }],
     notSearched: "", stopped: [], abstractionIds: ["A7"],
   };
-  const [entryBoundaryCodeUnderReview] = codeUnderReviewBuiltFrom([dock]).judgeCalls;
 
   // when
-  const text = formatEntryBoundaryText(entryBoundaryCodeUnderReview, { repositoryRoot: "/repositories/bike-rental" });
+  const text = readText([dock], { target: "/repositories/bike-rental" });
 
   // then
   const lines = text.split("\n");
   assert.equal(lines[2], "Kind: REST endpoint · Application: fleet-api · Endpoints: 1");
-  assert.equal(lines[4], `Entry boundary: \`DockController#dockOf\` · GET /api/fleet/bikes/{id}/dock · ${DOCK_CONTROLLER}:7 · internals changed`);
+  assert.equal(lines[4], `Entry boundary: \`DockController#dockOf\` · GET /api/fleet/bikes/{id}/dock · ${DOCK_CONTROLLER}:7 · the internals of the abstraction changed`);
   assert.ok(lines.includes(`Served by: \`DockController#dockOf\` · ${DOCK_CONTROLLER}:7-8`));
   assert.ok(lines.includes("Caller application: rider-web · call places: 1 · read places: 0"));
   assert.ok(lines.includes(`Call: ${DOCK_CLIENT}:2`));
@@ -169,11 +167,10 @@ test("should write the schema type of a field the caller compares, with the enum
     callers: [{ application: "rider-web", reached: [], readPlaces: [aPlace(BIKE_CARD, 7, "  const shownAccessories = bike.station.region === ALPINE_REGION ? bike.accessories : [];", "BikeCard", true)] }],
     comparedFields: [STATION_REGION],
   });
-  const [entryBoundaryCodeUnderReview] = codeUnderReviewBuiltFrom([accessories]).judgeCalls;
-  const changedLines = new ChangedLinesText({ [SCHEMA]: { lines: [[20, 24]], removedAfter: [] } });
+  const changedLines = { [SCHEMA]: { lines: [[20, 24]], removedAfter: [] } };
 
   // when
-  const blocks = formatEntryBoundaryText(entryBoundaryCodeUnderReview, { repositoryRoot: "/repositories/bike-rental", changedLines }).split("\n\n");
+  const blocks = readText([accessories], { target: "/repositories/bike-rental", changedLines }).split("\n\n");
 
   // then
   assert.equal(blocks[2], `Schema type: \`fleet-api:Station#region\` · \`Region!\` · ${SCHEMA}:17\n\`\`\`\n17:   region: Region!\n\`\`\`\nDeclared type: enum \`Region\` · ${SCHEMA}:20-24\n\`\`\`\n20: enum Region {\n21:   ALPINE\n22:   COASTAL\n23:   URBAN\n24: }\n\`\`\``);

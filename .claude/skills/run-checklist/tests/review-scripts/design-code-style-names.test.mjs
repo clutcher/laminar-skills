@@ -26,8 +26,8 @@ const createTheTree = textOfFileMap => ({
 const createTheModel = (classes, kind, decisions = {}) => createDesignModel({
   version: 1,
   folders: [
-    { path: ORDERS, kind: "modified", children: classes.filter(theClass => theClass.file.startsWith(ORDERS)).map(theClass => ({ name: path.basename(theClass.file), kind })) },
-    { path: ORDER_TESTS, kind: "created", children: classes.filter(theClass => theClass.file.startsWith(ORDER_TESTS)).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })) },
+    { path: ORDERS, kind: "modified", innerAbstractions: classes.filter(theClass => theClass.file.startsWith(ORDERS)).map(theClass => ({ name: path.basename(theClass.file), kind })) },
+    { path: ORDER_TESTS, kind: "created", innerAbstractions: classes.filter(theClass => theClass.file.startsWith(ORDER_TESTS)).map(theClass => ({ name: path.basename(theClass.file), kind: "created" })) },
   ],
   classes,
   decisions,
@@ -246,18 +246,29 @@ test("should report nothing when a check names its condition in the positive for
 
 test("should report a defect when an operation of the api of a design that uses Spring starts with a storage verb", () => {
   // given
-  const model = createTheModel([createTheApi([createTheMethod("deleteExpiredParcels", { returns: "int" }), createTheMethod("findParcel", { returns: "Optional<Parcel>" })])], "created", { conventions: SPRING_CONVENTIONS });
+  const model = createTheModel([createTheApi([createTheMethod("saveParcel", { returns: "Parcel" }), createTheMethod("findParcel", { returns: "Optional<Parcel>" })])], "created", { conventions: SPRING_CONVENTIONS });
 
   // when
   const defects = findCodeStyleNameDefects(model, null);
 
   // then
-  assert.deepEqual(defects.map(defect => `${defect.code} ${defect.recheck} ${defect.sentence.split(", by ")[0]}`), ["name-breaks-code-style false ApiForParcels#deleteExpiredParcels is an operation of the api and starts with the storage verb delete; name it with the verb of the business action, such as create or remove, and keep the storage verbs for the storage interface of the spi"]);
+  assert.deepEqual(defects.map(defect => `${defect.code} ${defect.recheck} ${defect.sentence.split(", by ")[0]}`), ["name-breaks-code-style false ApiForParcels#saveParcel is an operation of the api and starts with the storage verb save; name it with the verb of the business action, such as create or update, and keep the storage verbs for the storage interface of the spi"]);
+});
+
+test("should report nothing when an operation of the api of a design that uses Spring starts with delete or remove", () => {
+  // given
+  const model = createTheModel([createTheApi([createTheMethod("deleteExpiredParcels", { returns: "int" }), createTheMethod("removeParcelLine", { returns: "Parcel" })])], "created", { conventions: SPRING_CONVENTIONS });
+
+  // when
+  const defects = findCodeStyleNameDefects(model, null);
+
+  // then
+  assert.deepEqual(defects, []);
 });
 
 test("should report nothing when an operation of the api starts with a storage verb in a design that does not use Spring", () => {
   // given
-  const model = createTheModel([createTheApi([createTheMethod("deleteExpiredParcels", { returns: "int" })])], "created");
+  const model = createTheModel([createTheApi([createTheMethod("saveParcel", { returns: "Parcel" })])], "created");
 
   // when
   const defects = findCodeStyleNameDefects(model, null);

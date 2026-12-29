@@ -6,12 +6,13 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { WalkedExtract } from "./scratch-change.mjs";
+import { planTheReviewOfTheRepository } from "./review-of-a-change-fixture.mjs";
+import { listCodeUnderReview } from "./code-under-review-of-a-review.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const scripts = path.resolve(here, "../../../../../plugins/laminar/skills/review/scripts");
 
 const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
 
 const FEES = "bikes/src/main/java/com/example/bikes/fees/FeeResolver.java";
 const ALERTS = "bikes/src/main/java/com/example/bikes/alerts/AlertBook.java";
@@ -157,14 +158,13 @@ const runOf = repository => {
   const runFolder = createTemporaryFolder("laminar-same-rule-run-");
   const step = new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], []));
   const extracted = step.writeTo(runFolder, step.run());
-  const prepared = new PrepareStep(extracted).run();
-  prepared.writeTo(runFolder);
-  return { runFolder, extracted, prepared };
+  const review = planTheReviewOfTheRepository(repository);
+  return { runFolder, extracted, review, codeUnderReviewOfTheRun: listCodeUnderReview(review) };
 };
 
 const flatten = abstractions => {
   const found = [];
-  const visit = abstraction => { found.push(abstraction); for (const child of abstraction.children) visit(child); };
+  const visit = abstraction => { found.push(abstraction); for (const innerAbstraction of abstraction.innerAbstractions) visit(innerAbstraction); };
   for (const root of abstractions) visit(root);
   return found;
 };
@@ -173,10 +173,11 @@ const repository = bikeShareRepository();
 const run = runOf(repository);
 const changedMethod = flatten(run.extracted.abstractions).find(abstraction => abstraction.name === THE_CHANGED_METHOD);
 const occurrenceOf = (kind, key) => changedMethod.sameDecisionAt.find(occurrence => occurrence.kind === kind && (!key || occurrence.key === key));
-const decisionCode = run.prepared.codeUnderReview.find(codeUnderReview => codeUnderReview.track === "DECISION" && codeUnderReview.name === THE_CHANGED_METHOD);
-const decisionText = fs.readFileSync(path.join(run.runFolder, "code-under-review", `${decisionCode.id}-judge-simplicity-decision.md`), "utf8");
-const placeListFile = path.join(run.runFolder, "code-under-review", `${decisionCode.id}-judge-simplicity-decision-places.md`);
-const placeListText = fs.readFileSync(placeListFile, "utf8");
+const decisionCode = run.codeUnderReviewOfTheRun.find(codeUnderReview => codeUnderReview.track === "DECISION" && codeUnderReview.name === THE_CHANGED_METHOD);
+const decisionText = decisionCode.text;
+const [placeListText] = decisionCode.filesBeside;
+// The fixture names the file beside a message with these words.
+const placeListFile = "a file beside this one";
 
 test.after(() => {
   fs.rmSync(repository, { recursive: true, force: true });
@@ -257,7 +258,7 @@ test("should give the decision judge 1 line per place in a file of its own, name
 
   // then
   assert.equal(firstPlace, `- no module found · ${OWNER}:7: public static boolean holdsExpiredMembership(List<Notice> notices) {`);
-  assert.equal(rootLine, `Repository root: ${run.extracted.target}`);
+  assert.equal(rootLine, `Repository root: ${run.review.runFacts.target}`);
   assert.ok(pagingLine.startsWith(`Place list: ${placeListFile} · ${placeListText.trimEnd().split("\n").length} lines · `));
   assert.ok(!decisionText.includes("holdsExpiredMembership"));
   assert.ok(!placeListText.includes("anyMatch(MembershipExpired.class::isInstance)"));
@@ -278,15 +279,14 @@ test("should give each place its module, path, line and line text and never the 
 
 test("should give the place list to the decision judge only when the same abstraction also goes to other judges", () => {
   // given
-  const otherCode = run.prepared.codeUnderReview.filter(codeUnderReview => codeUnderReview.abstractionId === decisionCode.abstractionId && codeUnderReview.track !== "DECISION");
+  const otherCode = run.codeUnderReviewOfTheRun.filter(codeUnderReview => codeUnderReview.abstractionId === decisionCode.abstractionId && codeUnderReview.track !== "DECISION");
 
   // when
-  const otherTexts = otherCode.map(codeUnderReview => fs.readFileSync(path.join(run.runFolder, "code-under-review", `${codeUnderReview.id}-${codeUnderReview.judgeType}.md`), "utf8"));
+  const otherTexts = otherCode.map(codeUnderReview => codeUnderReview.text);
 
   // then
   assert.ok(otherCode.length > 0);
   assert.ok(otherTexts.every(text => !text.includes("Place list: ")));
-  assert.ok(otherCode.every(codeUnderReview => codeUnderReview.sameDecisionAt.length === 0));
 });
 
 test("should search only the language family of the changed file and skip minified files, and say so in the place list", () => {

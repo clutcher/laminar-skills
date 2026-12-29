@@ -1,15 +1,11 @@
-import { createTemporaryFolder } from "./temporary-folders.mjs";
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { WalkedExtract, removeScratchRepositories, scratchChange, scripts } from "./scratch-change.mjs";
+import { removeScratchRepositories, scripts } from "./scratch-change.mjs";
+import { planTheReviewOfAChange } from "./review-of-a-change-fixture.mjs";
+import { readSliceSection } from "./slices-of-the-judges.mjs";
 
-const { ChangeReader } = await import(path.join(scripts, "code/inputs/change/ChangeReader.mjs"));
-const { PrepareStep } = await import(path.join(scripts, "review/prepare/PrepareStep.mjs"));
-const { formatCodeUnderReviewText } = await import(path.join(scripts, "review/prepare/formats/CodeUnderReviewText.mjs"));
 const { cutTheSlice } = await import(path.join(scripts, "review/prepare/abstractions/slices/CodeSlice.mjs"));
-const { selectSectionsReadByTheChecks } = await import(path.join(scripts, "review/prepare/selection/SectionsByCheck.mjs"));
 
 after(removeScratchRepositories);
 
@@ -19,40 +15,16 @@ const typeScriptClass = name => [`export class ${name} {`, "  count(): number {"
 
 const filesOf = (folder, names) => Object.fromEntries(names.map(name => [`${folder}/${name}.ts`, typeScriptClass(name)]));
 
-const writtenExtract = step => {
-  const folder = createTemporaryFolder("laminar-module-folder-parts-run-");
-  const written = step.writeTo(folder, step.run());
-  fs.rmSync(folder, { recursive: true, force: true });
-  return written;
-};
+const readTheModuleJudge = (review, folder) => review.findJudgeCall("judge-simplicity-module", folder)?.text ?? "";
 
-const preparedFromRepository = (base, change) => {
-  const { repository } = scratchChange(base, change);
-  return new PrepareStep(writtenExtract(new WalkedExtract(ChangeReader.createFromRevisions(repository, "main...change", [], [])))).run();
-};
-
-const moduleItemTextOf = (prepared, folder) => {
-  const codeUnderReview = prepared.codeUnderReview.find(item => item.judgeType === "judge-simplicity-module" && item.path === folder);
-  return codeUnderReview ? formatCodeUnderReviewText(selectSectionsReadByTheChecks(codeUnderReview), { changedLines: prepared.changedLines }) : "";
-};
-
-const sectionOf = (text, sectionName) => {
-  const lines = text.split("\n");
-  const from = lines.indexOf(`--- ${sectionName}`);
-  if (from < 0) return [];
-  const rest = lines.slice(from + 1);
-  const to = rest.findIndex(line => line.startsWith("--- ") || line === "```");
-  return to < 0 ? rest : rest.slice(0, to);
-};
-
-test("should end a cut listing of siblings with the count of the entries it kept", () => {
+test("should end a cut listing of the other inner abstractions of the enclosing folder with the count of the entries it kept", () => {
   // given
   const abstraction = { scale: "MODULE", path: `${DISPATCH}/labels`, module: { root: "" } };
-  const siblings = Array.from({ length: 45 }, (_, index) => `${DISPATCH}/Route${String(index).padStart(2, "0")}.ts`);
+  const otherInnerAbstractions = Array.from({ length: 45 }, (_, index) => `${DISPATCH}/Route${String(index).padStart(2, "0")}.ts`);
 
   // when
-  const slice = cutTheSlice(abstraction, { siblings });
-  const shown = slice.sections.find(section => section.section === "siblings").lines;
+  const slice = cutTheSlice(abstraction, { otherInnerAbstractions });
+  const shown = slice.sections.find(section => section.section === "otherInnerAbstractions").lines;
 
   // then
   assert.equal(shown.length, 41);
@@ -68,10 +40,10 @@ test("should count the entries of a folder the change creates", () => {
   const change = filesOf(DEPOT, DEPOT_FILE_NAMES.slice(0, 5));
 
   // when
-  const prepared = preparedFromRepository({ "README.md": ["courier desk"] }, change);
+  const review = planTheReviewOfAChange({ "README.md": ["courier desk"] }, change);
 
   // then
-  assert.deepEqual(sectionOf(moduleItemTextOf(prepared, DEPOT), "childCount"), ["children: 5 · files: 5 · folders: 0"]);
+  assert.deepEqual(readSliceSection(readTheModuleJudge(review, DEPOT), "innerAbstractionCount"), ["inner abstractions: 5 · files: 5 · folders: 0"]);
 });
 
 test("should list each file of a folder of more than a dozen entries by its path from the source root alone, so the judge reads the entry names and not what they declare", () => {
@@ -79,8 +51,8 @@ test("should list each file of a folder of more than a dozen entries by its path
   const change = filesOf(DEPOT, DEPOT_FILE_NAMES);
 
   // when
-  const prepared = preparedFromRepository({ "README.md": ["courier desk"] }, change);
-  const listedFiles = sectionOf(moduleItemTextOf(prepared, DEPOT), "fileList");
+  const review = planTheReviewOfAChange({ "README.md": ["courier desk"] }, change);
+  const listedFiles = readSliceSection(readTheModuleJudge(review, DEPOT), "fileList");
 
   // then
   assert.deepEqual(listedFiles, DEPOT_FILE_NAMES.map(sectionName => `depot/${sectionName}.ts`));
@@ -92,8 +64,8 @@ test("should not count the entries of an existing folder when the change adds no
   const change = { [`${DEPOT}/ShiftRota.ts`]: ["export class ShiftRota {", "  count(): number {", "    return 4;", "  }", "}"] };
 
   // when
-  const prepared = preparedFromRepository(base, change);
+  const review = planTheReviewOfAChange(base, change);
 
   // then
-  assert.deepEqual(sectionOf(moduleItemTextOf(prepared, DEPOT), "childCount"), []);
+  assert.deepEqual(readSliceSection(readTheModuleJudge(review, DEPOT), "innerAbstractionCount"), []);
 });
