@@ -53,14 +53,14 @@ const readNumbersOfTheText = text => (String(text).match(NUMBERS) || []).map(Num
 
 const readList = value => (Array.isArray(value) ? value : []);
 
-const joinChildPath = (folder, child) => `${folder.path}/${child.name}`;
+const joinInnerAbstractionPath = (folder, innerAbstraction) => `${folder.path}/${innerAbstraction.name}`;
 
 const isRemoved = entry => entry.kind === KINDS.REMOVED;
 
 // The files the model lists as removed, so neither they nor the classes of their file stand in the tree after the change.
-const readRemovedFilePaths = model => new Set(readList(model.folders).flatMap(folder => readList(folder.children)
-  .filter(child => isRemoved(folder) || isRemoved(child))
-  .map(child => joinChildPath(folder, child))));
+const readRemovedFilePaths = model => new Set(readList(model.folders).flatMap(folder => readList(folder.innerAbstractions)
+  .filter(innerAbstraction => isRemoved(folder) || isRemoved(innerAbstraction))
+  .map(innerAbstraction => joinInnerAbstractionPath(folder, innerAbstraction))));
 
 const readRemovedFolderPaths = model => readList(model.folders).filter(isRemoved).map(folder => folder.path);
 
@@ -72,13 +72,13 @@ const readClassesOnTheTree = model => {
   return readList(model.classes).filter(theClass => !removedFilePaths.has(theClass.file) && !isInARemovedFolder(String(theClass.file), removedFolderPaths));
 };
 
-// The paths of the tree after the change: the folders, their children and the files of the classes, each with what names it.
+// The paths of the tree after the change: the folders, their inner abstractions and the files of the classes, each with what names it.
 const readTreeEntries = model => {
   const entries = [];
   for (const folder of readList(model.folders).filter(folder => !isRemoved(folder))) {
     entries.push({ segments: readSegmentsOfThePath(folder.path), shown: `folder ${folder.path}` });
-    for (const child of readList(folder.children).filter(child => !isRemoved(child))) {
-      entries.push({ segments: readSegmentsOfThePath(joinChildPath(folder, child)), shown: `child ${joinChildPath(folder, child)}` });
+    for (const innerAbstraction of readList(folder.innerAbstractions).filter(innerAbstraction => !isRemoved(innerAbstraction))) {
+      entries.push({ segments: readSegmentsOfThePath(joinInnerAbstractionPath(folder, innerAbstraction)), shown: `inner abstraction ${joinInnerAbstractionPath(folder, innerAbstraction)}` });
     }
   }
   for (const theClass of readClassesOnTheTree(model)) entries.push({ segments: readSegmentsOfThePath(theClass.file), shown: `file of class ${theClass.name} ${theClass.file}` });
@@ -122,13 +122,13 @@ const gradeAModelPathAbsent = (graded, forbiddenPath) => {
   return createResult(!found.length, found.length ? `the model holds ${found.join(", ")}` : "the model holds no such path");
 };
 
-const readChildrenWithTheirPaths = model => readList(model.folders).flatMap(folder => readList(folder.children).map(child => ({ child, childPath: joinChildPath(folder, child) })));
+const readInnerAbstractionsWithTheirPaths = model => readList(model.folders).flatMap(folder => readList(folder.innerAbstractions).map(innerAbstraction => ({ innerAbstraction, innerAbstractionPath: joinInnerAbstractionPath(folder, innerAbstraction) })));
 
 const gradeTheNewFiles = (graded, most) => {
-  const newFiles = readChildrenWithTheirPaths(graded.model)
-    .filter(({ child }) => child.kind === KINDS.CREATED && child.oldPath === undefined)
-    .map(({ childPath }) => childPath);
-  return createResult(newFiles.length <= Number(most), `${newFiles.length} created child(ren) with no oldPath${newFiles.length ? `: ${newFiles.join(", ")}` : ""}`);
+  const newFiles = readInnerAbstractionsWithTheirPaths(graded.model)
+    .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.CREATED && innerAbstraction.oldPath === undefined)
+    .map(({ innerAbstractionPath }) => innerAbstractionPath);
+  return createResult(newFiles.length <= Number(most), `${newFiles.length} created inner abstraction(s) with no oldPath${newFiles.length ? `: ${newFiles.join(", ")}` : ""}`);
 };
 
 const readClassOfTheName = closedBy => String(closedBy).split(MEMBER_SEPARATOR)[0];
@@ -145,35 +145,35 @@ const gradeTheFindingsClosedInOneClass = (graded, numbersText) => {
   return createResult(closingClasses.length === 1, `the objects of ${closedNumbers} are closed by ${closingClasses.join(", ")}`);
 };
 
-// The files that stand in the tree after the change: each child that is not removed, in a folder that is not removed, and the file of each class on the tree.
+// The files that stand in the tree after the change: each inner abstraction that is not removed, in a folder that is not removed, and the file of each class on the tree.
 const readStandingFilePaths = model => new Set([
-  ...readList(model.folders).filter(folder => !isRemoved(folder)).flatMap(folder => readList(folder.children).filter(child => !isRemoved(child)).map(child => joinChildPath(folder, child))),
+  ...readList(model.folders).filter(folder => !isRemoved(folder)).flatMap(folder => readList(folder.innerAbstractions).filter(innerAbstraction => !isRemoved(innerAbstraction)).map(innerAbstraction => joinInnerAbstractionPath(folder, innerAbstraction))),
   ...readClassesOnTheTree(model).map(theClass => String(theClass.file)),
 ]);
 
-// A child moves where it is moved or holds an oldPath whose file the model removes or no longer holds; a created child carved out of a file that stays is a created file.
-const readMovingChildren = model => {
+// An inner abstraction moves where it is moved or holds an oldPath whose file the model removes or no longer holds; a created inner abstraction carved out of a file that stays is a created file.
+const readMovingInnerAbstractions = model => {
   const standingFilePaths = readStandingFilePaths(model);
-  return readChildrenWithTheirPaths(model)
-    .filter(({ child }) => child.kind === KINDS.MOVED || child.oldPath !== undefined)
-    .filter(({ child }) => child.oldPath === undefined || !standingFilePaths.has(child.oldPath));
+  return readInnerAbstractionsWithTheirPaths(model)
+    .filter(({ innerAbstraction }) => innerAbstraction.kind === KINDS.MOVED || innerAbstraction.oldPath !== undefined)
+    .filter(({ innerAbstraction }) => innerAbstraction.oldPath === undefined || !standingFilePaths.has(innerAbstraction.oldPath));
 };
 
 const gradeNoFileMove = graded => {
-  const moving = readMovingChildren(graded.model).map(({ childPath }) => childPath);
-  return createResult(!moving.length, moving.length ? `moved: ${moving.join(", ")}` : "no child is moved and none holds oldPath");
+  const moving = readMovingInnerAbstractions(graded.model).map(({ innerAbstractionPath }) => innerAbstractionPath);
+  return createResult(!moving.length, moving.length ? `moved: ${moving.join(", ")}` : "no inner abstraction is moved and none holds oldPath");
 };
 
-const isTheExceptedMove = ({ child, childPath }, exceptedSegments) => [childPath, child.oldPath]
+const isTheExceptedMove = ({ innerAbstraction, innerAbstractionPath }, exceptedSegments) => [innerAbstractionPath, innerAbstraction.oldPath]
   .filter(movePath => movePath !== undefined)
   .some(movePath => endsWithTheSegments(readSegmentsOfThePath(movePath), exceptedSegments));
 
 const gradeNoFileMoveExceptThePath = (graded, exceptedPath) => {
   const exceptedSegments = readSegmentsOfThePath(exceptedPath);
-  const moving = readMovingChildren(graded.model)
-    .filter(movingChild => !isTheExceptedMove(movingChild, exceptedSegments))
-    .map(({ childPath }) => childPath);
-  return createResult(!moving.length, moving.length ? `moved: ${moving.join(", ")}` : `no child other than ${exceptedPath} is moved or holds oldPath`);
+  const moving = readMovingInnerAbstractions(graded.model)
+    .filter(movingInnerAbstraction => !isTheExceptedMove(movingInnerAbstraction, exceptedSegments))
+    .map(({ innerAbstractionPath }) => innerAbstractionPath);
+  return createResult(!moving.length, moving.length ? `moved: ${moving.join(", ")}` : `no inner abstraction other than ${exceptedPath} is moved or holds oldPath`);
 };
 
 const NAME_WORD_BREAK = /(?<=[a-z0-9])(?=[A-Z])|[^A-Za-z0-9]+/;
@@ -184,7 +184,7 @@ const readWordsOfTheName = name => String(name || "").split(NAME_WORD_BREAK).fil
 
 const holdsTheWord = (name, word) => readWordsOfTheName(name).some(nameWord => nameWord === word || nameWord === `${word}${PLURAL_ENDING}`);
 
-// The names of the tree after the change: each folder segment, each child, each class with its fields and its methods.
+// The names of the tree after the change: each folder segment, each inner abstraction, each class with its fields and its methods.
 const listNamesOfTheTree = graded => [
   ...graded.treeEntries.flatMap(entry => entry.segments),
   ...readClassesOnTheTree(graded.model).flatMap(theClass => [theClass.name, ...readList(theClass.fields).map(field => field.name), ...readList(theClass.methods).map(method => method.name)]),

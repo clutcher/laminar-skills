@@ -6,3 +6,4 @@
 
 1. Module `toy-shop/src/main/java/com/example/toyshop/order/model`
    - Unnamed Part Failure
+   - Details: `ShippingMethod`, `ShippingWindow`; may also name `Order`, `OrderLine`

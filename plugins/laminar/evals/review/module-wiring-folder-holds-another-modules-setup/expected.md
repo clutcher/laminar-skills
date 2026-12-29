@@ -6,3 +6,4 @@
 
 1. Module `allotment-office/src/main/java/com/example/allotment/waitinglist/config`
    - Unnamed Part Failure
+   - Details: `AllotmentOfficeClockConfiguration`, `PlotLettingModuleConfiguration`

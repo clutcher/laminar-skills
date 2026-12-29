@@ -6,3 +6,4 @@
 
 1. Module `tea-shop/src/Command`
    - Unnamed Part Failure
+   - Details: `DeleteExpiredVouchersCommand`; may also name `ArchiveDeliveredOrdersCommand`, `CancelUnpaidOrdersCommand`, `CollectTranslationsCommand`, `RebuildSearchIndexCommand`

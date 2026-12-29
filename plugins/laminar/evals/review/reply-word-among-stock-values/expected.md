@@ -6,3 +6,4 @@
 
 1. Class `StockAvailability`
    - Unnamed Part Failure
+   - Details: `MISSING_IN_RESPONSE`

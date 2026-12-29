@@ -6,3 +6,4 @@
 
 1. Class `lending.reminders`
    - Unnamed Part Failure
+   - Details: `pool-size`, `queue-capacity`

@@ -6,6 +6,7 @@
 
 1. Method `OrderConfirmationService#sendOrderConfirmation`
    - Unnamed Part Failure
+   - Details: `getCustomer`, `getCustomer`, `getShippingAddress`, `getShippingAddress`, `getShippingAddress`, `getItems`, `mapToDouble`, `sum`, `String address = street + ", " + city + ", " + country;`
 
 ## Must not appear
 

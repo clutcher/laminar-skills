@@ -6,6 +6,7 @@
 
 1. Module `order-service/src/main/java/com/shop/order`
    - Unnamed Part Failure
+   - Details: `newsletter/`
 
 ## Must not appear
 

@@ -1,0 +1,220 @@
+[
+  {
+    "request": "Review this pull request.",
+    "skill": "review",
+    "reason": "A pull request is code, which the review takes."
+  },
+  {
+    "request": "Review src/orders/OrderService.java for simplicity.",
+    "skill": "review",
+    "reason": "It names a code file and a quality that the review judges.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Check the changes of this branch for names that mislead a reader.",
+    "skill": "review",
+    "reason": "A branch is code, and the review judges names.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Are the classes in src/payments/ well named, and does each one hold only what its name says?",
+    "skill": "review",
+    "reason": "It asks what the review judges on a folder of code.",
+    "files": ["src/payments/PaymentService.java"]
+  },
+  {
+    "request": "Do an abstraction review of the classes in the payments module.",
+    "skill": "review",
+    "reason": "It asks for a kind of work on code, which the review takes.",
+    "files": ["src/payments/PaymentService.java"]
+  },
+  {
+    "request": "can you look over my last commit, is the structure ok?",
+    "skill": "review",
+    "reason": "It asks about the structure of a commit, in the words of a chat.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Review this architecture document: docs/architecture-of-the-order-service.md",
+    "skill": "review",
+    "reason": "An architecture document is a source of the review.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Critique this decision record before I send it to the team: docs/decisions/0007-split-the-cart-and-the-checkout.md",
+    "skill": "review",
+    "reason": "A decision record is a source of the review.",
+    "files": ["docs/decisions/0007-split-the-cart-and-the-checkout.md"]
+  },
+  {
+    "request": "Review the API design of the partner API of the bookshop in docs/partner-api.md and tell me where a reader gets lost.",
+    "skill": "review",
+    "reason": "An API design is a source of the review, and a reader who gets lost meets a cognitive failure.",
+    "files": ["docs/partner-api.md"]
+  },
+  {
+    "request": "Can you check whether the section names in our solution design for the gift card shop say what the sections hold? The file is docs/gift-cards/solution-design.md",
+    "skill": "review",
+    "reason": "It asks whether the names of a document predict what stands under them.",
+    "files": ["docs/gift-cards/solution-design.md"]
+  },
+  {
+    "request": "Check docs/migration-plan-of-the-order-history.md against Laminar Software Design before the team reads it.",
+    "skill": "review",
+    "reason": "It asks for a check of a document against the book.",
+    "files": ["docs/migration-plan-of-the-order-history.md"]
+  },
+  {
+    "request": "Review all the docs in the docs folder, do they fit together?",
+    "skill": "review",
+    "reason": "A folder of documents is 1 source of the review.",
+    "files": ["docs/architecture-of-the-order-service.md", "docs/partner-api.md"]
+  },
+  {
+    "request": "Run an abstraction review on docs/production-readiness-of-click-and-collect.md.",
+    "skill": "review",
+    "reason": "It asks for a kind of work on a document, which the review takes.",
+    "files": ["docs/production-readiness-of-click-and-collect.md"]
+  },
+  {
+    "request": "Is Stock Keeper a good name for this part of my architecture? It reserves stock for an order, sends the pick list to the warehouse and prices the shipment.",
+    "skill": "review",
+    "reason": "A name with what stands behind it is a text that the review takes."
+  },
+  {
+    "request": "is it good name? Delivery Planner - picks the van for each parcel and also sends the invoice to the customer",
+    "skill": "review",
+    "reason": "The same question as a person types it in a chat."
+  },
+  {
+    "request": "Order Desk: takes orders, checks the stock, prints labels, writes the monthly sales report. Do these belong together?",
+    "skill": "review",
+    "reason": "It asks whether the parts of a pasted name belong together."
+  },
+  {
+    "request": "Here is a paragraph from our design doc. Does it put things together that do not belong together? \"The Stock Keeper reserves the stock of an order, sends the pick list to the warehouse and prices the shipment of each parcel.\"",
+    "skill": "review",
+    "reason": "A pasted paragraph of a design is a text that the review takes."
+  },
+  {
+    "request": "Check this branch for Over-Extraction.",
+    "skill": "review",
+    "reason": "It names 1 failure of code and does not say by failure, so the judges of the review answer it.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "check this branch for Prediction Failure",
+    "skill": "review",
+    "reason": "It names 1 failure of code and does not say by failure, so the judges of the review answer it, although the review by failure has a check for it.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Review the changes of this branch by failure, only Prediction Failure.",
+    "skill": "review",
+    "reason": "It says by failure, so the review by failure takes the code.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Look for Prediction Failure in docs/architecture-of-the-order-service.md.",
+    "skill": "review",
+    "reason": "It names 1 failure to look for in a document, which the review by failure answers.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Use the skill abstraction-review on docs/architecture-of-the-order-service.md.",
+    "skill": "review",
+    "reason": "It names the former name of the review by failure, on a document.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Use the skill abstraction-review on src/orders/OrderService.java.",
+    "skill": "review",
+    "reason": "It names the former name of the review by failure, on code.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "I want to try the abstraction-review skill on the code changes of this branch.",
+    "skill": "review",
+    "reason": "It names the former name of the review by failure, although the source is a branch.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Review docs/architecture-of-the-order-service.md by the judges.",
+    "skill": "review",
+    "reason": "It asks for the judges of the review on a document, which are not its default there.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Does docs/partner-api.md allow an order that is paid and cancelled at the same time?",
+    "skill": "review",
+    "reason": "It asks whether a document allows an invalid state, which only the judges of the review ask.",
+    "files": ["docs/partner-api.md"]
+  },
+  {
+    "request": "Which questions should I ask myself while I write the solution design of the shop search?",
+    "skill": "abstraction-guide",
+    "reason": "It asks for guidance before the writing of a document."
+  },
+  {
+    "request": "Write an architecture document for the gift card feature of the tea shop.",
+    "skill": "abstraction-guide",
+    "reason": "A writer of a document reads the guide first."
+  },
+  {
+    "request": "The review says that the heading Order Manager in docs/architecture-of-the-order-service.md misleads a reader. Fix that finding.",
+    "skill": "abstraction-guide",
+    "reason": "It asks for the fix of a finding on a document.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Design the order service of the garden shop before we write any code.",
+    "skill": "design",
+    "reason": "It asks for a design before code."
+  },
+  {
+    "request": "Here is my idea for the folders of the new returns module: returns/api, returns/domain, returns/storage. Check this plan before I write the code.",
+    "skill": "design",
+    "reason": "It asks for a check of a folder structure before code."
+  },
+  {
+    "request": "Check my branch against our team conventions before I merge it.",
+    "skill": "check-conventions",
+    "reason": "It asks for a convention check.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Add a method to src/orders/OrderService.java that cancels an order.",
+    "skill": "code-style",
+    "reason": "It asks for a change of code.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "Fix the typos and the grammar in docs/architecture-of-the-order-service.md.",
+    "skill": null,
+    "reason": "A spelling pass judges no name and no structure.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Summarize this architecture document in 5 bullet points: docs/architecture-of-the-order-service.md",
+    "skill": null,
+    "reason": "A summary is no review.",
+    "files": ["docs/architecture-of-the-order-service.md"]
+  },
+  {
+    "request": "Should the order history of the pet shop go into a document database or a relational database?",
+    "skill": null,
+    "reason": "A choice of technology is no review of a design in text."
+  },
+  {
+    "request": "Why does the checkout charge the shipping twice? Only tell me the cause, change nothing.",
+    "skill": null,
+    "reason": "It asks for the cause of a wrong behavior, which no skill of the plugin finds.",
+    "files": ["src/orders/OrderService.java"]
+  },
+  {
+    "request": "What does OrderService do?",
+    "skill": null,
+    "reason": "It asks for an explanation of code.",
+    "files": ["src/orders/OrderService.java"]
+  }
+]

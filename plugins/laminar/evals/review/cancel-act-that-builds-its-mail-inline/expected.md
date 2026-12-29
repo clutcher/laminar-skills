@@ -6,6 +6,7 @@
 
 1. Method `CanoeRentalService#cancelRental`
    - Unnamed Part Failure
+   - Details: `findById`, `getCode`, `getFirstName`, `send`
 
 ## Must not appear
 

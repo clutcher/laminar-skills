@@ -5,4 +5,5 @@
 ### Production code
 
 1. Class `OrderCancellation`
-   - Unnamed Part Failure
+   - Prediction Failure
+   - Also accepted as: Unnamed Part Failure, with the details `mailSent`

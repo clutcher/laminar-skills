@@ -6,6 +6,9 @@
 
 1. Class `Order`
    - Unnamed Part Failure
+   - Details of 1 part: `customerFirstName`, `customerLastName`, `customerEmail`
+   - Details of 1 part: `shippingStreet`, `shippingCity`, `shippingPostalCode`, `shippingCountry`
+   - Details of 1 part: `billingStreet`, `billingCity`, `billingPostalCode`, `billingCountry`
 
 ## Must not appear
 

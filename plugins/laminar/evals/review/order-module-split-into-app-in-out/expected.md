@@ -6,6 +6,7 @@
 
 1. Module `company-website/order/app`
    - Unnamed Part Failure
+   - Details: `Order`, `Product`
 
 ## Must not appear
 

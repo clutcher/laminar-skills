@@ -6,6 +6,8 @@
 
 1. Module `apiary/src/main/kotlin/com/example/apiary/hives`
    - Unnamed Part Failure
+   - Details: `topbar/`
+   - Details: `Hive`, `HiveInspection`, `HiveRepository`, `HiveService`
 
 ## Must not appear
 

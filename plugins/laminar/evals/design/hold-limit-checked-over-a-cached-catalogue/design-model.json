@@ -4,7 +4,7 @@
     {
       "path": "src/catalogue",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "CachedCatalogue.js",
           "kind": "created"
@@ -22,7 +22,7 @@
     {
       "path": "src/holds",
       "kind": "created",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "HoldDesk.js",
           "kind": "created"
@@ -48,7 +48,7 @@
     {
       "path": "src/cli",
       "kind": "created",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "HoldCommand.js",
           "kind": "created"
@@ -62,7 +62,7 @@
     {
       "path": "src",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "holds",
           "kind": "created"
@@ -76,7 +76,7 @@
     {
       "path": "src/members",
       "kind": "modified",
-      "children": [
+      "innerAbstractions": [
         {
           "name": "Member.js",
           "kind": "unchanged"

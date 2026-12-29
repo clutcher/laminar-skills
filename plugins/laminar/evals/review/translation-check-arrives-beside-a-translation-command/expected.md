@@ -6,3 +6,4 @@
 
 1. Module `tea-shop/src/Command`
    - Unnamed Part Failure
+   - Details: `CheckTranslationsCommand`, `CollectTranslationsCommand`

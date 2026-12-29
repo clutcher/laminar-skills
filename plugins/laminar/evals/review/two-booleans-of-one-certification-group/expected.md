@@ -9,3 +9,4 @@
    - Also accepted on: Method `ShelfLabelPrinter#printLabel`
 2. Class `Product`
    - Unnamed Part Failure
+   - Details: `organicCertified`, `fairTradeCertified`

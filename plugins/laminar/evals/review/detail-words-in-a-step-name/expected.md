@@ -6,6 +6,7 @@
 
 1. Method `OrderPlacementService#placeOrder`
    - Unnamed Part Failure
+   - Details: `loopItemsCheckStockAndReserve`
 
 ## Must not appear
 

@@ -2,7 +2,7 @@
 // Builds the fixture of an eval case, and grades a run's review.md against the case's expected.md.
 //
 //   node grade.mjs --build <dir> <case-dir>     make the fixture in <dir>, print the range or the diff path
-//   node grade.mjs <case-dir> <review.md>       print one line per expected result, then a summary; an expected item under ## To consider matches only an item under that heading of the run, and an expected item matches on its own abstraction or on 1 it lists under "Also accepted on:"
+//   node grade.mjs <case-dir> <review.md>       print one line per expected result, then a summary; an expected item under ## To consider matches only an item under that heading of the run, and an expected item matches on its own abstraction or on 1 it lists under "Also accepted on:", with its own failure or the 1 it names under "Also accepted as:"
 //   node grade.mjs <case-dir> <review.md> --usage <usage.json>   also print one line per budget
 //   node grade.mjs --judges <case-dir>          print the --judges flag of the case's judges.txt, or nothing; stop with an error where <case-dir> holds no expected.md
 //
@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { CHECK_WORDS } from "../skills/review/scripts/checks/CheckWords.mjs";
 
 const A_KIND_WORD = "Application|Module|Class|Method|Variable";
@@ -30,7 +31,10 @@ const A_LEAD_WORD_SEPARATOR = /,\s*|\s+and\s+/;
 const A_LEVEL_POINT = /^(?:Confidence:\s*(High|Moderate|Low)\b|(High|Moderate|Low) confidence)/i;
 const AN_ALSO_POINT = /^Also in\s+(.+)$/;
 const AN_ACCEPTED_ON_POINT = /^Also accepted on:?\s+(.+)$/;
+const AN_ACCEPTED_AS_POINT = /^Also accepted as:\s+(.+?)(?:, with the details (.+))?$/;
 const A_DECLARED_BY_THE_SCHEMA_POINT = /^Declared by the schema:\s+(.+)$/;
+const A_DETAILS_POINT = /^Details:\s+(.+)$/;
+const A_MISSING_PART_POINT = /^Details of 1 part:\s+(.+)$/;
 const A_CONFIDENCE_BLOCK = "Confidence:";
 const AN_ALSO_BLOCK = "Also in:";
 const A_LEVEL_WORD = /^(High|Moderate|Low)\b/i;
@@ -133,6 +137,15 @@ const alsoOf = item => [
 
 const declaredByTheSchemaOf = item => item.points.filter(point => A_DECLARED_BY_THE_SCHEMA_POINT.test(point))
   .flatMap(point => backtickedNamesIn(A_DECLARED_BY_THE_SCHEMA_POINT.exec(point)[1]));
+
+const detailsPointsOf = item => item.points.filter(point => A_DETAILS_POINT.test(point)).map(point => A_DETAILS_POINT.exec(point)[1]);
+
+const missingPartPointsOf = item => item.points.filter(point => A_MISSING_PART_POINT.test(point)).map(point => A_MISSING_PART_POINT.exec(point)[1]);
+
+const acceptedFailuresOf = item => item.points.map(point => AN_ACCEPTED_AS_POINT.exec(point)).filter(Boolean)
+  .map(([, lead, detailsPoint]) => ({ lead, detailsPoint, namesACheck: isACheckLeadWord(lead) }));
+
+const failuresThatFind = expected => [leadWordOf(expected), ...acceptedFailuresOf(expected).map(accepted => accepted.lead)];
 
 const findMissingSchemaTypes = (expected, raised) => declaredByTheSchemaOf(expected).filter(name => !declaredByTheSchemaOf(raised).includes(name));
 
@@ -238,9 +251,12 @@ const isRaisedOn = (expected, raised, lead) => isTheSameAbstraction(expected, ra
 
 const sitsInTheSameSection = (expected, raised) => expected.considered === raised.considered;
 
-const matching = (raisedItems, expected) => raisedItems
+const matching = (raisedItems, expected, lead) => raisedItems
   .filter(raised => sitsInTheSameSection(expected, raised))
-  .filter(raised => holdsTheLeadWord(raised, leadWordOf(expected)) && isRaisedOn(expected, raised, leadWordOf(expected)));
+  .filter(raised => holdsTheLeadWord(raised, lead) && isRaisedOn(expected, raised, lead));
+
+const findFirstMatch = (raisedItems, expected) => failuresThatFind(expected)
+  .flatMap(lead => matching(raisedItems, expected, lead).map(raised => ({ raised, lead })))[0];
 
 const namesAForbiddenPlace = (mustNot, raised) => !mustNot.alsoIn.length
   || mustNot.alsoIn.some(reference => alsoOf(raised).includes(reference));
@@ -320,11 +336,11 @@ const SECTION_WORDS = Object.freeze({ finding: "no finding raised", consideratio
 
 function gradeExpected(expected, raisedItems) {
   const head = `${headTextOf(expected)}, ${leadWordOf(expected)}`;
-  const found = matching(raisedItems, expected);
-  if (!found.length) { console.log(`FAIL  ${head} — ${expected.considered ? SECTION_WORDS.consideration : SECTION_WORDS.finding}`); return 1; }
-  const raised = found[0];
-  const lead = leadWordOf(expected);
-  if (expected.considered) return gradeExpectedConsideration(expected, raised, head);
+  const found = findFirstMatch(raisedItems, expected);
+  if (!found) { console.log(`FAIL  ${head} — ${expected.considered ? SECTION_WORDS.consideration : SECTION_WORDS.finding}`); return 1; }
+  const { raised, lead } = found;
+  const acceptedFailure = lead === leadWordOf(expected) ? "" : `, as the accepted ${lead}`;
+  if (expected.considered) return gradeExpectedConsideration(expected, raised, head, acceptedFailure);
   const wanted = expected.points.find(point => A_LEVEL_POINT.test(point)) ? levelOf(expected) : "";
   if (wanted && levelOf(raised, lead) !== wanted) {
     console.log(`FAIL  ${head} — raised at confidence ${levelOf(raised, lead)}, expected ${wanted}`);
@@ -343,11 +359,11 @@ function gradeExpected(expected, raisedItems) {
   const places = alsoOf(expected).length ? `, also in ${alsoOf(expected).join(", ")}` : "";
   const accepted = isOnAnAcceptedAbstraction(expected, raised) && !isTheSameAbstraction(expected, raised) ? `, on the accepted ${headTextOf(raised)}` : "";
   const schemaTypes = declaredByTheSchemaOf(expected).length ? `, declared by the schema ${declaredByTheSchemaOf(expected).join(", ")}` : "";
-  console.log(`PASS  ${head} — raised at confidence ${levelOf(raised, lead)}${accepted}${places}${schemaTypes}`);
+  console.log(`PASS  ${head} — raised at confidence ${levelOf(raised, lead)}${acceptedFailure}${accepted}${places}${schemaTypes}`);
   return 0;
 }
 
-function gradeExpectedConsideration(expected, raised, head) {
+function gradeExpectedConsideration(expected, raised, head, acceptedFailure) {
   const missingPlaces = alsoOf(expected).filter(reference => !alsoOf(raised).includes(reference));
   if (missingPlaces.length) {
     console.log(`FAIL  ${head} — raised under ${TO_CONSIDER}, but it names no second place ${missingPlaces.join(", ")}`);
@@ -358,7 +374,7 @@ function gradeExpectedConsideration(expected, raised, head) {
     console.log(`FAIL  ${head} — raised under ${TO_CONSIDER}, but it names no schema type ${missingSchemaTypes.join(", ")} as the one that declares it`);
     return 1;
   }
-  console.log(`PASS  ${head} — raised under ${TO_CONSIDER}`);
+  console.log(`PASS  ${head} — raised under ${TO_CONSIDER}${acceptedFailure}`);
   return 0;
 }
 
@@ -391,7 +407,7 @@ const isAllowedUnder = (raised, lead, limitedLines) => limitedLines
   .some(limited => sameLeadWord(limited.lead, lead) && allowed([raised], limited).length);
 
 const isExpectedUnder = (raised, lead, expectedItems) => expectedItems
-  .some(expected => sitsInTheSameSection(expected, raised) && sameLeadWord(leadWordOf(expected), lead) && isRaisedOn(expected, raised, lead));
+  .some(expected => sitsInTheSameSection(expected, raised) && failuresThatFind(expected).some(failure => sameLeadWord(failure, lead)) && isRaisedOn(expected, raised, lead));
 
 const isForbiddenUnder = (raised, lead, mustNot) => mustNot
   .some(line => sameLeadWord(line.lead, lead) && forbidden([raised], line).length);
@@ -567,24 +583,37 @@ function build(dir, caseDir) {
   return 0;
 }
 
-const argv = process.argv.slice(2);
-if (argv[0] === "--build") {
-  if (argv.length !== 3) { console.error("usage: node grade.mjs --build <dir> <case-dir>"); process.exit(2); }
-  process.exit(build(path.resolve(argv[1]), path.resolve(argv[2])));
+export function readLinesOfTheExpectation(caseDir) {
+  const expectation = fs.readFileSync(path.join(caseDir, EXPECTED_FILE), "utf8");
+  const expectedItems = itemsOf(beforeSection(expectation, MUST_NOT_APPEAR));
+  return {
+    expected: expectedItems.map(item => ({ ...item, lead: leadWordOf(item), acceptedAbstractions: acceptedAbstractionsOf(item), detailsPoints: detailsPointsOf(item), missingPartPoints: missingPartPointsOf(item), acceptedFailures: acceptedFailuresOf(item) })),
+    mustNot: mustNotLinesOf(expectation),
+    limited: limitedLinesOf(expectation),
+  };
 }
-if (argv[0] === "--judges") {
-  if (argv.length !== 2) { console.error("usage: node grade.mjs --judges <case-dir>"); process.exit(2); }
-  const caseDir = path.resolve(argv[1]);
-  if (!fs.existsSync(path.join(caseDir, EXPECTED_FILE))) { console.error(`no eval case at ${caseDir}: it holds no ${EXPECTED_FILE}`); process.exit(2); }
-  const judgeTypes = judgeTypesOf(caseDir);
-  if (judgeTypes && judgeTypes.length) console.log(`--judges ${judgeTypes.join(",")}`);
-  process.exit(0);
+
+function runTheGrader(argv) {
+  if (argv[0] === "--build") {
+    if (argv.length !== 3) { console.error("usage: node grade.mjs --build <dir> <case-dir>"); process.exit(2); }
+    process.exit(build(path.resolve(argv[1]), path.resolve(argv[2])));
+  }
+  if (argv[0] === "--judges") {
+    if (argv.length !== 2) { console.error("usage: node grade.mjs --judges <case-dir>"); process.exit(2); }
+    const caseDir = path.resolve(argv[1]);
+    if (!fs.existsSync(path.join(caseDir, EXPECTED_FILE))) { console.error(`no eval case at ${caseDir}: it holds no ${EXPECTED_FILE}`); process.exit(2); }
+    const judgeTypes = judgeTypesOf(caseDir);
+    if (judgeTypes && judgeTypes.length) console.log(`--judges ${judgeTypes.join(",")}`);
+    process.exit(0);
+  }
+  const usageAt = argv.indexOf("--usage");
+  const usageFile = usageAt >= 0 ? argv[usageAt + 1] : "";
+  const graded = usageAt >= 0 ? argv.slice(0, usageAt) : argv;
+  if (graded.length !== 2 || (usageAt >= 0 && !usageFile)) { console.error("usage: node grade.mjs <case-dir> <review.md> [--usage <usage.json>]"); process.exit(2); }
+  const caseDir = path.resolve(graded[0]);
+  const failedResults = grade(caseDir, path.resolve(graded[1]));
+  const failedBudget = usageFile ? gradeBudget(caseDir, path.resolve(usageFile)) : 0;
+  process.exit(failedResults || failedBudget);
 }
-const usageAt = argv.indexOf("--usage");
-const usageFile = usageAt >= 0 ? argv[usageAt + 1] : "";
-const graded = usageAt >= 0 ? argv.slice(0, usageAt) : argv;
-if (graded.length !== 2 || (usageAt >= 0 && !usageFile)) { console.error("usage: node grade.mjs <case-dir> <review.md> [--usage <usage.json>]"); process.exit(2); }
-const caseDir = path.resolve(graded[0]);
-const failedResults = grade(caseDir, path.resolve(graded[1]));
-const failedBudget = usageFile ? gradeBudget(caseDir, path.resolve(usageFile)) : 0;
-process.exit(failedResults || failedBudget);
+
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) runTheGrader(process.argv.slice(2));

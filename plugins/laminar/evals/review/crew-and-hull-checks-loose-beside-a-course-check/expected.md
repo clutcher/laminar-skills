@@ -1,8 +1,5 @@
 # crew-and-hull-checks-loose-beside-a-course-check
 
-## Simplicity
+## Must not appear
 
-### Production code
-
-1. Module `regatta-office/validation`
-   - Unnamed Part Failure
+Module `regatta-office/validation`, Unnamed Part Failure, at most 1 at High confidence

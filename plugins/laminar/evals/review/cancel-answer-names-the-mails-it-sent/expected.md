@@ -1,6 +1,9 @@
 # cancel-answer-names-the-mails-it-sent
 
-## Must not appear
+## Simplicity
 
-Class `OrderCancellation`, Unnamed Part Failure
-Class `OrderCancellation`, Prediction Failure
+### Production code
+
+1. Class `OrderCancellation`
+   - Prediction Failure
+   - Also accepted as: Unnamed Part Failure, with the details `sentMails`

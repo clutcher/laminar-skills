@@ -9,3 +9,4 @@
    - Also accepted on: Class `shop-orders-api:Shipment`
 2. Class `shop-orders-api:Shipment`
    - Unnamed Part Failure
+   - Details: `carrierName`, `claimPhone`, `pickupCutOff`

@@ -6,3 +6,4 @@
 
 1. Module `museum/src/main/java/com/example/museum/loan`
    - Unnamed Part Failure
+   - Details: `LoanAgreementService`, `LoanReturnService`

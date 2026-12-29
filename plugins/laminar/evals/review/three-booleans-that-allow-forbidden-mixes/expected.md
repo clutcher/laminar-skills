@@ -6,6 +6,7 @@
 
 1. Class `User`
    - Unnamed Part Failure
+   - Details: `isStandard`, `isPremium`, `isManager`
 
 ## Must not appear
 

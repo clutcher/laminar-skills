@@ -6,3 +6,4 @@
 
 1. Module `brewery/src/main/java/com/example/brewery/brewing`
    - Unnamed Part Failure
+   - Details: `HopSchedule`, `GrainBill`
