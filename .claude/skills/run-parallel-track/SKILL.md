@@ -11,7 +11,7 @@ The main session may run several tracks of work at once, each in its own git wor
 
 ## 1. Start a track
 
-- The main session creates each worktree outside this repository, such as in a sibling folder `<repository folder>-wt/<branch>`, with 1 branch per track, branched from `main`.
+- The main session creates each worktree outside this repository, such as in a folder beside it, `<repository folder>-wt/<branch>`, with 1 branch per track, branched from `main`.
 - `AGENTS.md` and `.claude/` come with the checkout of the branch. The person who runs the session runs `/set-up-clone` in the new worktree for its own node packages.
 - The local settings and the project folders are read from the main worktree, so every worktree sees the same book and the same projects.
 - Never link `.workspace/` of another worktree into a worktree, because the checklist stamp describes 1 working tree.
@@ -19,6 +19,7 @@ The main session may run several tracks of work at once, each in its own git wor
 ## 2. Work in the worktree
 
 - A subagent of a track edits only inside the worktree of its track.
+- Before a rename or another change of the same words across the whole repository, the main session brings the branch up to date with `main`, because such a change on an old base conflicts with every change that `main` made to the same lines. It runs `git fetch origin` first. It then rebases a branch that is not pushed onto `origin/main`, once the person who runs the session approves, because a rebase rewrites the commits of the branch. It never rebases a pushed branch in place, but creates a new branch from `origin/main` and cherry-picks the commits onto it, by `AGENTS.md`, *Commits and pull requests*.
 - It writes the text of a ruling and each new row of the vocabulary into its report, and the main session adds them.
 - Workflows and subagents that run side by side stay within the spending limits of `.claude/rules/session-work.md`, section 3.
 

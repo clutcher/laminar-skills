@@ -7,7 +7,7 @@ description: Checks that the book, the shipped skills and agent bodies of the pl
 
 Contents: 1. What it checks · 2. When it runs · 3. Part 2, the churn in the stored runs · 4. Part 1, the text read · 5. The rule of resolution · 6. Part 3, the record · 7. Part 4, the maintainer rules · 8. What the check never does
 
-The wording and the ideas of the laminar skills, the book and the rules of each registered project must not contradict each other or pull in different directions, between each other and inside each 1, such as 1 judge that says extract and another that says inline for the same code. In a real run such a pull moves code back and forth: a judge asks for a named part of a method, the designer extracts it, and the review rules of the project then ask to inline it again; a name changes and changes back between rounds; or 1 rule tells the writer to name a side effect while a recorded ruling says a name need not list it.
+The wording and the ideas of the laminar skills, the book and the rules of each registered project must not contradict each other or pull in different directions, between each other and inside each 1, such as 1 judge that says extract and another that says inline for the same code. In a real run such a pull moves code back and forth: a judge asks to give a part of a method a name of its own, the designer extracts it, and the review rules of the project then ask to inline it again; a name changes and changes back between rounds; or 1 rule tells the writer to name a side effect while a recorded ruling says a name need not list it.
 
 ## 1. What it checks
 
@@ -54,8 +54,9 @@ The sources, each read in place and never copied:
 - The book, the sole authority, read through `book.root` of your local settings and its `book.yaml`.
 - The skill `code-style`, with its `references/` and `conventions/`.
 - The skill `design`, with its `references/`.
-- The skill `review`, its `SKILL.md` and `reference.md`, with the agent bodies under `plugins/laminar/agents/review/`.
+- The skill `review`, its `SKILL.md`, `reference.md`, `by-failure.md` and `document-source.md`, with the agent bodies under `plugins/laminar/agents/review/` and the question agents under `plugins/laminar/agents/abstraction-review/`.
 - The skill `check-conventions`, with its `references/`.
+- The skill `abstraction-guide`, every file, read against `code-style`, `design` and `review`; the audit of the guide in the skill `improve-guide` reads it against the book.
 - The writer and design agent bodies under `plugins/laminar/agents/design/`.
 - The rules of each registered project that the run reads: its `CLAUDE.md`, its `.claude/rules/` and its conventions folder `.claude/rules/conventions/`, read in place in each repository of its project, which is the project repository itself or each repository below its client folder. Its path comes from its project folder, by `.claude/rules/projects.md`, and a file of this repository names it only by its project alias.
 
@@ -75,7 +76,7 @@ The rows of the plugin and of the book are written under `.workspace/reports/con
 Each conflict gets 1 route:
 
 - The book decides. Where a sentence of the book settles the pair, the row that goes against it loses.
-- A plugin text that goes against the book is a defect of the plugin. Its fix goes the usual path: an Opus subagent (`shippedProse`), the skill `test-agent-wording` where an agent body changes, and the checklist of the skill `run-checklist`.
+- A plugin text that goes against the book is a defect of the plugin. Its fix goes the usual path: an Opus subagent (`shippedProse`), the skill `test-agent-wording` where an agent body changes, and the checks of `AGENTS.md`, *The checklist*.
 - A rule of a project narrower than the book stays a project convention, by `.claude/rules/authority.md`, section 13: it never moves into the plugin as a new rule.
 - Where a recorded ruling of the decisions record settles the pair, cite the ruling by its id, such as D320 for a check of 1 status value beside a closed switch. Find it with `match` of the reader of the skill `run-checklist`.
 - Where the topic is none of the 3 qualities of the book, the pair is a matter of project conventions, by `.claude/rules/authority.md`, section 7, and no note goes to the book project.

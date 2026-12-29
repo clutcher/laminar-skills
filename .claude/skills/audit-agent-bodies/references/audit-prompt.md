@@ -6,11 +6,11 @@ Replace `<date>`, `<version>`, `<audits>` and `<checker output>` before you give
 
 ## 1. The prompt
 
-Audit the agent bodies of the skill `laminar:review`, version `<version>`, read only, and run `<audits>`. Write `.workspace/reports/<date>-audit-<n>-rerun.md` for each audit you run, and no other file.
+Audit the agent bodies of the skill `laminar:review` and the question agents of its review by failure, version `<version>`, read only, and run `<audits>`. Write `.workspace/reports/<date>-audit-<n>-rerun.md` for each audit you run, and no other file.
 
 Hard limits: run no git command of any kind. Edit nothing under `plugins/` and nothing in the book repository. Make no model calls.
 
-Scope: the judge bodies under `plugins/laminar/agents/review/`, whose list is the `agents` list of `plugins/laminar/.claude-plugin/plugin.json`, with `verifier.md`, `refuter.md` and both screens, `plugins/laminar/skills/review/SKILL.md` and `reference.md`; for audit 4 also the scripts under `plugins/laminar/skills/review/scripts/` that write the files the agents read.
+Scope: the judge bodies under `plugins/laminar/agents/review/`, whose list is the `agents` list of `plugins/laminar/.claude-plugin/plugin.json`, with `verifier.md`, `refuter.md`, `answer-finder.md` and both screens, `plugins/laminar/skills/review/SKILL.md` and `reference.md`; the question agents under `plugins/laminar/agents/abstraction-review/` with the scripts of their failures under `plugins/laminar/skills/review/analyse-abstractions/`; for audit 4 also the scripts under `plugins/laminar/skills/review/scripts/` that write the files the agents read. Open no held-out file.
 
 Read first: `AGENTS.md`, `.claude/rules/agent-bodies.md`, `prose.md` and `authority.md`, the index of the decisions record (`python3 .claude/skills/run-checklist/scripts/decisions/decisions.py index`, then `show <id>` for each entry you need), `.claude/skills/run-checklist/data/vocabulary.md` and `ruled-sentences.md`, `.claude/skills/audit-agent-bodies/references/audit-methods.md` for the method of each audit you run, and the last rerun of each audit under `.workspace/reports/` where it exists.
 

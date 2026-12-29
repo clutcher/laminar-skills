@@ -1,6 +1,6 @@
 # The method of each audit
 
-Contents: 1. What every audit does · 2. Audit 1, model prompting · 3. Audit 2, less text · 4. Audit 3, book fidelity · 5. Audit 4, script instead of text · 6. Audit 5, unruled rules
+Contents: 1. What every audit does · 2. Audit 1, model prompting · 3. Audit 2, less text · 4. Audit 3, book fidelity · 5. Audit 4, script instead of text · 6. Audit 5, unruled rules · 7. The question agents
 
 ## 1. What every audit does
 
@@ -10,7 +10,7 @@ Line numbers go stale with the next edit, so a report names the version of the p
 
 ## 2. Audit 1, model prompting
 
-The audit reads each body, `SKILL.md` of the review and the schemas and messages that the 2 review workflows send, against the model and the effort each agent runs on. Read the model and the effort from the frontmatter of each agent and from `DEFAULT_MODELS` and `DEFAULT_EFFORT` of the workflows, and report where the 2 differ.
+The audit reads each body, `SKILL.md` of the review and the schemas and messages that the scripts of the review write, against the model and the effort each agent runs on. Read the model and the effort from the frontmatter of each agent and from `plugins/laminar/skills/review/scripts/review/judges/agents-of-the-review.json`, and report where the 2 differ.
 
 Take the steps in this order: list each prompt with its model and effort, find where each part of the text came from, scan for the patterns below, and keep a list of the places that match a pattern and stay, each with its reason.
 
@@ -29,7 +29,7 @@ For each model and effort, say what would decide a change, such as an A/B of 2 e
 
 The audit measures the bytes of `SKILL.md` of the review and of every body with `wc -c`, and proposes cuts block by block, each with its bytes saved and its risk.
 
-Keep what the refuter and the verifier need. The merge cuts only the rules section of a judge body into their files, so every rule and every limit the verifier must apply stays in the rules section, also where `How to work` or `When to report` says it too. Each body is a system prompt of its own, so a repeat between 2 bodies is often needed, and a repeat inside 1 body is the first cut. Text in `SKILL.md` that explains how the scripts work moves to a file beside it that `SKILL.md` names, because only `SKILL.md` loads when the skill starts.
+Keep what the refuter and the verifier need. The script cuts only the rules section of a judge body into their files, so every rule and every limit the verifier must apply stays in the rules section, also where `How to work` or `When to report` says it too. Each body is a system prompt of its own, so a repeat between 2 bodies is often needed, and a repeat inside 1 body is the first cut. Text in `SKILL.md` that explains how the scripts work moves to a file beside it that `SKILL.md` names, because only `SKILL.md` loads when the skill starts.
 
 List an instruction that a script could carry as data, such as a confidence ceiling or an order, as input for audit 4.
 
@@ -65,3 +65,15 @@ The audit reads every entry under `### Derived patterns` and `### Review convent
 - List the entries tuned to 1 eval case or 1 real review, with the case.
 
 A rule narrower than the book needs a ruling of the book's author, by `.claude/rules/authority.md`, section 7.
+
+## 7. The question agents
+
+A question agent of the review of any abstraction holds 1 question and no rules section, so the 5 audits read it by `.claude/rules/agent-bodies.md`, section 17:
+
+- Audit 1 reads the model and the effort from the step in the script of the failure, and the message from what the step sees.
+- Audit 2 measures the text after `## The question`, because the frame is the same in every file.
+- Audit 3 answers section 2 of `.claude/skills/improve-question/references/check-of-a-question.md` for each question.
+- Audit 4 also asks whether a condition or a step inside a question belongs in the script of its failure.
+- Audit 5 reads each `guide` that a script labels as the review's own, and each rule of a question that no book sentence states. A question that asks in another way than the book is no unruled rule.
+
+Then compare the questions with each other, with the skill `abstraction-guide` and with `code-style`, by section 3 of the same file, and list each pair that pulls in opposite directions.

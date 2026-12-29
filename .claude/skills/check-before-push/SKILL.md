@@ -9,7 +9,7 @@ Contents: 1. Why it runs · 2. The 2 scripts · 3. How to read the result · 4. 
 
 ## 1. Why it runs
 
-A push publishes every commit of the range, and the remote keeps each one, also a line that a later commit removes. The commit gate checks the staged files of 1 commit; this check reads every added line of every commit of the range once more, before it leaves the machine. The git guard of the skill `hook-scripts` runs both scripts before it asks on a push of a branch, from `<remote>/main` to the pushed branch, and denies the push on a defect or where a script cannot run. Run it yourself before you open a pull request, and before a push to read the result in full. It costs $0: it runs only the reading git subcommands, reads local files, and makes no model call and no network call.
+A push publishes every commit of the range, and the remote keeps each one, also a line that a later commit removes. The commit gate checks the staged files of 1 commit; this check reads every added line of every commit of the range once more, before it leaves the machine. This check is not the full checklist, which a push needs too, by `AGENTS.md`, *The checklist*. The git guard of the skill `hook-scripts` first compares the pushed branch with the last clean run of the full checklist, then runs both scripts before it asks on a push of a branch, from `<remote>/main` to the pushed branch, and denies the push on a defect or where a script cannot run. Run it yourself before you open a pull request, and before a push to read the result in full. It costs $0: it runs only the reading git subcommands, reads local files, and makes no model call and no network call.
 
 ## 2. The 2 scripts
 
@@ -43,7 +43,7 @@ Before the first push of a branch to the public remote, and before a push of a r
 
 The tracked set publishes, and `git ls-files` lists it:
 
-- The plugin: the 3 manifests and the Copilot hooks file `plugins/laminar/com.github.copilot/hooks/hooks.json`, the skills under `plugins/laminar/skills/` with the review scripts, the 3 workflows under `plugins/laminar/workflows/`, the hooks under `plugins/laminar/hooks/`, and the agent files that the `agents` list of `plugins/laminar/.claude-plugin/plugin.json` names.
+- The plugin: the 3 manifests and the Copilot hooks file `plugins/laminar/com.github.copilot/hooks/hooks.json`, the skills under `plugins/laminar/skills/` with the review scripts, the workflows under `plugins/laminar/workflows/`, the hooks under `plugins/laminar/hooks/`, and the agent files that the `agents` list of `plugins/laminar/.claude-plugin/plugin.json` names.
 - The eval suite under `plugins/laminar/evals/`, with its cases and its graders. It is tracked whole except `results/`, which `.gitignore` ignores by name, because an eval run writes absolute paths there.
 - The maintainer setup: `AGENTS.md`, and `.claude/` with the rules, the maintainer skills, `settings.json`, the maintainer settings with their schema and their example, and `package.json` with its lock file.
 - The records under `docs/records/` and the code owner file `docs/CODEOWNERS`, and the planning files of BMad under `_bmad/` and `_bmad-output/`.

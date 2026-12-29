@@ -1,6 +1,6 @@
 ---
 name: audit-agent-bodies
-description: Audits the agent bodies, the review SKILL.md and the scripts that write for agents against the rules of the repository and the book, after a pass of wording changes or before a release. Use when a person asks for an audit of the bodies, a rerun of the 5 audits, or a check of the wording rules beyond what check.mjs decides.
+description: Audits the agent bodies of the code review, the question agents of the review of any abstraction, the review SKILL.md and the scripts that write for agents against the rules of the repository and the book, after a pass of wording changes or before a release. Use when a person asks for an audit of the bodies, a rerun of the 5 audits, or a check of the wording rules beyond what check.mjs decides.
 ---
 
 # The audit of the agent bodies
@@ -11,13 +11,13 @@ An audit reads what a script cannot decide: whether a rule is tuned to 1 case, w
 
 ## 1. First the rules checks
 
-Run the checklist of the skill `run-checklist` from the repository root before any agent starts, and read its whole output:
+Run the rules checks from the repository root before any agent starts:
 
 ```bash
-node .claude/skills/run-checklist/scripts/checklist.mjs
+node .claude/skills/run-checklist/scripts/check.mjs --all
 ```
 
-Give the agents the list of what its first command, `check.mjs --all`, reported, and tell them not to repeat its checks: the quotes against the manuscript, the citations, the hard wraps, the forbidden references, the size of each body, the headings and subsections of a body, the code spans of a rules entry, the Words of each body against the vocabulary, the ruled sentences and the retired words. A defect of these checks is fixed before the audit or listed beside it, never audited again by hand.
+Give the agents the list of what the command reported, and tell them not to repeat its checks: the quotes against the manuscript, the citations, the hard wraps, the forbidden references, the size of each body, the headings and subsections of a body, the code spans of a rules entry, the Words of each body against the vocabulary, the ruled sentences and the retired words. A defect of these checks is fixed before the audit or listed beside it, never audited again by hand.
 
 ## 2. The 5 audits and the rules of judgment
 
@@ -35,13 +35,15 @@ Read the check messages of the design and review scripts against the same rules 
 
 Audit each record of the folders of the skill `test-agent-wording`, `.claude/skills/test-agent-wording/records/` and the older local `.workspace/wording-tests/`, for its quality too: its arms ran the harness of the skill `test-agent-wording`, its controls are every expected and forbidden line of the judge type, and its reading follows from its counts. The commit gate checks only that the record exists and that its hashes match.
 
+The question agents under `plugins/laminar/agents/abstraction-review/` are part of all 5 audits and of the rules of judgment, with the scripts of their failures. `references/audit-methods.md`, section 7, says what each audit reads there. The skill `improve-question` checks a new or changed question before its first paid call, and this audit reads all of them together.
+
 ## 3. The baseline
 
-Compare every count with the last baseline, and list what is fixed, what remains and what is new. The baseline is the last rerun of each audit under `.workspace/reports/`, the latest date of that audit in the list of `ls .workspace/reports/*-audit-[1-5]* .workspace/reports/*-audits-1-2-4*`: the first pattern finds the reports of section 5, and the second finds an older report that held audits 1, 2 and 4 together. A report whose name gives a range of versions in place of an audit number is no rerun. These reports are local. The method of each audit stands in `references/audit-methods.md`. Where your clone holds no baseline, say so in the report, and the run is the first baseline of that clone.
+Compare every count with the last baseline, and list what is fixed, what remains and what is new. Count the question agents apart from the bodies of the code review, because an older baseline does not hold them. The baseline is the last rerun of each audit under `.workspace/reports/`, the latest date of that audit in the list of `ls .workspace/reports/*-audit-[1-5]* .workspace/reports/*-audits-1-2-4*`: the first pattern finds the reports of section 5, and the second finds an older report that held audits 1, 2 and 4 together. A report whose name gives a range of versions in place of an audit number is no rerun. These reports are local. The method of each audit stands in `references/audit-methods.md`. Where your clone holds no baseline, say so in the report, and the run is the first baseline of that clone.
 
 ## 4. The prompt
 
-Give `references/audit-prompt.md` to 2 Opus agents in parallel: agent 1 runs audits 3 and 5 and the rules of judgment, and agent 2 runs audits 1, 2 and 4. Replace `<date>` with the date of the run and `<version>` with the installed version.
+Give `references/audit-prompt.md` to 2 Opus agents in parallel: agent 1 runs audits 3 and 5 and the rules of judgment, and agent 2 runs audits 1, 2 and 4, each on the bodies and on the question agents. Replace `<date>` with the date of the run and `<version>` with the installed version.
 
 ## 5. What the audit writes
 

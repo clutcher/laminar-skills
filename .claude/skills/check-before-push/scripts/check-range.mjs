@@ -22,6 +22,8 @@ const EMAIL_PATTERN = /(?<![A-Za-z0-9._%+-])[A-Za-z0-9][A-Za-z0-9._%+-]*@([A-Za-
 const FICTIONAL_MAIL_DOMAIN_PATTERN = /(^|\.)(example\.(com|org|net)|example|test|invalid|localhost)$/i;
 const SESSION_ID_PATTERN = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i;
 const REPOSITORY_SLUG = "/laminar-skills";
+// The website of the book has the user name as its domain, such as https://name.dev/book, so the name may stand there and only there.
+const DOMAIN_ENDING_PATTERN = /^\.[a-z]{2,}(?:[/)\s]|$)/;
 // GitHub reads the code owner from this file by handle, which is also the owner of the repository address, so the user name may stand here only.
 const USER_NAME_ALLOWED_PATH = "docs/CODEOWNERS";
 const MANIFEST_PATHS = { plugin: "plugins/laminar/.claude-plugin/plugin.json", copilotPlugin: "plugins/laminar/plugin.json", marketplace: ".claude-plugin/marketplace.json" };
@@ -204,7 +206,7 @@ function findLineDefects(text, terms, place) {
     defectClasses.push("machine-path");
   }
 
-  if (!place.startsWith(`${USER_NAME_ALLOWED_PATH}:`) && holdsUserNameOutsideRepositoryAddress(text, terms.userName)) {
+  if (!place.startsWith(`${USER_NAME_ALLOWED_PATH}:`) && holdsUserNameOutsidePublicAddresses(text, terms.userName)) {
     defectClasses.push("user-name");
   }
 
@@ -237,15 +239,18 @@ function holdsWholeName(text, fileName) {
 }
 
 // The login counts only as a whole word, with the boundary of lineNumbersHoldingWholeWord, so a login such as node or dev does not flag ordinary text.
-function holdsUserNameOutsideRepositoryAddress(text, userName) {
+function holdsUserNameOutsidePublicAddresses(text, userName) {
   const escapedUserName = userName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const wholeWordPattern = new RegExp(`(?<![\\p{L}\\p{N}])${escapedUserName}(?![\\p{L}\\p{N}])`, "giu");
   const lowerText = text.toLowerCase();
 
   return [...text.matchAll(wholeWordPattern)].some((match) => {
-    const isRepositoryOwner = lowerText.slice(0, match.index).endsWith("github.com/") || lowerText.startsWith(REPOSITORY_SLUG, match.index + userName.length);
+    const textBefore = lowerText.slice(0, match.index);
+    const textAfter = lowerText.slice(match.index + userName.length);
+    const isRepositoryOwner = textBefore.endsWith("github.com/") || textAfter.startsWith(REPOSITORY_SLUG);
+    const isWebsiteOfTheOwner = textBefore.endsWith("https://") && DOMAIN_ENDING_PATTERN.test(textAfter);
 
-    return !isRepositoryOwner;
+    return !isRepositoryOwner && !isWebsiteOfTheOwner;
   });
 }
 
