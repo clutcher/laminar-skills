@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use Laminar Skills, please cite it as below."
 type: software
 title: "Laminar Skills"
-abstract: "A Claude Code plugin that reviews code against the 3 qualities of high-quality code that the book Laminar Software Design defines: simple to understand and change, correct in behavior, and fast enough for its purpose."
+abstract: "A Claude Code plugin that reviews code, or a design in text, against the 3 qualities of high-quality code that the book Laminar Software Design defines: simple to understand and change, correct in behavior, and fast enough for its purpose."
 authors:
   - family-names: Zarvanskyi
     given-names: Igor
