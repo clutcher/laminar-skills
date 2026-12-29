@@ -1,8 +1,15 @@
+import { ABSTRACTION_KINDS } from "../../../code/index.mjs";
 import { convertToText } from "./ReturnedValueText.mjs";
 import { readLead, findCheckWords, findDirection, PRINCIPLES } from "../../../checks/CheckWords.mjs";
-import { METHOD_MARK, stripLeadingDotSlash } from "../../merge/abstractions/AbstractionsAtPlaces.mjs";
+import { isRaisedByTheScript } from "../../findings/FindingsOfTheRun.mjs";
+import { getScriptCheck } from "../../findings/ScriptChecks.mjs";
+import { ENCLOSING_MARK, findIndexOfTheEnclosingMark, holdsAnEnclosingMark, METHOD_MARK } from "../../findings/names/EnclosingMark.mjs";
+import { stripLeadingDotSlash } from "../../findings/names/PlaceKeys.mjs";
+import { convertToScaleOfTheGraph } from "../../findings/names/ScalesOfTheGraph.mjs";
 import { selectOwnFindings } from "./OwnFindings.mjs";
-import { isAConsideration } from "../../merge/filing/Considerations.mjs";
+import { isAConsideration } from "../../findings/marks/Considerations.mjs";
+import { formatScaleWord, listLinesOfTheFault } from "../../findings/groups/DocumentSection.mjs";
+import { isProvedByAnAnswer, listProvingLines } from "../verdicts/AnsweredQuestions.mjs";
 
 export const SUB_POINT_INDENT = "   ";
 
@@ -18,52 +25,61 @@ export const formatSentence = text => {
 };
 
 const formatKindWord = finding => {
-  const scale = String(finding.scale || "").toLowerCase();
+  const scale = formatScaleWord(finding).toLowerCase();
   return scale ? scale.charAt(0).toUpperCase() + scale.slice(1) : "Abstraction";
 };
 
-const ENCLOSING_MARK = " in ";
-
-export const findIndexOfTheEnclosingMark = displayName => {
-  const enclosingMarkIndex = displayName.indexOf(ENCLOSING_MARK);
-  const methodMarkIndex = displayName.indexOf(METHOD_MARK);
-  return enclosingMarkIndex >= 0 && (methodMarkIndex < 0 || enclosingMarkIndex < methodMarkIndex) ? enclosingMarkIndex : -1;
-};
-
-export const holdsAnEnclosingMark = displayName => findIndexOfTheEnclosingMark(displayName) >= 0;
-
 const USED_BARE_IN = "used bare in";
 
-const readUsingAbstraction = finding => (finding.abstraction || {}).usedIn || "";
+const readUsingAbstraction = finding => finding.usedIn || "";
 
-export const formatDisplayNameText = finding => {
+export const formatShownNameText = finding => {
   const usingAbstraction = readUsingAbstraction(finding);
-  return usingAbstraction ? `${finding.displayName} ${USED_BARE_IN} ${usingAbstraction}` : String(finding.displayName || "");
+  return usingAbstraction ? `${finding.shownName} ${USED_BARE_IN} ${usingAbstraction}` : String(finding.shownName || "");
 };
 
-export const formatQuotedDisplayName = finding => {
+export const formatQuotedShownName = finding => {
   const usingAbstraction = readUsingAbstraction(finding);
-  return usingAbstraction ? `\`${finding.displayName}\` ${USED_BARE_IN} \`${usingAbstraction}\`` : `\`${finding.displayName}\``;
+  return usingAbstraction ? `\`${finding.shownName}\` ${USED_BARE_IN} \`${usingAbstraction}\`` : `\`${finding.shownName}\``;
 };
 
 const readName = finding => {
-  const displayName = finding.displayName || "";
-  if (holdsAnEnclosingMark(displayName)) return displayName.slice(0, findIndexOfTheEnclosingMark(displayName));
-  if (displayName.includes(METHOD_MARK)) return displayName.slice(displayName.indexOf(METHOD_MARK) + 1);
-  if (displayName) return displayName;
-  return (finding.abstraction && finding.abstraction.name) || "";
+  const shownName = finding.shownName || "";
+  if (finding.isADocumentSection) return shownName;
+  if (holdsAnEnclosingMark(shownName)) return shownName.slice(0, findIndexOfTheEnclosingMark(shownName));
+  if (shownName.includes(METHOD_MARK)) return shownName.slice(shownName.indexOf(METHOD_MARK) + 1);
+  return shownName;
 };
 
 const readEnclosingName = finding => {
-  const abstraction = finding.abstraction || {};
-  if (abstraction.enclosing) return abstraction.enclosing;
-  const displayName = finding.displayName || "";
-  if (holdsAnEnclosingMark(displayName)) return displayName.slice(findIndexOfTheEnclosingMark(displayName) + ENCLOSING_MARK.length);
-  return displayName.includes(METHOD_MARK) ? displayName.slice(0, displayName.indexOf(METHOD_MARK)) : "";
+  if (finding.enclosingName) return finding.enclosingName;
+  const shownName = finding.shownName || "";
+  if (holdsAnEnclosingMark(shownName)) return shownName.slice(findIndexOfTheEnclosingMark(shownName) + ENCLOSING_MARK.length);
+  return shownName.includes(METHOD_MARK) ? shownName.slice(0, shownName.indexOf(METHOD_MARK)) : "";
 };
 
+const joinLinesIntoIntervals = lines => lines.reduce((intervals, line) => {
+  const last = intervals[intervals.length - 1];
+  if (last && last.to === line - 1) last.to = line;
+  else intervals.push({ from: line, to: line });
+  return intervals;
+}, []);
+
+const formatInterval = ({ from, to }) => (from === to ? String(from) : `${from} to ${to}`);
+
+const formatLinesOfTheFaults = findings => {
+  const lines = [...new Set(findings.flatMap(finding => (finding.combined ? finding.combined.findings : [finding])).flatMap(listLinesOfTheFault))].sort((left, right) => left - right);
+  if (!lines.length) return "";
+  const intervals = joinLinesIntoIntervals(lines).map(formatInterval);
+  const named = intervals.length > 1 ? `${intervals.slice(0, -1).join(", ")} and ${intervals[intervals.length - 1]}` : intervals[0];
+  return `, ${lines.length > 1 ? "lines" : "line"} ${named}`;
+};
+
+const formatHeadOfADocumentSection = findings => `${formatKindWord(findings[0])} \`${findings[0].shownName}\` in \`${stripLeadingDotSlash(findings[0].file)}\`${formatLinesOfTheFaults(findings)}`;
+
 export const formatHead = finding => {
-  if (readUsingAbstraction(finding)) return `${formatKindWord(finding)} ${formatQuotedDisplayName(finding)}`;
+  if (finding.isADocumentSection) return formatHeadOfADocumentSection([finding]);
+  if (readUsingAbstraction(finding)) return `${formatKindWord(finding)} ${formatQuotedShownName(finding)}`;
   const name = readName(finding);
   const enclosingName = readEnclosingName(finding);
   const enclosingSuffix = enclosingName && enclosingName !== name && !name.startsWith(`${enclosingName}.`) ? ` in \`${enclosingName}\`` : "";
@@ -73,31 +89,31 @@ export const formatHead = finding => {
 
 const isInItsOwnFile = (place, finding) => !place.file || stripLeadingDotSlash(place.file) === stripLeadingDotSlash(finding.file);
 
-const isItsOwnName = (place, finding) => [readName(finding), finding.displayName].includes(place.displayName) && isInItsOwnFile(place, finding);
+const isItsOwnName = (place, finding) => [readName(finding), finding.shownName].includes(place.shownName) && isInItsOwnFile(place, finding);
 
-const sharesItsName = (place, others) => others.filter(other => other.displayName === place.displayName).length > 1;
+const sharesItsName = (place, others) => others.filter(other => other.shownName === place.shownName).length > 1;
 
 const doesItsApplicationTellItApart = (place, finding, shown) => Boolean(place.application)
-  && !(place.displayName === finding.displayName && place.inItsOwnApplication)
-  && shown.filter(other => other.displayName === place.displayName && other.application === place.application).length === 1;
+  && !(place.shownName === finding.shownName && place.isInItsOwnApplication)
+  && shown.filter(other => other.shownName === place.shownName && other.application === place.application).length === 1;
 
 const formatAlsoInName = (place, finding, shown) => {
-  const name = `\`${place.displayName}\``;
-  if (place.displayName !== finding.displayName && !sharesItsName(place, shown)) return name;
+  const name = `\`${place.shownName}\``;
+  if (place.shownName !== finding.shownName && !sharesItsName(place, shown)) return name;
   if (doesItsApplicationTellItApart(place, finding, shown)) return `${name} in application \`${place.application}\``;
   return `${name} in \`${stripLeadingDotSlash(place.file)}\``;
 };
 
 const formatAlsoIn = finding => {
-  const shown = (finding.alsoAt || []).filter(place => place.displayName && !isItsOwnName(place, finding));
+  const shown = (finding.alsoAt || []).filter(place => place.shownName && !isItsOwnName(place, finding));
   return shown.map(place => formatAlsoInName(place, finding, shown)).join("; ");
 };
 
 export const COMBINED_LEADS_SEPARATOR = " / ";
 
 export const formatLeadWords = finding => finding.combined
-  ? finding.combined.checks.map(readLead).join(COMBINED_LEADS_SEPARATOR)
-  : readLead(finding.check);
+  ? finding.combined.checkIds.map(readLead).join(COMBINED_LEADS_SEPARATOR)
+  : readLead(finding.checkId);
 
 export const PLACES_LEFT_UNOPENED = "Other places the review did not open may hold the same decision.";
 
@@ -109,6 +125,7 @@ const IF_A_DEFECT = ", if this is a defect";
 
 const LABELS = Object.freeze({
   FOUND: "Found",
+  SHOWN_BY: "Shown by",
   PATH: "Path",
   BRANCHES: "Branches",
   INPUT: "Input",
@@ -124,7 +141,7 @@ const LABELS = Object.freeze({
 });
 
 const POINT_ORDER = Object.freeze([
-  LABELS.FOUND, LABELS.PATH, LABELS.BRANCHES, LABELS.INPUT, LABELS.TAKEN_BY, LABELS.UNVERIFIED,
+  LABELS.FOUND, LABELS.SHOWN_BY, LABELS.PATH, LABELS.BRANCHES, LABELS.INPUT, LABELS.TAKEN_BY, LABELS.UNVERIFIED,
   LABELS.DECLARED_BY_THE_SCHEMA, LABELS.DIRECTION, LABELS.ALSO_IN, LABELS.ACROSS_APPLICATIONS, LABELS.PLACES_LEFT_UNOPENED, LABELS.CONFIDENCE, LABELS.NOT_VERIFIED,
 ]);
 
@@ -150,19 +167,26 @@ const formatConfidenceText = finding => isHigh(finding)
   ? CONFIDENCE_WORDS.high
   : `${CONFIDENCE_WORDS[finding.confidence] || finding.confidence}.${formatToConfirmClause(finding)}`;
 
-const formatSummaryLine = finding => {
-  const lead = formatLeadWords(finding);
-  const summary = formatSentence(isAConsideration(finding) ? finding.consider : finding.summary || finding.sentence);
+// A section can hold several claims, so each of them names its own lines.
+const formatLinesOfTheClaim = finding => (finding.isADocumentSection ? formatLinesOfTheFaults([finding]) : "");
+
+const formatSummaryLine = (finding, linesOfTheClaim = "") => {
+  const lead = `${formatLeadWords(finding)}${linesOfTheClaim}`;
+  const summary = formatSentence(isAConsideration(finding) ? finding.consider : finding.summary);
   return summary ? `- ${lead}: ${summary}` : `- ${lead}.`;
 };
 
-const createFoundPoint = finding => isAConsideration(finding) ? createLabeledPoint(LABELS.FOUND, formatSentence(finding.summary || finding.sentence)) : null;
+const createFoundPoint = finding => isAConsideration(finding) ? createLabeledPoint(LABELS.FOUND, formatSentence(finding.summary)) : null;
+
+const formatAnsweringLine = ({ file, line, text }) => `\`${file}\`, line ${line}, "${text}"`;
+
+const createShownByPoint = finding => (isProvedByAnAnswer(finding) ? createLabeledPoint(LABELS.SHOWN_BY, listProvingLines(finding).map(formatAnsweringLine).join("; ")) : null);
 
 const PLACE_WITH_NO_NAME_PATTERN = /:\d+$/;
 
 export const formatPlaceName = place => {
-  const displayName = String((place || {}).displayName || "");
-  return displayName && !PLACE_WITH_NO_NAME_PATTERN.test(displayName) ? `\`${displayName}\`` : "";
+  const shownName = String((place || {}).shownName || "");
+  return shownName && !PLACE_WITH_NO_NAME_PATTERN.test(shownName) ? `\`${shownName}\`` : "";
 };
 
 const joinOutcomes = given => (given || []).map(branch => convertToText(branch.outcome).trim().replace(/[.]$/, "")).filter(Boolean).join("; ");
@@ -200,7 +224,7 @@ const TEST_PLAN_POINTS = Object.freeze({
 });
 
 const createTestPlanPoints = finding => {
-  const checkWords = findCheckWords(finding.check);
+  const checkWords = findCheckWords(finding.checkId);
   const pointsOf = checkWords && TEST_PLAN_POINTS[checkWords.id];
   return pointsOf ? pointsOf(finding) : [];
 };
@@ -217,10 +241,12 @@ export const formatDirectionText = (check, situation = {}) => {
   return principleVerb ? `${principleVerb}: ${formatPhrase(direction.text)}` : formatSentence(direction.text);
 };
 
-const readSituationOfTheDirection = finding => ({ judgeType: finding.standsInFor || finding.judgeType || "", scale: finding.scale || "", relation: finding.relation || "" });
+const readJudgeOfTheDirection = finding => (isRaisedByTheScript(finding) ? getScriptCheck(finding.scriptCheck).standsInFor : finding.judgeType);
+
+const readSituationOfTheDirection = finding => ({ judgeType: readJudgeOfTheDirection(finding), scale: convertToScaleOfTheGraph(finding.scale), relation: finding.designRelation, kind: finding.isADocumentSection ? ABSTRACTION_KINDS.DOCUMENT_SECTION : "" });
 
 const listDirectionsOfTheFinding = finding => (finding.combined ? finding.combined.findings : [finding])
-  .map(directedFinding => ({ lead: readLead(directedFinding.check), text: formatDirectionText(directedFinding.check, readSituationOfTheDirection(directedFinding)) }))
+  .map(directedFinding => ({ lead: readLead(directedFinding.checkId), text: formatDirectionText(directedFinding.checkId, readSituationOfTheDirection(directedFinding)) }))
   .filter(direction => direction.text);
 
 const keepTheFirstOfEachText = directions => directions.filter((direction, order) => directions.findIndex(other => other.text === direction.text) === order);
@@ -247,12 +273,12 @@ const createFixPoint = finding => {
 
 export const formatDeclaredBySchema = finding => {
   const schemaType = finding.declaredBySchema;
-  return schemaType && schemaType.displayName ? `\`${schemaType.displayName}\` · ${stripLeadingDotSlash(schemaType.file)}:${schemaType.line}` : "";
+  return schemaType && schemaType.shownName ? `\`${schemaType.shownName}\` · ${stripLeadingDotSlash(schemaType.file)}:${schemaType.line}` : "";
 };
 
 const formatTheSchemaTypeName = finding => {
   const schemaType = finding.declaredBySchema;
-  return schemaType && schemaType.displayName ? `\`${schemaType.displayName}\`` : "";
+  return schemaType && schemaType.shownName ? `\`${schemaType.shownName}\`` : "";
 };
 
 const createDeclaredBySchemaPoint = finding => createLabeledPoint(LABELS.DECLARED_BY_THE_SCHEMA, formatTheSchemaTypeName(finding));
@@ -280,6 +306,7 @@ const createNotVerifiedPoint = finding => finding.notVerified ? createLabeledPoi
 
 const pointsOf = finding => [
   createFoundPoint(finding),
+  createShownByPoint(finding),
   ...createTestPlanPoints(finding),
   createDeclaredBySchemaPoint(finding),
   createFixPoint(finding),
@@ -329,8 +356,10 @@ const formatBlock = (findings, label) => {
   return isAShownBlock(label, findingPoints) ? [formatBlockLine(label), ...findingPoints.map(({ finding, point }) => formatNestedLine(finding, point))] : [];
 };
 
+const formatHeadOfTheItem = findings => (findings[0].isADocumentSection ? formatHeadOfADocumentSection(findings) : formatHead(findings[0]));
+
 const formatManyCheckPoints = findings => [
-  ...findings.map(formatSummaryLine),
+  ...findings.map(finding => formatSummaryLine(finding, formatLinesOfTheClaim(finding))),
   ...POINT_ORDER.flatMap(label => formatBlock(findings, label)),
 ];
 
@@ -347,17 +376,17 @@ const formatPointLines = findings => {
 
 const readAbstractionLine = finding => Number((finding.ownLines || {}).from) || Number((finding.abstractionPlace || {}).line) || 0;
 
-const buildHeadKey = finding => `${stripLeadingDotSlash(String(finding.file || ""))}::${finding.displayName || readName(finding)}`;
+const buildHeadKey = finding => `${stripLeadingDotSlash(String(finding.file || ""))}::${finding.shownName || readName(finding)}`;
 
 export const findLinesOfSharedHeads = findingsOfEveryItem => {
   const leads = findingsOfEveryItem.map(findings => findings[0]);
   const linesUnderTheSameHead = lead => new Set(leads.filter(other => buildHeadKey(other) === buildHeadKey(lead)).map(readAbstractionLine).filter(Boolean));
-  return leads.map(lead => readAbstractionLine(lead) && linesUnderTheSameHead(lead).size > 1 ? readAbstractionLine(lead) : 0);
+  return leads.map(lead => !lead.isADocumentSection && readAbstractionLine(lead) && linesUnderTheSameHead(lead).size > 1 ? readAbstractionLine(lead) : 0);
 };
 
 const formatSharedHeadLine = sharedHeadLine => sharedHeadLine ? ` · line ${sharedHeadLine}` : "";
 
 export const formatItem = (findings, number, { tag = "", sharedHeadLine = 0 } = {}) => [
-  `${number}.${tag ? ` [${tag}]` : ""} ${formatHead(findings[0])}${formatSharedHeadLine(sharedHeadLine)}${formatExistingCodeMark(findings[0])}`,
+  `${number}.${tag ? ` [${tag}]` : ""} ${formatHeadOfTheItem(findings)}${formatSharedHeadLine(sharedHeadLine)}${formatExistingCodeMark(findings[0])}`,
   ...formatPointLines(findings),
 ].filter(Boolean).map((line, order) => order ? `${SUB_POINT_INDENT}${line}` : line).join("\n");

@@ -1,9 +1,9 @@
 import { CHECK_WORDS, findCheckWords, SCALE_ORDER } from "../../../checks/CheckWords.mjs";
 import { convertToText } from "../sections/ReturnedValueText.mjs";
-import { formatLeadWords, formatDisplayNameText, formatDirectionText, formatDirectionsWithTheirLeads } from "../sections/ItemText.mjs";
+import { formatLeadWords, formatShownNameText, formatDirectionText, formatDirectionsWithTheirLeads } from "../sections/ItemText.mjs";
 import { selectScopeProperties } from "../sections/ScopeLine.mjs";
-import { ChangeKindsOfTheReport } from "./ChangeKindsOfTheReport.mjs";
-import { isAConsideration } from "../../merge/filing/Considerations.mjs";
+import { convertToScaleOfTheGraph } from "../../findings/names/ScalesOfTheGraph.mjs";
+import { isAConsideration } from "../../findings/marks/Considerations.mjs";
 import { formatChangedSinceWords } from "./ReaderReport.mjs";
 
 const SCHEMA_URL = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json";
@@ -28,7 +28,7 @@ const buildLocation = (file, line) => ({
 });
 
 const buildNamedPlace = finding => {
-  const name = formatDisplayNameText(finding);
+  const name = formatShownNameText(finding);
   const place = buildLocation(finding.file, finding.line);
   return name ? { ...place, logicalLocations: [{ fullyQualifiedName: name }] } : place;
 };
@@ -53,36 +53,33 @@ const RELATED_ABSTRACTION_ROLES = Object.freeze([
 ]);
 
 const buildRelatedAbstractions = (finding, changeKinds) => RELATED_ABSTRACTION_ROLES.flatMap(([field, role]) => [finding[field]].flat()
-  .filter(place => isPlace(place) && place.displayName)
-  .map(place => ({ abstraction: place.displayName, role, changeKind: changeKinds.readKindAtThePlace(place) })));
+  .filter(place => isPlace(place) && place.shownName)
+  .map(place => ({ abstraction: place.shownName, role, changeKind: changeKinds.readKindAtThePlace(place) })));
 
-const readTheScale = (finding, abstraction, displayName) => {
-  const scale = finding.scale || abstraction.scale;
-  if (!scale) throw new Error(`the finding of the check ${finding.check} on ${displayName || "an abstraction with no display name"} has no scale`);
-  return String(scale);
+const readScaleWord = ({ scale, checkId, shownName }) => {
+  if (scale === undefined) throw new Error(`the finding of the check ${checkId} on ${shownName} has no scale`);
+  return convertToScaleOfTheGraph(scale);
 };
 
 const buildProperties = (finding, changeKinds) => {
-  const abstraction = finding.abstraction || {};
   const relatedAbstractions = buildRelatedAbstractions(finding, changeKinds);
-  const displayName = formatDisplayNameText(finding) || abstraction.displayName || "";
   const properties = {
-    abstraction: displayName,
-    scale: readTheScale(finding, abstraction, displayName),
+    abstraction: formatShownNameText(finding),
+    scale: readScaleWord(finding),
     changeKind: changeKinds.readKindOfTheFinding(finding),
     test_code: Boolean(finding.isTest),
-    check: finding.check,
+    check: finding.checkId,
     direction: formatDirectionsWithTheirLeads(finding),
     confidence: finding.confidence,
     what_would_confirm: finding.confidence === "high" ? "" : convertToText(finding.whatWouldConfirm),
     ...buildReasonProperties(finding),
     ...buildTestPlanProperties(finding),
   };
-  if (finding.combined) properties.rule_ids = [...finding.combined.checks];
+  if (finding.combined) properties.rule_ids = [...finding.combined.checkIds];
   const second = (finding.alsoAt || [])[0];
-  if (second && second.displayName) properties.also_abstraction = second.displayName;
+  if (second && second.shownName) properties.also_abstraction = second.shownName;
   if ((finding.callerApplications || []).length) Object.assign(properties, { entry_boundary_of: finding.application, called_by: [...finding.callerApplications] });
-  if (isPlace(finding.declaredBySchema)) properties.declared_by_schema = finding.declaredBySchema.displayName;
+  if (isPlace(finding.declaredBySchema)) properties.declared_by_schema = finding.declaredBySchema.shownName;
   if (relatedAbstractions.length) properties.related_abstractions = relatedAbstractions;
   return properties;
 };
@@ -91,7 +88,7 @@ const isPlace = given => Boolean(given && typeof given === "object" && given.fil
 
 const pairWithItsDescribedLocation = (place, role) => {
   const described = { ...buildLocation(place.file, place.line), message: { text: role } };
-  return [place, place.displayName ? { ...described, logicalLocations: [{ fullyQualifiedName: place.displayName }] } : described];
+  return [place, place.shownName ? { ...described, logicalLocations: [{ fullyQualifiedName: place.shownName }] } : described];
 };
 
 const RELATED_ROLES = Object.freeze([
@@ -132,14 +129,14 @@ const BASELINE_STATES = Object.freeze({ IN_THE_CHANGE: "new", EXISTING_CODE: "un
 const chooseBaselineState = finding => finding.inChange === false ? BASELINE_STATES.EXISTING_CODE : BASELINE_STATES.IN_THE_CHANGE;
 
 const formatMessage = finding => {
-  const summary = convertToText(finding.summary || finding.sentence).trim();
+  const summary = convertToText(finding.summary).trim();
   return summary ? `${formatLeadWords(finding)}: ${summary}` : formatLeadWords(finding);
 };
 
 const buildResult = (finding, changeKinds) => {
-  const checkWords = findCheckWords(finding.check);
+  const checkWords = findCheckWords(finding.checkId);
   const result = {
-    ruleId: checkWords ? checkWords.id : finding.check,
+    ruleId: checkWords ? checkWords.id : finding.checkId,
     level: LEVELS.FINDING,
     baselineState: chooseBaselineState(finding),
     rank: RANK_OF_CONFIDENCE[finding.confidence] || RANK_OF_CONFIDENCE.high,
@@ -157,7 +154,7 @@ const CONFIDENCE_PROPERTIES = Object.freeze(["confidence", "what_would_confirm"]
 const buildConsiderationProperties = (finding, changeKinds) => ({
   ...Object.fromEntries(Object.entries(buildProperties(finding, changeKinds)).filter(([name]) => !CONFIDENCE_PROPERTIES.includes(name))),
   to_consider: true,
-  summary: convertToText(finding.summary || finding.sentence),
+  summary: convertToText(finding.summary),
 });
 
 const formatQuestion = finding => `${formatLeadWords(finding)}: ${convertToText(finding.consider).trim()}`;
@@ -176,7 +173,7 @@ const buildCheckProperties = ({ finding, decision, alsoDecidedBy = [] }) => {
   if (!finding.combined) return {};
 
   const decidedChecks = new Set([decision, ...alsoDecidedBy].map(other => other.check));
-  return { checks: [...finding.combined.checks].filter(check => decidedChecks.has(check)) };
+  return { checks: [...finding.combined.checkIds].filter(check => decidedChecks.has(check)) };
 };
 
 const buildReachProperties = decision => (decision.reachOf ? { reachOf: decision.reachOf } : {});
@@ -224,14 +221,14 @@ const addTheRelatedDecisions = (result, finding, related) => {
   return relatedOfTheFinding.length ? { ...result, properties: { ...result.properties, related_decisions: relatedOfTheFinding.map(buildRelatedDecision) } } : result;
 };
 
-export function buildSarifReport(kept, version, scope = null, acrossApplications = null, considered = [], changeKinds = new ChangeKindsOfTheReport(), decided = [], related = null) {
+export function buildSarifReport({ kept, considered = [], version, scope = null, entryBoundaryCounts = null, changeKinds, decided = [], related = null }) {
   return JSON.stringify({
     $schema: SCHEMA_URL,
     version: "2.1.0",
     runs: [{
       tool: { driver: { name: DRIVER_NAME, version, informationUri: INFORMATION_URI, rules: sarifRules } },
       results: [...kept.map(finding => addTheRelatedDecisions(buildResult(finding, changeKinds), finding, related)), ...considered.map(finding => addTheRelatedDecisions(buildConsiderationResult(finding, changeKinds), finding, related)), ...decided.map(mark => buildDecidedResult(mark, changeKinds))],
-      properties: runPropertiesOf(scope, acrossApplications),
+      properties: runPropertiesOf(scope, entryBoundaryCounts),
     }],
   }, null, 2) + "\n";
 }

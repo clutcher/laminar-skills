@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { readRunFileText, RunFileStop } from "../../../files/runFile.mjs";
-import { formatDisplayNameText } from "../sections/ItemText.mjs";
+import { formatShownNameText } from "../sections/ItemText.mjs";
+import { convertToScaleOfTheGraph } from "../../findings/names/ScalesOfTheGraph.mjs";
 import { PUBLIC_CHANGE_KINDS } from "../../../code/index.mjs";
 import { LinesFingerprintsOfTheRun } from "./LinesFingerprint.mjs";
 
@@ -82,11 +83,11 @@ export const readDecidedReviewFile = filePath => {
   };
 };
 
-export const readCheckIds = finding => (finding.combined ? [...finding.combined.checks] : [finding.check]);
+export const readCheckIds = finding => (finding.combined ? [...finding.combined.checkIds] : [finding.checkId]);
 
-export const readScale = finding => String(finding.scale || (finding.abstraction || {}).scale || "").toLowerCase();
+export const readScale = finding => convertToScaleOfTheGraph(finding.scale).toLowerCase();
 
-export const readDisplayNameOfTheFinding = finding => formatDisplayNameText(finding) || String((finding.abstraction || {}).displayName || "");
+export const readDisplayNameOfTheFinding = finding => formatShownNameText(finding);
 
 const readMethodName = decision => decision.displayName.slice(decision.displayName.lastIndexOf("#") + 1);
 
@@ -95,7 +96,7 @@ const escapeForAPattern = text => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 // A name stands in a line where no letter, digit, underscore or dollar sign touches it on either side, and it names the method of the class only where no member access, such as . or :: or -> or #, stands before it: in a line of the class, that is the declaring line or a call of the class on itself, while a qualified call can reach a same-named method of another class.
 const namesTheOwnMethod = (text, methodName) => new RegExp(`(?<![A-Za-z0-9_$])(?<!(?:\\.|::|->|#)\\s*)${escapeForAPattern(methodName)}(?![A-Za-z0-9_$])`).test(String(text || ""));
 
-const listEvidenceTexts = finding => [...(finding.evidence || []), ...(finding.quotes || [])].map(line => (line && typeof line === "object" ? line.text : ""));
+const listEvidenceTexts = finding => finding.citedLines.map(({ text }) => text);
 
 // 1 step up only: a method-scale decision reaches a class-scale result on the class the model gives the method, and only where the judge's evidence names the method. A reach decision decides only the key the person named, so it never takes the class of its method. A method the model removed stands in no later code, so evidence that names it names a call of another method of that name, and its class only relates the decision.
 const isOnTheClassOfTheMethod = (decision, finding, displayName) => decision.scale === METHOD_SCALE
@@ -123,7 +124,7 @@ const isOfTheKey = (decision, finding) => readCheckIds(finding).includes(decisio
 
 const FOLDER_SCALES = new Set(["application", "module"]);
 
-// The 2 expiries: outside the change holds only while the change does not touch the result, and a kind the plan left holds only while the review reads it unchanged. A lines fingerprint of the decision's own lines guards closer than either, because any change of those lines reads changed since, so such a decision never expires. The fingerprint of a folder holds only its child names, so it guards a folder against the expiry of outside the change only: a change inside an existing child leaves the child names as they were, and the decision stays while no child joins or leaves, which reads changed since. A folder decision with no fingerprint, and a folder decision on a kind the plan left, expire as before.
+// The 2 expiries: outside the change holds only while the change does not touch the result, and a kind the plan left holds only while the review reads it unchanged. A lines fingerprint of the decision's own lines guards closer than either, because any change of those lines reads changed since, so such a decision never expires. The fingerprint of a folder holds only the names of its inner abstractions, so it guards a folder against the expiry of outside the change only: a change inside an existing inner abstraction leaves those names as they were, and the decision stays while no inner abstraction joins or leaves, which reads changed since. A folder decision with no fingerprint, and a folder decision on a kind the plan left, expire as before.
 const isAFolderDecisionWithAFingerprint = decision => decision.linesFingerprint && FOLDER_SCALES.has(decision.scale);
 
 const findExpiry = (decision, finding, changeKinds) => {
@@ -164,6 +165,18 @@ const findThePlanThatWroteTheLines = (mark, written) => {
 
 const NO_WRITTEN_LINES = Object.freeze({ plan: null, linesFingerprints: [] });
 
+export const STAYS_DECIDED_WORDS = "stays decided also when the code changes, because the decision has no lines fingerprint";
+
+// No lines fingerprint and no expiry guards such a decision, so it holds whatever becomes of the code. A reach without a fingerprint is never applied.
+export const staysDecidedWhenTheCodeChanges = decision => !decision.linesFingerprint
+  && !decision.reachOf
+  && decision.reason !== OUTSIDE_THE_CHANGE
+  && !KINDS_THE_PLAN_LEAVES.has(decision.plannedKind);
+
+export const isDecidedWhateverTheCodeBecomes = mark => [mark.decision, ...mark.alsoDecidedBy].every(staysDecidedWhenTheCodeChanges);
+
+export const formatStaysDecidedLine = decision => `decided: ${decision.displayName} (${decision.check}) ${STAYS_DECIDED_WORDS}`;
+
 // The checks of a result the merge combined that no decision of its marks names; a decision on 1 check rules on that check only, so the result stays open while any check of it is left.
 const listChecksLeftOpen = (finding, marks) => {
   const decidedChecks = new Set(marks.map(mark => mark.decision.check));
@@ -175,15 +188,21 @@ const SELF_CHECK_FOLDER = "self-check";
 
 const readGroupNumber = groupFolder => Number(path.basename(groupFolder).replace(/\D+/g, "")) || 0;
 
-// The lines the writers of the plan of a decided review file wrote, as the self-check run folders beside the file read them, in the order of the groups, so the last group that wrote an abstraction gives its lines; none where the plan ran no self-check.
-export const readTheLinesOfTheWriters = decidedReview => {
+const listSelfCheckRunFolders = decidedReview => {
   const selfCheckFolder = path.join(path.dirname(decidedReview.filePath), SELF_CHECK_FOLDER);
-  if (decidedReview.plan === null || !fs.existsSync(selfCheckFolder)) return NO_WRITTEN_LINES;
+  if (decidedReview.plan === null || !fs.existsSync(selfCheckFolder)) return [];
 
-  const groupFolders = fs.readdirSync(selfCheckFolder, { withFileTypes: true })
+  return fs.readdirSync(selfCheckFolder, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
     .map(entry => path.join(selfCheckFolder, entry.name))
     .sort((first, second) => readGroupNumber(first) - readGroupNumber(second));
+};
+
+// The lines the writers of the plan of a decided review file wrote, as the self-check run folders beside the file read them, in the order of the groups, so the last group that wrote an abstraction gives its lines; none where the plan ran no self-check.
+export const readTheLinesOfTheWriters = decidedReview => {
+  const groupFolders = listSelfCheckRunFolders(decidedReview);
+  if (!groupFolders.length) return NO_WRITTEN_LINES;
+
   return { plan: decidedReview.plan, linesFingerprints: groupFolders.map(groupFolder => LinesFingerprintsOfTheRun.readFrom(groupFolder)) };
 };
 
@@ -200,7 +219,7 @@ const createTheMarkOfTheFinding = (finding, marks, linesFingerprints) => {
   return { finding, ...leading, alsoDecidedBy: compared.filter(mark => mark !== leading).map(mark => mark.decision) };
 };
 
-const NO_LINES_FINGERPRINTS = new LinesFingerprintsOfTheRun(null, null);
+const NO_LINES_FINGERPRINTS = new LinesFingerprintsOfTheRun([]);
 
 // A decision the reach of a ruling gave holds only while the lines of its own key stand as they were, so one without a lines fingerprint, as a file written by hand can hold, is never applied.
 const isAReachWithoutAFingerprint = decision => Boolean(decision.reachOf) && !decision.linesFingerprint;

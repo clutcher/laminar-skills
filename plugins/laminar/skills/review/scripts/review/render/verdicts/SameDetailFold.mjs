@@ -1,22 +1,24 @@
-import { Scale, stripSourceExtension } from "../../../code/index.mjs";
+import { Scale } from "../../../abstractions/Abstraction.mjs";
+import { stripSourceExtension } from "../../../code/index.mjs";
 import { isAnInnerAbstractionsJudge } from "../../../checks/JudgeType.mjs";
-import { isAConsideration } from "../../merge/filing/Considerations.mjs";
-import { collectQuotedPlaceKeys, stripLeadingDotSlash } from "../../merge/abstractions/AbstractionsAtPlaces.mjs";
-import { listDetailsNamedByTheAnswers } from "../../merge/returns/PossibleFindings.mjs";
+import { isAConsideration } from "../../findings/marks/Considerations.mjs";
+import { collectCitedPlaceKeys, stripLeadingDotSlash } from "../../findings/names/PlaceKeys.mjs";
+import { listDetailsNamedByTheAnswers } from "../../findings/marks/ChangeMark.mjs";
+import { makeTheSameClaimOnASection } from "../../findings/groups/DocumentSection.mjs";
 import { sitsBelow } from "./ConfidenceLevels.mjs";
 
 const isByAnInnerAbstractionsJudge = finding => isAnInnerAbstractionsJudge(finding.judgeType);
 
-const isFiledOnTheSameAbstraction = (finding, other) => finding.check === other.check
+const isFiledOnTheSameAbstraction = (finding, other) => finding.checkId === other.checkId
   && finding.scale === other.scale
-  && finding.displayName === other.displayName
+  && finding.shownName === other.shownName
   && stripLeadingDotSlash(finding.file) === stripLeadingDotSlash(other.file);
 
 const readFileNameWithNoExtension = name => stripSourceExtension(name.replace(/\/+$/, "").split("/").pop());
 
 const readMemberName = name => name.replace(/\(.*$/s, "").split(/[.#]/).pop();
 
-const readSimpleName = (name, scale) => (scale === Scale.MODULE.name ? readFileNameWithNoExtension(name) : readMemberName(name));
+const readSimpleName = (name, scale) => (scale === Scale.MODULE ? readFileNameWithNoExtension(name) : readMemberName(name));
 
 const listDetails = finding => (finding.details && finding.details.length > 0 ? finding.details : listDetailsNamedByTheAnswers(finding));
 
@@ -24,7 +26,7 @@ const collectDetailNames = finding => new Set(listDetails(finding).map(name => r
 
 const shareAValue = (values, otherValues) => [...values].some(value => otherValues.has(value));
 
-const shareAQuotedLine = (finding, other) => shareAValue(collectQuotedPlaceKeys([finding]), collectQuotedPlaceKeys([other]));
+const shareAQuotedLine = (finding, other) => shareAValue(collectCitedPlaceKeys([finding]), collectCitedPlaceKeys([other]));
 
 const shareADetailOrALine = (finding, other) => {
   const detailNames = collectDetailNames(finding);
@@ -39,7 +41,7 @@ const isFoundByTheOtherJudge = (finding, other) => !isAlreadyJoined(finding)
   && isByAnInnerAbstractionsJudge(finding) !== isByAnInnerAbstractionsJudge(other)
   && isAConsideration(finding) === isAConsideration(other)
   && isFiledOnTheSameAbstraction(finding, other)
-  && shareADetailOrALine(finding, other);
+  && (makeTheSameClaimOnASection(finding, other) || shareADetailOrALine(finding, other));
 
 const addTheOtherJudge = (ruledFinding, { finding: { summary, missingName, details } }) => ({
   ...ruledFinding,

@@ -1,38 +1,42 @@
-import { ABSTRACTION_KINDS, CHANGE_KINDS, Scale } from "../../../code/index.mjs";
+import { Scale } from "../../../abstractions/Abstraction.mjs";
+import { ChangeWord } from "../../judges/JudgedAbstraction.mjs";
+import { getJudgedTree } from "../../judges/JudgedTree.mjs";
 
 const MOST_NAMES_SHOWN = 3;
 
-const CHANGED_KINDS = new Set([CHANGE_KINDS.INTERNALS_CHANGED, CHANGE_KINDS.BOUNDARY_CHANGED]);
+const CREATED = new Set([ChangeWord.CREATED]);
 
-const MOVED_KINDS = new Set([CHANGE_KINDS.MOVED, CHANGE_KINDS.RENAMED]);
+const REMOVED = new Set([ChangeWord.REMOVED]);
 
-const TOUCHED_KINDS = new Set([...CHANGED_KINDS, ...MOVED_KINDS, CHANGE_KINDS.CREATED, CHANGE_KINDS.REMOVED]);
+const CHANGED = new Set([ChangeWord.INTERNALS_CHANGED, ChangeWord.BOUNDARY_CHANGED]);
 
-const readScale = abstraction => Scale.findNamed(String(abstraction.scale || "")) || Scale.VARIABLE;
+const MOVED = new Set([ChangeWord.MOVED, ChangeWord.RENAMED]);
 
-const compareFromTheLargestScale = (left, right) => (readScale(left).isAbove(readScale(right)) ? -1 : readScale(right).isAbove(readScale(left)) ? 1 : 0);
+const TOUCHED = new Set([...CHANGED, ...MOVED, ...CREATED, ...REMOVED]);
 
-const listEveryAbstractionWithItsEnclosing = (abstractions, enclosing = null) => (abstractions || [])
-  .flatMap(abstraction => [{ abstraction, enclosing }, ...listEveryAbstractionWithItsEnclosing(abstraction.children, abstraction)]);
+const SCALES_FROM_THE_LARGEST = Object.freeze([Scale.SYSTEM, Scale.MODULE, Scale.CLASS, Scale.METHOD, Scale.VARIABLE]);
 
-const isALocalVariable = ({ abstraction, enclosing }) => abstraction.kind === ABSTRACTION_KINDS.LOCAL
-  || (readScale(abstraction) === Scale.VARIABLE && Boolean(enclosing) && readScale(enclosing) === Scale.METHOD);
+// A namespace has no scale and is read as a class.
+const readScale = ({ scale = Scale.CLASS }) => scale;
 
-const holdsTheKind = (abstraction, kinds) => Boolean(abstraction) && kinds.has(abstraction.changeKind);
+const readScaleRank = judged => SCALES_FROM_THE_LARGEST.indexOf(readScale(judged));
 
-const isTheTopOfItsKind = ({ abstraction, enclosing }, kinds) => holdsTheKind(abstraction, kinds) && !holdsTheKind(enclosing, kinds);
+const isAVariable = judged => readScale(judged) === Scale.VARIABLE;
 
-const holdsATouchedChildAboveAVariable = abstraction => (abstraction.children || [])
-  .some(child => holdsTheKind(child, TOUCHED_KINDS) && readScale(child).isAbove(Scale.VARIABLE));
+const isOfTheWords = (judged, changeWords) => judged !== undefined && changeWords.has(judged.changeWord);
 
-const isAChangeNamedOnItsOwn = ({ abstraction }) => holdsTheKind(abstraction, CHANGED_KINDS) && !holdsATouchedChildAboveAVariable(abstraction);
+const isALocalVariable = (judged, tree) => isAVariable(judged) && tree.findEnclosing(judged)?.scale === Scale.METHOD;
 
-const formatName = abstraction => `${String(abstraction.scale || "").toLowerCase()} \`${abstraction.displayName || abstraction.name || abstraction.path}\``;
+const isTheTopOfItsWords = (judged, tree, changeWords) => isOfTheWords(judged, changeWords) && !isOfTheWords(tree.findEnclosing(judged), changeWords);
+
+const isAChangeNamedOnItsOwn = (judged, tree) => isOfTheWords(judged, CHANGED) && !tree.listInner(judged).some(inner => isOfTheWords(inner, TOUCHED) && !isAVariable(inner));
+
+const formatName = judged => `${judged.scaleWord.toLowerCase()} \`${judged.shownName}\``;
 
 const joinNames = names => (names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0]);
 
 const formatNames = abstractions => {
-  const ordered = [...abstractions].sort(compareFromTheLargestScale);
+  const ordered = [...abstractions].sort((left, right) => readScaleRank(left) - readScaleRank(right));
   const shown = ordered.slice(0, MOST_NAMES_SHOWN).map(formatName);
   const more = ordered.length - shown.length;
   return joinNames(more ? [...shown, `${more} more`] : shown);
@@ -61,17 +65,16 @@ const formatTheChangedFiles = (changedFiles, files) => (changedFiles.length
   ? `It changed ${formatFileNames(changedFiles)}.`
   : formatWhatTheChangeChanged([], files));
 
-export function formatChangeSummary(reviewed) {
-  const everyAbstraction = listEveryAbstractionWithItsEnclosing(reviewed.abstractions).filter(placed => !isALocalVariable(placed));
-  const topOfTheKind = kinds => everyAbstraction.filter(placed => isTheTopOfItsKind(placed, kinds)).map(placed => placed.abstraction);
-  const created = topOfTheKind(new Set([CHANGE_KINDS.CREATED]));
-  const moved = topOfTheKind(MOVED_KINDS);
-  const removed = topOfTheKind(new Set([CHANGE_KINDS.REMOVED]));
-  const changed = everyAbstraction.filter(isAChangeNamedOnItsOwn).map(placed => placed.abstraction);
-  const files = Number((reviewed.counts || {}).files) || 0;
+export function formatChangeSummary(given, changedFiles) {
+  const tree = getJudgedTree(given);
+  const everyAbstraction = tree.listInOrder().filter(judged => !isALocalVariable(judged, tree));
+  const listTopOf = changeWords => everyAbstraction.filter(judged => isTheTopOfItsWords(judged, tree, changeWords));
+  const created = listTopOf(CREATED);
+  const moved = listTopOf(MOVED);
+  const removed = listTopOf(REMOVED);
+  const changed = everyAbstraction.filter(judged => isAChangeNamedOnItsOwn(judged, tree));
+  const fileCount = given.runFacts.counts.files;
   const namesNoAbstraction = ![...created, ...moved, ...removed, ...changed].length;
-  const whatItChanged = namesNoAbstraction
-    ? formatTheChangedFiles(Object.keys(reviewed.changedLines || {}).sort(), files)
-    : formatWhatTheChangeChanged(changed, files);
+  const whatItChanged = namesNoAbstraction ? formatTheChangedFiles(changedFiles, fileCount) : formatWhatTheChangeChanged(changed, fileCount);
   return `${formatWhatTheChangeMade(created, moved, removed)} ${whatItChanged}`;
 }

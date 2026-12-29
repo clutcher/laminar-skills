@@ -1,4 +1,5 @@
 import { CHANGE_MODES } from "../../../code/index.mjs";
+import { ReviewFilter } from "../../prepare/ReviewFilter.mjs";
 
 const JUDGE_TYPE_PREFIX_PATTERN = /^judge-/;
 
@@ -8,7 +9,11 @@ const findJudgeCalls = plan => plan && plan.upTo ? plan.upTo.judgeCalls : null;
 
 const wasAskedAtTheCostCheck = fullPlan => Boolean(fullPlan && fullPlan.passesThreshold);
 
-const markAShapeRun = prepared => (prepared.mode === CHANGE_MODES.SHAPE ? true : null);
+const markAShapeRun = ({ mode }) => (mode === CHANGE_MODES.SHAPE ? true : null);
+
+const namesNothing = ({ judges, paths, scales }) => !judges.length && !paths.length && !scales.length;
+
+const countConstants = constants => (constants?.length ? { count: constants.length, names: constants.map(({ name }) => name) } : null);
 
 const buildTheScopeOfTheWholeFilesOnly = wholeFiles => ({
   askedAtTheCostCheck: null,
@@ -26,23 +31,23 @@ const buildTheScopeOfTheWholeFilesOnly = wholeFiles => ({
   wholeFiles,
 });
 
-export function buildScope(prepared, plan, fullPlan, leftOutCountByScaleMap = null) {
-  const filter = prepared.filter;
-  const wholeFiles = prepared.wholeFiles || null;
-  if (!filter) return wholeFiles ? buildTheScopeOfTheWholeFilesOnly(wholeFiles) : null;
+// What the filter of the run left out, or null where the run has none and judges no file whole.
+export function createScope(runFacts, { costPlan, fullCostPlan, leftOutCountByScaleMap }) {
+  const { filter, wholeFiles = null } = runFacts;
+  if (namesNothing(filter)) return wholeFiles ? buildTheScopeOfTheWholeFilesOnly(wholeFiles) : null;
   return {
-    askedAtTheCostCheck: wasAskedAtTheCostCheck(fullPlan),
-    judges: filter.judges || [],
-    paths: filter.paths || [],
-    scales: filter.scales || [],
+    askedAtTheCostCheck: wasAskedAtTheCostCheck(fullCostPlan),
+    judges: filter.judges,
+    paths: new ReviewFilter(filter).paths,
+    scales: filter.scales,
     leftOut: leftOutCountByScaleMap,
-    leftOutByThePaths: prepared.leftOutByThePaths || null,
-    testBodiesLeftOut: prepared.testBodiesLeftOut || null,
-    constantsWithNoValue: prepared.constantsWithNoValue || null,
-    constantsNotRead: prepared.constantsNotRead || null,
-    judgeCallsPlanned: findJudgeCalls(fullPlan),
-    judgeCallsInThisRun: findJudgeCalls(plan),
-    shapeRun: markAShapeRun(prepared),
+    leftOutByThePaths: runFacts.leftOutByThePaths ?? null,
+    testBodiesLeftOut: runFacts.testBodiesLeftOut ?? null,
+    constantsWithNoValue: countConstants(runFacts.constantsWithNoValue),
+    constantsNotRead: countConstants(runFacts.constantsNotRead),
+    judgeCallsPlanned: findJudgeCalls(fullCostPlan),
+    judgeCallsInThisRun: findJudgeCalls(costPlan),
+    shapeRun: markAShapeRun(runFacts),
     wholeFiles,
   };
 }
@@ -88,11 +93,6 @@ const formatConstantsWithNoValuePhrase = ({ constantsWithNoValue }) => (constant
 export const formatConstantsNotRead = ({ count, names }) => `the repository names ${formatCounted(count, "constant", "constants")} whose value could not be read, so the name is not judged: ${names.join(", ")}`;
 
 const formatConstantsNotReadPhrase = ({ constantsNotRead }) => (constantsNotRead ? `constants whose value was not read left out: ${formatCount(constantsNotRead.count)} (${constantsNotRead.names.join(", ")})` : "");
-
-export const findAcrossApplicationsCounts = prepared => {
-  const counts = prepared.entryBoundaries;
-  return counts && counts.boundaries > 0 ? counts : null;
-};
 
 export function formatAcrossApplicationsLine(counts) {
   if (!counts) return "";
