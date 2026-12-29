@@ -84,7 +84,7 @@ export class ReferenceContext {
   }
 
   findTheClassHoldingTheMethod(item) {
-    const enclosingClass = item.parent;
+    const enclosingClass = item.enclosingAbstraction;
     return item.scale === Scale.METHOD && holdsAHeadLine(enclosingClass) && enclosingClass.scale === Scale.CLASS ? enclosingClass : null;
   }
 

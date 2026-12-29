@@ -20,7 +20,7 @@ const createRelationSeed = (classAbstraction, graphMethod) => ({
   changeKind: CHANGE_KINDS.INTERNALS_CHANGED,
   isTest: classAbstraction.isTest,
   lines: { from: graphMethod.place.startLine, to: graphMethod.place.endLine },
-  children: [],
+  innerAbstractions: [],
 });
 
 export class RelationSeeds {

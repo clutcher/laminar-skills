@@ -3,7 +3,7 @@ import { MethodCallers } from "../references/MethodCallers.mjs";
 import { FileLines, listLinesFromTo } from "../lookups/FileLines.mjs";
 import { groupBy } from "../../../../collections/groupedLists.mjs";
 
-export const MAX_SIBLINGS = 3;
+export const MAX_OTHER_INNER_ABSTRACTIONS = 3;
 
 export const MAX_REBUILT_METHOD_LINES = 40;
 
@@ -189,8 +189,8 @@ class FamilyRebuiltValuesWalk {
   readValueTypeLines(value) {
     const known = this.codeGraph.findAbstractionsDeclaredAt(value.path, value.line).find(abstraction => abstraction.scale.name === Scale.CLASS.name);
     const memberLines = known ? known.members.map(member => member.line) : [];
-    const childLines = known ? this.codeGraph.listChildren(known).filter(child => child.place && child.scale.name !== Scale.VARIABLE.name).map(child => child.place.startLine) : [];
-    return this.fileLines.readUntrimmedLinesInOrder(value.path, [value.line, ...memberLines, ...childLines]).slice(0, MAX_VALUE_TYPE_LINES);
+    const innerAbstractionLines = known ? this.codeGraph.listInnerAbstractions(known).filter(innerAbstraction => innerAbstraction.place && innerAbstraction.scale.name !== Scale.VARIABLE.name).map(innerAbstraction => innerAbstraction.place.startLine) : [];
+    return this.fileLines.readUntrimmedLinesInOrder(value.path, [value.line, ...memberLines, ...innerAbstractionLines]).slice(0, MAX_VALUE_TYPE_LINES);
   }
 
   readCallerPlaces(method) {
@@ -207,25 +207,25 @@ class FamilyRebuiltValuesWalk {
     });
   }
 
-  isASiblingShape(siblingMethod, value) {
-    return readOuterTypeName((siblingMethod.returns || [])[0]) === value.name
-      && this.readSignatureOf(siblingMethod).parameters.some(parameter => readOuterTypeName(parameter.typeText) === value.name);
+  isOfTheRebuiltValueShape(otherMethod, value) {
+    return readOuterTypeName((otherMethod.returns || [])[0]) === value.name
+      && this.readSignatureOf(otherMethod).parameters.some(parameter => readOuterTypeName(parameter.typeText) === value.name);
   }
 
-  findSiblings(method, enclosingType, value, callerPlaces) {
-    const siblings = new Map();
+  findOtherInnerAbstractions(method, enclosingType, value, callerPlaces) {
+    const otherMethodsByIdMap = new Map();
     for (const caller of callerPlaces.filter(place => place.id !== null)) {
       for (const callee of this.findOwnCallees(this.callGraph.methods[caller.id], enclosingType)) {
-        if (callee.id !== method.id && !siblings.has(callee.id) && this.isASiblingShape(callee, value)) siblings.set(callee.id, callee);
+        if (callee.id !== method.id && !otherMethodsByIdMap.has(callee.id) && this.isOfTheRebuiltValueShape(callee, value)) otherMethodsByIdMap.set(callee.id, callee);
       }
     }
-    return [...siblings.values()].slice(0, MAX_SIBLINGS).map(sibling => ({
-      displayName: formatMethodDisplayName(sibling),
-      path: sibling.path,
-      from: sibling.line,
-      to: sibling.to,
-      callsOutside: this.listCallsOutsideTheValue(sibling, value),
-      lines: this.readMethodLines(sibling),
+    return [...otherMethodsByIdMap.values()].slice(0, MAX_OTHER_INNER_ABSTRACTIONS).map(otherMethod => ({
+      displayName: formatMethodDisplayName(otherMethod),
+      path: otherMethod.path,
+      from: otherMethod.line,
+      to: otherMethod.to,
+      callsOutside: this.listCallsOutsideTheValue(otherMethod, value),
+      lines: this.readMethodLines(otherMethod),
     }));
   }
 
@@ -250,7 +250,7 @@ class FamilyRebuiltValuesWalk {
       value: { name: value.name, path: value.path, from: value.line, to: value.to, lines: this.readValueTypeLines(value) },
       callsOutside: this.listCallsOutsideTheValue(method, value),
       callers: callerPlaces.map(({ id, ...place }) => place),
-      siblings: this.findSiblings(method, enclosingType, value, callerPlaces),
+      otherInnerAbstractions: this.findOtherInnerAbstractions(method, enclosingType, value, callerPlaces),
       lines: this.readMethodLines(method),
     };
   }

@@ -29,7 +29,7 @@ export const listEverySliceLine = abstraction => readSliceSections(abstraction).
 
 export const APPLICATION_ROOT_SECTION = "applicationRoot";
 
-export const FILE_LIST_SECTIONS = new Set(["fileList", "siblings", "moduleRoot", "moduleShape", "moduleTree", "createdSubfolders", APPLICATION_ROOT_SECTION]);
+export const FILE_LIST_SECTIONS = new Set(["fileList", "otherInnerAbstractions", "moduleRoot", "moduleShape", "moduleTree", "createdSubfolders", APPLICATION_ROOT_SECTION]);
 
 const STOPPED_LINE_PATTERN = /^Stopped: limit \d+$/;
 

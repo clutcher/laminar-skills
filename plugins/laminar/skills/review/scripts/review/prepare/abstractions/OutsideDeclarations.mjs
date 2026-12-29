@@ -3,7 +3,7 @@ import { countFolderSteps, measureSharedFolderDepth, readFileStem } from "../../
 
 const listEnclosingTypes = abstraction => {
   const outerTypes = [];
-  for (let at = abstraction.parent; at && isADeclaredType(at); at = at.parent) outerTypes.unshift(at);
+  for (let at = abstraction.enclosingAbstraction; at && isADeclaredType(at); at = at.enclosingAbstraction) outerTypes.unshift(at);
   return outerTypes;
 };
 

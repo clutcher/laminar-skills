@@ -6,7 +6,7 @@ const MAX_WHOLE_TYPE_LINES = 12;
 
 const isAPlacedType = abstraction => isADeclaredType(abstraction) && isPlacedInSource(abstraction);
 
-const isNestedInAType = abstraction => Boolean(abstraction.parent) && isADeclaredType(abstraction.parent);
+const isNestedInAType = abstraction => Boolean(abstraction.enclosingAbstraction) && isADeclaredType(abstraction.enclosingAbstraction);
 
 const compareByPathAndLine = (left, right) => (left.place.file < right.place.file ? -1 : left.place.file > right.place.file ? 1 : 0) || left.place.startLine - right.place.startLine;
 

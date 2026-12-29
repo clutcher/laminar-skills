@@ -1,6 +1,6 @@
 import { cutTheSlice, SliceBuilder } from "../slices/CodeSlice.mjs";
 import { SourceRoots } from "../slices/SourceRoots.mjs";
-import { ShapeFolderChildren } from "./ShapeFolderChildren.mjs";
+import { ShapeFolderInnerAbstractions } from "./ShapeFolderInnerAbstractions.mjs";
 import { numberLines } from "../../formats/SliceFormat.mjs";
 import { readFileName, readFolderPath } from "../../../../files/paths.mjs";
 
@@ -19,7 +19,7 @@ export class ShapeSlices {
       listFileNamesIn: folder => pathsAfterTheShape.filter(filePath => readFolderPath(filePath) === folder).map(readFileName),
     });
     this.moduleSlices = new SliceBuilder(change, readFileLines, applicationRoots, NO_REFERENCES, NO_DECLARATIONS, NO_DECISION_SEARCHES, sourceRoots);
-    this.moduleSlices.folderChildren = new ShapeFolderChildren(change, pathsAfterTheShape);
+    this.moduleSlices.folderInnerAbstractions = new ShapeFolderInnerAbstractions(change, pathsAfterTheShape);
   }
 
   buildModuleSlice(moduleAbstraction) {

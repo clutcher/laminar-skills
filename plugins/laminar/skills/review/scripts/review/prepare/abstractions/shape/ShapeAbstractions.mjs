@@ -104,7 +104,7 @@ const createAbstraction = fields => ({
   homeModule: null,
   searchScope: null,
   slice: null,
-  children: [],
+  innerAbstractions: [],
   ...fields,
 });
 
@@ -197,7 +197,7 @@ export class ShapeAbstractions {
     this.constantsNotRead = [];
     const abstractions = this.buildTheTree();
     for (const methodWithNoBody of this.methodsWithNoBody) this.numberTheTree(methodWithNoBody);
-    const everyAbstraction = abstractions.flatMap(function listWithChildren(abstraction) { return [abstraction, ...abstraction.children.flatMap(listWithChildren)]; });
+    const everyAbstraction = abstractions.flatMap(function listWithInnerAbstractions(abstraction) { return [abstraction, ...abstraction.innerAbstractions.flatMap(listWithInnerAbstractions)]; });
     return {
       mode: CHANGE_MODES.SHAPE,
       modeReason: `the shape model ${this.shapeModelPath}`,
@@ -252,7 +252,7 @@ export class ShapeAbstractions {
     const roots = [...modules];
     for (const shapeClass of classes) {
       const module = moduleByPathMap.get(readFolderPath(shapeClass.path));
-      if (module) module.children.push(shapeClass);
+      if (module) module.innerAbstractions.push(shapeClass);
       else roots.push(shapeClass);
     }
     for (const root of roots) this.numberTheTree(root);
@@ -262,7 +262,7 @@ export class ShapeAbstractions {
   numberTheTree(abstraction) {
     this.nextNumber += 1;
     abstraction.id = `A${this.nextNumber}`;
-    for (const child of abstraction.children) this.numberTheTree(child);
+    for (const innerAbstraction of abstraction.innerAbstractions) this.numberTheTree(innerAbstraction);
   }
 
   listFoldersWithChangedFiles() {
@@ -354,19 +354,19 @@ export class ShapeAbstractions {
 
   listModuleTreeLines(folder, exposedLines) {
     const exposedNamesByPathMap = readExposedNamesByPath(exposedLines);
-    const children = this.slices.moduleSlices.folderChildren;
-    const lineOf = childPath => {
-      const renderedHeads = this.listRenderedHeadsOf(childPath);
-      const names = renderedHeads.length ? renderedHeads : exposedNamesByPathMap.get(childPath);
-      if (names) return `${childPath} · exposes ${names.join(", ")}`;
-      return children.listSubfolderPathsOf(readFolderPath(childPath)).includes(childPath) ? `${childPath}/` : childPath;
+    const folderInnerAbstractions = this.slices.moduleSlices.folderInnerAbstractions;
+    const lineOf = innerAbstractionPath => {
+      const renderedHeads = this.listRenderedHeadsOf(innerAbstractionPath);
+      const names = renderedHeads.length ? renderedHeads : exposedNamesByPathMap.get(innerAbstractionPath);
+      if (names) return `${innerAbstractionPath} · exposes ${names.join(", ")}`;
+      return folderInnerAbstractions.listSubfolderPathsOf(readFolderPath(innerAbstractionPath)).includes(innerAbstractionPath) ? `${innerAbstractionPath}/` : innerAbstractionPath;
     };
-    const subfolders = children.listSubfolderPathsOf(folder);
-    return [...children.readRepositoryFileList(folder), ...subfolders.flatMap(subfolder => children.readRepositoryFileList(subfolder))].map(lineOf);
+    const subfolders = folderInnerAbstractions.listSubfolderPathsOf(folder);
+    return [...folderInnerAbstractions.readRepositoryFileList(folder), ...subfolders.flatMap(subfolder => folderInnerAbstractions.readRepositoryFileList(subfolder))].map(lineOf);
   }
 
-  listRenderedHeadsOf(childPath) {
-    const filePath = this.pathsAfterTheShape.find(shownPath => shownPath === childPath || shownPath.endsWith(`/${childPath}`));
+  listRenderedHeadsOf(innerAbstractionPath) {
+    const filePath = this.pathsAfterTheShape.find(shownPath => shownPath === innerAbstractionPath || shownPath.endsWith(`/${innerAbstractionPath}`));
     if (!filePath || !this.shapeFiles.readRenderedLinesOf(filePath).length) return [];
     return this.shapeFiles.listClassPlacements()
       .filter(placement => placement.path === filePath && isATopType(placement) && isPlacedInAChangedFile(placement))
@@ -400,7 +400,7 @@ export class ShapeAbstractions {
       .filter(({ method }) => Boolean(method.body))
       .map(methodPlacement => this.buildTheMethod(shapeClass, placement, methodPlacement, renderedLines));
     for (const methodPlacement of placement.methods.filter(({ method }) => !method.body).filter(holdsANameTheChangeWrites)) this.methodsWithNoBody.push(this.buildTheMethodWithNoBody(shapeClass, methodPlacement, renderedLines));
-    shapeClass.children = [...this.buildTheFields(shapeClass, placement, renderedLines), ...methods];
+    shapeClass.innerAbstractions = [...this.buildTheFields(shapeClass, placement, renderedLines), ...methods];
     return shapeClass;
   }
 
@@ -477,7 +477,7 @@ export class ShapeAbstractions {
     if (shapeMethod.isTest) return shapeMethod;
     const calledBodyLines = listTheCalledBodyLines(placement, methodPlacement, renderedLines);
     const ownConstantSections = this.buildTheOwnConstantSections(placement, [...renderedLines.slice(methodPlacement.lines.from - 1, methodPlacement.lines.to), ...calledBodyLines]);
-    shapeMethod.children = this.buildTheLocals(shapeMethod, renderedLines, [...typeHeadSections, ...ownConstantSections]);
+    shapeMethod.innerAbstractions = this.buildTheLocals(shapeMethod, renderedLines, [...typeHeadSections, ...ownConstantSections]);
     this.placeTheSameDecisions(shapeMethod, this.decisionSearch.findSameDecisionPlaces(placement, methodPlacement));
     const constantValueSections = shapeMethod.sameDecisionAt.length ? [this.buildTheConstantValueSection(shapeMethod, placement, methodPlacement, renderedLines)] : [];
     shapeMethod.slice = addTheSections(shapeMethod.slice, [...constantValueSections, { section: SHAPE_CALLED_BODIES, lines: calledBodyLines }, ...ownConstantSections]);
