@@ -55,3 +55,4 @@ Verify: results on stored files gives the same messages and findings as before.
 ## Notes
 
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Open: no line records that `results` on stored files gives the same messages and findings as before the move.

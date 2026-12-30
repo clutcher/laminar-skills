@@ -59,3 +59,4 @@ Verify: Read the open phase 2 stories and run `tickets.py status`.
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix (`tickets.py status` and a read of the open phase 2 stories), by the test-evaluate-fix epic. The acceptance of this story is not met until that run is clean.
 - Owed:
   - story 10.1 keeps the open question of the fake run of the review of any abstraction
+- 2026-12-30 — done. Verify: a search of the ticket files of epic test-evaluate-fix that are not done finds the old words only in 1 verification row of the story of the 3 runs, which names them on purpose, and no `version 2`; `tickets.py status` reports no problems, no drift and an empty `order_conflict`.

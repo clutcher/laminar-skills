@@ -53,3 +53,4 @@ Verify: The rules check guide-records reports nothing.
 - The guide holds the question lines of FF, LI and LD too, so no other story edits it.
 - The guide holds no rule narrower than the book and names a part that the book does not state as the review's own (INV-7).
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `node .claude/skills/run-checklist/scripts/check.mjs --all` reads 21 files for `guide-records` and ends with 0 defects.

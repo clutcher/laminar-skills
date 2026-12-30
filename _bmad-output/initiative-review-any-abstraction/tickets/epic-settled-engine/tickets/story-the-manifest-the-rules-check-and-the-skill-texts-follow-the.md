@@ -56,3 +56,4 @@ Verify: The rules check on question agents reports nothing on the tree.
 - Open question: whether a moved agent file with an equal body keeps its wording-test record. Today a moved file asks for a new paid record. It is ruled before story 10.3 runs.
 - This story corrects the vocabulary rows `check id`, `check file` and `check declaration` and adds the rows for the question id and the script of a failure.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `node .claude/skills/run-checklist/scripts/check.mjs --all` reads 44 files for `question-agents` and ends with 0 defects.

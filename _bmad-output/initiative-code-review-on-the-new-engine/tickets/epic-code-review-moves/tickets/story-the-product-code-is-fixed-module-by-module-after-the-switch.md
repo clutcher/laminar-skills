@@ -53,3 +53,4 @@ Verify: Done when each module of the ledger has its fixes or a written reason, i
 - Story 10.2 of the initiative review any abstraction reviewed new code of the same engine; its stored findings count for the module they stand in.
 - Decision: 2026-12-29 — D524 (eee): the release 0.80.3 comes before these fixes, because they change only the structure of the product code and no user sees them.
 - Next steps: after the release 0.80.3, take the first module with its estimate, run the skill `design` on it, then its writers, then the review of that module alone.
+- 2026-12-30: left open. Missing: the fixes of each module of the ledger, or a written reason, its time, cost and counts, and the last review at the same scales. The ledger holds the counts at the start.

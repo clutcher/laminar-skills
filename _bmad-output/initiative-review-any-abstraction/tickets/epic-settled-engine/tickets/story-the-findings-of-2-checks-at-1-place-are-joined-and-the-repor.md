@@ -55,3 +55,4 @@ Verify: Done when stored findings of each pair of section 15 give the entries of
 
 - The grade side of an entry with 2 failures is story 15.15.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/abstraction-review/report-entries.test.mjs` and `.claude/skills/run-checklist/tests/abstraction-review/finding-join.test.mjs` pass, and a run by hand of `createReportEntries` on 1 finding of each pair of section 15 gives the entries of its table.

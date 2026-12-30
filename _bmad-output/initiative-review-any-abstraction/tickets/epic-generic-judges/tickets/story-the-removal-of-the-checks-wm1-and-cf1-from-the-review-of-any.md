@@ -56,3 +56,4 @@ Verify: Read the diff against the tables of the architecture; the builder runs n
 - Owed:
   - a shell sed edit by the builder broke the brief (harmless)
   - CheckDeclarations marker map still names the WM and CF names
+- 2026-12-30 — done. Verify: a search for `WM1` and `CF1` in `plugins/laminar`, the checklist scripts and `run-eval` finds nothing; the write-phase commit of the review by failure in the local history changes no file of the code review. The markers `WM` and `CF` in `FailureMarkers.mjs` are failure markers of the code review, which runs in the same skill now.

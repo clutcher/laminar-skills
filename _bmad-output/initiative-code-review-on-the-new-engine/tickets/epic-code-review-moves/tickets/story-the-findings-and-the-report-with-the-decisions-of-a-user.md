@@ -42,3 +42,5 @@ Verify: Done when from the sample and its stored answers each report is equal an
 - Decision: 2026-12-28 — a draft, not refined. The work is 1 pass on its own branch (D524 (zz)).
 - From stories 2.6 and 2.7.
 - 2026-12-29: built and joined on the branch `write/new-engine`, tip 20b5060b and 1 fixup, and not on the main local branch yet.
+- 2026-12-30: done. Each report equal: the row `reports` is green, 2,356 of 2,380 with 24 known differences, which REQ-06 allows, and 128 of 130 with 2 known on the sample. The proof command ran on 2,133 stored runs (the run log of the builder, local, not published). The pass is on public `main` with release 0.80.3 (https://github.com/clutcher/laminar-skills/pull/16, commit 0de7df05 and the commits after it).
+- 2026-12-30: done. The stored decisions give 185 confirmed, 8 with changed code and 1 with no lines (report of the builder of package E, local, not published; the row `decisions` is green).

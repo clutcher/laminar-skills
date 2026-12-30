@@ -68,3 +68,4 @@ Verify: plan prints calls for a class, a folder, a generic list and a document, 
 - Open question: what happens to 2 groups that share 2 or more entries and are not equal; D524 (n) rules only 1 shared entry. Until a ruling the script joins only what the architecture states.
 - Open question: the setups ask `writeMessage` of their own; it stays only where the neutral message needs it.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Dropped: D524 (mm) replaces the flow that asks UP1 first and stops on a group (D524 (n)). UP ships with its 6 questions asked at once and another join.

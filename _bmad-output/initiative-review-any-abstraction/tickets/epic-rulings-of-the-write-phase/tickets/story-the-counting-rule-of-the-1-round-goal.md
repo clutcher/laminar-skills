@@ -45,6 +45,7 @@ Verify: Read steps 7, 10 and 11 against each row; no test is written.
 
 - File: `.workspace/briefs/one-round-goal/README.md`, in the ignored folder with no tracked copy: copy it to a backup outside the tree before the edit, and edit no other file there.
 - The README cites some ids that the merge of the record dropped: change each to an entry that stands.
+- 2026-12-30 — done. Verify: in .workspace/briefs/one-round-goal/README.md (local, not published) step 7 makes a dodged brief a fail, step 10 names the 3 causes, and step 11 holds the 3 bands of the row OKR-10 of the PRD and no other reading.
 
 ## References
 

@@ -56,3 +56,4 @@ Verify: Read the script and its tests against the section The flip measure; the 
   - flip states are pass, fail, dropped, unsent, absent; absent counts as a flip
   - vocabulary rows flip measure, flip, evidence warning
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.10 of epic step-engine replaces the flip measure. The text above stays as the record of what was written.
+- Dropped: 2026-12-30 — D519 and D520 replaced the flip measure; story 13.10 of epic step-engine holds the work.

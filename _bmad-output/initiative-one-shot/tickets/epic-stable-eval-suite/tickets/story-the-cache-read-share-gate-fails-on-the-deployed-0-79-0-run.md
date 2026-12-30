@@ -25,3 +25,4 @@ Verify: Done when the cause is found and a ruling is recorded: the bar changes, 
 ## Notes
 
 - Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)
+- 2026-12-30: left open. Missing: the cause and a ruling. The cache-read floor still stands in `reset-budgets.mjs`.

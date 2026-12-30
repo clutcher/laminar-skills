@@ -121,3 +121,4 @@ Verify: Done when the design result states how the book tells a direct part from
 - Decision: 2026-12-24 — technical is what only software developers know, such as layered architecture, patterns and protocols. The finding on the label formats rests on the chooser that takes the formats as 1 thing, and never on a mix of business and technical names.
 - Decision: 2026-12-24 — the author closes the search on folders with the known misses above. Cost: about $297.7 for the folder work.
 - Open point: the last texts ran 2 or 3 calls for each folder, so the bar of 10 of 12 calls is not shown, and the pair needs a second call for each folder in the shipped review.
+- 2026-12-30: left open. Missing: the bar of 10 of 12 calls, which the last texts did not run at 12 calls, or the choice between the candidate text with named gaps and the judge of that day in the decisions record. The story ended with a pair of questions instead; no estimate and go of each paid run stands here.

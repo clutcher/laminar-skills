@@ -66,3 +66,4 @@ Verify: Read the entry texts in `reference.md` against AD-15 and read the list o
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the hook text stays as written (AD-15); `reference.md` is rewritten by story 6.5, which keeps this text.
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.9 of epic step-engine replaces the commands that the hook text and `reference.md` name. The text above stays as the record of what was written.
+- 2026-12-30 — done. Verify: the 2 entry texts stand in `plugins/laminar/skills/review/by-failure-reference.md`, section on the review entry and the guide entry, and hold the condition, the path of `findings.json`, the array rule and the guide fact of AD-15, with the commands of the merged skill `review` (D519); `_bmad/custom/` holds no hook entry and no BMad file changed for it.

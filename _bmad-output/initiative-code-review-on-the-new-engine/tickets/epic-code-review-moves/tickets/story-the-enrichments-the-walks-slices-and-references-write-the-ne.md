@@ -42,3 +42,4 @@ Verify: Done when its files equal the sample and the truth checks pass.
 - Decision: 2026-12-28 — a draft, not refined. The work is 1 pass on its own branch (D524 (zz)).
 - From stories 2.5 and 2.6.
 - 2026-12-29: built and joined on the branch `write/new-engine`, tip 20b5060b and 1 fixup, and not on the main local branch yet.
+- 2026-12-30: left open. Missing: a recorded comparison of the files with the sample. The truth checks pass by the row `truths` of the proof.

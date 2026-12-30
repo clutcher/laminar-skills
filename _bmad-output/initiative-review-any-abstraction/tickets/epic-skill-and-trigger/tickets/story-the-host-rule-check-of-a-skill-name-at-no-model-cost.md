@@ -49,3 +49,4 @@ Verify: Read the unit tests of the script and read that the valid name has a wri
 - Paid runs: none; the run of the checklist on the real name is story 10.1 (D495).
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the host-rule check of the skill name stays as written.
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/rules/skillNameRules.test.mjs` holds a test that passes a valid name and a test for each broken rule (folder, pattern, length); it passes.

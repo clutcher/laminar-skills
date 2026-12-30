@@ -52,3 +52,4 @@ Verify: The counts of joined, kept apart and changed findings stand in the notes
 - If the count shows that the rule as written loses a right finding, the builder reports it and changes nothing; the ruling is the maintainer's.
 - No file of the closed half is opened.
 - 2026-12-25: counted at no model cost on 3 stored runs. Right findings 24.0 of 40 and wrong findings 2.3 of 45, the same before and after the join. 122 groups became 121. With all 5 questions asked at once, 149 groups became 129.
+- 2026-12-30 — Dropped: D524 (mm) replaces the join rule that this count was made for. The notes hold the joined and changed findings and no count of the findings kept apart.

@@ -41,3 +41,5 @@ Verify: Done when the command is red on 1 planted fault for each row, and each c
 - Decision: 2026-12-28 — a draft, not refined. The work is 1 pass on its own branch (D524 (zz)).
 - From stories 2.2 and 2.7.
 - 2026-12-29: built and joined on the branch `write/new-engine`, tip 20b5060b and 1 fixup, and not on the main local branch yet.
+- 2026-12-30: done. Red on 1 planted fault for each row: `--plant` turned every row red (report of the builder of package F, 1 run, local, not published). The pass is on public `main` with release 0.80.3 (https://github.com/clutcher/laminar-skills/pull/16, commit 0de7df05 and the commits after it).
+- 2026-12-30: done. The cases of the deleted tests: 0 without a place or a reason (the list of the join, local, not published).

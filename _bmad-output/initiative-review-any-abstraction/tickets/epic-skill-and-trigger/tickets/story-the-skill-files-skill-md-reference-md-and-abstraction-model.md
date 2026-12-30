@@ -64,3 +64,4 @@ Verify: Read the 3 files against AD-2, AD-14 and AD-15; the builder runs no trig
   - 7.29 adds sentences for the 4th source form
   - vocabulary rows: results step, evidence slot, span check, stated text, change mark, pass and fail result, abstraction path, abstraction id, checks not asked, id prefix and --under, messageByCallId, quoted place, missing; stale rows decided finding, narrows line, left out by a narrowing, judge return, workflow args, call id, shown places, design and document tree, coverage report and status, extractor, batch file, decision index, stage, findings file against review result
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.9 of epic step-engine replaces the skill files. The text above stays as the record of what was written.
+- 2026-12-30 — Dropped: by D524 (yy) the skill abstraction-review goes, so its skill files are replaced by those of the skill review.

@@ -25,3 +25,4 @@ Verify: Done when the guard lands with its gate, or the existing unread-unit che
 ## Notes
 
 - Triage hint (the Analyst's proposal, priority medium; not a decision): keep, because one-shot; a judge that reads nothing gives a false 0, so the one-shot measure needs the guard or the proof that the unread-unit check covers it.
+- 2026-12-30: left open. Missing: a guard, or a record that the unread-unit check covers it. `suite-unread.mjs` and its test cover eval suites, not the review of a user.

@@ -53,3 +53,4 @@ Verify: Read each planted failure and each simple form of the plan against the b
 - Risk: the illustrations of the book stop at rooms, menus, kitchens and cars, and this plan tests the reach of D426 beyond software; the plan stays an eval document, not a rule.
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the plan outside software stays as written; its lines are rewritten by story 5.3.
+- 2026-12-30 — stays open: the read of the planted failures and simple forms of the plan against the book has no record.

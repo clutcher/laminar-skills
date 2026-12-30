@@ -54,3 +54,4 @@ Verify: Done when a stored document gives each new field with its places and a p
 - The names of the fields are a proposal of the architecture; a builder keeps them unless the architect changes them.
 - The same fields from code are story 15.21.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the stored plans of the run of the eval documents of release 0.80.3 (pull request 16; grades local, not published) hold `textsInside`, `users`, `calls`, `decision` and `decider` with their places, and `.claude/skills/run-checklist/tests/abstraction-review/placement.test.mjs` shows a later step bounded by the chosen numbers.

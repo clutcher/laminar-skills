@@ -55,3 +55,4 @@ Verify: Read the unit tests of the coverage script on hand-made returns and read
 - Settled by D501: the thin form of the report stands in E01; this story keeps the full part forms, the empty lookups and the counts.
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the full coverage report stays as written; its read of items becomes a read of abstractions and relations in story 3.5 (AD-5).
+- 2026-12-30 — stays open: the read of the coverage report that each eval document is expected to give has no record. The tests pass.

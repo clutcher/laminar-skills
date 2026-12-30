@@ -60,3 +60,4 @@ Verify: A search finds no name question, kept out state or settledHere outside r
 - Open question: whether the wording-test record of the removed agent stays as history; the record check decides.
 - The test files that section 9 names belong to story 15.23.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: a search of plugins, the maintainer skills, the rules and `AGENTS.md` for `who-settles-the-name`, `kept out`, `settledHere`, `linesOfTheName` and `NameQuestion` finds the name question only in a wording-test record; the other hit of `kept out` is an unrelated sentence of the skill code-style.

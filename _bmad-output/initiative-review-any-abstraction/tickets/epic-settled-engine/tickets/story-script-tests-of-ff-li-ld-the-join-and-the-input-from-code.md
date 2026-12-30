@@ -46,3 +46,7 @@ Verify: Done when the tests of stories 15.11 to 15.13, 15.21 and 15.28 stand in 
 
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-settled-engine/epic-settled-engine.md, section Requirements
 - source — the verification tables of the stories named above
+
+## Notes
+
+- 2026-12-30 — Done: the tests stand in `.claude/skills/run-checklist/tests/abstraction-review/`: failure-told-as-success, rule-in-the-wrong-part, one-request-for-each-item, code-run-input, sources-of-a-review-by-failure, finding-join and report-entries; `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

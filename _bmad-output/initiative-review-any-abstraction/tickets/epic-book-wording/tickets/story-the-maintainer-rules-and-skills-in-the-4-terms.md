@@ -60,3 +60,4 @@ Verify: Run the checklist and read the grep of the table.
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix (the checklist and the grep of the table), by the test-evaluate-fix epic. The acceptance of this story is not met until that run is clean.
 - Owed:
   - none beyond the run; the words that were left out of the scope here were taken in by stories 11.9 and 11.10
+- 2026-12-30 — done. Verify: `check.mjs --all` reports 0 defects and the full checklist ran clean on the pushed content of release 0.80.3 (.workspace/prepare-release/0.80.3.md, local, not published); a read of the grep of `.claude/rules` and `.claude/skills` finds only git, tool and process senses, a fixture, and the retired keys that the consumer contract names as retired.

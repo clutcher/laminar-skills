@@ -84,3 +84,4 @@ Verify: Read the generated files against their question files and the frame; no 
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
 - Decision: 2026-12-25 — by D521 (f): the questions of UP1 that this file names are replaced by the 5 questions that the epic step-engine lists in its notes; the text above stays as it was written.
 - Decision: 2026-12-25 — by D524 (a) and (d): the agent files get the id of their question at the start of the name and stand in folders of the group and the failure (stories 10.32 and 10.34 of epic test-evaluate-fix).
+- 2026-12-30 — Dropped: by D519 the agent file is the only place of a question and a question file beside it is a second copy, so no generator writes agent files.

@@ -55,3 +55,4 @@ Verify: Done when a GraphQL enum and a class diagram enum give their values as i
 - Values in a cell or a sentence, a `CHECK` of SQL and the states of a state diagram are not read.
 - An unknown case is no finding by its name (D443); 2 clean eval cases test it.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/abstraction-review/closed-set-values.test.mjs` makes the values of a GraphQL enum and of a class diagram enum inner abstractions; `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

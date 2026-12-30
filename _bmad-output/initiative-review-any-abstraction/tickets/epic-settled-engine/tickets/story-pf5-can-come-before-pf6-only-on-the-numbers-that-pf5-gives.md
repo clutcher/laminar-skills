@@ -56,3 +56,4 @@ Verify: plan accepts the order PF5 then PF6, and next builds 1 call for each num
 - State on 2026-12-25: CheckFolder.mjs and StageCalls.mjs hold uncommitted edits of another builder, so a builder reads them first.
 - The key names `shownInnerParts` and `timesAsked` are calls of the architecture.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `PF.mjs` asks PF6 after PF5 and only about the numbers that PF5 gives (`.claude/skills/run-checklist/tests/abstraction-review/placement.test.mjs`, `should ask where a reader looks only for the inner parts that the name does not describe`); `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

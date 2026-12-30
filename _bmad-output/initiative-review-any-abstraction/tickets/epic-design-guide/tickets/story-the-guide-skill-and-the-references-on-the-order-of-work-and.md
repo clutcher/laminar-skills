@@ -63,3 +63,4 @@ Verify: Read the files against D509, AD-16 and the book sentences they quote; th
   - advisory glossary-word-outside-the-slice 'driving principle' belongs to the book author's glossary
   - the UP1 failure question wording drifted from checks-of-the-review.md and was sent back
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.6 of epic step-engine replaces the guide references on the order of work and on parts and names. The text above stays as the record of what was written.
+- 2026-12-30 — Dropped: D525 (e) replaces the layout of the guide, so the references that this story read are gone.

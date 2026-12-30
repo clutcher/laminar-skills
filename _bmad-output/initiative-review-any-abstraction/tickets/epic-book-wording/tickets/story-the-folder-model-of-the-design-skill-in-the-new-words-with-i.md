@@ -77,3 +77,4 @@ Verify: Run the design tests, then `release.mjs --minor` without `--write`, and 
   - the maintainer tells the reader of the contract rows the new version before the deploy
   - the release note says that a run folder, a results folder and a saved design model of the old keys are refused with a message, and that the review must run again for such a folder
   - test titles that still say child or parent, such as in `lines-fingerprint.test.mjs` and `code-graph-model.test.mjs`
+- 2026-12-30 — stays open: the compare of the design defects of every stored design model and shape, before and after the rename, is not recorded (no record shows the same-output gate of the renamed scripts). The design tests pass and the release notes name the refused key.

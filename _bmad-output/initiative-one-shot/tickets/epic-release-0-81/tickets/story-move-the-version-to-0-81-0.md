@@ -28,3 +28,4 @@ Verify: Done when the checklist is clean, the 3 manifests name 0.81.0, and the r
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2 (epic 0.81); its sources: ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 34; size S).
 - Added so that the epic of release 0.81 ends like the epic of 0.80.0; the push and the pull request follow the rules of the repository.
+- 2026-12-30: left open. Missing: the version 0.81.0 and its release note. The manifests name 0.80.3.

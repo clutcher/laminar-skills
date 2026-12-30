@@ -56,3 +56,4 @@ Verify: results on stored files gives the same findings as before, with fewer ca
 
 - A missing answer of PF6 on a part that PF5 does not name can no longer leave the check not judged, because that call is not made.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Open: no line records that `results` on stored files gives the same findings as before the move, with fewer calls in the second check.

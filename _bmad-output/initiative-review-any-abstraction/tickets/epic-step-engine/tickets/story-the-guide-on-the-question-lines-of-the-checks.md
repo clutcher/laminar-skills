@@ -58,3 +58,4 @@ Verify: Compare the question lines and `which-belong-to-the-same-part.md` with t
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix and the graded runs of that epic. The acceptance of this story is not met until those runs are clean.
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
 - Decision: 2026-12-25 — by D521 (f): the questions of UP1 that this file names are replaced by the 5 questions that the epic step-engine lists in its notes; the text above stays as it was written.
+- 2026-12-30 — Open: the file `which-belong-to-the-same-part.md` no longer exists, so the compare of the Verify line cannot run, and no ruling names this story as replaced. No clean graded run is recorded either.

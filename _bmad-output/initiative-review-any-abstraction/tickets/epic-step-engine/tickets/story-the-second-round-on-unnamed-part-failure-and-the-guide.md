@@ -69,3 +69,4 @@ Verify: Read the files against D521, and the new document against the verdicts o
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
 - Decision: 2026-12-25 — by D521 (f): the questions of UP1 that this file names are replaced by the 5 questions that the epic step-engine lists in its notes; the text above stays as it was written.
 - Decision: 2026-12-25 — by D522 (a): IM1 passes where the places state the same answer and nobody is named who makes the decision, so it no longer asks the writer there. It gives a finding only where the answers differ or the text says that 2 or more abstractions each make the decision on their own.
+- 2026-12-30 — Open: the acceptance waits for stories 10.1 (now 15.24), 10.3, 10.24 and 10.17 to be clean, and no line records that.

@@ -63,3 +63,4 @@ Verify: Read the files and their tests against AD-2, AD-3 and AD-4; the builder 
 - Owed:
   - many old files still import items/* (FirstCommands, LaterCommands, StopClasses, DocumentItems, CodeRun*, CoverageReport, JudgeMatch, JudgePlan, PlaceChecks, ReviewResult, grade-document.mjs, check-documents.mjs)
   - CoverageReport call uses the old positional shape and heading detection by name === namePlace.heading (coverage story)
+- 2026-12-30 — Open: the tests pass and the full checklist ran clean on the released content of 0.80.3, but no line records the read that the Verify line names.

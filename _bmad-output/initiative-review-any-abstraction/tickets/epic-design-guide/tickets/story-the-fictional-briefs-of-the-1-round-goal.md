@@ -57,3 +57,4 @@ Verify: Read the briefs and the counting rule against OKR-10; the builder runs n
   - FOR REVIEW: the builder added counting steps 7 (a brief dodge is no pass) and 10 (the reader marks cause and evidence for D510) and its own band reading (Passable = 0 in round 2 on the gate brief; Good = 0 in round 1 on the gate; Excellent = 0 in round 1 on every brief): check against John's bands in D509 and D510
   - back up .workspace/briefs/ outside the tree
 - Decision: 2026-12-23 — the point for review on the counting steps 7 and 10 and on the band reading is ruled by D516 d; story 12.10 writes it.
+- 2026-12-30 — Open: the acceptance needs the use of the briefs in the 1-round goal run (story 10.19), which did not run.

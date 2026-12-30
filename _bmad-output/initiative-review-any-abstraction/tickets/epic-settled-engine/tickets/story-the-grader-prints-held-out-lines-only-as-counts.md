@@ -50,3 +50,4 @@ Verify: Done when a grade of a case with held-out lines prints their counts and 
 ## Notes
 
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/abstraction-review/document-grade-held-out.test.mjs`, `should print the held-out lines only as counts`, passes.

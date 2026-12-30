@@ -27,3 +27,4 @@ Verify: Done when each of the 7 rows, the read duty and the list of references r
 - Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.
 - Details in the private notes of the project folder.
 - 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T3-43: defects of the project's own loop from case 5 need no action in the plugin, because the rules of a project are its own; they stay here as a note.
+- 2026-12-30: left open. Missing: the 7 rows, the read duty and the list of references read in the reference project, or a ruling that drops them. A search of its conventions folder found none.

@@ -117,3 +117,4 @@ Verify: Done when the 2 new cases and the changed expected files stand written, 
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix and the graded runs of that epic. The acceptance of this story is not met until those runs are clean.
 - Commit: 11b63276.
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
+- 2026-12-30 — stays open: no graded run is clean (release 0.80.3: 75 of 113 planted failures kept in 1 run, local, not published), and no record shows that a person read each line that changed between expected and forbidden.

@@ -58,3 +58,4 @@ Verify: Read the loader and the answer form against section 1 and their tests.
 - Commit: e8179847.
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix and the graded runs of that epic. The acceptance of this story is not met until those runs are clean.
 - Decision: 2026-12-25 — by D524 (b), (c) and (g): the loader of E13-REQ-07 reads 1 script for each failure with several checks (story 10.32 of epic test-evaluate-fix), the scale of a question and the 5 slots, which stay empty (story 10.33). What it refuses stays, and an unknown scale joins it. The text above stays as it was written.
+- 2026-12-30 — Open: the acceptance is not met until story 15.24, which was 10.1, and the graded runs of epic test-evaluate-fix for this story are clean. The full checklist ran clean on the released content of 0.80.3, but 15.24 is open and no clean graded run is recorded.

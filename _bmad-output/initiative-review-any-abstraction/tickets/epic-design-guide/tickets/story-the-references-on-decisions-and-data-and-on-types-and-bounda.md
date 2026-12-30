@@ -58,3 +58,4 @@ Verify: Read the 2 references against the manuscript sentences they quote; the b
   - correctness (type per state, entry check) is left to a later version
   - same vocabulary rows as 2.4
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.6 of epic step-engine replaces the failure questions of IM1 and IM2 in `decisions-and-data.md`. The text above stays as the record of what was written.
+- 2026-12-30 — Dropped: D525 (e) replaces the layout of the guide, so the 2 references that this story read are gone.

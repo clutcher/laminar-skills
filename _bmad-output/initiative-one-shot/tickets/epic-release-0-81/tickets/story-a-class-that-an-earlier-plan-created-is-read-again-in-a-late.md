@@ -29,3 +29,4 @@ Verify: Done when a design-check fixture at $0 with a class created by plan 1 an
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-2; its sources: rec 3771; size M).
 - It moves into the fix cycle of 0.80.0 if a second design round enters that run; the bar of 2026-12-12 makes a second round part of the later stage.
+- 2026-12-30: left open. Missing: a design-check fixture at $0 where plan 2 reads a class that plan 1 created. No such test was found.

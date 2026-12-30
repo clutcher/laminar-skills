@@ -55,6 +55,7 @@ Verify: Read the script and its tests against each row; the tests are written an
 - Check the readers of `enclosingAbstractionId` for a link from the design tree to the document tree: `scripts/plan/SentPieces.mjs`, `MessageText.mjs`, `scripts/render/AbstractionPaths.mjs`. A change there belongs to this story.
 - Assumption: the link crosses the 2 trees and the id does not change. The other reading moves the abstraction into the document tree with a new id, which changes the ids of the eval lines.
 - Effect for phase 2: PF1 now reads the heading name as the enclosing abstraction of these abstractions, and UP1 makes more judge calls.
+- 2026-12-30 — stays open: the read of the script and its tests against each row has no record. The tests pass.
 
 ## References
 

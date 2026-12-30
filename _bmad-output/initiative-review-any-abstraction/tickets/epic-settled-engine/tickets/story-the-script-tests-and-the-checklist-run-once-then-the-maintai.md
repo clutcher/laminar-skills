@@ -69,3 +69,4 @@ Verify: Done when the tests, the checklist, the fake runs and the integrity pass
 - Done needs the review of the maintainer; it takes the place of the open question on the review of the first write phase.
 - 2026-12-26: 2 reviewers read the whole change of phase 1 and found about 20 defects. Their fixes are in work, so no story of this epic is done before this checklist is clean.
 - 2026-12-26: the review of the maintainer moved to the pull request (story 10.12), where the older text above names it.
+- 2026-12-30 — Open: the tests and the rules checks pass and the full checklist ran clean on the released content, but no line records that the reach lists were read or that each difference of the same-output compare is a rename.

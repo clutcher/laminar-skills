@@ -64,3 +64,4 @@ Verify: Read the reference against the 4 declarations and the manuscript; the bu
   - vocabulary rows guide records check (update), failure question (new), guide sentence (laminarCheck guide field)
   - agent-bodies.md line 109 could name the checks reference
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.6 of epic step-engine replaces the reference of the checks. The text above stays as the record of what was written.
+- 2026-12-30 — Open: the check guide-records reports 0 defects, but no line records the read of the reference against the check declarations and the manuscript.

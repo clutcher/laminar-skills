@@ -57,3 +57,4 @@ Verify: Done when `plan`, `next` and `results` run by hand with stored answers g
 - Source of the rules: the judge of the I/O paths and the screen of I/O, read only.
 - Open point 7 of the flows: where the source says the other side takes only 1 item, the check passes.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the run of the eval documents of release 0.80.3 (pull request 16; grades local, not published) gives the finding on the planted 1 request for each item in 3 documents and reports the clean lines as clear or to consider; `.claude/skills/run-checklist/tests/abstraction-review/one-request-for-each-item.test.mjs` passes.

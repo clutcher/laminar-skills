@@ -1671,3 +1671,25 @@ risk = "medium"
 references = ["source — local, not published — .workspace/reports/2026-12-29-cross-read-review.md"]
 notes = ["2026-12-29: from the publish review of 0.80.3, read by 1 agent. The forms of a push passed the guard of 0.80.2 too."]
 refine = true
+
+[[entry]]
+id = 260
+type = "bug"
+title = "The items that the design skill reads from a review run carry a wrong name and wrong lines"
+description = "`readPlannedItems` of the review gives the judged items to the design skill, and 3 kinds of item are wrong. (1) The item of the test plan has the name of a class and not of the application, so a finding on the application matches no item and a later round never settles it. Cause, by reading: `isTheApplicationAround` follows `enclosingAbstractionId`, and `EnclosingFolders` gives a folder under a system no enclosing abstraction, so the chain never reaches the system. (2) The item of a folder has lines, which are the place of the folder name in `folders.txt` of the run. (3) The item of a group of fields has only the lines of its first field, so a change of another field reads as no change."
+verify = "Done when a script test shows that the test plan item names the application, the item of a folder or an application has no lines, and the item of a group of fields spans its first to its last field."
+risk = "medium"
+references = ["source — a list of 5 defects of 0.80.3 seen in use (local, not published)", "context — plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs", "context — plugins/laminar/skills/review/scripts/review/prepare/abstractions/EnclosingFolders.mjs"]
+notes = ["2026-12-30: confirmed by reading the code, with no run.", "`JudgedTree.findApplication` walks the same chain, so the test plan may group its classes by language and not by application; not checked."]
+refine = true
+
+[[entry]]
+id = 261
+type = "bug"
+title = "The design skill loses the old code of a moved class and names no change in a by-hand step"
+description = "2 defects of the scripts of the skill `design`. (1) A class with an `oldPath` and no `oldName` gets the old file and the new name: `readTreeNameOfTheClass` in `answer/ChangedCode.mjs` takes `oldName` and else `name`. The old file holds no class of that name, so the answer check says that the old code is not known and compares no behavior. (2) The migration step of a file that is not modelled says only to edit the file by hand: `listNotModelledSteps` in `migration/MigrationSteps.mjs` writes only the path, while the lines to change stand in the question of the design, so the writer does not know what to change."
+verify = "Done when a script test shows that the answer check reads the old code of such a class, and that the step of a file that is not modelled names the change to make."
+risk = "medium"
+references = ["source — a list of 5 defects of 0.80.3 seen in use (local, not published)", "context — plugins/laminar/skills/design/scripts/answer/ChangedCode.mjs", "context — plugins/laminar/skills/design/scripts/migration/MigrationSteps.mjs"]
+notes = ["2026-12-30: confirmed by reading the code, with no run."]
+refine = true

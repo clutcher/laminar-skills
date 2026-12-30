@@ -66,3 +66,4 @@ Verify: Run `node --test .claude/skills/run-checklist/tests/rules/words.test.mjs
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix (words.test, the checks `words` and `vocabulary-consistency`), by the test-evaluate-fix epic. The acceptance of this story is not met until that run is clean.
 - Owed:
   - the words check reads only markdown, so identifiers of scripts need their own test over the renamed paths
+- 2026-12-30 — done. Verify: `node --test` on `.claude/skills/run-checklist/tests/rules/*.test.mjs` passes 272 of 272, `words.test.mjs` among them; `check.mjs --all` reports 0 defects, the checks `words` and `vocabulary-consistency` included.

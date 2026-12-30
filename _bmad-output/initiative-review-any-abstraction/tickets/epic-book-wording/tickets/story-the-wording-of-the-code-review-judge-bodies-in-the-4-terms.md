@@ -68,3 +68,4 @@ Verify: Read the diff of the bodies beside the list in the notes, and run the ch
 - Owed:
   - 2 stored `prepare.json` files of the design eval cases keep the old section names
   - a trailing space that an edit may have left shows in the tests of story 10.1
+- 2026-12-30 — stays open: no record shows the same-output gate of the renamed scripts, which this story owes. The diff of the 13 bodies is read and changes the structure words and splits some sentences, the checks are clean, and the full suite of D524 is the wording record.

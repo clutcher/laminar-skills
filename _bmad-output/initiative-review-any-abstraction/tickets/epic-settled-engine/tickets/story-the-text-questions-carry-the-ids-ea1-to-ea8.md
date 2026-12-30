@@ -51,3 +51,4 @@ Verify: The 8 agent files carry EA1 to EA8 and the text stages name them.
 ## Notes
 
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the 8 agent files under `plugins/laminar/agents/abstraction-review/find-abstractions/` start with EA1 to EA8, and `plugins/laminar/skills/review/scripts/document/abstractions/text/TextQuestions.mjs` names all 8.
