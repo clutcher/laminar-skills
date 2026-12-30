@@ -43,7 +43,7 @@ A person who designs a change with the plugin gets code on which the next review
 - source — docs/records/decisions.md, D526, D501, D510, D525
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/epic-release-0-81.md
 - related — _bmad-output/initiative-one-shot/tickets/epic-reference-case/epic-reference-case.md
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-design-guide/epic-design-guide.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-design-guide/epic-design-guide.md
 
 ## Notes
 

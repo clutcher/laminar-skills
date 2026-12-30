@@ -19,7 +19,7 @@ Verify: Reopens on a priced self-check per writer group that leaves such finding
 
 ## References
 
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
 
 ## Notes
 

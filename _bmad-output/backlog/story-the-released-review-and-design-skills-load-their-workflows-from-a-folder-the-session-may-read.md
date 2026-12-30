@@ -38,7 +38,7 @@ Verify: Done when the released skill is shown at $0 to stop on a folder the sess
 
 - source — docs/records/decisions.md, D519
 - related — plugins/laminar/skills/abstraction-review/SKILL.md, section The run folder
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-free-trial-of-the-file-passing.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-free-trial-of-the-file-passing.md
 
 ## Notes
 

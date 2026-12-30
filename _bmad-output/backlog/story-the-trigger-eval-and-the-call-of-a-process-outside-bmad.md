@@ -6,7 +6,7 @@ parent: backlog
 covers: [E09-REQ-11, E09-REQ-12, E09-REQ-28, E09-REQ-29, E09-REQ-87, E09-REQ-94]
 okrs: []
 invariants: [INV-5, INV-12]
-context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
+context: [_bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md]
 after: []
 refined: true
 hitl: true
@@ -50,8 +50,8 @@ Verify: Done when the skill starts on each should-start prompt and on no should-
 ## References
 
 - parent — _bmad-output/backlog/backlog.md
-- prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14
+- prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14
 - source — docs/records/decisions.md, D426, D432, D495
 
 ## Notes

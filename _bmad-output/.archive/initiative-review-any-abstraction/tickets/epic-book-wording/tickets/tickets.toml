@@ -1,0 +1,155 @@
+# the stories of D512, in build order
+
+[[entry]]
+id = 1
+type = "story"
+title = "The vocabulary rows of the 4 terms and the whole-word mode of the words check"
+description = "The vocabulary holds the 4 terms, and the check `words` reports a term not written whole over a path list that starts empty."
+verify = "Run `node --test .claude/skills/run-checklist/tests/rules/words.test.mjs` and the checks `words` and `vocabulary-consistency`; all report clean."
+covers = ["E11-REQ-01", "E11-REQ-02", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The scripts, keys, pieces, CEL names, labels and answer keys of the review of any abstraction"
+description = "The scripts and workflows of the review of any abstraction use the new keys, pieces, labels and answer keys, in abstractions file version 3."
+verify = "Run the tests of `tests/abstraction-review/`, the fake run and the retired-words test; all pass."
+covers = ["E11-REQ-04", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [1]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The judge bodies, extractor, guide, abstraction model and reference of the review of any abstraction in the 4 terms"
+description = "Every text that the judges, the extractor and the architect read names the structure of an abstraction with the 4 terms."
+verify = "Run the checklist and read the classes `words`, `guide-records` and `quotes` for these paths; none reports."
+covers = ["E11-REQ-05", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [2]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The expected-abstractions tables, the eval README and the run-eval reader and grade in the new words"
+description = "The expected tables, the eval README and the run-eval readers use the new column, keys and version 3."
+verify = "Run the tests of `run-eval` and the integrity pass; both pass."
+covers = ["E11-REQ-06", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [2]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The open phase 2 stories in the new words and abstractions file version 3"
+description = "The open phase 2 stories name version 3 and the 4 terms."
+verify = "Read the open phase 2 stories and run `tickets.py status`."
+covers = ["E11-REQ-07"]
+invariants = ["INV-1"]
+after = [2, 3, 4]
+hitl = false
+risk = "low"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The abstraction tree of the code review in the new words"
+description = "The code review's abstraction tree and `review-abstractions.json` use the new words, and their readers follow."
+verify = "Run the review script tests and compare 2 prepare runs; both clean."
+covers = ["E11-REQ-08", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [2]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The folder model of the design skill in the new words, with its release note"
+description = "The shape model and design model list a folder's members as inner abstractions, with contract rows and a release note."
+verify = "Run the design tests, then `release.mjs --minor` without `--write`, and read the rows it lists."
+covers = ["E11-REQ-09", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [6]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The maintainer rules and skills in the 4 terms"
+description = "The maintainer rules and skills name the structure of an abstraction with the 4 terms."
+verify = "Run the checklist and read the grep of the table."
+covers = ["E11-REQ-10", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [2, 4, 6, 7]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The wording of the code review judge bodies in the 4 terms"
+description = "The code review bodies and their slices name the structure of an abstraction with the 4 terms."
+verify = "Read the diff of the bodies beside the list in the notes, and run the checklist."
+covers = ["E11-REQ-11", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [6, 7]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The words check as a defect over every renamed scope"
+description = "The words check is a defect over the whole plugin and maintainer setup, with 0 hits."
+verify = "Run the checklist on the final tree and read the classes `words` and `vocabulary-consistency`; both clean."
+covers = ["E11-REQ-12"]
+invariants = ["INV-1"]
+after = [2, 3, 4, 6, 7, 8, 9]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D512", "analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md"]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "The relation sibling of a related decision as 2 relations"
+description = "A related decision names its relation as another inner abstraction of the same class or as a nested type of the same name, and the same decisions relate to the same results."
+verify = "In phase 2, run `node --test` on `decision-reach.test.mjs` and `related-decision-gone-member.test.mjs`; 1 test per relation passes."
+covers = ["E11-REQ-13", "E11-REQ-03"]
+invariants = ["INV-1"]
+after = [10]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D513", "source — docs/records/decisions.md, D512"]
+refine = true

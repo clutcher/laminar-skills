@@ -21,7 +21,7 @@ Verify: Done when each rule has a record that rests on a sentence of the book, a
 
 ## References
 
-- prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08
+- prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08
 - related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md
 - source — docs/records/decisions.md, D426
 

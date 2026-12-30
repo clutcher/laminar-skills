@@ -9,7 +9,7 @@ invariants = ["INV-12"]
 after = []
 hitl = false
 risk = "high"
-references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md", "source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-new-eval-documents-that-no-round-has-read.md, the older story 10.51 of epic-test-evaluate-fix"]
+references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md", "source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-new-eval-documents-that-no-round-has-read.md, the older story 10.51 of epic-test-evaluate-fix"]
 refine = true
 notes = ["2026-12-30 — it takes in story 10.51 of epic test-evaluate-fix, new eval documents that no round has read. A part of them is held back, and no tuning reads it."]
 
@@ -106,7 +106,7 @@ verify = "Done when the whole reading ran on each eval document, 3 times where a
 after = []
 hitl = false
 risk = "medium"
-references = ["related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-extraction-measure-of-the-script-part-on-every-eval-docu.md, the older story 10.14 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-extractions-of-the-haiku-extractor-on-every-eval-docum.md, the older story 10.15 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-expected-abstractions-of-each-eval-document.md, the older story 5.4 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-extraction-measure-in-the-skill-run-eval.md, the older story 5.5 of epic-eval-documents"]
+references = ["related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-extraction-measure-of-the-script-part-on-every-eval-docu.md, the older story 10.14 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-extractions-of-the-haiku-extractor-on-every-eval-docum.md, the older story 10.15 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-expected-abstractions-of-each-eval-document.md, the older story 5.4 of epic-eval-documents", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-extraction-measure-in-the-skill-run-eval.md, the older story 5.5 of epic-eval-documents"]
 notes = ["3 readings of 18 documents found 830, 826 and 828 of 832 names and 89, 95 and 92 of 113 relations.", "The script part alone finds 895 of 1190 expected abstractions on 25 documents, 33 have no expected match, and all are stable.", "api-design-of-a-bicycle-workshop has no expected row for the 200 of GET /v1/receipts."]
 refine = true
 
@@ -119,7 +119,7 @@ verify = "Done when each planted failure and each simple form, those of the plan
 after = []
 hitl = true
 risk = "low"
-references = ["related — docs/records/decisions.md, D524 (ggg)", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md, the older story 5.1 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-1-plan-outside-software.md, the older story 5.2 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-most-findings-of-the-review-by-failure-on-a-document-are-rig.md, the older story 10.60 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-settled-engine/tickets/story-the-eval-cases-of-the-added-checks-stand-carried-over-and-ne.md, the older story 15.29 of epic-settled-engine"]
+references = ["related — docs/records/decisions.md, D524 (ggg)", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md, the older story 5.1 of epic-eval-documents", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-1-plan-outside-software.md, the older story 5.2 of epic-eval-documents", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-most-findings-of-the-review-by-failure-on-a-document-are-rig.md, the older story 10.60 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-settled-engine/tickets/story-the-eval-cases-of-the-added-checks-stand-carried-over-and-ne.md, the older story 15.29 of epic-settled-engine"]
 notes = ["The 7 fixes: the enclosing name is no missing part; 2 questions of UP no longer confirm each other; Elsewhere: X is read as X; the words of an arrow that leaves a state say nothing of its name; an id is no name; Fail Fast gives 1 finding for each source line; 1 sentence that names 2 deciders is a question to the writer.", "The grade reads all details of a finding on an unnamed part as 1 set today, which hides 5 expected lines in the run of 0.80.3. It takes in backlog 257."]
 refine = true
 
@@ -132,7 +132,7 @@ verify = "Done when each case folder holds its abstractions.json, a reviewer che
 after = [8]
 hitl = false
 risk = "medium"
-references = ["source — docs/records/decisions.md, D508", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-frozen-abstractions-file-of-each-eval-document.md, the older story 10.16 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-rule-and-the-guard-of-the-frozen-abstractions-file.md, the older story 5.7 of epic-eval-documents"]
+references = ["source — docs/records/decisions.md, D508", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-frozen-abstractions-file-of-each-eval-document.md, the older story 10.16 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-rule-and-the-guard-of-the-frozen-abstractions-file.md, the older story 5.7 of epic-eval-documents"]
 notes = ["The rule and the guard are built and tested, but no suite driver calls the guard and no case folder holds the file."]
 refine = true
 
@@ -145,7 +145,7 @@ verify = "Done when 3 runs on the eval documents stand with the planted failures
 after = [8, 9, 13]
 hitl = false
 risk = "high"
-references = ["source — docs/records/decisions.md, D524 (w)", "related — stories 7.3 to 7.5, which change checks on the set of story 7.1", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-runs-of-the-checks-on-the-frozen-files-and-the-fix-of.md, the older story 10.17 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-parts-md-alone-then-the-setups-of-up1-and-pf1-on-the-same-frozen-files.md, the older story 10.24 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/tickets.toml, the older story 10.48 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-ff-li-ld-and-im-on-the-3-eval-documents-that-hold-their-line.md, the older story 10.53 of epic-test-evaluate-fix"]
+references = ["source — docs/records/decisions.md, D524 (w)", "related — stories 7.3 to 7.5, which change checks on the set of story 7.1", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-runs-of-the-checks-on-the-frozen-files-and-the-fix-of.md, the older story 10.17 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-parts-md-alone-then-the-setups-of-up1-and-pf1-on-the-same-frozen-files.md, the older story 10.24 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/tickets.toml, the older story 10.48 of epic-test-evaluate-fix", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-ff-li-ld-and-im-on-the-3-eval-documents-that-hold-their-line.md, the older story 10.53 of epic-test-evaluate-fix"]
 notes = ["In 1 run beside a stored one, 696 of 1,933 answers to equal questions changed in their text, and on 11 documents 27 results went from a finding to a pass and 13 the other way.", "The step that asks who changes data without its owner runs alone before a whole run of the checks on an incomplete mental model."]
 refine = true
 
@@ -158,7 +158,7 @@ verify = "Done when the maintainer read the findings that they chose, each comme
 after = []
 hitl = true
 risk = "medium"
-references = ["related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-first-run-on-real-samples-of-a-registered-project.md, the older story 10.25 of epic-test-evaluate-fix"]
+references = ["related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-first-run-on-real-samples-of-a-registered-project.md, the older story 10.25 of epic-test-evaluate-fix"]
 notes = ["The run and its record stay in the project folder.", "Best after story 7.2, so that nobody reads findings that a second look removes."]
 refine = true
 
@@ -171,5 +171,5 @@ verify = "Done when a script test with a file that cannot be read shows its path
 after = []
 hitl = false
 risk = "low"
-references = ["context — plugins/laminar/skills/review/by-failure-reference.md", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-rulings-of-the-write-phase/tickets/story-the-list-of-what-the-code-run-way-in-skips.md, the older story 12.5 of epic-rulings-of-the-write-phase"]
+references = ["context — plugins/laminar/skills/review/by-failure-reference.md", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-rulings-of-the-write-phase/tickets/story-the-list-of-what-the-code-run-way-in-skips.md, the older story 12.5 of epic-rulings-of-the-write-phase"]
 refine = true

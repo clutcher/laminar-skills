@@ -278,7 +278,7 @@ description = "The question: should the generic review run its calls with anothe
 verify = "Done when the answer names the host that needs the engine, the runner that fits, the cost of the change to the 3 workflows of the engine, and a ruling is written in the decisions record."
 hitl = true
 risk = "low"
-references = ["source — docs/records/decisions.md, D474, D432", "prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR5, OQ-19", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14, section Explicitly deferred decisions"]
+references = ["source — docs/records/decisions.md, D474, D432", "prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR5, OQ-19", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14, section Explicitly deferred decisions"]
 notes = ["Reopens when: a host without the Workflow tool must run the review, or the thin layer of the engine (start the calls in parallel, check the schema, resume) shows a cost that another runner removes.", "Not before: the engine of E01 has its judge workflow built as a thin layer (story 7.12), because the question needs a real thin layer to measure the change against.", "Open question: which host and which runner; the maintainer decides, and a new runner is a change of the plain interface only if the steps of the SKILL.md stay the same."]
 refine = true
 
@@ -972,7 +972,7 @@ description = """D518 puts both in the skills abstraction-review and abstraction
 - D521, evals: a line that calls an abstraction clean gets the verdict of the maintainer before a wording changes because of it, and a rule that the book does not state is marked as the review's own."""
 verify = "Done when the epic exists and each of its stories has its proof: the result of the skills abstraction-review and abstraction-guide is recorded first, a writer A/B runs with and without the procedure, the count and the ruling of the encapsulation spike are read before any wording on encapsulation, and each changed rule names its book sentence or says that it is a convention of the project."
 risk = "medium"
-references = ["source — docs/records/decisions.md, D518, D521", "local, not published — .workspace/plans/2026-12-24-brief-placement-and-up1.md", "related — _bmad-output/epic-belonging-with-siblings, stories 5 and 7", "related — backlog 133, proof cases for the folders a design builds; backlog 177, general rules apart from low-level code rules"]
+references = ["source — docs/records/decisions.md, D518, D521", "local, not published — .workspace/plans/2026-12-24-brief-placement-and-up1.md", "related — _bmad-output/.archive/epic-belonging-with-siblings, stories 5 and 7", "related — backlog 133, proof cases for the folders a design builds; backlog 177, general rules apart from low-level code rules"]
 notes = ["2026-12-24: filed for the part of D518 that stays for later; not scheduled.", "2026-12-24: story 9 of the epic belonging with siblings is dropped, so this ticket takes the place of services beside a validator in code-style and design, by D504.", "Waits for: the graded result of the skills abstraction-review and abstraction-guide, and, before any wording on encapsulation, the count and the ruling of backlog 191.", "2026-12-29: from the points found while the code review moved onto the new engine (point 20): for a plan on boundaries, folders or owners, the designer also reads sections 2 and 3 of `boundary.md` and of `owners.md` and section 2 of `names.md` of the skill `abstraction-guide`, with `code-style` first where they differ; 1 difference is known, a file of functions named for a thing or for its work."]
 refine = true
 
@@ -1066,7 +1066,7 @@ description = "The review of any abstraction lists each picture of a document as
 verify = "Done when a picture of a document enters the model through the registry with a test and an eval line, or a decisions record entry says that pictures stay not read."
 hitl = true
 risk = "low"
-references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
+references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
 notes = ["2026-12-24: filed; not scheduled."]
 refine = true
 
@@ -1078,7 +1078,7 @@ description = "A block of these forms is listed as not read. Add 1 reader for ea
 verify = "Done when each form that is taken has its reader with tests, and each form that is left has its reason in a decisions record entry."
 hitl = true
 risk = "low"
-references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
+references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
 notes = ["2026-12-24: filed; not scheduled."]
 refine = true
 
@@ -1090,7 +1090,7 @@ description = "The extraction lists 2 names as maybe 1 thing only for a plural, 
 verify = "Done when such a question stands with an eval line, or a decisions record entry says that the reader of found.md is enough."
 hitl = true
 risk = "low"
-references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
+references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
 notes = ["2026-12-24: filed; not scheduled."]
 refine = true
 
@@ -1102,7 +1102,7 @@ description = "The review takes 1 source, so a decision, an owner or a writer th
 verify = "Done when the review reads such a folder with tests and an eval line, or a decisions record entry says that 1 run reads 1 document."
 hitl = true
 risk = "low"
-references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
+references = ["source — docs/records/decisions.md, D523", "related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts"]
 notes = ["2026-12-24: filed; not scheduled."]
 refine = true
 
@@ -1128,7 +1128,7 @@ hitl = true
 risk = "high"
 references = ["source — docs/records/decisions.md, D474, D501, D518 to D524, above all D524 (t)", "local, not published — .workspace/reports/2026-12-25-one-engine-john.md", "local, not published — .workspace/reports/2026-12-25-one-engine-winston.md", "local, not published — .workspace/reports/2026-12-25-questions-on-code-cases.md"]
 refine = true
-notes = ["2026-12-25: by D521 (z), a class goes to the questions as 2 lists, its name with its public methods and its name with its public fields. No list mixes them and no private field stands in one. A trial that used 1 mixed list with private fields says nothing on this goal.", "2026-12-25: story 10.40 of the initiative review-any-abstraction gives the first numbers on cases that shaped no question. It replaces no judge (INV-10). The architecture of that initiative, section The step engine, part 5, holds a table that shows which slot or question could take each agent of the code review, and what has no place yet.", "Open question: stories 4.1 and 4.2 of the initiative one-shot plan another split of the same judges, 1 question for each call on Sonnet. Both plans cannot stay; the maintainer rules which one does.", "Idea: the fields that all scales of code need, so that every check of the present code review can follow, stand in a table of the analysis of the smaller engine. It is read when this goal gets a go.", "2026-12-25: rewritten from *1 judge at a time* to the whole move of D524 (l). The architecture of the initiative review-any-abstraction, section The step engine, parts 5 and 11, holds the places of each agent and the 2 steps of the move. Story 10.45 of that initiative gives the first comparison of the 2 engines.", "2026-12-26: this is release 2 (D524 t), a piece of work of its own. It starts only where release 1, the initiative review-any-abstraction, shows that small questions hold. Each group is measured on its own cases before the next one starts.", "Group 1: the refuter and the verifier, if release 1 gives many wrong findings.", "Group 2: the rest of Leaked Details, Exclude Illegal States, Missing Boundary and Validate at the Boundary.", "Group 3: the other checks of design and performance.", "Group 4, last: the checks that only code can show, and the test plan.", "Moved here from story 10.45 and E09-REQ-88 of the initiative: the full run of both engines in their last version on all code cases, with findings, cost and time on the failures that both check, and each failure that the new engine does not check named. The 7 cases on Leaked Details about a core operation and a rebuilt value count as not checked. The ruling that the new engine takes the place of the present one needs this run (D524 t).", "Decision: 2026-12-27 — D524 (tt) and (yy) replace the plan of this ticket, which moves 1 judge or 1 group at a time and measures each. The move of all judges and then their split stand in _bmad-output/initiative-code-review-on-the-new-engine; the split is its epic split-judges-by-failure. The text above stays as it was written, and no work starts from this ticket."]
+notes = ["2026-12-25: by D521 (z), a class goes to the questions as 2 lists, its name with its public methods and its name with its public fields. No list mixes them and no private field stands in one. A trial that used 1 mixed list with private fields says nothing on this goal.", "2026-12-25: story 10.40 of the initiative review-any-abstraction gives the first numbers on cases that shaped no question. It replaces no judge (INV-10). The architecture of that initiative, section The step engine, part 5, holds a table that shows which slot or question could take each agent of the code review, and what has no place yet.", "Open question: stories 4.1 and 4.2 of the initiative one-shot plan another split of the same judges, 1 question for each call on Sonnet. Both plans cannot stay; the maintainer rules which one does.", "Idea: the fields that all scales of code need, so that every check of the present code review can follow, stand in a table of the analysis of the smaller engine. It is read when this goal gets a go.", "2026-12-25: rewritten from *1 judge at a time* to the whole move of D524 (l). The architecture of the initiative review-any-abstraction, section The step engine, parts 5 and 11, holds the places of each agent and the 2 steps of the move. Story 10.45 of that initiative gives the first comparison of the 2 engines.", "2026-12-26: this is release 2 (D524 t), a piece of work of its own. It starts only where release 1, the initiative review-any-abstraction, shows that small questions hold. Each group is measured on its own cases before the next one starts.", "Group 1: the refuter and the verifier, if release 1 gives many wrong findings.", "Group 2: the rest of Leaked Details, Exclude Illegal States, Missing Boundary and Validate at the Boundary.", "Group 3: the other checks of design and performance.", "Group 4, last: the checks that only code can show, and the test plan.", "Moved here from story 10.45 and E09-REQ-88 of the initiative: the full run of both engines in their last version on all code cases, with findings, cost and time on the failures that both check, and each failure that the new engine does not check named. The 7 cases on Leaked Details about a core operation and a rebuilt value count as not checked. The ruling that the new engine takes the place of the present one needs this run (D524 t).", "Decision: 2026-12-27 — D524 (tt) and (yy) replace the plan of this ticket, which moves 1 judge or 1 group at a time and measures each. The move of all judges and then their split stand in _bmad-output/.archive/initiative-code-review-on-the-new-engine; the split is its epic split-judges-by-failure. The text above stays as it was written, and no work starts from this ticket."]
 
 [[entry]]
 id = 210
@@ -1163,7 +1163,7 @@ verify = "Done when the trial on known cases has counts beside the present judge
 after = []
 hitl = true
 risk = "medium"
-references = ["architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 5, the 3 kinds of failures"]
+references = ["architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 5, the 3 kinds of failures"]
 notes = ["2026-12-25: filed; not scheduled.", "It needs first: the structure of D524 (stories 10.32 to 10.35 of the initiative review-any-abstraction) and a ruling that opens the group performance, because only simplicity has questions.", "The code review keeps its judge for this failure until then (INV-10).", "2026-12-30 — Dropped, by D526 (a): moved to epic-judges-become-small-questions/story 8.9, which measures Looped I/O beside its judge."]
 refine = true
 
@@ -1176,7 +1176,7 @@ verify = "Done when each of the 3 questions has its trial with counts, estimate,
 after = []
 hitl = true
 risk = "medium"
-references = ["source — docs/records/decisions.md, D524", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 5, the 3 kinds of failures"]
+references = ["source — docs/records/decisions.md, D524", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 5, the 3 kinds of failures"]
 notes = ["2026-12-25: filed; not scheduled.", "2026-12-25: this ticket holds 215, 216 and 217, because all 3 ask what may fill a slot.", "Later: the slots stand empty after story 10.33 of the initiative review-any-abstraction, and no ticket of that initiative fills one. A slot is filled when a measure shows its gain (D524 g).", "The search: how does a failure that 1 look cannot settle, such as a loop whose reason stands in another file, get its answer from an agent that searches, with a limit on steps and dollars. 1 such failure is first tried by hand with a stated suspicion and a limit. It comes after the spike on I/O in a loop (backlog 214), because that one raises the concrete suspicion that starts such a search. Open question: what counts as a concrete suspicion, and which limit holds.", "The refuter: does a call that tries to refute an answer or a decision remove wrong findings of the new engine and keep the right ones. The trial on known cases gives the wrong findings removed and the right ones lost. D501 rules that no refuter stands after a judge, so a yes needs a ruling. Read the defect on the refuter of the code review first (backlog 218), because it drops right findings on folders by 2 rules.", "The review of the end results: does 1 call that sees the results of all failures join or drop findings better than the script does, as the verifier does in the code review. The trial on stored results gives the findings joined, dropped and wrongly dropped."]
 refine = true
 
@@ -1293,7 +1293,7 @@ verify = "Done when the maintainer has ruled on it: a decisions record entry say
 after = []
 hitl = true
 risk = "low"
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, OQ-27", "source — docs/records/decisions.md, D427"]
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, OQ-27", "source — docs/records/decisions.md, D427"]
 notes = ["2026-12-25: filed; not scheduled.", "The run folder keeps every answer for such a later step.", "It waits for the design skill, which may be redesigned.", "Dropped: 2026-12-25 — D524 (j) rules that the report gives no suggestion on how to fix a finding: that needs a view of the code around it, does not hold for any abstraction, and belongs to another skill. Backlog 226 keeps what is left of it."]
 refine = true
 
@@ -1306,7 +1306,7 @@ verify = "Done when the maintainer has ruled on it: a decisions record entry say
 after = []
 hitl = true
 risk = "low"
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, OQ-28", "source — docs/records/decisions.md, D465"]
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, OQ-28", "source — docs/records/decisions.md, D465"]
 notes = ["2026-12-25: filed; not scheduled.", "Today a writer can put the reason into the file of decided findings, which prints the finding in a section of its own.", "Open question: whether a stated reason in the source is enough, or a person has to decide it."]
 refine = true
 
@@ -1319,7 +1319,7 @@ verify = "Done when the maintainer has ruled on it: a decisions record entry say
 after = []
 hitl = true
 risk = "low"
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, section Scope and non-goals", "related — backlog 202, the placement procedure in the skills design, code-style and review", "source — docs/records/decisions.md, D524"]
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, section Scope and non-goals", "related — backlog 202, the placement procedure in the skills design, code-style and review", "source — docs/records/decisions.md, D524"]
 notes = ["2026-12-25: filed; not scheduled.", "2026-12-25: this ticket also holds what is left of 224. A suggestion, such as a rename or a split, needs a look at the entries beside the finding, the folder and the levels above and below. D524 (j) keeps it out of the report of the review, because it belongs to another skill. The run folder of the review keeps every answer for such a later step."]
 refine = true
 
@@ -1346,8 +1346,8 @@ after = []
 hitl = true
 risk = "medium"
 refine = true
-references = ["source — docs/records/decisions.md, D504, D519, D524", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 1"]
-notes = ["2026-12-25: story 10.36 of the initiative review-any-abstraction until now; not scheduled. It held E09-REQ-73 and E09-REQ-74 of that epic.", "It needs first: the key for the scale of a question (story 10.33) and folders with a verdict that the closed run (story 10.40) has not spent.", "The measure: 3 runs on folders divided by the business, folders divided by layers and mixed ones, with estimate, go and measured cost, each run with no conversation behind it and a copy of its prompts. The generic questions must give the same results as without it, and the new question gets its wording-test record.", "A mix of business and technical names alone gives no finding (D519). No rule stands on a name ending, a kind of class or the name of 1 folder (D504).", "Open question: the text of the question, its answer form, and what the answer *technical layers* changes. D519 rules that a mix is a sign and no finding by itself, and D504 that a folder may be divided by what its parts do or by what code they contain. The maintainer rules it with the first numbers, and the question names the book sentence that it rests on (INV-7).", "2026-12-25: it now also holds E09-REQ-68: where a question names a scale, the engine asks it only of an abstraction of that scale, beside every generic question. The scale stands in the step of the script (D524 c), and no key for it is built until this story, because story 10.33 is dropped.", "Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/initiative-code-review-on-the-new-engine) because no new question and no new rule join before the switch."]
+references = ["source — docs/records/decisions.md, D504, D519, D524", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 1"]
+notes = ["2026-12-25: story 10.36 of the initiative review-any-abstraction until now; not scheduled. It held E09-REQ-73 and E09-REQ-74 of that epic.", "It needs first: the key for the scale of a question (story 10.33) and folders with a verdict that the closed run (story 10.40) has not spent.", "The measure: 3 runs on folders divided by the business, folders divided by layers and mixed ones, with estimate, go and measured cost, each run with no conversation behind it and a copy of its prompts. The generic questions must give the same results as without it, and the new question gets its wording-test record.", "A mix of business and technical names alone gives no finding (D519). No rule stands on a name ending, a kind of class or the name of 1 folder (D504).", "Open question: the text of the question, its answer form, and what the answer *technical layers* changes. D519 rules that a mix is a sign and no finding by itself, and D504 that a folder may be divided by what its parts do or by what code they contain. The maintainer rules it with the first numbers, and the question names the book sentence that it rests on (INV-7).", "2026-12-25: it now also holds E09-REQ-68: where a question names a scale, the engine asks it only of an abstraction of that scale, beside every generic question. The scale stands in the step of the script (D524 c), and no key for it is built until this story, because story 10.33 is dropped.", "Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/.archive/initiative-code-review-on-the-new-engine) because no new question and no new rule join before the switch."]
 
 [[entry]]
 id = 229
@@ -1380,8 +1380,8 @@ verify = "Done when an invented shop case with a check of an outside value more 
 after = []
 hitl = false
 risk = "medium"
-references = ["context — plugins/laminar/skills/review/scripts/review/prepare/abstractions/walks/BoundaryPathsWalk.mjs", "context — plugins/laminar/skills/review/scripts/review/prepare/relations/BoundaryPathCodeUnderReview.mjs", "context — plugins/laminar/agents/review/correctness/judge-validate-at-the-boundary.md", "source — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/epic-code-review-moves.md"]
-notes = ["Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/initiative-code-review-on-the-new-engine) because the move keeps this check exactly as it is, so the results of the 2 engines can be compared."]
+references = ["context — plugins/laminar/skills/review/scripts/review/prepare/abstractions/walks/BoundaryPathsWalk.mjs", "context — plugins/laminar/skills/review/scripts/review/prepare/relations/BoundaryPathCodeUnderReview.mjs", "context — plugins/laminar/agents/review/correctness/judge-validate-at-the-boundary.md", "source — _bmad-output/.archive/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/epic-code-review-moves.md"]
+notes = ["Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/.archive/initiative-code-review-on-the-new-engine) because the move keeps this check exactly as it is, so the results of the 2 engines can be compared."]
 refine = true
 
 [[entry]]
@@ -1394,7 +1394,7 @@ after = []
 hitl = true
 risk = "medium"
 references = ["source — docs/records/decisions.md, D525 (aa) to (dd), D107 and D439"]
-notes = ["Waits on the switch of the code review to the new engine (epic code-review-moves of _bmad-output/initiative-code-review-on-the-new-engine). If a judge is split by its failures in epic split-judges-by-failure, the change goes into the new questions instead.", "2026-12-29: the switch is done, so the wait has ended. A read of 0.80.3 (local, not published) finds all 4 pairs still open, and P2 weighs more, because the prevention judge now also reads a folder of documents with no request of the user. The release notes name the 4 pairs; the code-style rest of the pairs is a ticket of its own."]
+notes = ["Waits on the switch of the code review to the new engine (epic code-review-moves of _bmad-output/.archive/initiative-code-review-on-the-new-engine). If a judge is split by its failures in epic split-judges-by-failure, the change goes into the new questions instead.", "2026-12-29: the switch is done, so the wait has ended. A read of 0.80.3 (local, not published) finds all 4 pairs still open, and P2 weighs more, because the prevention judge now also reads a folder of documents with no request of the user. The release notes name the 4 pairs; the code-style rest of the pairs is a ticket of its own."]
 refine = true
 
 [[entry]]
@@ -1703,7 +1703,7 @@ verify = "Done when each rule has a record that rests on a sentence of the book,
 after = []
 okrs = ["OKR-1"]
 hitl = false
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08", "related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md", "source — docs/records/decisions.md, D426"]
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08", "related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md", "source — docs/records/decisions.md, D426"]
 notes = ["Open for the party review: AD-8 and AD-9 are PROPOSED, and a screen question may return for these rules where a presence question empties calls, with its own measure.", "Open question: which of the rules reach a system and in which order, for the maintainer; the epic waits for the first release."]
 refine = true
 
@@ -1749,7 +1749,7 @@ invariants = ["INV-5", "INV-12"]
 after = []
 hitl = true
 risk = "medium"
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D426, D432, D495"]
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D426, D432, D495"]
 notes = ["Paid runs, each under the spending limits of the person who runs the session (INV-12): the trigger eval and 2 calls of the review on a fictional document.", "The trigger eval stays in the first release (D510, OQ-12). The call of the review with a file of decided findings (D465) is read here too.", "Decision: 2026-12-25 — by D524 (h) the review also takes code, so this eval waits for story 15.21, which writes the prompts on code, and it also reads that no prompt starts both reviews."]
 refine = true
 

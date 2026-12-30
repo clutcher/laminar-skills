@@ -20,7 +20,7 @@ Verify: Reopens on a run that keeps a table or column name the maintainer calls 
 ## References
 
 - source — docs/records/decisions.md, D293
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md
 
 ## Notes
 

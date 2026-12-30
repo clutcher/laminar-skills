@@ -69,11 +69,11 @@ Verify: Done when an invented shop case with a check of the quantity in `saveRes
 - code — plugins/laminar/skills/review/scripts/review/prepare/relations/BoundaryPathCodeUnderReview.mjs, `MAX_BOUNDARY_PATH_JUDGE_CALLS`
 - agent — plugins/laminar/agents/review/correctness/judge-validate-at-the-boundary.md
 - evals — plugins/laminar/evals/review/language-checked-inside-the-order-search, plugins/laminar/evals/review/language-checked-inside-the-export-creation
-- source — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/epic-code-review-moves.md
+- source — _bmad-output/.archive/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/epic-code-review-moves.md
 
 ## Notes
 
 - Open question: the design of the check, the proposed direction above included.
 - Open question: what the check does with a value that the walk cannot follow, because it follows calls by name and not by argument.
 - Assumption: risk is medium, because a wrong result is a missed or false finding on the check of outside data in a review, and it changes no code by itself.
-- Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/initiative-code-review-on-the-new-engine) because the move keeps this check exactly as it is, so the results of the 2 engines can be compared.
+- Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/.archive/initiative-code-review-on-the-new-engine) because the move keeps this check exactly as it is, so the results of the 2 engines can be compared.

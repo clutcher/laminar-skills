@@ -1,0 +1,168 @@
+next_id = 17
+
+[[entry]]
+id = 1
+type = "story"
+title = "The design guide for any abstraction"
+description = "The guide gives the 2 principles with their procedures and, for each check record of the review, its failure, its question and a check the writer runs on the own work, and adds no rule the review does not hold."
+verify = "Done when each rule of the guide is read against its book sentence and its record, each quote is read against the manuscript, and the unit test of the rules check guide-records is written to show that it compares the guide with the records; the builder runs no check and no test (D495)."
+covers = ["E07-REQ-01", "E07-REQ-02", "E07-REQ-03", "E07-REQ-04", "E07-REQ-05", "E07-REQ-06", "E07-REQ-07", "E07-REQ-08", "E07-REQ-09"]
+invariants = ["INV-7", "INV-8"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR24", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-7, AD-16, AD-19", "source — docs/records/decisions.md, D426, D432, D465, D467, D474"]
+notes = ["Paid runs: none; the run of the checklist on the guide is story 10.1 and the A/B is story 10.11 (D495).", "Decided by D493 (AD-16): the layout of the core, the form of the self-check and the check guide-records stand in the architecture, and the builder decides none of them.", "The guide sentence of each record is a draft that passes the A/B before it ships."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The fictional brief and the 2 arms of the A/B of the guide"
+description = "1 fictional brief, the instruction of the arm with the guide, the instruction of the arm without it, and the rule that counts the kept findings of each arm stand written. The run that compares the arms is story 10.11."
+verify = "Done when the 2 arm instructions are read side by side and differ only in the guide, the brief names no project, and the count rule is the same for both arms and counts after the verify stage."
+covers = ["E07-REQ-10"]
+invariants = ["INV-1", "INV-2"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, OKR-10, section Epic map and release slices, E07", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-16", "source — docs/records/decisions.md, D432, D495"]
+notes = ["Paid runs: none; the A/B run is story 10.11 (D495).", "Open question: whether the guide can be short enough to help the writer (OQ-6); the A/B decides the release."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The guide skill and the references on the order of work and on parts and names"
+covers = ["E07-REQ-03", "E07-REQ-09", "E07-REQ-11", "E07-REQ-12", "E07-REQ-13"]
+after = ["6.5"]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 5
+type = "story"
+title = "The references on decisions and data and on types and boundaries"
+covers = ["E07-REQ-14", "E07-REQ-15"]
+after = [4]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The reference of the checks of the review"
+covers = ["E07-REQ-01", "E07-REQ-02", "E07-REQ-04", "E07-REQ-05", "E07-REQ-06", "E07-REQ-07", "E07-REQ-16"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The rules check guide-records on the laminarCheck key"
+covers = ["E07-REQ-08"]
+after = ["7.20", 6]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 8
+type = "story"
+title = "The fictional briefs of the 1-round goal"
+covers = ["E07-REQ-10"]
+after = [6]
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 9
+type = "story"
+title = "The guide contradicts no sentence of the book and marks what the review does not ask"
+description = "The guide and the setup text of the architect agent hold the texts that D525 (a) to (d) rules, with no new file and no changed check, and AD-16 of the architecture allows a marked question that the review does not ask."
+verify = "Done when each requirement it covers is read at its file and line, and check.mjs --file reports no defect on each changed guide file."
+covers = ["E07-REQ-17", "E07-REQ-18", "E07-REQ-19", "E07-REQ-20", "E07-REQ-21"]
+after = []
+hitl = true
+risk = "medium"
+references = ["source — docs/records/decisions.md, D525", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-16"]
+notes = ["2026-12-26, evidence E07-REQ-17: grep finds the label (not asked by the review) in abstraction-guide SKILL.md:8,25,26,27,39, order-of-work.md:13,39 and parts-and-names.md:18.", "Evidence E07-REQ-18: parts-and-names.md:25 (no layout prescribed), types-and-boundaries.md:33 (3 examples of D525), correctness-and-performance.md:37 (a choice and no duty), SKILL.md:8 (what the review needs to read); grep for a status rule of an API answer finds 0 lines in the guide.", "Evidence E07-REQ-19: types-and-boundaries.md:76.", "Evidence E07-REQ-20: abstraction-review reference.md:399 holds the setup text; grep -ci headless on that file gives 0.", "Evidence E07-REQ-21: architecture-review-any-abstraction.md:1472-1476 (AD-16) and epic-design-guide.md:39 (E07-REQ-16).", "Evidence of the check: check.mjs --file on SKILL.md and each file under references/ of the guide gives 0 defects."]
+
+[[entry]]
+id = 10
+type = "story"
+title = "guide-records reads any layout of the guide"
+description = "The rules check accepts the guide in any folders, so that a later move of text needs no change of the check, and it guards what a move can break."
+verify = "Done when unit tests show 0 reports on a fixture with 2 subfolders; a defect with exit code 1 and no skip on a missing checks file; a defect on the heading of 1 check 2 times; 1 report each on a dead file pointer, a dead section pointer and a file that SKILL.md does not list; and the checklist reports 0 on the shipped guide."
+covers = ["E07-REQ-22", "E07-REQ-23", "E07-REQ-24", "E07-REQ-25", "E07-REQ-26"]
+after = [9]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D525 (e)"]
+notes = ["Boundaries: the present reports stay (question, guide sentence, source label, unknown check id). The guide text does not change and no other rules check changes.", "Files: the check guideRecords of the skill run-checklist, its unit test, the key bodyForm.guideChecksFile of the maintainer settings and the list of classes in the skill.", "Assumption: the check finds the checks file by its name anywhere below the guide folder, so a move needs no settings edit; 0 files or 2 files of that name are a defect.", "2026-12-26, evidence E07-REQ-22 to E07-REQ-26: node --test on guideRecords.test.mjs passes 26 of 26, with a case for 2 subfolders, a missing section of a check, a repeated section, a dead file pointer, a dead section pointer and an unlisted file.", "Evidence of the checklist: the run of 2026-12-26 on the new layout of the guide ended clean and wrote its stamp.", "2026-12-30 — Done: node --test on the rules tests passes, guideRecords.test.mjs included, and check.mjs --all reads 21 files for guide-records and ends with 0 defects."]
+
+[[entry]]
+id = 11
+type = "story"
+title = "A baseline: designs written without the guide"
+description = "A measurement on 2 designs shows what a writer misses with no guide. It ended there, because the designs missed none of the planted details."
+verify = "Done when the briefs, the key, the harness, the estimate and the user's read of the key stand before the go, and a results file holds the misses per point and per design, the measured cost and the model id."
+covers = ["E07-REQ-27", "E07-REQ-28", "E07-REQ-29", "E07-REQ-30", "E07-REQ-31"]
+after = [10]
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D525 (h)"]
+notes = ["No paid run started without the user's own go. The go was for the first 2 designs only.", "Result: 2 designs, a story and an epic, missed 0 of 10 planted details and dropped none of the wants of their briefs. The other 10 designs do not run (D525 h).", "2026-12-26, evidence E07-REQ-27, E07-REQ-28 and E07-REQ-29: 4 new shop briefs and a key with 5 planted gaps for each stand in the private work folder, and the user said yes to the 10 details of the first 2 designs before the run.", "Evidence E07-REQ-30 and E07-REQ-31: the results file holds each verdict with its quotes, the model id claude-opus-5-6 and the cost of $2.91 for 2 designs and 2 judgements, under the hard stop of $12.", "The result says nothing on the effect of the guide, and no text claims one.", "Files: no shipped file.", "2026-12-30 — Done: the briefs, the key, the harness, the estimate and the results file with each verdict, the model id and the cost stand under .workspace/briefs/guide-baseline/ (local, not published), and the lines above record the user's yes to the key before the go."]
+
+[[entry]]
+id = 12
+type = "story"
+title = "The general part of the new layout of the guide"
+description = "A writer of any design reads SKILL.md and 2 files that need no software."
+verify = "Done when each row of the old-to-new table is found in its new home or in the list of what goes with its reason, and guide-records and the checklist report 0."
+covers = ["E07-REQ-32", "E07-REQ-33", "E07-REQ-34", "E07-REQ-35"]
+after = [10]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D525 (e), (f), (h), (k)"]
+notes = ["Built together with story 2.13. No test stands before it (D525 h), and the size is a limit of the whole guide (E07-REQ-44).", "2026-12-26, evidence E07-REQ-32: SKILL.md section 3 names each file and the moment to read it, and says that a design with no software needs no file under software/.", "Evidence E07-REQ-33: the table and the list of what the guide no longer says stand in the private work folder, each row with a new home or a reason. The writer of the guide made both, and no second reader has compared each row with the 6 files, so the ticket stays in review.", "Evidence E07-REQ-34: SKILL.md section 2 and design-an-abstraction.md sections 1, 6 and 7 ask questions of correctness and performance with the label (extension), and SKILL.md section 1 ties the 2 principles to simplicity.", "Open, E07-REQ-35: 2 questions of software/types-and-contracts.md have no label, and no check of the review asks them: what the schema shows of what stands behind it (section 5) and where the contract stands (section 6). The ticket closes when both carry it.", "Evidence of the checklist: the run of 2026-12-26 on the 6 files ended clean and wrote its stamp, and check.mjs --file gives 0 defects on each of them.", "2026-12-30 — Open: E07-REQ-35 is now met, because software/apis-and-modules.md carries the label on both questions. Still missing: the line on E07-REQ-33 above, a second reader of the table from old rows to new homes. D525 (e) has since replaced the 6 files that the table points to.", "2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: a second read of the table from old rows to new homes."]
+
+[[entry]]
+id = 13
+type = "story"
+title = "The software files and the checks file of the new layout"
+description = "The rest of the guide moves, so the guide is the 6 files of D525 and nothing stands in references/."
+verify = "Done when each row of the old-to-new table is found in its new home or in the list of what goes with its reason, the size of the whole guide stands in the notes, and guide-records and the checklist report 0."
+covers = ["E07-REQ-36", "E07-REQ-37", "E07-REQ-38", "E07-REQ-39", "E07-REQ-44", "E07-REQ-45", "E07-REQ-46"]
+after = [12]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D525 (e), (g), (h), (k), (l)"]
+notes = ["2026-12-26, evidence E07-REQ-36: the guide folder holds the 6 files and no folder references/, and types-and-contracts.md section 5 says that the guide has no rules of its own for GraphQL.", "Evidence E07-REQ-37: grep for the word review in the 5 other files finds only the label and the 2 lines of SKILL.md that say what the review is.", "Evidence E07-REQ-38: types-and-contracts.md section 3 asks whether 1 boolean stands for a category, with the label.", "Evidence E07-REQ-39: SKILL.md section 3 lets a small change read only the section whose question it touches.", "Evidence E07-REQ-44: the 6 files hold 11,452 words and 63,730 bytes, which is about 16,000 tokens at 4 bytes for a token. This is an estimate and no count.", "Evidence E07-REQ-45: no file of the guide claims an effect.", "Evidence E07-REQ-46: flows-and-failures.md holds no line on the age of a value, and design-an-abstraction.md section 7 asks for a result that looks right and is wrong; checks-of-the-review.md keeps the words of the check.", "Evidence of the checklist: the run of 2026-12-26 on the 6 files ended clean and wrote its stamp, and check.mjs --file gives 0 defects on each of them.", "The review half of the boolean stays with story 10.29 of the epic test-evaluate-fix.", "2026-12-30 — Open: the table from old rows to new homes that this story shares with story 12 has no second reader. D525 (e) has since replaced the 6 files that the table points to.", "2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: a second read of the table from old rows to new homes."]
+
+[[entry]]
+id = 14
+type = "story"
+title = "The new layout measured against the baseline"
+description = "The briefs of the baseline are written again with the new guide, and the user sees whether it helps. It is a paid run and it waits for the user's own go."
+verify = "Done when a results file holds the misses of both arms per point, brief and design, the guide files that each writer opened, the measured cost and pass or fail."
+covers = ["E07-REQ-40", "E07-REQ-41"]
+after = []
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D525 (h)"]
+notes = ["No paid run starts without the user's own go.", "The model id and the harness must be the same as in the baseline, else 2 baseline designs run again.", "Stop rule: on a fail, no new text goes into the guide and the layout stays, because it has its own reason. New text is earned only by a point that most designs of a brief miss.", "Files: the results record; no shipped file.", "Dropped: 2026-12-26 — the comparison does not run, because neither the planted details nor blind readers can show a gain (D525 h)."]
+
+[[entry]]
+id = 16
+type = "story"
+title = "The rulings on list names, several writers and limits, in the guide and the review at once"
+description = "The texts that wait for the author go into the guide in the same step as the change of the review checks, so the guide and the review never give opposite answers."
+verify = "Done when each ruling stands in the decisions record, the guide and the checks of the review give the same answer on each ruled point, and the checklist reports 0."
+covers = ["E07-REQ-43"]
+after = [9]
+hitl = true
+risk = "high"
+unknown = "3 rulings: C1, entries of a list under a name; C4, several writers of the same data (proposed: a question of the book); the different limits at the entry and inside."
+references = ["source — docs/records/decisions.md, D525, D521 (t), D524 (gg)"]
+notes = ["The 3 parts do not depend on each other, so each can go in alone once ruled.", "C1: a tendency is given that the enclosing name decides, and no ruling; it would change D521 (t), the check UP and the code review. Until then parts.md asks only whether each entry belongs to what the name describes, and the checks file says what the review reports.", "C4: it changes what the check IM reports, so the check needs the same change. Until then states-and-values.md asks only which rules must hold and where each of them lives.", "Limits: where both limits answer the same question, the guide would be stricter than the check IM, whose answer takes such a finding away.", "The age of an older value left this ticket by D525 (l): the guide has no such rule, and the checks file follows the check Fail Fast when that check changes.", "2026-12-30 — Open: no ruling is recorded on the 3 points C1, C4 and the 2 limits.", "2026-12-30 — Dropped: moved to epic-a-design-passes-in-1-round/story 9.8, by D526 (a)."]

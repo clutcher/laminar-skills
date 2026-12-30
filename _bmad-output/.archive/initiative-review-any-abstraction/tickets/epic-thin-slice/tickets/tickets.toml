@@ -1,0 +1,333 @@
+next_id = 17
+
+[[entry]]
+id = 11
+type = "story"
+title = "The vocabulary rows of the new words"
+description = "Each new word of the generic review gets its row in the vocabulary before any shipped file uses it, so no file of the plugin or its evals names a word that has no row."
+verify = "Done when the vocabulary is read and holds a row for each new word and the row item kind with the 15 forms in its identifier column, and a word that already has a row, such as system or operation, keeps its meaning (D493)."
+covers = ["E01-REQ-20"]
+invariants = ["INV-1", "INV-7"]
+after = []
+hitl = false
+risk = "low"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR8", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section Consistency conventions, row New words", "source — docs/records/decisions.md, D432"]
+notes = ["Paid runs: none; no check runs in this phase, and the run of the rules checks on the rows is story 10.1 (D495).", "Decided by D493 (AD-3): the item kinds that already have rows or senses in the vocabulary stay apart by 1 row, item kind, with the 15 forms in its identifier column."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The eval documents in the architect templates with planted failures"
+description = "Fictional shop documents in the templates of the architect of BMad, at least 1 per template, hold planted Prediction Failures, the forms the book calls simple and a held-out part that no tuning reads, each with its expected or forbidden line. They are written first and on their own, so neither the item model nor the extractor is tuned to them."
+verify = "Done when each document lists its planted failures and its must-pass forms with their section and lines, the held-out part is named in the case files, and each expected line is read against the check that can raise it."
+covers = ["E01-REQ-01"]
+invariants = ["INV-1", "INV-2", "INV-7"]
+after = [17]
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR25, FR26", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The thin slice E01, story 1", "source — docs/records/decisions.md, D426, D467"]
+notes = ["Paid runs: none; the integrity pass of the skill run-eval is story 10.1 (D495). A review of the planted failures against the book is session work.", "The full set of epic eval-documents grows from these documents."]
+refine = true
+
+[[entry]]
+id = 1
+type = "story"
+title = "The Abstraction item, its checks and the item fixtures"
+description = "1 item form holds the name, the kind and its kind word, the boundary, the contents, the parent, the users, the stated limits, the change mark, the partial mark and the source places, in 2 trees: the design the document describes and the structure of the document itself. The siblings derive from the parent and are never stored; hand-written items files of parts of the eval documents test the later steps at no model cost."
+verify = "Done when the unit tests at no model cost are written for hand-written items files of parts of the eval documents, a script is written that checks that every name, boundary and limit stands word for word in its cited lines, and a test shows that the item id is the same in 2 runs of 1 document; the builder runs none of them (D495)."
+covers = ["E01-REQ-02", "E01-REQ-03", "E01-REQ-04"]
+invariants = ["INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR1, FR2, FR3, FR4", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-2, AD-3, AD-4, AD-21, section The Abstraction item", "source — docs/records/decisions.md, D426, D427"]
+notes = ["Paid runs: none; the unit tests run in story 10.1 (D495).", "Decided by D493: the item form, the 15 kinds with other and the id of AD-2, AD-3 and AD-4 stand in the architecture, and the builder decides none of them.", "Settled by D493: the siblings are derived from the parent and stored in no field."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The rules of form, the check record and the Prediction Failure judge"
+description = "The rules of form of agent bodies cover the folder of the generic judges, a reader lists the record of a check from the data lines of its judge body, and the Prediction Failure judge is the first generic judge, with its wording-test record. 1 record feeds the judge, the guide, the findings and the project conventions."
+verify = "Done when the rules file, the settings scopes and the ruled sentences are read and name the generic folder, a script is written that lists the id, tier, needed inputs, minimum parts, unit, kinds and question of check PF1 from the judge body, an id is never reused, and a record of tier narrower with no recorded ruling is refused; the builder runs no test and no checklist (D495)."
+covers = ["E01-REQ-05", "E01-REQ-06"]
+invariants = ["INV-7", "INV-8", "INV-9"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR10, FR12, FR13, FR19, FR20", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-7, AD-18, AD-19", "related — _bmad-output/backlog/story-a-redo-of-the-conventions-architecture.md", "source — docs/records/decisions.md, D335, D427, D474, D492, D501, D511"]
+notes = ["Paid runs: none; the checklist run and the wording-test record of the judge body by .claude/rules/agent-bodies.md, section 14, are stories 10.1 and 10.3 (D495).", "Decided by D492 and D493 (AD-7): the check id has a 2-letter failure marker, each check has its own judge file, and the 11 data lines and their heading stand in the architecture; the builder decides none of them.", "Backlog 84 keeps the conventions hook, the validation command and the code-style side; only the rules-as-data part with ids and tiers is built here."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The judge match, the project narrowings and the cost plan"
+description = "Each check declares the inputs it needs, and the plan sends it every item that gives them, many to many, with the kind other reaching each check whose inputs it holds and no mode filter. The plan reads the project narrowings, writes the judge plan, and prices every stage from copied token prices."
+verify = "Done when the tests at no model cost are written and read: a test lists the items each check reaches on each eval document and items file, an item that lacks a declared input reaches no call, the copied price rows are tested equal to the table of the code review, and the cost plan has a line for each stage, the verify stage included; the builder runs none of them (D495)."
+covers = ["E01-REQ-07", "E01-REQ-08", "E01-REQ-09"]
+invariants = ["INV-9", "INV-10"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR11, FR20, INV-9, NFR1, NFR2", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-8, AD-9, AD-13, AD-17, section The match, the narrowings, the judge plan and the cost plan", "source — docs/records/decisions.md, D465, D501, D511"]
+notes = ["Paid runs: none; no test runs in this phase (D495).", "Decided by D465, D492, D493 and D511: the input names and the selection (AD-8), the narrowing line (AD-13) and the starting averages (AD-17) stand in the architecture, and the builder decides none of them.", "AD-9 is RULED by D501 for E01: no presence screen."]
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "The judge workflow, a thin layer over the calls"
+description = "The judge workflow starts the calls of a judge plan in parallel, checks each return against a schema that refuses an unknown key, and resumes a stopped run, and it does nothing else."
+verify = "Done when the workflow file is read against AD-12 and AD-14: the schema sets additionalProperties to false, no defaults map stands in it, and it holds no plan, merge, render or cost logic."
+covers = ["E01-REQ-10"]
+invariants = ["INV-6", "INV-10"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, NFR5", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-12, AD-14, AD-18", "source — docs/records/decisions.md, D474, D501, D511"]
+notes = ["Paid runs: none; the fake run of the workflow, which tries that the Workflow tool refuses an unknown key, is story 10.1 (D495)."]
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "The merge and the refute and verify files"
+description = "A merge script drops what a script can check, folds repeats, numbers the rest and writes the refute and verify files that the generic refuter and verifier read."
+verify = "Done when the unit tests on fixture returns are written and read against the 8 steps of AD-11: a stale plan stops the merge, a place outside the shown places is dropped with its reason, a quote that does not stand in the source is dropped, 2 possible findings of 1 item and 1 check that share a quoted line fold into 1, and a matched decided finding skips the refute and verify files; the builder runs none of them (D495)."
+covers = ["E01-REQ-11"]
+invariants = ["INV-4", "INV-5"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR17, FR18", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-11, section The possible finding, the merge and the verdicts", "source — docs/records/decisions.md, D292, D501"]
+notes = ["Paid runs: none; no test runs in this phase (D495).", "Decided by D465 and D493 (AD-11): the merge runs 8 steps, decides only what a script can check, and matches the optional file of decided findings by check id and item id; no specific rule clears a generic finding there (OQ-8)."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The generic refuter and verifier"
+description = "A new refuter on Sonnet and a new verifier on Opus keep the method of the code ones (the claim as a test, the line that decides, the limiting clause, a defect outside its abstraction), read a place of any source, and take the check id as an optional label. The verifier lowers or rejects a claim that proposes a fix. The code refuter and verifier stay unchanged."
+verify = "Done when the 2 bodies are read against AD-10 and the code bodies, each shared sentence stands in the ruled sentences file for both pairs, and the verifier body says to lower or reject a claim that proposes a fix, with and without a check id."
+covers = ["E01-REQ-12"]
+invariants = ["INV-5", "INV-6", "INV-10"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR17, FR18", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-10, AD-12, AD-18", "source — docs/records/decisions.md, D135, D427, D431, D501"]
+notes = ["Paid runs: none; the wording-test record of each body by .claude/rules/agent-bodies.md, section 14, the fake run and the check ruled-sentences are stories 10.3 and 10.1 (D495).", "Decided by D493, D501 (AD-10): the sentences that both pairs share, with the sentences that name Check:, stand word for word in both and in the ruled sentences, and the code bodies are only named in that file, never changed (INV-10).", "Settled by D501: the shared sentences stand in the ruled sentences of the checklist, which reports the drift of 2 pairs."]
+refine = true
+
+[[entry]]
+id = 14
+type = "story"
+title = "The render of the report and the findings file"
+description = "The render writes a report for a reader and a findings file for a process; each finding names its failure, item path, place, check id and claim, with no field for a fix."
+verify = "Done when the unit tests on hand-made returns are written and read, and the builder runs none (D495): the report prints the failure first, then the item path, the place, the check id and the claim, and the findings file holds no key for a direction or a fix."
+covers = ["E01-REQ-13"]
+invariants = ["INV-5", "INV-6"]
+after = []
+hitl = false
+risk = "low"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR17, FR21", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-12, section The result a caller reads", "source — docs/records/decisions.md, D427, D431, D501"]
+notes = ["Paid runs: none."]
+refine = true
+
+[[entry]]
+id = 15
+type = "story"
+title = "The document grader and the integrity pass"
+description = "A grader reads a findings file by item id and place against the expected and forbidden lines of an eval document, and an integrity pass proves that each expected line is live for a check that can raise it. The cost of a run is read from the transcripts."
+verify = "Done when the unit tests on hand-made reports are written and read, and the builder runs none (D495): a kept line, a missed line, a hit forbidden line and a clear forbidden line each grade as stated, and the integrity pass fails an expected line that no check can raise."
+covers = ["E01-REQ-14"]
+invariants = ["INV-5"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR25, FR26, NFR1", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The thin slice E01, story 9, AD-17", "source — docs/records/decisions.md, D265, D467"]
+notes = ["Paid runs: none; the skill run-eval names the steps of the cost read."]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The document extractor, the quoted-name check and the thin coverage report"
+description = "A script outlines the markdown document, 1 extractor agent reads each batch of sections, and a script drops every name, boundary, limit or user that does not stand word for word in its cited lines. A rule with no owner stays its own item under each section that states it, and a thin coverage report derived by script lists every stated part before any judge runs."
+verify = "Done when the unit tests of the outline, the check and the coverage are written and read, and the builder runs none (D495); the expected report of each eval document from hand-made returns lists every stated part with its status and reports no absence as a finding."
+covers = ["E01-REQ-15", "E01-REQ-16"]
+invariants = ["INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR5, FR6, FR8, INV-3, INV-4, NFR7", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-3, AD-4, AD-5, AD-21, section The document extractor and the coverage report", "source — docs/records/decisions.md, D292, D426, D427, D501"]
+notes = ["Paid runs: none; the wording-test record of the extractor body by .claude/rules/agent-bodies.md, section 14, the fake run and the paid extraction are stories 10.3, 10.1 and 10.4 (D495).", "Decided by D501, D427 and D493 (AD-5): the coverage by script, the rule with no owner, the outline, the batches and the return of the extractor; only the batch limit is measured in phase 2.", "Settled by D501: a thin coverage report stands in E01, so OKR-3 is not read on a run that hides its drops; E02 keeps the change marks, the conventions and the full part forms."]
+refine = true
+
+[[entry]]
+id = 16
+type = "story"
+title = "The sort of the rules of today's code judges into the 3 layers"
+description = "Each rule of today's code judges is sorted against the book into the laminar layer or the code-convention layer, so the migration test counts only laminar rules and a miss on a code convention is no miss of the generic review."
+verify = "Done when a table lists each rule of today's code judges with its layer and its book sentence or its recorded ruling, and a check shows that no rule of the method judge is left with no layer."
+covers = ["E01-REQ-17"]
+invariants = ["INV-7", "INV-10"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR27, OKR-12", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-19, section Explicitly deferred decisions", "source — docs/records/decisions.md, D432, D465, D474"]
+notes = ["Paid runs: none; the sort reads the book and the code judges, and an Opus read of the book is session work under the limits of the person who runs the session.", "The book and every rule narrower than the book are the book's author's: a rule that the book does not settle is left for the author, never ruled in this story."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The way in from a prepared run folder of the code review"
+description = "The code review's own extract and prepare run unchanged on the eval cases whose expected lines name Prediction Failure, and the way in turns each prepared method abstraction into an item of kind operation. The paid half, which grades the generic judge on the laminar-layer lines, is story 10.7."
+verify = "Done when the unit tests and the match test of the way in are written and read, the case list command is written as the architecture gives it, and the converted items that the fixture expects of 1 prepared run folder are read against its source; the builder runs none of them (D495)."
+covers = ["E01-REQ-19"]
+invariants = ["INV-10"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR26, OKR-12", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The thin slice E01, The migration test, AD-2, AD-19", "source — docs/records/decisions.md, D335, D432, D465, D474"]
+notes = ["Paid runs: none; the paid half, the share of OKR-12, the miss classes and the spend go are story 10.7 (D495).", "The eval cases of today's method judge are never used to tune the generic judge body; they stay held out for the judge split (D335).", "Settled by D465 and D432: OKR-12 and E01 drop the call-site judge.", "Decided by D493 (AD-2): the way in from a prepared run folder of the code review is read only and serves this test only."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The Prediction Failure judge"
+description = "1 call asks the book's question for Prediction Failure: does the prediction from the name match what happens inside. The judge declares the name and the contents, the partial contents or the boundary as its needed inputs, so an item with no contents never reaches it."
+verify = "Done when the judge keeps the planted Prediction Failures of the 3 fictional documents, keeps nothing on the forms the book calls simple, and an item with no contents never reaches it."
+after = []
+hitl = false
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "A thin coverage report before any judge runs"
+description = "The report lists every stated part of the document as entered, left out with a reason, left out with no reason, or dropped by the quoted-name check, and lists each lookup that found nothing. The plan step refuses to run before the report exists."
+verify = "Done when the report of each of the 3 fictional documents lists every stated part with its status, and no absence is reported as a finding."
+after = []
+hitl = false
+refine = true
+
+[[entry]]
+id = 17
+type = "story"
+title = "The vocabulary rows, the maintainer settings and the generic body form of the smaller engine"
+covers = ["E01-REQ-05", "E01-REQ-20", "E01-REQ-22", "E01-REQ-23"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 18
+type = "story"
+title = "The abstraction record, the type list and the abstractions file"
+covers = ["E01-REQ-02", "E01-REQ-03", "E01-REQ-04", "E01-REQ-24", "E01-REQ-25"]
+after = [17]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 19
+type = "story"
+title = "The parser of the requires expression, a subset of CEL"
+covers = ["E01-REQ-26", "E01-REQ-27"]
+after = [17]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 20
+type = "story"
+title = "The reader of the laminarCheck declaration"
+covers = ["E01-REQ-06", "E01-REQ-28"]
+after = [19]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 21
+type = "story"
+title = "The sent pieces, the match with unsent and the message builder"
+covers = ["E01-REQ-07", "E01-REQ-08", "E01-REQ-29", "E01-REQ-30"]
+after = [18, 20]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 22
+type = "story"
+title = "The judge plan and the cost plan of 2 stages"
+covers = ["E01-REQ-09", "E01-REQ-31", "E01-REQ-32"]
+after = []
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 23
+type = "story"
+title = "The Prediction Failure judge PF1 on Haiku"
+covers = ["E01-REQ-33", "E01-REQ-34"]
+after = [20, 21]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 24
+type = "story"
+title = "The judge workflow for 1 call per pair on Haiku"
+covers = ["E01-REQ-10"]
+after = [22, 23]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 25
+type = "story"
+title = "The removal of the verify stage"
+covers = ["E01-REQ-35"]
+after = []
+hitl = false
+risk = "low"
+
+[[entry]]
+id = 26
+type = "story"
+title = "The results step and its script checks"
+covers = ["E01-REQ-11", "E01-REQ-12", "E01-REQ-36", "E01-REQ-37", "E01-REQ-38"]
+after = [25]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 27
+type = "story"
+title = "The findings file and the report of the fail results"
+covers = ["E01-REQ-13"]
+after = [26]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 28
+type = "story"
+title = "The grade of the judge results in the skill run-eval"
+covers = ["E01-REQ-14", "E01-REQ-39"]
+after = [18, 26]
+hitl = false
+risk = "medium"
+
+[[entry]]
+id = 29
+type = "story"
+title = "The code-run way in in the new form"
+covers = ["E01-REQ-19"]
+after = []
+hitl = false
+risk = "low"

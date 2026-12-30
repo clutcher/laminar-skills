@@ -21,8 +21,8 @@ Verify: Done when this case gives its finding or question with a test and an eva
 ## References
 
 - source — docs/records/decisions.md, D522, D523
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The extraction by scripts and small questions, 6.6
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The extraction by scripts and small questions, 6.6
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-by-scripts
 
 ## Notes
 

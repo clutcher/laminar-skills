@@ -110,7 +110,7 @@ verify = "Done when 5 folder cases, at least 2 with a finding and 2 clean, and 4
 after = []
 hitl = true
 risk = "medium"
-references = ["source — docs/records/decisions.md, D504", "related — story 8.5 and story 8.11, which read these cases", "related — _bmad-output/epic-belonging-with-siblings/tickets/story-the-folder-eval-cases.md, the older story 2 of epic-belonging-with-siblings", "related — _bmad-output/epic-belonging-with-siblings/tickets/story-the-class-eval-cases-methods-and-fields.md, the older story 6 of epic-belonging-with-siblings"]
+references = ["source — docs/records/decisions.md, D504", "related — story 8.5 and story 8.11, which read these cases", "related — _bmad-output/.archive/epic-belonging-with-siblings/tickets/story-the-folder-eval-cases.md, the older story 2 of epic-belonging-with-siblings", "related — _bmad-output/.archive/epic-belonging-with-siblings/tickets/story-the-class-eval-cases-methods-and-fields.md, the older story 6 of epic-belonging-with-siblings"]
 notes = ["109 folder cases and 25 class cases of the older epic stand in the suite. Only the held-back part and the confirmed answers were missing."]
 refine = true
 

@@ -45,10 +45,10 @@ A person who runs the review gets findings that are at least as good as those of
 - parent — _bmad-output/initiative-one-shot/initiative-one-shot.md
 - source — docs/records/decisions.md, D526, D524, D335
 - source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-flows-of-the-engine.md
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-flows-of-the-engine.md
 - related — _bmad-output/initiative-one-shot/tickets/epic-judge-split/epic-judge-split.md
-- related — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-split-judges-by-failure/epic-split-judges-by-failure.md
-- related — _bmad-output/epic-belonging-with-siblings/epic-belonging-with-siblings.md
+- related — _bmad-output/.archive/initiative-code-review-on-the-new-engine/tickets/epic-split-judges-by-failure/epic-split-judges-by-failure.md
+- related — _bmad-output/.archive/epic-belonging-with-siblings/epic-belonging-with-siblings.md
 
 ## Notes
 

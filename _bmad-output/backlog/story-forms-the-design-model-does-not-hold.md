@@ -20,7 +20,7 @@ Verify: Reopens on a run that meets each.
 ## References
 
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-the-design-asks-the-2-detection-questions-of-the-book-of-a-s.md, story 2.34, which takes the schema-language part
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-and-coverage/tickets/story-every-part-form-of-a-markdown-document-enters-both-trees.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-and-coverage/tickets/story-every-part-form-of-a-markdown-document-enters-both-trees.md
 
 ## Notes
 
