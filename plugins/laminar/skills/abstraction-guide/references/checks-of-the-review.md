@@ -47,10 +47,10 @@ These lines keep the review from a false question:
 
 - Question: "Does the decision I am changing live in any other place?" (book)
 - Guide: "Before you state a decision, find every other place of the source that states it, check that all of them give the same answer, and say which 1 abstraction owns the decision." (the review's own)
-- Failure: 2 places give different answers for the same case and can never both be right, or your work says that 2 or more abstractions each work out the answer. A test or an example with numbers counts as an answer.
+- Failure: 2 places give different answers for the same case and can never both be right, or your work says in 2 or more places that 2 or more abstractions each work out the answer. A test or an example with numbers counts as an answer.
 - No failure: an option that you only compare, a past event, or a task that somebody does once. The form of an entered value and a business rule are 2 different decisions.
 - Check yourself: 2 different limits for 1 value, at the entry and inside, and 2 cells of 1 table row. The review does not report them.
-- To consider: 2 names of the ones who decide may be 1 thing, such as `Checkout` and `Checkout service`.
+- To consider: 2 names of the ones who decide may be 1 thing, such as `Checkout` and `Checkout service`. Or only 1 sentence names both, so it can mean that they decide together.
 - Reason and fix: sections 1 and 3 of `any-abstraction/owners.md`.
 
 ### Incomplete Mental Model (IM/changeInSeveralPlaces)

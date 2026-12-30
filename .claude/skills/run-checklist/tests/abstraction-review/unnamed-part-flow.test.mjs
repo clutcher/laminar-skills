@@ -97,6 +97,69 @@ test("should report 1 entry alone when the place question and the question on a 
   assert.deepEqual(listParts(finding), [["Card", [3]]]);
 });
 
+test("should find nothing when only the question on steps confirms the question on a smaller thing", () => {
+  // given
+  const answers = {
+    ...NO_GROUP_IN_THE_ORDER,
+    innerAbstractionsWhichNamesOnlyListSteps: { numbers: [3] },
+    innerAbstractionsWhetherSomeTellOf1SmallerThing: createSmallerThing("Card", [3]),
+  };
+
+  // when
+  const finding = decide(answers, SHOP_ORDER);
+
+  // then
+  assert.equal(finding, undefined);
+});
+
+const LAKE_DAY = "Day at the lake: plan for June";
+
+for (const enclosingName of [LAKE_DAY, "Day at the lake", "enclosing Day at the lake abstraction", "the enclosing Day at the lake", "enclosing section"]) {
+  test(`should name no missing part when the details belong to the enclosing abstraction in the words ${enclosingName}`, () => {
+    // given
+    const answers = { ...NO_GROUP_IN_THE_PICNIC, innerAbstractionsWhetherEachIsADirectPart: createDirectPartAnswer(4, { 1: enclosingName, 2: enclosingName }) };
+
+    // when
+    const finding = decide(answers, { ...PICNIC, enclosing: { name: LAKE_DAY } });
+
+    // then
+    assert.equal(finding, undefined);
+  });
+}
+
+test("should keep the group when the words after enclosing are another name than the enclosing abstraction", () => {
+  // given
+  const answers = { ...NO_GROUP_IN_THE_PICNIC, innerAbstractionsWhetherEachIsADirectPart: createDirectPartAnswer(4, { 1: "enclosing food section", 2: "enclosing food section" }) };
+
+  // when
+  const finding = decide(answers, { ...PICNIC, enclosing: { name: LAKE_DAY } });
+
+  // then
+  assert.deepEqual(listParts(finding), [["enclosing food section", [1, 2]]]);
+});
+
+test("should still confirm the group of another question when the place question answers the enclosing abstraction", () => {
+  // given
+  const answers = { ...NO_GROUP_IN_THE_PICNIC, innerAbstractionsWhichAreTogether: BLANKET_GROUP, innerAbstractionsWhereEachBelongs: createPlaceAnswer(4, { 3: "Day at the lake" }) };
+
+  // when
+  const finding = decide(answers, { ...PICNIC, enclosing: { name: LAKE_DAY } });
+
+  // then
+  assert.deepEqual(listSentences(finding), [BLANKET_LINE]);
+});
+
+test("should keep the group that is named after the enclosing abstraction when the names stand in code", () => {
+  // given
+  const answers = { ...NO_GROUP_IN_THE_PICNIC, innerAbstractionsWhetherEachIsADirectPart: createDirectPartAnswer(4, { 1: LAKE_DAY, 2: LAKE_DAY }) };
+
+  // when
+  const finding = decide(answers, { ...PICNIC, isNamedInCode: true, enclosing: { name: LAKE_DAY } });
+
+  // then
+  assert.deepEqual(listParts(finding), [[LAKE_DAY, [1, 2]]]);
+});
+
 const SALES_TABLE = createFields("Sales by shop", { innerAbstractions: ["Harbour", "Station", "All"] });
 
 const TOTAL_ROW_LISTS_STEPS = Object.freeze({ ...createAnswersWithNoGroup("innerAbstractions", 3), innerAbstractionsWhichNamesOnlyListSteps: { numbers: [3] } });

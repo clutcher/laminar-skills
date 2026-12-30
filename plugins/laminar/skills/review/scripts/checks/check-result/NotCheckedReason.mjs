@@ -12,6 +12,7 @@ export const NotCheckedCause = Object.freeze({
   MENTIONED_IN_PASSING: "mentioned in passing",
   LISTED_BY_A_TEMPLATE: "listed by a template",
   NAMED_BY_A_STANDARD: "named by a standard",
+  NAMED_BY_AN_ID: "named by an id",
   NAMED_IN_CODE: "named in code",
   STATED_ONLY_IN_PART: "stated only in part",
   NOT_AN_OUTERMOST_NAME: "not an outermost name",

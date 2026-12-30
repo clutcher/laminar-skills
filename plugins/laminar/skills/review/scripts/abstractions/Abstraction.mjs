@@ -40,7 +40,7 @@ export const REQUIRED_SOURCE_PLACE_KEYS = Object.freeze(["source"]);
 
 export const STATED_TEXT_KEYS = Object.freeze(["text", "place"]);
 
-export const MARKS_OF_A_STATED_TEXT = Object.freeze(["saysNothingOfTheName"]);
+export const MARKS_OF_A_STATED_TEXT = Object.freeze(["saysNothingOfTheName", "saysWhenTheStateEnds"]);
 
 export const OPTIONAL_STATED_TEXT_KEYS = Object.freeze(["cell", "isABodyOfCode", ...MARKS_OF_A_STATED_TEXT]);
 
@@ -152,6 +152,10 @@ export const isNotListedAsAPart = abstraction => abstraction.mention === Mention
 export const isListedByATemplate = abstraction => abstraction.body?.hasTheListOfATemplate === true;
 
 export const isNamedByAStandard = abstraction => abstraction.naming?.isGivenByAStandard === true;
+
+const NAME_OF_AN_ID = /^\p{Lu}{1,4}[-_ ]?\d+$/u;
+
+export const isNamedByAnId = ({ name }) => name !== undefined && NAME_OF_AN_ID.test(name);
 
 export const isGivenAsContext = abstraction => abstraction.reviewScope === ReviewScope.CONTEXT_ONLY;
 

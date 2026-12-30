@@ -1,4 +1,4 @@
-import { Scale, isAStatementAboutTheName, namesTheSubject } from "../abstractions/Abstraction.mjs";
+import { Scale, namesTheSubject } from "../abstractions/Abstraction.mjs";
 import { isARemoval } from "../abstractions/AbstractionChange.mjs";
 import { collapseWhitespace, hasContent, isNamedByItsDecision, listLinesOfTheBody, listLinesOfTheStatedText, numberTheLines, readName, standsInTheOwnText } from "../abstractions/StatedLines.mjs";
 import { listStatedTextsOfTheName } from "../enrichments/StatedTextReading.mjs";
@@ -8,7 +8,7 @@ import { getPlaceOrder, formatAround, hasRelationText } from "./RelationFields.m
 
 const COLUMN_SEPARATOR = " | ";
 
-const listStatedTexts = (abstraction, enrichments) => [...listStatedTextsOfTheName(abstraction, enrichments), abstraction.decision, ...(abstraction.limits ?? [])].filter(hasContent).filter(isAStatementAboutTheName);
+const listStatedTexts = (abstraction, enrichments) => [...listStatedTextsOfTheName(abstraction, enrichments), abstraction.decision, ...(abstraction.limits ?? [])].filter(hasContent).filter(statedText => !statedText.saysNothingOfTheName);
 
 function addTheNameOfTheAbstraction(line, abstraction, heading) {
   const name = readName(abstraction);

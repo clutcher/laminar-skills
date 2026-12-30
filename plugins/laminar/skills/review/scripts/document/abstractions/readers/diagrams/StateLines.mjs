@@ -36,7 +36,7 @@ function readTransition([, left, arrow, right, words], line, model) {
   const limit = readStatedText(words, line);
   if (limit === undefined) return true;
   if (isAPseudoState(source)) model.addUnreadLine(line.number, NotReadReason.WORDS_OF_NO_STATE);
-  else model.addLimit(readStatedText(source, line), limit);
+  else model.addLimit(readStatedText(source, line), { ...limit, saysWhenTheStateEnds: true });
   return true;
 }
 

@@ -39,6 +39,7 @@ const FORMER_REASON_BY_CAUSE_MAP = new Map([
   [NotCheckedCause.MENTIONED_IN_PASSING, "only a sentence names it, and the document does not set the name apart"],
   [NotCheckedCause.LISTED_BY_A_TEMPLATE, "the title of the document, whose sections come from its template"],
   [NotCheckedCause.NAMED_BY_A_STANDARD, "a standard gives the name, and not the writer"],
+  [NotCheckedCause.NAMED_BY_AN_ID, "only an id gives the name"],
   [NotCheckedCause.NAMED_IN_CODE, "a name in code, which the skill review judges"],
   [NotCheckedCause.STATED_ONLY_IN_PART, "stated only in part"],
   [NotCheckedCause.NOT_AN_OUTERMOST_NAME, "it does not stand directly under the outermost name of the source"],

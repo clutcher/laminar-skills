@@ -90,18 +90,32 @@ const listNumbersWithTheClaim = (whatTheResultSays, claim) => listNumbersWithThe
 
 const sortNumbers = numbers => [...numbers].sort((left, right) => left - right);
 
-function groupTheNumbersOfOneResult(numbers, scale) {
+function groupTheNeighboringLines(numbers) {
   const groups = [];
-  for (const number of sortNumbers(numbers)) {
+  for (const number of numbers) {
     const lastGroup = groups.at(-1);
-    if (scale === METHOD_SCALE && lastGroup?.at(-1) === number - 1) lastGroup.push(number);
+    if (lastGroup?.at(-1) === number - 1) lastGroup.push(number);
     else groups.push([number]);
   }
   return groups;
 }
 
-function listFindings(numbers, { scale, textsInside }, writeSentence) {
-  return groupTheNumbersOfOneResult(numbers, scale).map(group => ({ why: createSentences(group, textsInside, writeSentence).join(" "), cites: { textsInside: group } }));
+function groupTheTextsOfOneSourceLine(numbers, textsInside) {
+  const formatSourceLine = wantedNumber => {
+    const { place } = textsInside.find(({ number }) => number === wantedNumber);
+    return `${place.source}:${place.fromLine}`;
+  };
+  return [...Map.groupBy(numbers, formatSourceLine).values()];
+}
+
+function groupTheNumbersOfOneResult(numbers, { scale, textsInside }) {
+  const sortedNumbers = sortNumbers(numbers);
+  return scale === METHOD_SCALE ? groupTheNeighboringLines(sortedNumbers) : groupTheTextsOfOneSourceLine(sortedNumbers, textsInside);
+}
+
+function listFindings(numbers, fields, writeSentence) {
+  const { textsInside } = fields;
+  return groupTheNumbersOfOneResult(numbers, fields).map(group => ({ why: createSentences(group, textsInside, writeSentence).join(" "), cites: { textsInside: group } }));
 }
 
 const isBesideAFinding = (number, numbersOfTheFindings) => numbersOfTheFindings.some(numberOfAFinding => Math.abs(numberOfAFinding - number) === 1);

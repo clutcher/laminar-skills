@@ -77,7 +77,9 @@ function findPlacesWithoutOneOwner(places, answers, fields) {
   const contradicting = listNumbersOfTheVerdict(Verdict.CONTRADICTS);
 
   const deciderNames = listNamesThatAreNoWholeOfAnother(listStatedNames([...listDecidersHere(answers), ...listDecidersOfThePlaces(answers.whoDecidesIt, repeating)]), fields.partsAndWholes);
-  const hasSeveralDeciders = deciderNames.length > 1 && holdsTwoThings(deciderNames, fields.possiblePairs);
+  const areSeveralThings = deciderNames.length > 1 && holdsTwoThings(deciderNames, fields.possiblePairs);
+  const isStatedInSeveralPlaces = repeating.length > 0;
+  const hasSeveralDeciders = areSeveralThings && isStatedInSeveralPlaces;
   const sentences = [
     ...(hasSeveralDeciders ? [`${formatNames(deciderNames)} each decide on their own what this rule says: ${quoteStatement(fields.decision)}. A change of 1 leaves the others as they are.`] : []),
     ...(contradicting.length > 0 ? [`The text answers 1 question in different ways: ${formatNames(listQuotedDecisions(contradicting, fields))}.`] : []),
@@ -89,7 +91,8 @@ function findPlacesWithoutOneOwner(places, answers, fields) {
   }
 
   if (deciderNames.length < 2) return undefined;
-  return { consider: createQuestionOnThePair(deciderNames, fields.decision), cites: createCitesOfThePlaces(repeating) };
+  const createQuestion = areSeveralThings ? createQuestionOnDecidingTogether : createQuestionOnThePair;
+  return { consider: createQuestion(deciderNames, fields.decision), cites: createCitesOfThePlaces(repeating) };
 }
 
 const createCitesOfThePlaces = numbers => ({ decision: [1], ...(numbers.length === 0 ? {} : { otherDecisions: numbers }) });
@@ -134,6 +137,10 @@ function isAPossiblePair(name, otherName, possiblePairs) {
 
 function createQuestionOnThePair(names, decision) {
   return `The text names ${formatNames(names)}. Are they 1 thing? If they are ${names.length}, each decides on its own what this rule says: ${quoteStatement(decision)}.`;
+}
+
+function createQuestionOnDecidingTogether(names, decision) {
+  return `1 sentence names ${formatNames(names)}: ${quoteStatement(decision)}. Do they decide this together, or does each decide it on its own?`;
 }
 
 function quoteStatement(decision) {

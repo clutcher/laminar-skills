@@ -1,4 +1,4 @@
-import { normalizeWords } from "../list-under-review/WordsOfAName.mjs";
+import { cutBeforeThePunctuation, normalizeWords } from "../list-under-review/WordsOfAName.mjs";
 
 const DIRECT_PART = "here";
 
@@ -8,9 +8,11 @@ const NO_THING = "";
 
 const CODE_WORD_AT_THE_END = /\s+(class|method|function|file|folder|field|entry)$/i;
 
-const LEAD_OF_A_PLACE = /^((another thing|something smaller|a smaller thing|a function|a method|step|says):\s*|(a |the )?(job )?(class|function|method|file|folder)\s+)?((it is|likely|probably|only|a|an|the)\s+)*((details?|parts?|pieces?) of|belongs to|helps|inside|for)\s+/i;
+const ELSEWHERE_BEFORE_A_PLACE = /^elsewhere\s*[:,-]\s*/i;
 
-const PUNCTUATION_AFTER_A_PLACE = /[,;:(]/;
+const DIRECTLY_AROUND_A_PLACE = /^directly (?:in|under)\s+|\s+directly$/gi;
+
+const LEAD_OF_A_PLACE = /^((another thing|something smaller|a smaller thing|a function|a method|step|says):\s*|(a |the )?(job )?(class|function|method|file|folder)\s+)?((it is|likely|probably|only|a|an|the)\s+)*((details?|parts?|pieces?) of|belongs to|helps|inside|for)\s+/i;
 
 const ONLY_A_NUMBER = /^\d+$/;
 
@@ -46,7 +48,7 @@ export function readGroupsOfTheDetails({ entries }, list) {
 }
 
 function readThingOfThePlace({ number, place }, list) {
-  const [statedPlace] = place.trim().replace(LEAD_OF_A_PLACE, "").split(PUNCTUATION_AFTER_A_PLACE).map(piece => piece.trim());
+  const statedPlace = cutBeforeThePunctuation(place.trim().replace(ELSEWHERE_BEFORE_A_PLACE, "").replace(LEAD_OF_A_PLACE, "")).replace(DIRECTLY_AROUND_A_PLACE, "");
   if (NAMES_THE_WHOLE_ITSELF.test(statedPlace)) return NO_THING;
 
   const entryName = ONLY_A_NUMBER.test(statedPlace) ? list.getEntryName(Number(statedPlace)) : undefined;

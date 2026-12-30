@@ -169,6 +169,20 @@ test("should give 2 findings when 2 texts tell a false result", () => {
   assert.deepEqual(listStatesWithTheirLines(result), [["fail", [2]], ["fail", [3]]]);
 });
 
+test("should give 1 finding when 2 texts of 1 source line tell a false result", () => {
+  // given
+  const [start, refusedDeposit, silentDesk] = RENTAL.textsInside;
+  const rentalWithARow = { ...RENTAL, textsInside: [start, refusedDeposit, { ...silentDesk, place: refusedDeposit.place }] };
+  const answers = { ...tellOfAFailure(2, 3), ...get({ 2: "a normal result", 3: "a normal result" }), ...say({ 2: "what is not so", 3: "what is not so" }) };
+
+  // when
+  const { result } = runTheChain(CHECK_ID, rentalWithARow, answers);
+
+  // then
+  assert.deepEqual(result.furtherResults ?? [], []);
+  assert.match(result.why, /the customer sees a receipt" and "When the repair desk does not answer/);
+});
+
 test("should give 1 finding when neighboring lines of 1 method tell a false result", () => {
   // given
   const answers = { ...tellOfAFailure(2, 3), ...get({ 2: "a normal result", 3: "a normal result" }), ...say({ 2: "what is not so", 3: "what is not so" }) };

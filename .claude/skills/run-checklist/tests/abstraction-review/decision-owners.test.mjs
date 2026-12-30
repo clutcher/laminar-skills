@@ -127,15 +127,14 @@ const createAnswersOfTheSentence = tells => ({
   IM7: () => ({ here: [createDecider("basket page"), createDecider("checkout")] }),
 });
 
-test("should find 2 deciders when 1 sentence names both and no other decision repeats it", () => {
+test("should ask the writer about the 2 deciders when 1 sentence names both and no other decision repeats it", () => {
   // when
   const decision = decideOnTheRule(createSentenceFile(), createAnswersOfTheSentence("rule"));
 
   // then
   assert.deepEqual(decision, {
-    why: "basket page and checkout each decide on their own what this rule says: \"The basket page and the checkout each work out the shipping cost\". A change of 1 leaves the others as they are.",
+    consider: "1 sentence names basket page and checkout: \"The basket page and the checkout each work out the shipping cost\". Do they decide this together, or does each decide it on its own?",
     cites: { decision: [1] },
-    shown: { rank: 1 },
   });
 });
 
