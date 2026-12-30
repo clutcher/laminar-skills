@@ -6,4 +6,4 @@
 
 1. Class `StockAvailability`
    - Unnamed Part Failure
-   - Details: `NO_STOCK_DATA`
+   - Details: `WAREHOUSE_SENT_NO_QUANTITY`

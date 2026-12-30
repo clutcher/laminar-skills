@@ -10,7 +10,6 @@ index 0000000..176c3b2
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java b/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java
 new file mode 100644
-index 0000000..7d172b5
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java
 @@ -0,0 +1,16 @@
@@ -27,7 +26,7 @@ index 0000000..7d172b5
 +    }
 +
 +    public Assignment assign(Parcel parcel) {
-+        return slotReservation.reserve(parcel);
++        return slotReservation.assignReservedSlot(parcel);
 +    }
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/assignment/Parcel.java b/lockers/src/main/java/org/lockerpost/lockers/assignment/Parcel.java
@@ -67,17 +66,15 @@ index 0000000..888bd89
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlot.java b/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlot.java
 new file mode 100644
-index 0000000..215fa11
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlot.java
 @@ -0,0 +1,4 @@
 +package org.lockerpost.lockers.slot;
 +
-+public record LockerSlot(String lockerCode, int number, SlotSize size, boolean occupied) {
++public record LockerSlot(String lockerCode, int number, SlotSize size, boolean occupied, String reservedForTrackingCode) {
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlotRepository.java b/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlotRepository.java
 new file mode 100644
-index 0000000..23d2c7a
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/slot/LockerSlotRepository.java
 @@ -0,0 +1,10 @@
@@ -89,20 +86,19 @@ index 0000000..23d2c7a
 +
 +public interface LockerSlotRepository extends JpaRepository<LockerSlot, Long> {
 +
-+    Optional<LockerSlot> findFirstBySizeAndOccupiedFalse(SlotSize size);
++    Optional<LockerSlot> findByReservedForTrackingCode(String trackingCode);
 +}
-diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/NoFreeSlotException.java b/lockers/src/main/java/org/lockerpost/lockers/slot/NoFreeSlotException.java
+diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/NoReservedSlotException.java b/lockers/src/main/java/org/lockerpost/lockers/slot/NoReservedSlotException.java
 new file mode 100644
-index 0000000..2a46a26
 --- /dev/null
-+++ b/lockers/src/main/java/org/lockerpost/lockers/slot/NoFreeSlotException.java
++++ b/lockers/src/main/java/org/lockerpost/lockers/slot/NoReservedSlotException.java
 @@ -0,0 +1,8 @@
 +package org.lockerpost.lockers.slot;
 +
-+public class NoFreeSlotException extends RuntimeException {
++public class NoReservedSlotException extends RuntimeException {
 +
-+    public NoFreeSlotException(SlotSize size) {
-+        super("No free " + size + " slot");
++    public NoReservedSlotException(String trackingCode) {
++        super("No slot is reserved for parcel " + trackingCode);
 +    }
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/SlotAvailability.java b/lockers/src/main/java/org/lockerpost/lockers/slot/SlotAvailability.java
@@ -157,7 +153,6 @@ index 0000000..165a897
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/SlotFinder.java b/lockers/src/main/java/org/lockerpost/lockers/slot/SlotFinder.java
 new file mode 100644
-index 0000000..fa2b15b
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/slot/SlotFinder.java
 @@ -0,0 +1,6 @@
@@ -165,11 +160,10 @@ index 0000000..fa2b15b
 +
 +public interface SlotFinder {
 +
-+    LockerSlot findFreeSlot(SlotSize size);
++    LockerSlot findReservedSlot(String trackingCode);
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/SlotReservation.java b/lockers/src/main/java/org/lockerpost/lockers/slot/SlotReservation.java
 new file mode 100644
-index 0000000..6e6797a
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/slot/SlotReservation.java
 @@ -0,0 +1,18 @@
@@ -186,8 +180,8 @@ index 0000000..6e6797a
 +        this.slotFinder = slotFinder;
 +    }
 +
-+    public Assignment reserve(Parcel parcel) {
-+        LockerSlot slot = slotFinder.findFreeSlot(parcel.size());
++    public Assignment assignReservedSlot(Parcel parcel) {
++        LockerSlot slot = slotFinder.findReservedSlot(parcel.trackingCode());
 +        return new Assignment(parcel.trackingCode(), slot.lockerCode(), slot.number());
 +    }
 +}
@@ -231,7 +225,6 @@ index 0000000..64c173c
 +}
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/slot/StoredSlotFinder.java b/lockers/src/main/java/org/lockerpost/lockers/slot/StoredSlotFinder.java
 new file mode 100644
-index 0000000..4fee93a
 --- /dev/null
 +++ b/lockers/src/main/java/org/lockerpost/lockers/slot/StoredSlotFinder.java
 @@ -0,0 +1,16 @@
@@ -246,8 +239,8 @@ index 0000000..4fee93a
 +    }
 +
 +    @Override
-+    public LockerSlot findFreeSlot(SlotSize size) {
-+        return lockerSlots.findFirstBySizeAndOccupiedFalse(size)
-+                .orElseThrow(() -> new NoFreeSlotException(size));
++    public LockerSlot findReservedSlot(String trackingCode) {
++        return lockerSlots.findByReservedForTrackingCode(trackingCode)
++                .orElseThrow(() -> new NoReservedSlotException(trackingCode));
 +    }
 +}

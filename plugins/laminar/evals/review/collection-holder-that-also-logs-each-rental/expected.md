@@ -6,3 +6,4 @@
 
 1. Class `RentalBikes`
    - Prediction Failure
+   - Also accepted as: Unnamed Part Failure, with the details `rentalLogStore`

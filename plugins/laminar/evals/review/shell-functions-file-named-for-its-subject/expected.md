@@ -5,4 +5,4 @@
 Class `tides`, Prediction Failure
 Class `berths`, Prediction Failure
 Class `pilots`, Prediction Failure
-Class `schedule-boarding`, Prediction Failure
+Class `list-boarding-windows`, Prediction Failure

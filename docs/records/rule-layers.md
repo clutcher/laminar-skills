@@ -185,7 +185,7 @@ The cases are the eval cases whose `judges.txt` names `simplicity-method` and wh
 | `three-open-constructs-around-a-boarding-pass` | Method `BoardingPassIssuer#issueBoardingPasses` | must not appear | R4 | laminar rule |
 | `three-open-constructs-around-a-boarding-pass` | Any other finding, except Integration Test Needed, Unit Test Needed and Prediction Failure | must not appear | — | no rule: the line names Prediction Failure only as an exception |
 | `unknown-region-named-on-the-region` | Class `Region` | must not appear | — | other judge: class |
-| `unknown-region-named-on-the-region` | Method `Region#unknown` | must not appear | R37 | code convention |
+| `unknown-region-named-on-the-region` | Method `Region#createUnknown` | must not appear | R37 | code convention |
 | `visibility-read-as-three-named-checks` | Method `ProductVisibility#isProductVisibleToCustomer` | must not appear | R4 | laminar rule |
 | `visibility-read-as-three-named-checks` | Method `ProductVisibility#isInCustomerCatalog` | must not appear | R4 | laminar rule |
 | `visibility-read-as-three-named-checks` | Method `ProductVisibility#isInAllowedCategory` | must not appear, at most 1 at Low confidence | R18 | for the book's author |

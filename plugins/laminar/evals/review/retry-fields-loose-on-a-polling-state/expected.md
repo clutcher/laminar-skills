@@ -1,8 +1,6 @@
 # retry-fields-loose-on-a-polling-state
 
-## Simplicity
+## Must not appear
 
-### Production code
-
-1. Class `CarrierScanPollingState`
-   - Unnamed Part Failure
+Class `CarrierScanPollingState`, Prediction Failure
+Class `CarrierScanPollingState`, Unnamed Part Failure, at most 1 at High confidence

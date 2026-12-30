@@ -14,7 +14,20 @@ new file mode 100644
 +    private final ShippingProvider shippingProvider;
 +
 +    public ShippingCost calculateShipping(Cart cart) {
-+        Address address = cart.getDeliveryAddress();
++        Address address = cart.deliveryAddress();
 +        return shippingProvider.rateFor(address);
 +    }
++}
+diff --git a/shop/src/main/java/com/example/shop/cart/Cart.java b/shop/src/main/java/com/example/shop/cart/Cart.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/cart/Cart.java
+@@ -0,0 +1,8 @@
++package com.example.shop.cart;
++
++import com.example.shop.shipping.Address;
++import java.math.BigDecimal;
++import java.util.List;
++
++public record Cart(Customer customer, List<CartItem> items, List<Discount> discounts, BigDecimal totalPrice, Address deliveryAddress) {
 +}

@@ -7,6 +7,6 @@
 1. Class `Shipment`
    - Prediction Failure
 
-2. Class `Shipment`
-   - Unnamed Part Failure
-   - Details: `reservePickup`
+## Must not appear
+
+Class `Shipment`, Unnamed Part Failure, at most 1 at High confidence

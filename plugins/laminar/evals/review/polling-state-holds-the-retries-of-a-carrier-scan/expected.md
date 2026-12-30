@@ -4,5 +4,5 @@
 
 Class `CarrierScanPollingState`, Unnamed Part Failure
 Class `CarrierScanPollingState`, Prediction Failure
-Class `CarrierScanReader`, Unnamed Part Failure
+Class `ShipmentStatusReader`, Unnamed Part Failure
 Any other finding

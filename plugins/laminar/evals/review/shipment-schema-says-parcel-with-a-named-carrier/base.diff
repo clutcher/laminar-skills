@@ -45,19 +45,12 @@ diff --git a/shop-orders-api/src/main/java/com/example/shop/shipping/Shipment.ja
 new file mode 100644
 --- /dev/null
 +++ b/shop-orders-api/src/main/java/com/example/shop/shipping/Shipment.java
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,6 @@
 +package com.example.shop.shipping;
 +
-+import java.util.Comparator;
 +import java.util.List;
-+import org.springframework.lang.Nullable;
 +
 +public record Shipment(String id, String orderId, ShipmentStatus status, List<Parcel> parcels, Carrier carrier) {
-+
-+    @Nullable
-+    public Parcel findHeaviestParcel() {
-+        return parcels.stream().max(Comparator.comparingInt(Parcel::weightGrams)).orElse(null);
-+    }
 +}
 diff --git a/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentRepository.java b/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentRepository.java
 new file mode 100644

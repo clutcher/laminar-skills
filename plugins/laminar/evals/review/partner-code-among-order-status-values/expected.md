@@ -6,4 +6,4 @@
 
 1. Class `OrderStatus`
    - Unnamed Part Failure
-   - Details: `HLD7`
+   - Details: `WAREHOUSE_CODE_HLD7`

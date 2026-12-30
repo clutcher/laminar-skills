@@ -2,7 +2,7 @@ diff --git a/shop/src/refunds/refund.js b/shop/src/refunds/refund.js
 new file mode 100644
 --- /dev/null
 +++ b/shop/src/refunds/refund.js
-@@ -0,0 +1,56 @@
+@@ -0,0 +1,62 @@
 +export const RefundState = Object.freeze({
 +  REQUESTED: "REQUESTED",
 +  PAID_OUT: "PAID_OUT",
@@ -29,12 +29,18 @@ new file mode 100644
 +
 +  payOut(payoutId) {
 +    this.#requireRequested();
++    if (!payoutId) {
++      throw new Error(`Refund of order ${this.#orderId} needs the id of its payout`);
++    }
 +    this.#payoutId = payoutId;
 +    this.#state = RefundState.PAID_OUT;
 +  }
 +
 +  decline(declineReason) {
 +    this.#requireRequested();
++    if (!declineReason) {
++      throw new Error(`Refund of order ${this.#orderId} needs the reason of its decline`);
++    }
 +    this.#declineReason = declineReason;
 +    this.#state = RefundState.DECLINED;
 +  }
