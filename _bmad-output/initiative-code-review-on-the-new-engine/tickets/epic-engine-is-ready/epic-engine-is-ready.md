@@ -9,7 +9,7 @@ sources: [docs/records/decisions.md]
 companions: []
 after: []
 refined: false
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -93,6 +93,7 @@ The maintainer can start the move knowing that the engine takes what the code re
 - Assumption: a rule with nobody named as responsible gives a question to the author and no finding (D524 (x)).
 - Open question: no present judge has run on the new engine yet, and a form that none of the 3 test judges holds shows up only in the move.
 - Decision: 2026-12-28 — story 1.3 is dropped: the move continues without the review of laminar of the engine code (D524 (yy)). The build order ends with 1.12 and then 1.4, and the epic asks for no finding of that review. REQ-03 of story 2.2 reads the moved code after the engine stage.
+- Decision: 2026-12-30 — closed on the word of the maintainer: every ticket is done or dropped, and both reviews run on this engine in 0.80.3. The fixes of the findings on its code are story 2.10 of epic code-review-moves alone, so that line of *Done when* moves there.
 
 ### Closure check, 2026-12-28
 
