@@ -1658,7 +1658,7 @@ description = "UP3 sometimes answers with the name of the enclosing abstraction,
 verify = "Done when the effect is counted first on the stored answers of code and documents at $0, with each finding that comes, goes or changes, and the change then stands with a test, or the ticket is closed with the count as the reason."
 risk = "medium"
 references = ["source — local, not published — .workspace/reports/2026-12-29-missed-unnamed-parts.md, What to do after the release, item 2", "related — ticket 257, the grade per line"]
-notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The cause was seen on the eval documents themselves, so a gain on them proves nothing."]
+notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The cause was seen on the eval documents themselves, so a gain on them proves nothing.", "Dropped: 2026-12-30, taken into story 16.4 of the initiative review-any-abstraction. Story 10.60 makes such an answer give no finding of its own, and whether it stays a vote is open there."]
 refine = true
 
 [[entry]]

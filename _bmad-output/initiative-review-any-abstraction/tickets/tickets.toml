@@ -99,6 +99,14 @@ okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-5", "OKR-6", "OKR-7", "OKR-8", 
 after = [{ epic = 7, needs = "All files of the thin slice written" }, { epic = 3, needs = "All files of the extraction written" }, { epic = 4, needs = "All judge bodies written" }, { epic = 5, needs = "All eval documents written" }, { epic = 6, needs = "The skill and its interface written" }, { epic = 8, needs = "The text of the hook written" }, { epic = 2, needs = "The guide and the A/B arms written" }, { epic = 11, needs = "The book words written" }, { epic = 12, needs = "The rulings of D516 written" }, { epic = 13, needs = "The step engine written" }, { epic = 14, needs = "The extraction by scripts and small questions written" }, { epic = 15, needs = "The settled engine written, tested and reviewed" }]
 
 [[epic]]
+id = 16
+slug = "epic-most-findings-of-a-document-are-right"
+title = "Most findings of the review of a document are right"
+description = "Most findings of the review by failure on a document are right, measured on documents that shaped no fix. After the fixes of story 10.60, 20 of 26 findings on 2 test designs are still wrong."
+covers = ["CAP-3", "CAP-4"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
+
+[[epic]]
 id = 9
 slug = "epic-system-scale-rules"
 title = "The system-scale rules of correctness and performance"
