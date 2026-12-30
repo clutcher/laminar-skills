@@ -56,6 +56,7 @@ Verify: Read the cases against each row; the integrity pass is written for and n
 - Assumption: the migration plan takes the line, because no document declares a shared contract of 2 named writers today. Its held-out part is `Communication and decommission`.
 - No test is new: these are data files, read by the tests and the integrity pass that stand.
 - 2026-12-30 — stays open: the read of the cases against each row has no record.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the cases against each row.
 
 ## References
 

@@ -174,7 +174,7 @@ The plan asks only about what the review of code judges. An abstraction that the
 
 The plan command copies each source file it cites under `source/` of the run folder. Every place gives the path of the file in the repository, and the lines are read from the copy.
 
-The plan command builds no abstraction from test code, none from a file whose text it cannot read, and none from what the change removes. It goes on after each abstraction that it skips for 1 of these 3 reasons, and lists it with its path, its name and the reason: in `coverage.json` under the key `skippedAbstractions`, and in `coverage.md` under `## Abstractions skipped by the code-run way in`. Where it skipped nothing, the list is empty and the section holds `None.`. Where a name or a stated text does not stand word for word in its cited lines, the command leaves it out and goes on. It prints 1 line for each, which starts with `left out:`, and lists it in `coverage.json` and `coverage.md`.
+The plan command gives the small questions no abstraction from test code, and none that the change removes. It goes on after each abstraction that it skips for 1 of these 2 reasons, and lists it with its path, its name and the reason: in `coverage.json` under the key `skippedAbstractions`, and in `coverage.md` under `## Abstractions that the small questions leave out`. Where it skipped nothing, the list is empty and the section holds `None.`. Where a name or a stated text does not stand word for word in its cited lines, the command leaves it out and goes on. It prints 1 line for each, which starts with `left out:`, and lists it in `coverage.json` and `coverage.md`.
 
 ## The agents, the checks and the questions
 

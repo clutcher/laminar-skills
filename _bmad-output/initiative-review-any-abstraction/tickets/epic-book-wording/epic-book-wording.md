@@ -8,6 +8,7 @@ invariants: [INV-1, INV-12]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/analysis-book-wording-of-the-abstraction-model.md]
 refined: true
 risk: high
+status: done
 ---
 
 # The book words of the abstraction model everywhere
@@ -86,3 +87,4 @@ A reader and a judge meet 1 word for each thing, as the book names it, and a rul
 - Decision: 2026-12-23 — the maintainer approved all 10 stories of this epic; each is refined and ready for development.
 - Decision: 2026-12-23 — story 11.11 is added for D513, after story 11.10; the maintainer approved it, and it is refined and ready for development. The `after` of epic test-evaluate-fix on this epic already makes story 10.1 wait for it.
 - Decision: 2026-12-24 — D519 and D520: the engine files that stories 11.2 and 11.3 renamed are partly replaced by epic step-engine; E11-REQ-04 and E11-REQ-05 hold for the new files. A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The last 4 open tickets are done with a note on the record that falls away, and the goal of clean results on documents stands in epic most-findings-of-a-document-are-right.

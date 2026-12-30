@@ -7,7 +7,7 @@ covers: [E09-REQ-47, E09-REQ-53]
 okrs: []
 invariants: [INV-12]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: ["epic-step-engine", "epic-extraction-by-scripts", "epic-thin-slice", "epic-extraction-and-coverage", "epic-generic-judges", "epic-eval-documents", "epic-skill-and-trigger", "epic-bmad-hook-spike", "epic-design-guide", "epic-book-wording", "epic-rulings-of-the-write-phase"]
+after: ["epic-step-engine", "epic-extraction-by-scripts", "epic-thin-slice", "epic-extraction-and-coverage", "epic-eval-documents", "epic-skill-and-trigger", "epic-bmad-hook-spike", "epic-design-guide", "epic-book-wording", "epic-rulings-of-the-write-phase"]
 refined: true
 hitl: true
 risk: high
@@ -58,3 +58,4 @@ Verify: Done when the loaded plugin is proven to be the one of the branch in a s
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: a headless session with `--plugin-dir` listed the plugin laminar only from this tree (source `laminar@inline`), with both skills, the workflow `abstraction-review-ask` and all 39 question agents, equal to the 39 agent files. Measured cost: $0.0051.
 - 2026-12-26, open: the same look in a normal session, which a person starts (E09-REQ-53), and the check of the agent bodies from the transcripts of the first paid run.
+- 2026-12-30 — `after` no longer names epic generic-judges, which is dropped; epic step-engine, already named, holds its work.

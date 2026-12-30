@@ -7,7 +7,7 @@ covers: [E04-REQ-01, E04-REQ-02, E04-REQ-03, E04-REQ-04, E04-REQ-05, E04-REQ-06,
 okrs: []
 invariants: [INV-1, INV-2, INV-7]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: ["7.6", "4.12"]
+after: ["7.6"]
 refined: true
 hitl: false
 risk: high
@@ -63,3 +63,4 @@ Verify: Read each planted failure and each simple form against the book sentence
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the fictional documents stay as written; their expected and forbidden lines are rewritten by story 5.3 (D503, AD-24).
 - 2026-12-30 — stays open: the read of each planted failure and simple form against the book has no record.
+- 2026-12-30 — `after` no longer names story 4.12 of epic generic-judges, which is dropped.

@@ -61,3 +61,4 @@ Verify: Read the diff against the table Agents, workflows, skills and evals; the
   - 'after the verify stage' still stands in evals judges im1/im2/up1.md and README lines 22 and 73 (5.3, 6.5)
   - vocabulary rows generic refuter, verifier, verify workflow; CheckDeclarations marker map still names WM and CF
 - 2026-12-30 — Open: no line records the read of the change against the table Agents, workflows, skills and evals. The merged skill review also holds the verify stage of the code review beside this engine.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the change against the table Agents, workflows, skills and evals.

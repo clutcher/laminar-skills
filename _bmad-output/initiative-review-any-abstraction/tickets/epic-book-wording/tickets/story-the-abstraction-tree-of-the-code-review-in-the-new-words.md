@@ -71,3 +71,4 @@ Verify: Run the review script tests and compare 2 prepare runs; both clean.
 - Owed:
   - the release note says that a run folder of the old keys is refused with a message, and that the review must run again
 - 2026-12-30 — stays open: the compare of 2 prepare runs of 1 eval fixture, before and after the rename, is not recorded (no record shows the same-output gate of the renamed scripts).
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the compare of 2 prepare runs of 1 eval fixture before and after the rename.

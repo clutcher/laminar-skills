@@ -6,6 +6,7 @@ covers: [CAP-9]
 invariants: [INV-1, INV-2, INV-7, INV-8]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md]
 refined: false
+status: dropped
 ---
 
 # The system-scale rules of correctness and performance
@@ -39,3 +40,4 @@ The generic review judges the 4 book rules that reach a system, each by its own 
 - Open for the party review: the architecture marks AD-8 and AD-9 PROPOSED, and a `screen` question may return for these rules where a presence question empties calls.
 - Decision: 2026-12-10 — the epic is the cut of the PRD map E08; it waits for the first release by its place in the order, and the maintainer rules its start.
 - Decision: 2026-12-24 — D519: where this epic or its story says judge of a rule, the rule is a check file on the step engine.
+- 2026-12-30 — Dropped: D526 (a) keeps 4 epics, and this epic is none of them. Its 1 story is backlog entry 262, with no wait on stories 6.5 and 10.12, which the backlog cannot hold. It still waits on a ruling.

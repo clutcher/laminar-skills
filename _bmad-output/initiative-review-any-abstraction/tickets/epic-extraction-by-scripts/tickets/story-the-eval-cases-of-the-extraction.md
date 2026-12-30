@@ -118,3 +118,4 @@ Verify: Done when the 2 new cases and the changed expected files stand written, 
 - Commit: 11b63276.
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
 - 2026-12-30 — stays open: no graded run is clean (release 0.80.3: 75 of 113 planted failures kept in 1 run, local, not published), and no record shows that a person read each line that changed between expected and forbidden.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. Done as built. The goal of clean results on documents stands in epic most-findings-of-a-document-are-right. The missing record that falls away: the clean graded runs and the read by a person of each line that changed between expected and forbidden.

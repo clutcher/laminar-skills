@@ -5,7 +5,7 @@ id = 22
 type = "story"
 title = "The free trial of the file passing"
 covers = ["E09-REQ-47", "E09-REQ-53"]
-after = ["epic-step-engine", "epic-extraction-by-scripts", "epic-thin-slice", "epic-extraction-and-coverage", "epic-generic-judges", "epic-eval-documents", "epic-skill-and-trigger", "epic-bmad-hook-spike", "epic-design-guide", "epic-book-wording", "epic-rulings-of-the-write-phase"]
+after = ["epic-step-engine", "epic-extraction-by-scripts", "epic-thin-slice", "epic-extraction-and-coverage", "epic-eval-documents", "epic-skill-and-trigger", "epic-bmad-hook-spike", "epic-design-guide", "epic-book-wording", "epic-rulings-of-the-write-phase"]
 hitl = true
 risk = "high"
 
@@ -361,7 +361,7 @@ description = "The trigger eval of the review skill runs on its written prompts,
 verify = "Done when the skill starts on each should-start prompt and on no should-not-start prompt, and a process outside BMad reads the findings file of a run on a file source and of a run on a text source."
 covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-28", "E09-REQ-29", "E09-REQ-87", "E09-REQ-94"]
 invariants = ["INV-5", "INV-12"]
-after = [3, "15.21", "6.1", "6.5"]
+after = [3]
 hitl = true
 risk = "medium"
 references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D426, D432, D495"]

@@ -53,7 +53,7 @@ id = 6
 type = "story"
 title = "The reference of the checks of the review"
 covers = ["E07-REQ-01", "E07-REQ-02", "E07-REQ-04", "E07-REQ-05", "E07-REQ-06", "E07-REQ-07", "E07-REQ-16"]
-after = [5]
+after = []
 hitl = false
 risk = "medium"
 

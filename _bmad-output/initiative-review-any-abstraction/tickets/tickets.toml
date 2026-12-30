@@ -27,7 +27,7 @@ slug = "epic-eval-documents"
 title = "Fictional documents grade the review"
 description = "Phase 1 writes the eval documents and the files that the grade and the 3 runs of epic E09 read, for the smaller engine, and writes only (D495). The fictional documents of the first pass stay: a planted failure in each part form, 1 planted table-name failure, the forms the book calls simple and 1 plan outside software. This epic adds the expected and forbidden lines in the form of the 4 checks, the list of expected abstractions of each document, the extraction measure and the flip measure as scripts of the skill `run-eval`, and the rule of the frozen abstractions file that the flip measure reads (D508)."
 covers = ["CAP-5"]
-after = [{ epic = 7, needs = "The 3 fictional documents of the thin slice" }, { epic = 4, needs = "The check ids of the generic judges" }]
+after = [{ epic = 7, needs = "The 3 fictional documents of the thin slice" }]
 
 [[epic]]
 id = 6
@@ -35,7 +35,7 @@ slug = "epic-skill-and-trigger"
 title = "The review skill, its interface, name and trigger"
 description = "Phase 1 rewrites the plain interface and the skill files for the smaller engine and writes only (D495). The review takes 1 source and runs 7 commands, outline, save-extract, abstractions, plan, save-judge, results and workflow-args; the commands save-verify, merge and render go because the verify stage is gone (D501). The skill folder holds SKILL.md, reference.md and abstraction-model.md. The skill name and description (6.1) and the host-rule check of the name (6.2) stay as written; the plain interface (6.3) of the first pass is replaced by stories 6.4 and 6.5."
 covers = ["CAP-6"]
-after = [{ epic = 7, needs = "The thin slice of the generic review" }, { epic = 3, needs = "The full extraction and coverage" }, { epic = 4, needs = "The generic judges review any abstraction" }]
+after = [{ epic = 7, needs = "The thin slice of the generic review" }, { epic = 3, needs = "The full extraction and coverage" }]
 
 [[epic]]
 id = 8
@@ -96,7 +96,7 @@ title = "Phase 2: measure, improve and release"
 description = "Phase 2 of the plan (D495), replanned for the smaller engine (D498, D501, D503 and D508 to D511). Phase 1 rewrites the engine and its evals and runs nothing, not even the unit tests it writes (D495). This epic waits for all of phase 1 and for the review of the maintainer that D495 puts before it. It runs and fixes in the order of the architecture, section Phase 2: what runs, in order: the free trial of the file passing, the free checks and the laminar review; then the code cases with the best questions, the structure of D524 and 1 frozen run on the closed half; then the generic lists; then the documents with the extraction, the findings on a real design document read 1 by 1, the frozen abstractions files and the 3 runs of the checks with the flip measure; and last the wording-test records, the cost and the time of a run, the trigger eval, the hook trial and the 1-round goal of the architect (D521 m, D524). Every paid run needs the go of the person who runs the session (INV-12), states its estimate before it and its measured cost after it. The epic E08 stays later and outside both phases."
 covers = ["CAP-1", "CAP-2", "CAP-3", "CAP-4", "CAP-5", "CAP-6", "CAP-7", "CAP-8"]
 okrs = ["OKR-1", "OKR-2", "OKR-3", "OKR-4", "OKR-5", "OKR-6", "OKR-7", "OKR-8", "OKR-9", "OKR-10", "OKR-11", "OKR-12"]
-after = [{ epic = 7, needs = "All files of the thin slice written" }, { epic = 3, needs = "All files of the extraction written" }, { epic = 4, needs = "All judge bodies written" }, { epic = 5, needs = "All eval documents written" }, { epic = 6, needs = "The skill and its interface written" }, { epic = 8, needs = "The text of the hook written" }, { epic = 2, needs = "The guide and the A/B arms written" }, { epic = 11, needs = "The book words written" }, { epic = 12, needs = "The rulings of D516 written" }, { epic = 13, needs = "The step engine written" }, { epic = 14, needs = "The extraction by scripts and small questions written" }, { epic = 15, needs = "The settled engine written, tested and reviewed" }]
+after = [{ epic = 7, needs = "All files of the thin slice written" }, { epic = 3, needs = "All files of the extraction written" }, { epic = 5, needs = "All eval documents written" }, { epic = 6, needs = "The skill and its interface written" }, { epic = 8, needs = "The text of the hook written" }, { epic = 2, needs = "The guide and the A/B arms written" }, { epic = 11, needs = "The book words written" }, { epic = 12, needs = "The rulings of D516 written" }, { epic = 13, needs = "The step engine written" }, { epic = 14, needs = "The extraction by scripts and small questions written" }, { epic = 15, needs = "The settled engine written, tested and reviewed" }]
 
 [[epic]]
 id = 16

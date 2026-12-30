@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-5, INV-6, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # The review skill, its interface, name and trigger
@@ -74,3 +75,4 @@ A process outside BMad can call the review through the 7 commands on a file or o
 - Decision: 2026-12-18 — the smaller engine (D498, D501, D503 and D508 to D511): the story 6.3 (plain interface) of the first pass is replaced by the stories 6.4 (the 7 commands) and 6.5 (the skill files); the stories 6.1 and 6.2 stay as written.
 - Decision: 2026-12-18 — the guide entry of the hook ships because the guide ships in the first release (D501, AD-15); the hook text of epic E06 stays as written and story 6.5 keeps it in `reference.md`.
 - Decision: 2026-12-24 — D519 and D520: the 7 commands become 5: `outline`, `abstractions`, `plan`, `next` and `results`. A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The last 1 open ticket is done with a note on the record that falls away, and the goal of clean results on documents stands in epic most-findings-of-a-document-are-right.

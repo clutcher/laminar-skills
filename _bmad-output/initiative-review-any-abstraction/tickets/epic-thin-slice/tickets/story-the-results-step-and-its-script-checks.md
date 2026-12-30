@@ -69,3 +69,4 @@ Verify: Read the scripts and tests against AD-11, AD-12, AD-23 and the section T
   - vocabulary rows: results folder, ResultsStop, DropReason, dropped return, missing, decidedFindings, judge of the result
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.8 of epic step-engine replaces the results step and its script checks. The text above stays as the record of what was written.
 - 2026-12-30 — Open: the tests pass and the full checklist ran clean on the released content of 0.80.3, but no line records the read that the Verify line names.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read that the Verify line names.

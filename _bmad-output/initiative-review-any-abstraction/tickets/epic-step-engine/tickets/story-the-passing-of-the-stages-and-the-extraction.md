@@ -64,3 +64,4 @@ Verify: Read the modules and the workflows against section 2 and their tests.
 - Decision: 2026-12-24 — the agent file in the call hash is the one of the question since the changed D519 (story 13.17).
 - Decision: 2026-12-24 — D523 replaces the extraction of this story: the text stages of story 14.4 take the place of the extract stage and its schema. The stage files and the workflow stay.
 - 2026-12-30 — Open: the acceptance is not met until story 15.24, which was 10.1, and the graded runs of epic test-evaluate-fix for this story are clean. The full checklist ran clean on the released content of 0.80.3, but 15.24 is open and no clean graded run is recorded.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. Done as built. The goal of clean results on documents stands in epic most-findings-of-a-document-are-right. The missing record that falls away: the clean graded runs and story 15.24, which was 10.1.

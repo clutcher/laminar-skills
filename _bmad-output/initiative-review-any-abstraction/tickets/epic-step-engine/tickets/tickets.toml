@@ -48,7 +48,7 @@ id = 6
 type = "story"
 title = "The guide on the question lines of the checks"
 covers = ["E13-REQ-13"]
-after = [2, 3, 4]
+after = [3, 4, 17]
 hitl = false
 risk = "medium"
 

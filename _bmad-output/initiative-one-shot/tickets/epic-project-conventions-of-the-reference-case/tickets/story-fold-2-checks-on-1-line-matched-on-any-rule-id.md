@@ -27,3 +27,4 @@ Verify: Done when the fold rule stands in the reference project, or a ruling dro
 - Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read it as local work.
 - Details in the private notes of the project folder.
 - 2026-12-30: left open. Missing: the fold rule in the reference project, or a ruling that drops it. A search of its conventions folder found none.
+- 2026-12-30 — Dropped: the work belongs to another project and lands in its conventions; this plugin keeps no ticket for it.
