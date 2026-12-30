@@ -166,9 +166,9 @@ A cell of a table that holds only a value, a state, a name or a reference says n
 - only a link;
 - 1 or more pieces, joined by commas or `and`, where each piece is a number with at most 1 more word, 1 word with a digit in it, code in code marks with no space, or the whole name of a heading, a row, an item or a thing of a block.
 
-The words of an arrow that leaves a state of a diagram say when the state ends and not what its name promises, so they get the mark `saysWhenTheStateEnds`. They are no statement about the name, but they still stand in `textsInside`, where a cell with `saysNothingOfTheName` does not.
-
 Every other cell stays a statement, also where a reader sees that it is a state, such as `old lens in, new lamp out`, because its form does not tell it from a sentence.
+
+The words of an arrow that leaves a state of a diagram say when the state ends and not what its name promises, so they get the mark `saysWhenTheStateEnds`. They are no statement about the name, but they still stand in `textsInside`, where a cell with `saysNothingOfTheName` does not.
 
 A sentence that ends with a question mark states nothing, so no question of the second or the third text stage reads it. It stays part of the internals of the abstraction of its heading, and `found.md` lists it. A sentence that only ends with a quoted question is a statement, and a sentence that is a quoted question as a whole is a question. The words after an item name that is a question are read as all other words are.
 
