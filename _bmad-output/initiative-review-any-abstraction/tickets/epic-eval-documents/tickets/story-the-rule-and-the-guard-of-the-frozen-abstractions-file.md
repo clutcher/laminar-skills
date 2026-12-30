@@ -57,3 +57,4 @@ Verify: Read the README and the guard script against the section The frozen abst
   - the guard is not wired into a suite driver (phase 2 or 7.28)
   - vocabulary rows frozen abstractions file and the identifiers
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.10 of epic step-engine replaces the guard of a judge run, which now asks steps. The text above stays as the record of what was written.
+- 2026-12-30 — stays open: story 10.16, the frozen abstractions files, is not done: no case folder holds `abstractions.json`. The tests pass.

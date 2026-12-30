@@ -62,3 +62,4 @@ Verify: Read each planted failure and each simple form against the book sentence
 - Decided by D492: each expected line names 1 of the check ids PF1, IM1, IM2, WM1, CF1 and UP1; the story needs the judge bodies of epic E03 read, and runs nothing (D495).
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the fictional documents stay as written; their expected and forbidden lines are rewritten by story 5.3 (D503, AD-24).
+- 2026-12-30 — stays open: the read of each planted failure and simple form against the book has no record.

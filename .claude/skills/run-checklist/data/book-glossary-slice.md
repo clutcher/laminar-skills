@@ -69,7 +69,7 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 **Canonical definition:** A modular monolith is a single deployable application organized into modules with enforced boundaries between them, where each module hides its internal classes behind a public contract that other modules depend on.
 
 ### navigation context
-**Canonical definition:** This context is the purpose and state you need to remember when you return from the callee to continue reading the caller.
+**Canonical definition:** Navigation context is the purpose and state of a paused task, which the reader needs to remember when they return to it.
 
 ### observable behavior
 **Canonical definition:** Code is part of observable behavior when it exposes an operation or state that helps a client achieve a goal.
@@ -298,7 +298,7 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 **Canonical definition:** The second basis the slow path groups by: elements that look nothing alike still form one item when the reader can name one job they do together.
 
 ### open construct
-**Canonical definition:** Anything you have entered and not yet left is an open construct: an `if`, a `for`, a `try`, or a `map` whose body you are still reading. An open construct takes a memory slot and does not give it back until it closes.
+**Canonical definition:** Open construct is anything that waits for its completion while the reader is still inside it, so the reader must hold it in working memory.
 
 ### six failures
 **Canonical definition:** Incomplete mental model, prediction failure, working memory overload, unnamed part failure, compression failure, open construct overload.
@@ -326,7 +326,6 @@ Built by `.claude/skills/set-up-clone/scripts/build-book-slice.mjs`; never edit 
 - self-documenting code
 - Whole Value
 - Given-When-Then
-- driving principle
 - leading principle
 - in/ (folder)
 - out/ (folder)

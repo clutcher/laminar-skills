@@ -58,3 +58,4 @@ Verify: Read the case files and held-out files against the lines of the case fol
   - grade-document reads the Type and Rule fields and multi-range Lines (7.28)
   - vocabulary rows: expected, forbidden, case line, invented name, judge case file, held-out read
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.11 of epic step-engine replaces the case lines of the 4 judges. The text above stays as the record of what was written.
+- Dropped: 2026-12-30 — D519 and D520 replaced the 4 judges with checks on the step engine, so their case lines and held-out items are replaced; story 13.11 of epic step-engine holds the work.

@@ -55,3 +55,4 @@ Verify: Done when `plan`, `next` and `results` run by hand with stored answers g
 
 - Core operations and rebuilt values are left out, because only code shows them; the 7 eval cases on them count as not checked (stories 15.20 and 10.45).
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the run of the eval documents of release 0.80.3 (pull request 16; grades local, not published) keeps the planted business rule of the fabric shop document and reports its 2 clean twins as clear; `.claude/skills/run-checklist/tests/abstraction-review/rule-in-the-wrong-part.test.mjs` passes. The same run misses 1 planted rule of the toy shop document, which is a measure and no condition of this story.

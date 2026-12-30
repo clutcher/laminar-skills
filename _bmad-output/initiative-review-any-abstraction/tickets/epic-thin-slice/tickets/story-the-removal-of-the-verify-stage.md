@@ -60,3 +60,4 @@ Verify: Read the diff against the table Agents, workflows, skills and evals; the
   - evals stage-costs and grade-document Stage.VERIFY and document-grade.test (7.28)
   - 'after the verify stage' still stands in evals judges im1/im2/up1.md and README lines 22 and 73 (5.3, 6.5)
   - vocabulary rows generic refuter, verifier, verify workflow; CheckDeclarations marker map still names WM and CF
+- 2026-12-30 — Open: no line records the read of the change against the table Agents, workflows, skills and evals. The merged skill review also holds the verify stage of the code review beside this engine.

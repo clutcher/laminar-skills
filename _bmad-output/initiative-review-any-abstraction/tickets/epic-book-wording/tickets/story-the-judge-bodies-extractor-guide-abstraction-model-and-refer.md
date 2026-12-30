@@ -70,3 +70,4 @@ Verify: Run the checklist and read the classes `words`, `guide-records` and `quo
 - Owed:
   - for review: cuts to fit 500 words (UP1 `however many` and examples, the PF1 result text, the IM2 writers bullet, the IM1 decision index), which the wording tests of story 10.3 measure
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.2, 13.6 and 13.9 of epic step-engine replaces the judge bodies and the texts that name them. The text above stays as the record of what was written.
+- 2026-12-30 — done. Verify: `check.mjs --all` reports 0 defects, the checks `words`, `guide-records` and `quotes` included; a read of the grep of the PRD and the architecture finds only a table of contents, rule and judge names of the code review and boundaries of a diagram. `eval-integrity/check-documents.mjs` reports 25 OK and 0 BROKEN. The owed wording records of the 5 judge bodies are void, because D519 and D520 replaced those bodies.

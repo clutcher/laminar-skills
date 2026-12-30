@@ -35,3 +35,7 @@ Verify: Done when about 10 cases started and ended, with estimate, go and measur
 
 - Decision: 2026-12-28 — a draft, not refined (D524 (zz)).
 - From story 2.3.
+- 2026-12-30: done. About 10 cases started and ended on the new engine: 10 of 10 ran from start to report (report of the smoke run of 2026-12-29, local, not published).
+- 2026-12-30: done. Estimate and go: about $2.43 with a cap of $3, stated before the first paid call; the go of the person who runs the session was given in the session of 2026-12-29 before the run.
+- 2026-12-30: done. Measured cost: $2.22.
+- 2026-12-30: done. Results read: 15 of 15 case lines pass, 5 of 5 for the document, and 1 trigger request did not start the skill.

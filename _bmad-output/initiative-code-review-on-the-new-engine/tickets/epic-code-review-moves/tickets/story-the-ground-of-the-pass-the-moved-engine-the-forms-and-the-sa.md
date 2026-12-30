@@ -42,3 +42,5 @@ Verify: Done when the 12 document runs and 5 code runs give equal calls after th
 - Decision: 2026-12-28 — a draft, not refined. The work is 1 pass on its own branch (D524 (zz)).
 - From stories 2.5, 2.7 and 2.8. The form check and the form of the 3 files were the part 10i of story 2.1.
 - 2026-12-29: built and joined on the branch `write/new-engine`, tip 20b5060b and 1 fixup, and not on the main local branch yet.
+- 2026-12-30: done. Equal calls after the move: 12 document runs and 308 code runs give the calls and reports of the baseline, 16,998 files with 0 differences (report of the builder of package A, 1 run, local, not published). The pass is on public `main` with release 0.80.3 (https://github.com/clutcher/laminar-skills/pull/16, commit 0de7df05 and the commits after it).
+- 2026-12-30: done. The form check: the row `forms` of the proof is green on 2,133 of 2,133 runs, and `abstractions-file-form.test.mjs` holds the refusals of planted faults. The proof command ran on 2,133 stored runs (the run log of the builder, local, not published).

@@ -62,3 +62,4 @@ Verify: Run the tests of `run-eval` and the integrity pass; both pass.
 - Owed:
   - the 13 expected tables are outside the words scope, because they hold copied fixture text
   - a test of the script identifiers of `run-eval`, because the words check reads only markdown
+- 2026-12-30 — done. Verify: `node --test .claude/skills/run-eval/tests/*.test.mjs` passes 302 of 302; `eval-integrity/check-documents.mjs` reports 25 OK, 0 BROKEN, 25 cases.

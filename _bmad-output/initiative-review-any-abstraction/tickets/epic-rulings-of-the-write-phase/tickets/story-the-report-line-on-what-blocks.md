@@ -42,6 +42,7 @@ Verify: Read the script and its test; the test is written and not run (D495), an
 
 - Files: `plugins/laminar/skills/abstraction-review/scripts/render/ReportText.mjs`; test `.claude/skills/run-checklist/tests/abstraction-review/render.test.mjs`.
 - The sentence of `reference.md` on the report is story 12.7.
+- Dropped: 2026-12-30 — D522 removed the line on what blocks and the key `blocks`, so E12-REQ-06 is void.
 
 ## References
 

@@ -56,3 +56,4 @@ Verify: Done when `plan`, `next` and `results` run by hand with stored answers g
 - Source of the rules: the judge of prevention of the code review, read only, by the table of exceptions of section 11.
 - The questions are a proposal that no model was asked; phase 2 measures them.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the run of the eval documents of release 0.80.3 (pull request 16; grades local, not published) gives the finding on the planted failures told as success and reports the clean lines as clear, by `plan`, `next` and `results`; `.claude/skills/run-checklist/tests/abstraction-review/failure-told-as-success.test.mjs` passes.

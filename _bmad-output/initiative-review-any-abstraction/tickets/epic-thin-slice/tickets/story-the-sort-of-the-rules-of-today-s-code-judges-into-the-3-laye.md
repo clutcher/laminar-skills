@@ -52,3 +52,4 @@ Verify: Count the rules of the method judge and the rows of the table, read that
 - The book and every rule narrower than the book are the book's author's; this story proposes a layer and never rules on a rule the book does not settle (`.claude/rules/decider.md`, section 3).
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the sort of today's rules into the 3 layers stays as written (AD-19, D465).
+- 2026-12-30 — Open: no line records that the rules of the method judge and the rows of the table are equal and that each laminar row quotes a sentence of the book.

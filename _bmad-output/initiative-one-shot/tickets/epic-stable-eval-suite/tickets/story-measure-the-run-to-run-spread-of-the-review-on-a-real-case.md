@@ -28,3 +28,4 @@ Verify: Done when the estimate was stated before the run, the review ran on the 
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-1; its sources: mr A1, mw A8; size M).
 - The repeat count follows the staged bar of 2026-11-18 as the ruling of 2026-12-12 keeps it (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 27).
+- 2026-12-30: left open. Missing: the repeated runs on 1 real input, the written spread and the measured cost.

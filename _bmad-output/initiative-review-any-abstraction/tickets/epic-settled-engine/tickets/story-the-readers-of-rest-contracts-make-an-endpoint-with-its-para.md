@@ -55,3 +55,4 @@ Verify: Done when an invented contract of each form gives the model of section 1
 - The code of the reader fixes the form of the model.
 - If 1 builder cannot hold the 3 forms, the main session splits this story into HTTP with JSON and OpenAPI with YAML.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/abstraction-review/contract-readers.test.mjs` reads invented contracts in HTTP, JSON and YAML into endpoints with parameters, request and response, and lists what is not read; `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

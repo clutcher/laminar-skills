@@ -63,3 +63,4 @@ Verify: Read each file against the table Maintainer setup and the word list of t
   - many in-force vocabulary rows still name the old engine (tier, guide sentence, judge file, judge plan, call id, missing call, place check, shown places, cost plan, judge return, decided scope, review result, item path, item id, items file, decision index)
   - body-form, ruled-sentences and guide-records checks and their tests still read the old headings and the old record
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.1 of epic step-engine replaces the words, the settings and the body form. The text above stays as the record of what was written.
+- 2026-12-30 — Open: the full checklist ran clean on the released content of 0.80.3, but no line records the read of each file against the table Maintainer setup and the word list of the architecture.

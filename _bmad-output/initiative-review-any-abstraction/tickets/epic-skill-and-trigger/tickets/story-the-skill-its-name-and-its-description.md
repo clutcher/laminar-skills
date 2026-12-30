@@ -54,3 +54,4 @@ Verify: Read the description against the prompts of the case file, and read that
 - Decided by D510 (OQ-12): the trigger eval stays in the first release; the cases are written here and the run is story 10.9.
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the skill name and description stay as written; the body of `SKILL.md` is rewritten by story 6.5.
+- 2026-12-30 — Dropped: by D524 (yy) the skill abstraction-review goes, so its name, description and trigger cases are replaced by those of the skill review.

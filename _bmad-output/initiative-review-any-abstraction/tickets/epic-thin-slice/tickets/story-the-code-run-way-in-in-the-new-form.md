@@ -56,3 +56,4 @@ Verify: Read the code-run files and their tests against AD-2; the builder runs n
   - SKILL.md, reference.md and abstraction-model.md need sentences for the 4th source form
   - vocabulary rows source form (row 663), code run (665), part form (655) and the new identifiers
   - CLASS maps to class-scale and METHOD to method-scale (D503; the story said generic-abstraction): generic checks match every type
+- 2026-12-30 — Open: the tests pass and the full checklist ran clean on the released content of 0.80.3, but no line records the read that the Verify line names.

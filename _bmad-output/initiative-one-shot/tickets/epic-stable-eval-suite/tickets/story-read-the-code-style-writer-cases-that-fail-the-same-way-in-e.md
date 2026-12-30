@@ -28,3 +28,4 @@ Verify: Done when each of the 3 cases has a ruling read from its stored runs at 
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-12; its sources: rec 3216, rec 3162, rep A7; size M).
 - Backlog 15 holds the same family; this story reads the cases, and 15 holds the method-judge wording.
+- 2026-12-30: left open. Missing: a ruling for each of the 3 cases, the repaired repair case and the 1 run of the lending smoke case.

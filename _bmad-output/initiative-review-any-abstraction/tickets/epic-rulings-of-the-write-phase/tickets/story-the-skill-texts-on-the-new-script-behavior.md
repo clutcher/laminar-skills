@@ -44,6 +44,7 @@ Verify: Read each text against the scripts of 12.1, 12.2, 12.4 and 12.5; no test
 
 - Files: `plugins/laminar/skills/abstraction-review/abstraction-model.md` and `reference.md`.
 - The 4 terms of an abstraction are written whole (`.claude/rules/prose.md`).
+- 2026-12-30 — stays open: the read of the skill texts against the scripts has no record.
 
 ## References
 

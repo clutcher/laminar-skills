@@ -47,6 +47,7 @@ Verify: Read the scripts and their tests; the tests are written and not run (D49
 - Files: under `plugins/laminar/skills/abstraction-review/scripts/extract/`, `code-run/CodeRunAbstractions.mjs`, `code-run/CodeRunStep.mjs` and `document/CoverageReport.mjs`; tests `code-run-abstractions.test.mjs` and `coverage-report.test.mjs`.
 - Bump `COVERAGE_VERSION` where a reader of `coverage.json` checks the set of keys.
 - The sentence of `reference.md` on the code-run way in is story 12.7.
+- 2026-12-30 — stays open: no test is found for the rows Unreadable file and Nothing skipped; the row Test code has its test.
 
 ## References
 

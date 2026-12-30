@@ -56,3 +56,4 @@ Verify: Read the script and its tests against the section The extraction measure
   - rule-line case counts as rulesOnTheirOwnAbstraction, not decided
   - vocabulary rows frozen abstractions file, extraction measure, unmatched abstraction, rule on its own abstraction, lineRanges and the identifiers
 - Decision: 2026-12-24 — D523: the measure reads the abstractions file of version 4 that the scripts and the text questions write, and no extractor return; story 14.9 changes its stage labels.
+- 2026-12-30 — stays open: story 10.14, the extraction measure on every eval document, is not done. The tests pass.

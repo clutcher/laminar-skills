@@ -46,3 +46,4 @@ Verify: Done when its files equal the sample, the truth checks pass, and the tex
 - Decision: 2026-12-28 — a draft, not refined. The work is 1 pass on its own branch (D524 (zz)).
 - From stories 2.4, 2.5, 2.13 and the part 10h of story 2.1.
 - 2026-12-29: built and joined on the branch `write/new-engine`, tip 20b5060b and 1 fixup, and not on the main local branch yet.
+- 2026-12-30: left open. Missing: the files equal the sample. The report of the builder of package B shows 2 of 26 sample runs equal byte for byte, with the other differences decided or from a sample made before part 10f (local, not published). The truth checks pass, and the calls of the 149 code runs are equal.

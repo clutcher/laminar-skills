@@ -61,3 +61,4 @@ Verify: Done when the grade of the stored results is the same as before and a se
 - Open question: how the gate of each check is read once a line names only its failure. Prediction Failure and Incomplete Mental Model hold 2 checks each, and only a miss on a misleading name blocks the release (E09-REQ-36, D510). Either the gate is read for each failure, or a line also carries the check name, which is no question id.
 - No builder of a question opens a held-out file (E13-REQ-21).
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Open: no line records that the grade of the stored results is the same as before the change.

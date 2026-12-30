@@ -59,3 +59,4 @@ Verify: Done when the rule stands in the README and in run-eval, and the script 
 - The entries of a transcript are internal to Claude Code, so a change of their form fails the check until it is read again.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
 - 2026-12-26: `check-run-transcripts.mjs` is written. That the grade prints a void run itself (E09-REQ-49) is open and moved to phase 2, story 10.31, the first real run.
+- 2026-12-30 — Done: the rule stands in *How a paid run starts* of `plugins/laminar/evals/abstraction-review/README.md` and in the skill run-eval; `.claude/skills/run-eval/tests/check-run-transcripts.test.mjs` passes, with a copied conversation that fails and a clean run that passes.

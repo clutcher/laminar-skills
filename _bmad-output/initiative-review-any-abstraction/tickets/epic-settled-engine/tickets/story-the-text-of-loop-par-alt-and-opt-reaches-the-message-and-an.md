@@ -53,3 +53,4 @@ Verify: Done when a stored sequence diagram gives around for each call inside a 
 
 - The extraction of the stored diagrams changes, so frozen abstractions files are built again in phase 2.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: `.claude/skills/run-checklist/tests/abstraction-review/branches-around-a-message.test.mjs` gives the text of each loop and choice around a message and reads an answer arrow as a text; `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

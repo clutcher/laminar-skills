@@ -62,3 +62,4 @@ Verify: Read the plan and cost scripts and their tests against AD-8, AD-17 and A
   - project-narrowings.test, project-narrowing-plan.test and merge.test import readRecordsOfTheJudgeBodies (3.7, 7.26)
   - delete gardenShopFixture and the old items fixture when the last importer is gone
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.5 of epic step-engine replaces the judge plan and the cost plan. The text above stays as the record of what was written.
+- 2026-12-30 — Dropped: D519 replaces the judge plan of 1 call for each pair with checks of small steps, so the judge plan and cost plan of 2 stages are gone.

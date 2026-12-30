@@ -58,3 +58,4 @@ Verify: Done when a branch, a pull request, a commit and files each give a plan 
 - The scripts of the code review that gather callers, I/O paths and deciding lines are only run and read (INV-10).
 - The 1 paid run from a branch to the report moved to story 10.9 of phase 2, which also runs the trigger eval (E09-REQ-87).
 - Open question: which words of a user start this review and which the code review. A change of the description of the code review falls under INV-10.
+- 2026-12-30 — Dropped: by D524 (yy) the skill abstraction-review goes, so no input of that skill is built. The skill review takes a branch, a pull request, a commit and files, and its file `by-failure.md` holds the small questions on code.

@@ -42,3 +42,4 @@ Verify: A stored run with a limit shows its bad runs.
 ## Notes
 
 - Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority medium, drop, because it improves the review suite and its gates, which the one-shot measure does not read)
+- 2026-12-30: left open. Missing: a suite check that reads the usage-limit lines. `run-eval` asks the operator to check by hand only.

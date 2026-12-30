@@ -28,3 +28,4 @@ Verify: Done when each item of the inventory, the work transcripts and the pull 
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-14; its sources: rep A9, rec 4692, mw A5, mw A15; size L).
 - The person reads the triage list before any ticket is filed from it.
+- 2026-12-30: left open. Missing: a ruling on each item of the inventory. The triage did not start.

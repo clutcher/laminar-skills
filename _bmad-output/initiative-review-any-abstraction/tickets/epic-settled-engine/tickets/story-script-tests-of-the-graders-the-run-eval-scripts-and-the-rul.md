@@ -46,3 +46,7 @@ Verify: Done when the tests of stories 15.9, 15.10, 15.15, 15.16, 15.19 and 15.2
 
 - parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-settled-engine/epic-settled-engine.md, section Requirements
 - source — the verification tables of the stories named above
+
+## Notes
+
+- 2026-12-30 — Done: the tests stand: `.claude/skills/run-checklist/tests/rules/questionAgents.test.mjs`, `.claude/skills/run-checklist/tests/rules/guideRecords.test.mjs`, `.claude/skills/run-checklist/tests/abstraction-review/document-grade.test.mjs`, `.claude/skills/run-checklist/tests/abstraction-review/code-case-grade.test.mjs`, `.claude/skills/run-checklist/tests/abstraction-review/document-grade-held-out.test.mjs`, and `.claude/skills/run-eval/tests/check-run-transcripts.test.mjs` and `compare-engines.test.mjs`, which all pass.

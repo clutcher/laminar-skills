@@ -69,3 +69,4 @@ Verify: Read the scripts and tests against AD-5 and the section The extraction s
   - grade-document and check-documents old forms (7.28)
   - extractor body and workflow must return the new form (3.6)
 - Decision: 2026-12-24 — D523 replaced the extractor agent that this story wrote; epic extraction-by-scripts (stories 14.1, 14.4 and 14.9) holds the work, and this story stays as the record.
+- Dropped: 2026-12-30 — D523 replaced the extraction that this story wrote with readers and small questions; epic extraction-by-scripts holds the work.

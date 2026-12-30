@@ -639,3 +639,16 @@ hitl = false
 risk = "medium"
 notes = ["Dropped: 2026-12-25 — story 10.33 holds the 5 empty slots with their loader, their tests and the table of the architecture (E09-REQ-69, E09-REQ-83, E09-REQ-84). The tests that run a made-up declaration in each slot leave, because the architecture lets the loader refuse a filled slot. The text above stays as it was written."]
 refine = true
+
+[[entry]]
+id = 60
+type = "story"
+title = "Most findings of the review by failure on a document are right"
+description = "Most findings of the review by failure on a document are wrong. Each cause is traced to a step of the engine, the simple fixes are made, and each cause that needs more becomes a ticket of its own."
+verify = "Done when each cause has its step, the simple fixes are in, the count of wrong findings on the stored runs and on a new run of both test designs is lower than before, the right findings stay, the planted failures found in the eval documents do not fall, and each other cause has a ticket."
+covers = ["E09-REQ-13", "E09-REQ-14", "E09-REQ-15", "E09-REQ-52"]
+hitl = true
+risk = "high"
+references = ["source — a handover with 2 test designs, their reports and the verdicts of 2 blind readers (local, not published)", "related — backlog 257 and 258, stories 10.25, 10.48 and 10.53"]
+notes = ["2026-12-30: filed on the request of the maintainer."]
+refine = true

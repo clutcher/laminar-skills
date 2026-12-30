@@ -50,3 +50,4 @@ Verify: Done when a probe writes 1 unique marker sentence into an interactive se
 - IF the host offers no way to switch the copy off, THEN users get a visible line in the report that the review was not independent, and a headless start as the documented way.
 - Cost: the probe is 2 small reviews, about $2 (assumed). It also measures the git status for backlog 96.
 - May ship before the folder release, within the freeze of release 0.81.
+- 2026-12-30: left open. Missing: the whole story: the probe, the script that marks a run, the refusal of a marked run and the text of the README and the skill. It is not built.

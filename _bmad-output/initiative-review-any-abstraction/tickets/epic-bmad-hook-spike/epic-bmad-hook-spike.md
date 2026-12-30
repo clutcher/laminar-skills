@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-11]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # The BMad hook spike
@@ -64,3 +65,4 @@ The text of the hook for the first place stands written, so that a project that 
 - Decision: 2026-12-17 — D432 rules that, for the hook trial only, this repository adds scoped entries under its own `_bmad/custom/` with the skill that customizes BMad, only on the branch of the write phase, and the commit that records the result removes them; keeping a hook for this repository needs its own ruling, and each hooked run waits for the go of the maintainer. This gates story 10.10, not this epic.
 - Decision: 2026-12-18 — the smaller engine (D498, D501, D503 and D508 to D511) leaves the hook text unchanged (AD-15): story 8.1 stays as written, its `after` is repointed from the dropped story 6.3 to story 6.5, and the guide entry ships because the guide ships in the first release (D501), so E06-REQ-06 holds vacuously.
 - Decision: 2026-12-24 — D519 and D520: the hook text changes only its commands (story 13.9). A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- Decision: 2026-12-30 — closed: story 8.1 is done and each line of Done when holds; the text stands in `by-failure-reference.md`, the reference of the review by failure since the 2 reviews became 1 skill. The retrospective is owed before an archive.

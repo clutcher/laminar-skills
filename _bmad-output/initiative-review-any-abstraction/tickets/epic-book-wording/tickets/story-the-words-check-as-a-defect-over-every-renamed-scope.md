@@ -59,3 +59,4 @@ Verify: Run the checklist on the final tree and read the classes `words` and `vo
 - Run owed in phase 2: story 10.1 of epic test-evaluate-fix (the checklist on the final tree and the same-output gate of the renamed scripts) and story 10.21 (the writer A/B of the reworded writer body and code-style files), by the test-evaluate-fix epic. The acceptance of this story is not met until that run is clean.
 - Owed:
   - for review: `retired-words.test.mjs` keeps a name that holds an allowed sense of 2 or more words, and no test covers it
+- 2026-12-30 — stays open: the writer A/B of story 10.21 has not run, and no record shows the same-output gate of the renamed scripts. The checks are clean.

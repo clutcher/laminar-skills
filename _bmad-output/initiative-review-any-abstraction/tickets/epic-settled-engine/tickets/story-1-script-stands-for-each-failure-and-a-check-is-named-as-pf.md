@@ -65,3 +65,4 @@ Verify: The loader reads a failure script with 2 checks, and a narrowing line an
 - The keys and the version number of `findings.json` follow the architecture, part 2. The hook text in `reference.md` reads `findings.json`, and story 15.9 reads it again.
 - The old check files stop loading until stories 15.4, 15.6 and 15.7 write the new scripts.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
+- 2026-12-30 — Done: the loader reads scripts with 2 checks and the narrowing and the findings name a check as `PF/misleadingName` (`.claude/skills/run-checklist/tests/abstraction-review/check-folder.test.mjs`, `.claude/skills/run-checklist/tests/abstraction-review/narrowed-review-by-failure.test.mjs`); `node --test` on `.claude/skills/run-checklist/tests/abstraction-review` and `.claude/skills/run-checklist/tests/rules` gives 2339 pass, 0 fail.

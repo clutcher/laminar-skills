@@ -47,6 +47,7 @@ Verify: Read the checks and their tests against each row; the tests are written 
 - Files: under `scripts/extract/document/` of the skill, `ExtractedAbstractions.mjs` and `ExtractedAbstractionTree.mjs`; test `document-abstractions.test.mjs`.
 - A rule that loses its owner takes the heading of its section by story 12.1.
 - The owner rule already stands in `abstraction-model.md`: a rule is an inner abstraction of a design abstraction only where its cited lines name it.
+- 2026-12-30 — stays open: the read of the checks and their tests against each row, after D523 removed the extractor return has no record. The tests pass.
 
 ## References
 

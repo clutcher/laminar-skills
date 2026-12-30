@@ -49,6 +49,7 @@ Verify: Read the scripts and their tests against each row; the tests are written
 - Ruling on a nested item: only a paragraph or a list item of the first list level sets the decision on the heading. A `Rule:` item nested under another list item stays with the extractor, because the source states it for that item, and the heading as its owner would be invented.
 - Files: under `scripts/extract/document/` of the skill, `DocumentOutline.mjs`, `ExtractedAbstractions.mjs` or `DocumentAbstractions.mjs`; tests `document-outline.test.mjs` and `document-abstractions.test.mjs`.
 - The eval tables already put the decision of a `Rule:` line on the heading (`plugins/laminar/evals/abstraction-review/README.md`, section on the expected abstractions), so no eval line changes.
+- 2026-12-30 — stays open: the read of the scripts and their tests against each row has no record. The tests pass.
 
 ## References
 
