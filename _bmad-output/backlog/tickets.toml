@@ -1669,7 +1669,7 @@ description = "The commit gate gives the rules checks 24 seconds, and they take 
 verify = "Done when a commit passes the gate at a load of 10, a test shows that each named form of a push is refused or asks, and the 3 texts name what exists."
 risk = "medium"
 references = ["source — local, not published — .workspace/reports/2026-12-29-cross-read-review.md"]
-notes = ["2026-12-29: from the publish review of 0.80.3, read by 1 agent. The forms of a push passed the guard of 0.80.2 too."]
+notes = ["2026-12-29: from the publish review of 0.80.3, read by 1 agent. The forms of a push passed the guard of 0.80.2 too.", "2026-12-30: the hook has 60 seconds and the gate 50, on the yes of the person who runs the session. The forms of a push and the 3 texts are open."]
 refine = true
 
 [[entry]]

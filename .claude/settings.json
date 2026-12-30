@@ -29,7 +29,7 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/skills/hook-scripts/scripts/commitGate.mjs || exit 2",
-            "timeout": 30
+            "timeout": 60
           }
         ]
       },

@@ -18,8 +18,8 @@ const COMMIT_SUBCOMMAND = "commit";
 const CHECKS_THAT_GUARD_THE_PUBLIC_TREE = ["staged-private", "client-words"];
 const STAGED_FILES = Object.freeze({ modeOption: "--staged", place: "the staged files" });
 const WHOLE_WORKING_TREE = Object.freeze({ modeOption: "--all", place: "the files of the working tree, staged or not" });
-// The hook of the commit gate in .claude/settings.json ends at 30 s, and a hook that times out lets the commit through.
-const RULES_CHECKS_BUDGET_MILLISECONDS = 24000;
+// The hook of the commit gate in .claude/settings.json ends at 60 s, and a hook that times out lets the commit through.
+const RULES_CHECKS_BUDGET_MILLISECONDS = 50000;
 const RULES_CHECKS_OUTPUT_LIMIT = 64 * 1024 * 1024;
 
 runPreToolUseHook((hookInput) => {
