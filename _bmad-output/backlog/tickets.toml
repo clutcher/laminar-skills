@@ -859,7 +859,7 @@ description = "The class judge asks whether a member belongs to what the name de
 verify = "Done when the method judge and the module judge are run, with an estimate stated before, on the stored cases and at 12 calls per line on a member that is only about the thing and on its clean twin, and the count before and after stands in the notes; a text changes only where a call misses a fault."
 risk = "low"
 references = ["source — story 2.51, the criterion of chapter 4 asked of every member, .workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines of 2026-12-16"]
-notes = ["2026-12-16: filed from story 2.51, whose A/Bs measured the class judge only."]
+notes = ["2026-12-16: filed from story 2.51, whose A/Bs measured the class judge only.", "2026-12-30 — Dropped, by D526 (a): moved to epic-judges-become-small-questions: story 8.12 asks it of a step and story 8.11 of a file."]
 
 [[entry]]
 id = 181
@@ -869,7 +869,7 @@ description = "The class judge reports the copied paid time in an order in 14 of
 verify = "Done when the calls that miss the copy are read at $0 from the stored runs for the reason of each miss, a wording or a script fact that makes the judge report it in 10 or more of 12 calls is tested by the skill test-agent-wording with its clean twin, and the count before and after stands in the notes."
 risk = "medium"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16", "related — story 2.32, the full suite eval-r801"]
-notes = ["2026-12-16: filed from the attribution A/B of the 3 failures on changed judges of eval-r801 (class judge, old and new body, 14 of 24 each). Proposed for release 0.81; the backlog has no release field, so it is set nowhere."]
+notes = ["2026-12-16: filed from the attribution A/B of the 3 failures on changed judges of eval-r801 (class judge, old and new body, 14 of 24 each). Proposed for release 0.81; the backlog has no release field, so it is set nowhere.", "2026-12-30 — related: story 3.19, the right cases that a judge answers differently of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 
 [[entry]]
 id = 182
@@ -879,7 +879,7 @@ description = "The method judge misses labourMinutes, a name with no verb, in 24
 verify = "Done when the stored calls are read at $0 for why the judge passes the name, what differs from the suite of 2026-12-12 is named, and a wording or fact that raises the finding on labourMinutes to 10 or more of 12 calls passes the skill test-agent-wording with its clean twin and its controls."
 risk = "medium"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16"]
-notes = ["2026-12-16: filed from the attribution A/B of eval-r801 (96 calls, $1.19). Proposed for release 0.81; the backlog has no release field, so it is set nowhere."]
+notes = ["2026-12-16: filed from the attribution A/B of eval-r801 (96 calls, $1.19). Proposed for release 0.81; the backlog has no release field, so it is set nowhere.", "2026-12-30 — related: story 8.12 of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 
 [[entry]]
 id = 183
@@ -1151,7 +1151,7 @@ verify = "Done when the lines and their last result stand in the repository, 1 c
 hitl = true
 risk = "low"
 references = ["local, not published — .workspace/reports/2026-12-25-questions-on-code-cases.md, section 8", "related — backlog 209, the new engine in the code review"]
-notes = ["2026-12-25: filed; not scheduled. Measured in the trial: 5 of 6 class lines found, 2 of 6 with the right details, 0 of 7 folder lines found.", "2026-12-25: the known lists of the code cases, 40 failing and 45 clean, are asked by story 10.31 of the initiative review-any-abstraction, which gives the command that repeats the grade.", "Idea: a list of the evals that are covered, with how stable each is, and which question catches which category of evals, kept up to date by that command. Wished, with no go."]
+notes = ["2026-12-25: filed; not scheduled. Measured in the trial: 5 of 6 class lines found, 2 of 6 with the right details, 0 of 7 folder lines found.", "2026-12-25: the known lists of the code cases, 40 failing and 45 clean, are asked by story 10.31 of the initiative review-any-abstraction, which gives the command that repeats the grade.", "Idea: a list of the evals that are covered, with how stable each is, and which question catches which category of evals, kept up to date by that command. Wished, with no go.", "2026-12-30 — related: story 8.5, the trial on classes of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1164,7 +1164,7 @@ after = []
 hitl = true
 risk = "medium"
 references = ["architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 5, the 3 kinds of failures"]
-notes = ["2026-12-25: filed; not scheduled.", "It needs first: the structure of D524 (stories 10.32 to 10.35 of the initiative review-any-abstraction) and a ruling that opens the group performance, because only simplicity has questions.", "The code review keeps its judge for this failure until then (INV-10)."]
+notes = ["2026-12-25: filed; not scheduled.", "It needs first: the structure of D524 (stories 10.32 to 10.35 of the initiative review-any-abstraction) and a ruling that opens the group performance, because only simplicity has questions.", "The code review keeps its judge for this failure until then (INV-10).", "2026-12-30 — Dropped, by D526 (a): moved to epic-judges-become-small-questions/story 8.9, which measures Looped I/O beside its judge."]
 refine = true
 
 [[entry]]
@@ -1216,7 +1216,7 @@ after = []
 hitl = true
 risk = "medium"
 references = ["source — docs/records/decisions.md, D504, D521", "local, not published — .workspace/reports/2026-12-25-a-second-step-that-checks.md, section 12", "related — _bmad-output/backlog/story-the-refuter-on-folders-split-by-the-kind-of-code.md, ticket 194"]
-notes = ["2026-12-25: filed; not scheduled.", "To reproduce: give the refuter the stored findings on the 4 folders of the report, whose lab numbers are a063, a080, a081 and a092.", "Cause hypothesis: the rules of the module judge that the refuter reads do not say that entries can be details of 1 part by what they are. On 1 of the 4 the cause is another one: a detail belongs inside the entry that already names its part.", "Open question: these 4 were seen in a trial of 1 call for each finding and not in a full review, where the verifier may still keep them. The first step is that proof.", "Ticket 194 holds a measured text for the same section on folders split by the kind of code. Work on both together."]
+notes = ["2026-12-25: filed; not scheduled.", "To reproduce: give the refuter the stored findings on the 4 folders of the report, whose lab numbers are a063, a080, a081 and a092.", "Cause hypothesis: the rules of the module judge that the refuter reads do not say that entries can be details of 1 part by what they are. On 1 of the 4 the cause is another one: a detail belongs inside the entry that already names its part.", "Open question: these 4 were seen in a trial of 1 call for each finding and not in a full review, where the verifier may still keep them. The first step is that proof.", "Ticket 194 holds a measured text for the same section on folders split by the kind of code. Work on both together.", "2026-12-30 — related: stories 3.19 and 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1601,7 +1601,7 @@ verify = "Done when the ruling of the book's author stands in the decisions reco
 hitl = true
 risk = "low"
 references = ["source — local, not published — .workspace/reports/2026-12-29-audit-5-rerun.md, ranked fix 2"]
-notes = ["2026-12-29: needs a ruling; no run output on this pair was found."]
+notes = ["2026-12-29: needs a ruling; no run output on this pair was found.", "2026-12-30 — related: story 8.5, the trial on classes of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1613,7 +1613,7 @@ verify = "Done when a trial with the architect on a fictional brief shows 1 revi
 hitl = true
 risk = "medium"
 references = ["source — docs/records/decisions.md, D524 (fff)", "local, not published — .workspace/reports/2026-12-29-trial-architect-with-guide-and-review.md, sections 1 and 4", "context — plugins/laminar/skills/review/by-failure-reference.md"]
-notes = ["2026-12-29: after release 0.80.3. The loop and the headless skip are read from the text of BMad and not shown by a run.", "2026-12-29: the same read lists smaller points of this text (the file last-step.md, 1 call for each file read, the documents it covers, the contract file, the personal override, no pointer in the README, the former skill name in AD-15 and D432); settle them with this story."]
+notes = ["2026-12-29: after release 0.80.3. The loop and the headless skip are read from the text of BMad and not shown by a run.", "2026-12-29: the same read lists smaller points of this text (the file last-step.md, 1 call for each file read, the documents it covers, the contract file, the personal override, no pointer in the README, the former skill name in AD-15 and D432); settle them with this story.", "2026-12-30 — related: story 9.1, the goal on fictional briefs of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1625,7 +1625,7 @@ verify = "Done when each of the 3 points has a ruling in the decisions record an
 hitl = true
 risk = "low"
 references = ["source — local, not published — .workspace/prepare-release/0.80.3-guide-and-consistency.md, sections 3 and 4", "related — ticket 233, which holds P1 to P4, the guide against the judges"]
-notes = ["2026-12-29: needs rulings; G2 and G3 do not go against the book today. What GraphQL does with a failed list entry was not looked up."]
+notes = ["2026-12-29: needs rulings; G2 and G3 do not go against the book today. What GraphQL does with a failed list entry was not looked up.", "2026-12-30 — related: story 9.8, the 3 other rulings of the guide of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1647,7 +1647,7 @@ description = "`grade-document.mjs` reads all details of a finding on an unnamed
 verify = "Done when a test shows a finding with the expected line and a second line graded as found with 1 unlisted line, and the stored runs of the eval documents are graded again at $0 with the old and the new counts side by side."
 risk = "low"
 references = ["source — local, not published — .workspace/reports/2026-12-29-missed-unnamed-parts.md, What to do after the release, item 1", "context — plugins/laminar/evals/grade-document.mjs"]
-notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The other lines of the 5 findings were not judged. Until this is done, the count of found unnamed parts is not compared with a run of an older version."]
+notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The other lines of the 5 findings were not judged. Until this is done, the count of found unnamed parts is not compared with a run of an older version.", "2026-12-30 — Dropped, by D526 (a): moved to epic-most-findings-of-a-document-are-right/story 7.9, which holds the grade for each line of a finding."]
 refine = true
 
 [[entry]]
@@ -1658,7 +1658,7 @@ description = "UP3 sometimes answers with the name of the enclosing abstraction,
 verify = "Done when the effect is counted first on the stored answers of code and documents at $0, with each finding that comes, goes or changes, and the change then stands with a test, or the ticket is closed with the count as the reason."
 risk = "medium"
 references = ["source — local, not published — .workspace/reports/2026-12-29-missed-unnamed-parts.md, What to do after the release, item 2", "related — ticket 257, the grade per line"]
-notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The cause was seen on the eval documents themselves, so a gain on them proves nothing.", "Dropped: 2026-12-30, taken into story 16.4 of the initiative review-any-abstraction. Story 10.60 makes such an answer give no finding of its own, and whether it stays a vote is open there."]
+notes = ["2026-12-29: filed from the trace of the missed unnamed parts of 0.80.3. The cause was seen on the eval documents themselves, so a gain on them proves nothing.", "Dropped: 2026-12-30, taken into story 7.4 (16.4 before the move) of the initiative review-any-abstraction. Story 10.60 makes such an answer give no finding of its own, and whether it stays a vote is open there."]
 refine = true
 
 [[entry]]
@@ -1680,7 +1680,7 @@ description = "`readPlannedItems` of the review gives the judged items to the de
 verify = "Done when a script test shows that the test plan item names the application, the item of a folder or an application has no lines, and the item of a group of fields spans its first to its last field."
 risk = "medium"
 references = ["source — a list of 5 defects of 0.80.3 seen in use (local, not published)", "context — plugins/laminar/skills/review/scripts/review/judges/PlannedItems.mjs", "context — plugins/laminar/skills/review/scripts/review/prepare/abstractions/EnclosingFolders.mjs"]
-notes = ["2026-12-30: confirmed by reading the code, with no run.", "`JudgedTree.findApplication` walks the same chain, so the test plan may group its classes by language and not by application; not checked."]
+notes = ["2026-12-30: confirmed by reading the code, with no run.", "`JudgedTree.findApplication` walks the same chain, so the test plan may group its classes by language and not by application; not checked.", "2026-12-30 — related: story 9.2, the fix cycles of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
@@ -1691,18 +1691,158 @@ description = "2 defects of the scripts of the skill `design`. (1) A class with 
 verify = "Done when a script test shows that the answer check reads the old code of such a class, and that the step of a file that is not modelled names the change to make."
 risk = "medium"
 references = ["source — a list of 5 defects of 0.80.3 seen in use (local, not published)", "context — plugins/laminar/skills/design/scripts/answer/ChangedCode.mjs", "context — plugins/laminar/skills/design/scripts/migration/MigrationSteps.mjs"]
-notes = ["2026-12-30: confirmed by reading the code, with no run."]
+notes = ["2026-12-30: confirmed by reading the code, with no run.", "2026-12-30 — related: story 9.2, the fix cycles of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
 id = 262
 type = "story"
 title = "The system-scale rules of correctness and performance"
-description = "Each rule of the book that reaches a system, such as Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services, gets a rule record and a judge. Backlog story 111 is its source."
+description = "Each rule of the book that reaches a system, such as Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services, gets a rule record and a judge. It holds the older story 111 too, and it starts with a ruling whether the review judges these rules at all."
 verify = "Done when each rule has a record that rests on a sentence of the book, and its judge keeps the planted failure of an eval document and nothing on the simple forms."
 after = []
 okrs = ["OKR-1"]
 hitl = false
 references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08", "related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md", "source — docs/records/decisions.md, D426"]
 notes = ["Open for the party review: AD-8 and AD-9 are PROPOSED, and a screen question may return for these rules where a presence question empties calls, with its own measure.", "Open question: which of the rules reach a system and in which order, for the maintainer; the epic waits for the first release."]
+refine = true
+
+[[entry]]
+id = 263
+type = "story"
+title = "Design skill: resume a half-done plan after a usage limit"
+description = "A usage limit stopped 3 compare runs in the middle of a plan, and a resume written by hand once changed the design inputs. The design skill gets a resume that continues a half-done plan from its stored files with byte-equal inputs and refuses a resume whose inputs differ."
+verify = "Done when a test at $0 on a stored half-done plan resumes it to the same result as a run that was not interrupted, refuses a resume whose inputs differ by 1 byte, and the checklist is clean."
+after = []
+hitl = false
+risk = "low"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T1-5"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T1-5; its sources: rep A6; size L).", "Until it lands, story 2.22 holds an operator rule: where a usage limit is hit, wait for the reset (ruling of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 14), then resume by hand with byte-equal inputs. It adds no rule of the plugin: it is script behavior of the design skill. The size is L; where the build does not fit release 0.80.0, the maintainer decides to move it to release 0.81.", "2026-12-12: moved here from release 0.80.0 (was story 2.27) and sized M, not L, by the ruling of 2026-12-12 (the ruling lines of 2026-12-12 in .workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 37): it is a plugin change, and a SKILL.md change now needs the design gate again, so it does not ship with 0.80.0; the db-scheduler run of 0.80.0 uses the operator workaround of story 2.22 meanwhile."]
+refine = true
+
+[[entry]]
+id = 264
+type = "story"
+title = "Measure the time of a phase of a design round, and replay a carry commit"
+description = "On the reference case, measure how long 1 phase of a design round takes, and replay a commit that carries decisions from an earlier round, so the time and the carry of a round are known."
+verify = "Done when the time measure and the result of the replay are stored in the project folder."
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 265
+type = "story"
+title = "The cost and the time of a run on the largest eval document"
+covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-16", "E09-REQ-37", "E09-REQ-43"]
+after = []
+hitl = true
+risk = "medium"
+
+[[entry]]
+id = 266
+type = "story"
+title = "The trigger eval and the call of a process outside BMad"
+description = "The trigger eval of the review skill runs on its written prompts, and a process outside BMad calls the review on a fictional document, once as a file and once as text in the request, and reads its findings file."
+verify = "Done when the skill starts on each should-start prompt and on no should-not-start prompt, and a process outside BMad reads the findings file of a run on a file source and of a run on a text source."
+covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-28", "E09-REQ-29", "E09-REQ-87", "E09-REQ-94"]
+invariants = ["INV-5", "INV-12"]
+after = []
+hitl = true
+risk = "medium"
+references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D426, D432, D495"]
+notes = ["Paid runs, each under the spending limits of the person who runs the session (INV-12): the trigger eval and 2 calls of the review on a fictional document.", "The trigger eval stays in the first release (D510, OQ-12). The call of the review with a file of decided findings (D465) is read here too.", "Decision: 2026-12-25 — by D524 (h) the review also takes code, so this eval waits for story 15.21, which writes the prompts on code, and it also reads that no prompt starts both reviews."]
+refine = true
+
+[[entry]]
+id = 267
+type = "story"
+title = "2 generic questions that no test has asked"
+description = "It is known whether 2 more generic questions find what the chosen questions miss: does a value describe the thing itself or another thing, and which 1 choice do the entries of a list make."
+verify = "Done when both questions have their 3 runs with estimate, go and measured cost, and a line in the decisions record says of each whether it stays, leaves or gets another form."
+covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-48", "E09-REQ-55", "E09-REQ-71", "E09-REQ-75"]
+invariants = ["INV-7", "INV-12"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 268
+type = "story"
+title = "Encapsulation asked directly"
+description = "It is known whether the question on encapsulation, asked directly on any abstraction, stays beside the questions of the failures."
+verify = "Done when each new line has its verdict before the run, the question has its 3 runs with estimate, go and measured cost, and a line in the decisions record says whether it stays, leaves or gets another form."
+covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-48", "E09-REQ-55", "E09-REQ-71", "E09-REQ-76"]
+invariants = ["INV-7", "INV-12"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 269
+type = "story"
+title = "A boolean in place of a category is found by the review and named in the guide"
+description = "The review of any abstraction finds a boolean that stands where the business has a category, or that says what happened, where a named value or a set of named values belongs, and the guide gives a writer of a design the same rule. It comes after the generic questions hold on the code cases (D521 q)."
+verify = "Done when the check finds every expected line that code-case-line-notes.json leaves out for it and the boolean of cancel-answer-holds-a-sent-mail-flag, reports nothing on their clean twins and on the clean lines left out for it, and the guide holds the rule with its book sentence and the mark of the review's own where the book is silent."
+covers = ["E09-REQ-10", "E09-REQ-11", "E09-REQ-12", "E09-REQ-59", "E09-REQ-60", "E09-REQ-61"]
+after = []
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D521, D442, D465", "related — _bmad-output/backlog/tickets.toml, ticket 125, the texts of the code review and of code-style on a single boolean"]
+notes = ["Starts when the generic questions and the decision hold on the code cases (D521 m), which story 10.40 shows.", "Its questions get their ids and their place in the script of a failure by D524. Which failure holds them is settled with the open rulings of the story.", "It also waits for story 15.15, because its questions take their ids and their place in the new scripts."]
+refine = true
+
+[[entry]]
+id = 270
+type = "story"
+title = "The guide starts when it should"
+description = "A trigger test shows on which tasks the guide loads. It is a paid run and it waits for the user's own go."
+verify = "Done when the trigger test shows the guide loaded on a design task, at least 1 of them outside software, and not loaded on a review task and on a code change."
+covers = ["E07-REQ-42"]
+after = []
+hitl = true
+risk = "low"
+notes = ["No paid run starts without the user's own go.", "Files: the trigger cases of the guide (trigger-cases.json tests only the review today); the description in SKILL.md only where the test fails.", "2026-12-30 — Open: the trigger eval of release 0.80.3 (local, not published) starts the guide on its 3 requests, and all 3 are about software; no design task outside software is measured.", "2026-12-30 — moved from epic-design-guide 15 by D526 (a), and its older waits are removed: 3 requests about software start the guide; a design task outside software is not measured."]
+
+[[entry]]
+id = 271
+type = "story"
+title = "Designer and writer sentences that wait for a harder case"
+after = []
+hitl = false
+refine = true
+description = "The fix of a design finding keeps every output and failure of the old code; a sibling-rename sentence; the sentence of the writer body for a file line of a later group; and the 2 sentences of the kind sequence. Touches `designing.md`, `kind-sequence.md` and `design-writer.md`. The fix cycle of the reference case adds 3 items: a fix that dropped a named failure, a sibling rename done in 1 place only, and the own fix of step 9, whose diff no check reads (items CC2, CC10 and R1). The own fixes of step 9 get a check of their diff."
+verify = "Done when an eval case that fails on the version before the fix and passes after it, with its clean twin in a shop domain, and the A/B of the skill test-agent-wording hold the sentence that keeps every output and failure of the old code, the sibling-rename sentence and the writer sentence, a script test holds the check of the diff of an own fix of step 9 (a fix that drops a named failure or leaves a sibling unrenamed is raised), and the same-output gate holds on the stored design runs."
+notes = ["Was backlog 74. 2026-12-16: the go of the maintainer for the plan of the remaining work puts this story into the epic; its first trigger, the failed fix cycle of story 2.22, has come. The old trigger was a case where the old text loses a throw, or a writer stop; the grade shows both (CC2 lost a named failure, and R1 is an own fix of step 9 with no check of its diff)."]
+
+[[entry]]
+id = 272
+type = "story"
+title = "Measure a later version of the project's own review loop on the reference case"
+description = "The compare runs pinned the own review loop of the project at 1 version. Measure a later version of that loop on the same case, so the record shows whether the later version changes the comparison."
+verify = "Done when the measurement is stored in the project folder and the comparison records its effect."
+after = []
+hitl = false
+notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
+refine = true
+
+[[entry]]
+id = 273
+type = "story"
+title = "A review that does not know the conversation"
+description = "No judge, refuter or verifier receives what the starting session discussed. A run that did is marked."
+verify = "Done when a probe writes 1 unique marker sentence into an interactive session, starts a review and, where the host can stop the copy, counts 0 judges, refuters and verifiers that hold it; a script marks a run whose transcripts hold copied session messages, with 1 test on a run that holds them and 1 on a run that does not; eval and wording-test runs refuse a marked run; the README and the review skill say how to start an independent review; where the host cannot stop the copy, the report of a review from a session with history says that it was not independent, checked by 1 such review, and a headless start is documented; and the count of stored agents whose copied message holds an expected line of a case is recorded."
+covers = ["REQ-04", "REQ-05"]
+after = []
+hitl = true
+risk = "high"
+references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 4"]
+notes = [
+  "Files: README.md, plugins/laminar/skills/review/SKILL.md, a script under .claude/skills/run-eval/scripts/ with its test under .claude/skills/run-checklist/tests/, .claude/skills/test-agent-wording/SKILL.md.",
+  "Fact: the host copies messages of the starting session into the agents of a Workflow call. In the stored transcripts of the 0.80.0 suite worktree, 327 of 1,749 agents of interactive sessions hold such messages and 0 of 836 agents of headless sessions.",
+  "IF the host offers no way to switch the copy off, THEN users get a visible line in the report that the review was not independent, and a headless start as the documented way.",
+  "Cost: the probe is 2 small reviews, about $2 (assumed). It also measures the git status for backlog 96.",
+  "May ship before the folder release, within the freeze of release 0.81.",
+]
 refine = true

@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-5, INV-7]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # Fictional documents grade the review
@@ -81,3 +82,4 @@ Each eval document has its expected and forbidden lines for PF1, UP1, IM1 and IM
 - Decision: 2026-12-18 — the judge eval reads a frozen abstractions file, so a change of extraction never moves an id under a judge, and the extractor is measured apart from the judges (D508).
 - Assumption: the frozen file of each case is written in epic E09 (story 10.16), because it needs the paid extraction; this epic writes only the rule, the guard and the form of the lines.
 - Decision: 2026-12-24 — D519 and D520: the lines and the measures follow the step engine; new UP1 documents are story 13.13. A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The reads that are still wanted stand in the stories 7.8, 7.9 and 7.13 of epic-most-findings-of-a-document-are-right.

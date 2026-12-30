@@ -55,3 +55,4 @@ Verify: Done when the briefs are run on the go of the person who runs the sessio
 - Replanned 2026-12-18 for the smaller engine (D498, D501, D503 and D508 to D511): starts after the maintainer's review of phase 1 (D495) and, for a paid run, after the go of the person who runs the session (INV-12).
 - Decision: 2026-12-23 — D516 d: the counting rule holds the bands of D509 and D510 only, keeps the step that marks the cause of each fail, and counts a document that dodges its brief as a fail (story 12.10).
 - Decision: 2026-12-24 — D519: this story runs on the step engine of epic step-engine, with its 5 commands, and a judge here means a check.
+- 2026-12-30 — Dropped: moved to epic-a-design-passes-in-1-round/story 9.1, by D526 (a).

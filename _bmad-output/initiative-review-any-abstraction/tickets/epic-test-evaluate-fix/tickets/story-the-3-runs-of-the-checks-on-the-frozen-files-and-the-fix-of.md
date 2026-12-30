@@ -84,3 +84,4 @@ Verify: Done when the 3 runs are read with their estimate, go and measured cost,
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: OQ-23 is ruled by D524 (w), so the release number no longer blocks this story.
 - 2026-12-28, measured on the small evals of epic engine-is-ready (1 run of the 12 documents against the stored runs of 2026-12-26): the answers to equal questions change between runs, 696 of 1,933 in their text, enough to change a finding. 78 findings against 105; on the 11 documents with the same scope, 27 results went from a finding to a pass and 13 the other way, and in 19 of the 27 the question had the same hash.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.10, by D526 (a).

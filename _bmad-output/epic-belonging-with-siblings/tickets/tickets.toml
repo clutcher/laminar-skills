@@ -1,3 +1,5 @@
+next_id = 11
+
 [[entry]]
 id = 1
 type = "story"
@@ -77,26 +79,6 @@ notes = [
   "Depends on story 1 for the verdicts only, so it can run beside story 2.",
   "Run every measurement call from a headless session, which copies no session message into the agents.",
   "Handoff: story 10 needs a verdict for the ordinary folders that today's judge does not report too, a real problem or clean, because it measures both what is found and what stays clean.",
-]
-refine = true
-
-[[entry]]
-id = 4
-type = "story"
-title = "A review that does not know the conversation"
-description = "No judge, refuter or verifier receives what the starting session discussed. A run that did is marked."
-verify = "Done when a probe writes 1 unique marker sentence into an interactive session, starts a review and, where the host can stop the copy, counts 0 judges, refuters and verifiers that hold it; a script marks a run whose transcripts hold copied session messages, with 1 test on a run that holds them and 1 on a run that does not; eval and wording-test runs refuse a marked run; the README and the review skill say how to start an independent review; where the host cannot stop the copy, the report of a review from a session with history says that it was not independent, checked by 1 such review, and a headless start is documented; and the count of stored agents whose copied message holds an expected line of a case is recorded."
-covers = ["REQ-04", "REQ-05"]
-after = []
-hitl = true
-risk = "high"
-references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 4"]
-notes = [
-  "Files: README.md, plugins/laminar/skills/review/SKILL.md, a script under .claude/skills/run-eval/scripts/ with its test under .claude/skills/run-checklist/tests/, .claude/skills/test-agent-wording/SKILL.md.",
-  "Fact: the host copies messages of the starting session into the agents of a Workflow call. In the stored transcripts of the 0.80.0 suite worktree, 327 of 1,749 agents of interactive sessions hold such messages and 0 of 836 agents of headless sessions.",
-  "IF the host offers no way to switch the copy off, THEN users get a visible line in the report that the review was not independent, and a headless start as the documented way.",
-  "Cost: the probe is 2 small reviews, about $2 (assumed). It also measures the git status for backlog 96.",
-  "May ship before the folder release, within the freeze of release 0.81.",
 ]
 refine = true
 
@@ -273,7 +255,7 @@ title = "The release of the folder judge and the class judge"
 description = "A person gets the folder result, the class result and the check of the method judge in 1 release, and the release note says what they do and what they miss."
 verify = "Done when 1 version holds the folder judge and the class judge, every case with a module judge line or a class judge line, those of today and the new ones, ran once end to end, each newly failing line is read and attributed by an A/B at 12 calls per arm, the release note names the new findings a team will see, the lines below 10 of 12, the gaps that stories 10, 5 and 7 ended with, the result of the check of the method judge, and how to start an independent review, a backlog ticket holds each missed line, and the version is moved by move-the-version."
 covers = ["REQ-09", "REQ-17"]
-after = [4, 5, 7]
+after = [5, 7]
 hitl = true
 risk = "high"
 references = ["local, not published — .workspace/reports/2026-12-22-belonging-with-siblings-scope.md, story 8"]

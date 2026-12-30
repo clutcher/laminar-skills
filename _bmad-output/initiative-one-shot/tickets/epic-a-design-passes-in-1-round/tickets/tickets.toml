@@ -1,0 +1,115 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The 1-round goal is measured on fictional briefs"
+description = "The architect of BMad writes a design from a fictional shop brief with the guide, and calls the review from its own workflow. The count of findings after round 1 is the first measure of the goal."
+verify = "Done when at least 1 brief went through the guide, the design and the review, the findings of the first and of a second review are counted by the rule of the briefs, 0 findings after round 1 or after at most 1 fix with the guide is read against the result, the first of the 3 hook places that works and the cost of 1 run are recorded, and no file of BMad outside its customization folder changed."
+after = []
+hitl = true
+risk = "high"
+references = ["source — docs/records/decisions.md, D432, D501, D510", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-design-guide/tickets/story-the-fictional-briefs-of-the-1-round-goal.md, the briefs and the counting rule", "related — _bmad-output/backlog/tickets.toml, entry 254, the text that connects the guide and the review to BMad", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-1-round-goal-of-the-architect-on-fictional-briefs.md, the older story 10.19 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-hook-trial-of-the-3-places-of-ad-15.md, the older story 10.10 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-design-guide/tickets/story-the-fictional-briefs-of-the-1-round-goal.md, the older story 2.8 of epic-design-guide"]
+notes = ["The briefs and the rule that counts are written. The entries for the trial name no project and are removed when the result is recorded."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The fix cycle of the 2 real cases keeps no finding that has no ticket"
+description = "The review finds issues on existing code, the design plans the fix of all of them, the writers apply it, and the next review is graded. The db-scheduler case runs first against its bar, and then the jobrunr case, which no change of the plugin has seen."
+verify = "Done when both cycles are graded item by item, each kept finding is fixed, wrong, outside the change or stands as a ticket, the db-scheduler cycle has at most 7 valid open items, at most 2 that no check saw and at most 5 that a check saw and left open, and the jobrunr cycle shows no false answer that passes the answer check, no parameter defect asked and no old name left without a step in the plan, or a ticket for each miss."
+after = [3, 4, 6, 7, "3.21"]
+hitl = true
+risk = "high"
+references = ["related — _bmad-output/backlog/tickets.toml, entries 260 and 261, faults of the design skill on the results of a review and on moved classes", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-run-the-fix-cycle-of-the-jobrunr-case-on-0-81.md, the older story 6.2 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.6 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.26 of epic-release-0-81"]
+notes = ["The first run of the jobrunr case was estimated at $200 to $365 with a stop at $400. The estimate is made again for the current version, and the run needs its go.", "The last db-scheduler cycle missed the bar by 1 item. The rules that release 0.80.0 built have no proof on a plan that they have not seen: at most 4 parameters, a field typed with the interface, no changing field in a computing class, 1 owner over an existing split owner, and the entry method that calls the validator. This run is their proof, with no item of the kinds L2, L3, L10, L11, L15, L20 and CC7 of the older grade.", "The same-output gate is also stated on the stored plans where no answer is false."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "The design decides 1 owner and a true name before code exists"
+description = "The design rules on parameters, field types, 1 owner and the caller of the validator are built and wait for the fix cycle as their proof. 2 gaps have no proof at all: a name that uses a word of its siblings in another sense, and a calculation that moves into a store query and then stands in 2 places."
+verify = "Done when each of the 2 gaps has a case in a shop domain that fails before its change and passes after it, with a clean twin and a wording test, or a ruling that the gap stays, and the stored plan models give the same output where none of the rules applies."
+after = []
+hitl = false
+risk = "medium"
+references = ["related — story 9.2, the proof on a plan that the rules have not seen", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.12 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.13 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.19 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.20 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.21 of epic-release-0-81"]
+notes = ["The case on the name was tried and did not show the fault on the old version. The case on the calculation was borderline on the old version, and the check value-computed-in-a-query-too stands since 0.80.0."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The design takes all model changes of a round in 1 pass and stops after a fixed number of plans"
+description = "An item that a check records as a change of the model reaches the designer in the same round, together with the others. A cap on the plans in a row is built, and its number is open."
+verify = "Done when a script test holds a round with 2 such items and shows 1 pass that takes both, a round with none is unchanged, the maintainer ruled the number of the cap, and the stored design runs give the same output."
+after = []
+hitl = true
+risk = "medium"
+references = ["related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-an-in-round-pass-on-items-that-change-the-model.md, the older story 6.16 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.22 of epic-release-0-81"]
+notes = ["The cap of 3 plans in a row stands since 0.80.0 as a working value. 1 graded cycle ran 6 plans with 20 stops."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The design, the writers and the review see when 2 types hold 1 thing, or 1 type holds 2"
+description = "A design or a writer models 1 business thing a second time under another name, or puts a fact of another actor into the nearest domain type. The 2 questions of the book, on the name and on each part, are asked of classes and of schema types in the same way."
+verify = "Done when the 3 suspected causes of the second type have their verdicts at $0 before any text changes, the design asks both questions of each type that it adds or changes, schema types included, the review answers them the same way, each failure has a case with a clean twin in a shop domain, the class check reports each fault of the scan and the polling state in 10 or more of 12 calls and the clean twin in at most 1, and each text change passed its wording test."
+after = []
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D504", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-writers-the-design-and-the-review-catch-a-second-type-of-1.md, the older story 6.10 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-the-design-asks-the-2-detection-questions-of-the-book-of-a-s.md, the older story 6.11 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-a-domain-type-holds-only-its-direct-parts-and-its-name-predi.md, the older story 6.27 of epic-release-0-81"]
+notes = ["The 3 suspected causes: the class judge reads the class name for a technology, it reads 1 class at a time, and no step of the design states which things exist with 1 word each.", "The review half of a domain type that holds only its direct parts was released with 0.80.1. The design half is open: the design case asks the question of each type that it changes, and forbids the scan in Shipment."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The design scripts see each class and each line that a plan changed"
+description = "A class that an earlier plan created shows as unchanged in a later plan, so the check of a branch with no test misses it. A line changed only by the rename of a called helper is not read by the convention check of the group."
+verify = "Done when a script test with a class created by plan 1 and read by plan 2 reaches that check in plan 2, a script test with a line changed only by a rename fails before the change and passes after it, its clean twin keeps its count, and the stored design runs give the same output."
+after = []
+hitl = false
+risk = "low"
+references = ["related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-a-class-that-an-earlier-plan-created-is-read-again-in-a-late.md, the older story 6.1 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.15 of epic-release-0-81"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The writers follow the texts, and the texts ask for the same shape as the review"
+description = "The texts of the writer and of the skill code-style were reworded with no measure of what a writer then writes. They are measured, and each place where code-style, the design and the review ask for opposite shapes is fixed."
+verify = "Done when the A/B of the reworded writer body and code-style files is recorded with its reading, the consistency check on code-style, the review and the design reports no new pair in opposite directions, and a script test shows that a writer may reject a finding only with the evidence that its check names."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D512", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/tickets.toml, the older story 10.21 of epic-test-evaluate-fix", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-sync-code-style-with-the-review-and-design-changes-of-the-on.md, the older story 6.3 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/story-a-writer-answer-for-a-finding-a-fact-shows-false.md, the older story 6.18 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.28 of epic-release-0-81"]
+notes = ["Files measured: the body design-writer.md and SKILL.md, naming.md, methods.md, correctness.md, classes.md and conventions/spring.md of code-style.", "The text on a record that is worded in the calling method passed its recheck, 0 of 8 and 0 of 4. Its proof on a whole run is story 9.2.", "The clause on a technical object must stand with equal words in the writer body and in naming.md, section 1."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The guide and the review follow 3 rulings on list names, several writers and limits"
+description = "On 3 points the guide waits for a ruling, because its answer would differ from that of the review. The ruling changes both in 1 step."
+verify = "Done when each of the 3 rulings stands in the decisions record and the guide and the checks of the review give the same answer on each point."
+after = []
+hitl = true
+risk = "medium"
+references = ["source — docs/records/decisions.md, D521 (t), D525", "related — _bmad-output/backlog/tickets.toml, entry 255, 3 more points of the guide that wait for a ruling", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-design-guide/tickets/tickets.toml, the older story 2.16 of epic-design-guide"]
+notes = ["Open question: does the enclosing name alone decide whether an entry of a list belongs? A yes changes D521 (t), the check on an unnamed part and the code review.", "Open question: when is it a failure that several places write the same data? The answer changes what the check on an incomplete mental model reports.", "Open question: where 2 limits answer the same question, is that 1 decision in 2 places? The guide would be stricter than the review, whose check takes such a finding away.", "The 3 parts do not depend on each other, so each can go in alone."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The earlier verdicts on the reference case become rulings, checks or cases"
+description = "Earlier runs left findings and answers with no ruling, and about 340 earlier rejections of a person were never turned into checks. The design then brings back ideas that were rejected."
+verify = "Done when the 3 module findings on business words, the 2 findings that no check flagged, the open answers of the designer run and the open item of the entry run have a ruling each, the count of methods of 3 steps with 1 step inline is stated for the 3 graded runs with a ruling on it, and each item of the inventory is a check, a case, a ticket in general words or set aside."
+after = []
+hitl = true
+risk = "low"
+references = ["source — local, not published — .workspace/reports/2026-12-12-audit-merged.md, item T2-14", "related — _bmad-output/initiative-one-shot/tickets/epic-reference-case/tickets/story-decide-the-3-module-findings-on-business-words-that-the-one.md, the older story 1.6 of epic-reference-case", "related — _bmad-output/initiative-one-shot/tickets/epic-reference-case/tickets/story-decide-2-findings-of-the-shape-runs-that-no-check-flagged.md, the older story 1.7 of epic-reference-case", "related — _bmad-output/initiative-one-shot/tickets/epic-reference-case/tickets/story-settle-the-open-answers-of-a-designer-run-and-1-open-item-of.md, the older story 1.9 of epic-reference-case", "related — _bmad-output/initiative-one-shot/tickets/epic-reference-case/tickets/story-triage-the-earlier-rejections-and-feedback-of-the-person-int.md, the older story 1.10 of epic-reference-case", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.14 of epic-release-0-81"]
+notes = ["Items that hold project data stay in the private notes and are named in no ticket.", "First read which of these the later releases already answered."]
+refine = true

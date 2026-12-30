@@ -46,3 +46,4 @@ Verify: Done when each fault is fixed or set aside by a ruling, and the script t
 ## Notes
 
 - 3 faults of the IM script are fixed (commit 0ab7a66c).
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.5, by D526 (a).

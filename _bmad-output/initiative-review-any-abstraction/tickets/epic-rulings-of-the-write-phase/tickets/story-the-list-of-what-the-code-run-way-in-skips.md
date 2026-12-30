@@ -48,6 +48,7 @@ Verify: Read the scripts and their tests; the tests are written and not run (D49
 - Bump `COVERAGE_VERSION` where a reader of `coverage.json` checks the set of keys.
 - The sentence of `reference.md` on the code-run way in is story 12.7.
 - 2026-12-30 — stays open: no test is found for the rows Unreadable file and Nothing skipped; the row Test code has its test.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.12, by D526 (a).
 
 ## References
 

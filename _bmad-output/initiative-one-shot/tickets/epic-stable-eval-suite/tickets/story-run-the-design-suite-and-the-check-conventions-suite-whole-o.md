@@ -13,19 +13,22 @@ risk: medium
 
 ## Description
 
-The design suite and the check-conventions suite never ran whole; story 2.8 covers only the review suite. Run both whole once for a baseline.
+The design suite and the check-conventions suite never ran whole. Both run whole once for a baseline, and each failing line is read by the book first, as those of the code review were.
 
 ## Requirements
 
-Verify: Done when the estimate was stated before the run, each suite ran whole, each failing line is attributed, and the baseline is stored beside the review suite baseline.
+Verify: Done when each suite ran whole once with its estimate stated before, each failing line is read by the book and is a fault of the case or a ticket, the 3 code-style writer cases that always fail have their ruling, the repair case no longer forbids the finding that its task asks for, the lending smoke case ran once, the design case renewal-asked-by-a-member-at-the-web-entry has a ruling on whether its limit of 12 children counts new folders, and both baselines stand beside that of the code review.
 
 ## References
 
 - parent — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/epic-stable-eval-suite.md
 - source — .workspace/reports/2026-12-12-audit-merged.md, item T2-4
+- related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-read-the-code-style-writer-cases-that-fail-the-same-way-in-e.md, the older story 3.9 of epic-stable-eval-suite
+- related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.30 of epic-release-0-81
 
 ## Notes
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-4; its sources: rec 3712, rep P21; size M).
 - A full suite needs the go of the person who pays, by the spending rules of this repository.
 - 2026-12-30: left open. Missing: a whole run of the design suite with each failing line attributed, and both baselines stored beside the review baseline. A check-conventions run of 2026-11-19 on 0.78.0 stands in a local report, not published.
+- 2026-12-30 — Decision: rewritten by D526 (c); it takes in 3.9, 6.30.

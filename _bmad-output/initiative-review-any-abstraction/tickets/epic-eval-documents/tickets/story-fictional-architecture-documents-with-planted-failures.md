@@ -64,3 +64,4 @@ Verify: Read each planted failure and each simple form against the book sentence
 - Kept: 2026-12-18 — the fictional documents stay as written; their expected and forbidden lines are rewritten by story 5.3 (D503, AD-24).
 - 2026-12-30 — stays open: the read of each planted failure and simple form against the book has no record.
 - 2026-12-30 — `after` no longer names story 4.12 of epic generic-judges, which is dropped.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. What is still open moved to epic-most-findings-of-a-document-are-right/story 7.9.

@@ -59,3 +59,4 @@ Verify: Done when the loaded plugin is proven to be the one of the branch in a s
 - 2026-12-26: a headless session with `--plugin-dir` listed the plugin laminar only from this tree (source `laminar@inline`), with both skills, the workflow `abstraction-review-ask` and all 39 question agents, equal to the 39 agent files. Measured cost: $0.0051.
 - 2026-12-26, open: the same look in a normal session, which a person starts (E09-REQ-53), and the check of the agent bodies from the transcripts of the first paid run.
 - 2026-12-30 — `after` no longer names epic generic-judges, which is dropped; epic step-engine, already named, holds its work.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the look at the agents in a normal session, because every released run has passed its files since.

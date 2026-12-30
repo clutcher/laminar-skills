@@ -74,3 +74,4 @@ Verify: Done when the table of the 3 runs stands with estimate, go and measured 
 - 2026-12-26: the maintainer gives a limit of $5 for the free checks, UP1 on classes, the built checks on the open code cases and their tuning. Every later paid step needs its own go. Each run still states its estimate before and its cost after.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: of the 73 open cases with a stored review, only the judges that the case tests were asked, 308 of 1,889, so the silence of the present engine counts only where its judge was asked. The whole-case run is asked once, for UP, after a flow is chosen (flows, section 17).
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.12, by D526 (a).

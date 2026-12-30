@@ -28,3 +28,4 @@ Verify: Done when each failing line has a ruling and a ticket or a fix, read fro
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T3-27; its sources: rep A38; size S).
 - 2026-12-30: left open. Missing: a ruling on each line. `data-named-type-books-carriers` still fails in the suite of 0.80.3; `any-matcher-on-the-pickup-text` passes, with no ruling recorded.
+- 2026-12-30 — Dropped: moved to epic-stable-eval-suite/story 3.15, by D526 (a).

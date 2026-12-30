@@ -1,34 +1,54 @@
 ---
 type: epic
-title: "The eval suite gives a stable and trusted result"
+title: "The eval suite gives the same answer in each run, with no failing case"
 parent: initiative-one-shot
+invariants: [INV-1, INV-2]
 sources: [docs/records/decisions.md]
+after: []
 refined: false
+risk: high
 ---
 
-# The eval suite gives a stable and trusted result
+# The eval suite gives the same answer in each run, with no failing case
 
 ## Description
 
-A run of the eval suite shows its bad runs and its not-run judges, its gates are ruled, and a fresh 3-run suite shows no unstable case.
+The suite is the measure of every other step, so a suite that changes its answer hides whether a step helped. Of the 476 cases of the code review, 419 passed in 3 suites, 26 failed in all 3 and 31 changed (D526). All 57 were read by the book. Many of the cases are wrong or leave the answer open, because they were written with no review of the maintainer. This epic applies these verdicts, repairs what scripts lose, and then measures again.
 
 ## Outcome
 
-A run of the eval suite shows its bad runs and its not-run judges, its gates are ruled, and a fresh 3-run suite shows no unstable case.
+A person who changes the plugin runs the suite and trusts each line that changes, because on an unchanged version none does.
+
+## Invariants
+
+- **INV-1 — The book before the judge:** WHEN a case fails or changes its answer, the builder shall check the case by the book before any judge changes (D526 c).
+- **INV-2 — Go before a paid run:** IF a paid run has no go by the spending rules of `.claude/rules/session-work.md`, section 3, THEN the run shall not start.
 
 ## Done when
 
-- Every ticket of this epic is done or dropped, and a run of the eval suite shows its bad runs and its not-run judges, its gates are ruled, and a fresh 3-run suite shows no unstable case.
+- 3 suites of the code review on 1 version show no case that fails and no case that changes, or show at most the limit that the maintainer accepted, with the measured counts.
+- Each of the 26 and of the 31 cases is corrected, borderline, repaired or named in that limit.
+- The 4 questions of story 14 have their rulings in the decisions record, and the cases follow them.
+- A run of the suite shows its bad runs, and no forbidden line can never fail.
+- The design suite and the check-conventions suite ran whole once, and each of their failing lines has its reading.
 
 ## Boundaries
 
-- Non-goal: the triage of each ticket; every ticket here stays `refined: false` until the triage refines it.
+- Non-goal: a split of a judge; owner: epic-judges-become-small-questions.
+- Non-goal: a rewrite of the Java cases to other conventions, which is backlog 171.
+- Touch point: the eval documents, their lines and their reviewed abstractions files; owner: epic-most-findings-of-a-document-are-right.
 
 ## References
 
-- source — docs/records/decisions.md
 - parent — _bmad-output/initiative-one-shot/initiative-one-shot.md
+- source — docs/records/decisions.md, D526
+- source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md
+- source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md
 
 ## Notes
 
-- Assumption: the goal of the one-shot work allows that the stable suite may need the split of the review judges; no ticket of this epic waits on that split.
+- Decision: 2026-12-30 — rewritten by D526 (c). The build order starts with why judges cannot open named files, because that can explain other changes, then the 4 questions and the corrections of the cases, then the repairs, and the 3 suites come last.
+- Verdicts on the 26 cases that always fail, 28 lines, 1 reader: 12 lines where the case is wrong, 2 borderline, 12 where the review is wrong, of them 4 lost by a script, and 2 for the maintainer.
+- Verdicts on the 31 cases that change, 39 lines, 1 reader: 13 fixed already by the rule on proved questions, 12 where the judge is unstable, 8 borderline, 3 where the case is wrong, and 3 for the maintainer, which are 2 questions.
+- The step that flipped in the 31 cases: the judge in 19, a script after the answer finder in 7, the verifier in 3, the screen in 1, and a script that reads the marks of the judge in 1. The refuter changed no result.
+- Assumption: the verdicts of 1 reader hold until a second reader or a run shows otherwise.

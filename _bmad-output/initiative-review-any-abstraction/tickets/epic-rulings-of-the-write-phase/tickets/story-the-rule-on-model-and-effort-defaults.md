@@ -40,6 +40,7 @@ Verify: Read the section; no test is written, and the checklist runs in story 10
 
 - File: `.claude/rules/review-scripts.md`.
 - 2026-12-30 — stays open: section 6 of `.claude/rules/review-scripts.md` no longer holds the sentence on `DEFAULT_MODELS` and `DEFAULT_EFFORT`, the 2 maps are gone, and no ruling is found that replaces E12-REQ-04.
+- 2026-12-30 — Dropped, by D526 (a): the 2 maps of defaults that the rule describes are gone.
 
 ## References
 

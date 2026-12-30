@@ -30,3 +30,4 @@ Verify: Done when the cycle is graded item by item, each kept finding marked fix
 - Moved out of story 2.22 by the ruling of 2026-12-12 that the jobrunr fix cycle moves to release 0.81 (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 34). The first-stage bar is the one of story 2.22.
 - Grading gaps to close at $0 before the run: there is no agreed-miss overlay and no compare of 2 end states, and a request type gathers the fields of 2 folders (backlog 115).
 - 2026-12-30: left open. Missing: the graded fix cycle of the jobrunr case.
+- 2026-12-30 — Dropped: moved to epic-a-design-passes-in-1-round/story 9.2, by D526 (a).

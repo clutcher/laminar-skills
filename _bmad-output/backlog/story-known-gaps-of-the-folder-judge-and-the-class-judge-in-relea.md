@@ -67,3 +67,4 @@ Verify: Done when each listed case has a diagnosis from its stored answers, and 
 
 - 2026-12-24: filed; not scheduled.
 - Cost: the runs are paid and need the go of the person who runs the session.
+- 2026-12-30 — related: stories 3.19 and 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in.

@@ -6,7 +6,7 @@ companions: [_bmad-output/initiative-code-review-on-the-new-engine/architecture-
 okrs: []
 after: []
 risk: high
-status: in-progress
+status: done
 ---
 
 # The code review runs on the new engine
@@ -67,3 +67,4 @@ A person who runs the code review gets the same report from 1 engine for both re
 - Decision: 2026-12-27 — "in its own folder" of D524 (yy) means that the code review does not use the engine before the move. The folder of the shared records moves, because both skills import it.
 - Source conflict: the architecture of the initiative review any abstraction, section The step engine, says in the paragraph "The way that loses least" that the old agents do not become steps in the scripts of the failures, and D524 (yy) orders the move in other stages than that text.
 - Open question: the epic judge-split of the initiative one-shot, with D335, splits the same judges into questions on Sonnet, and only 1 of the 2 plans can stay. The maintainer rules which one.
+- 2026-12-30 — closed by D526 (b): both reviews run on 1 engine since 0.80.3. CAP-3, the split of the judges, moved to epic-judges-become-small-questions of the initiative one-shot, which answers the open question which of the 2 plans of the split stays.

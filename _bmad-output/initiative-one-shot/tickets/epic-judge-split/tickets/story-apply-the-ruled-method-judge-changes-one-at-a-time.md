@@ -29,3 +29,4 @@ Verify: Done when each lands with its wording test or is ruled out.
 - 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-5: the method-judge pieces K1, K1b, K10, K11 and N4 are not landed; they come back inside this story, one at a time.
 - 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-50: design candidates that wait on a measure are listed in the new backlog story 'Design candidates that wait on a measure'; this story carries a pointer to it.
 - 2026-12-30: left open. Missing: each method-judge change landed with its wording test, or ruled out.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.12, by D526 (a).

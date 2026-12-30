@@ -65,3 +65,4 @@ Verify: Done when the agent of each question has a wording-test record that the 
 - Decision: 2026-12-24 — D523: the extractor body is gone; the records are those of the question agents, the 6 text questions and `which-tests-contradict-it` included, and of the changed `who-changes-it-without-the-owner`.
 - Decision: 2026-12-25 — by D521 (f): the questions of UP1 that this file names are replaced by the 5 questions that the epic step-engine lists in its notes; the text above stays as it was written.
 - 2026-12-26: the runs of the measures of phase 2 serve as the wording-test records where the commit gate accepts them; a run of its own is paid only where the gate refuses.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.4, by D526 (a).

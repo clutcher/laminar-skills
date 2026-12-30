@@ -1,0 +1,175 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A labelled set of new documents measures the findings of the review of a document"
+description = "3 to 5 new documents that shaped no fix are reviewed 3 times by 1 version, and 2 blind readers judge each finding. Measured ground: the fixes of story 10.60 were chosen on the documents that measured them, only 7 findings of 3 documents were labelled right, and between 2 runs of 0.80.3 1 design moved between 10 and 17 findings and the other between 16 and 22."
+verify = "Done when 3 to 5 new documents, written by an author who has not seen the questions and with their expected and forbidden lines fixed before any run, pass the publish check and have 3 runs each of 1 version, each finding has the verdict right, minor or wrong of 2 blind readers, the record holds these counts for each document and run and how many findings stand in 3, 2 and 1 of the 3 runs, and it holds at least 10 right findings or says that a loss of 1 in 10 cannot be read on it."
+covers = []
+invariants = ["INV-12"]
+after = []
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md", "source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-new-eval-documents-that-no-round-has-read.md, the older story 10.51 of epic-test-evaluate-fix"]
+refine = true
+notes = ["2026-12-30 — it takes in story 10.51 of epic test-evaluate-fix, new eval documents that no round has read. A part of them is held back, and no tuning reads it."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "A second look at all findings of a document removes most wrong ones"
+description = "1 call reads a document with all its findings and removes the wrong ones, which the report lists. Measured ground: on 56 stored findings of 3 documents, Opus in 1 call per document removed 29 to 30 of 35 wrong ones at about $0.18 and 40 seconds a document and lost 2 to 3 of 7 right ones; the shipped refuter lost 5 of 7."
+verify = "Done when, on the labelled set of story 1, the second look on Opus removes at least 80% of the wrong findings and loses at most 1 in 10 of the right ones, then a ruling on D501 and D524 (m) is recorded, and then either it is built, with a list in the report of what was removed, tests, and the eval graded before and after the look, or the story is dropped with the measured counts."
+covers = []
+invariants = ["INV-12"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-second-look-at-document-findings.md", "related — docs/records/decisions.md, D501, D524 (m) and D524 (ggg)"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fail Fast and the owner checks learn whether a text is the design"
+description = "Before Fail Fast and the owner checks use a text, the review knows whether it is the design, an option, a risk, a reason or a past event: IM5 sees the column of a cell and is asked before FF2, with no list of titles or column words. Measured ground: 6 of 44 wrong or minor findings on 3 documents have this cause, 3 more stand among 49 unjudged findings of the 25 eval documents, and 269 of 898 decisions stand in a cell and lose its column."
+verify = "Done when both changes are measured with 3 runs each, the wrong findings of this cause fall below 6 on the stored documents and fall on the set of story 1, the right findings stay, no planted Fail Fast line is lost, and a ruling says whether asking IM5 before FF2 is a filter under D524 (m)."
+covers = []
+invariants = ["INV-12"]
+after = [1]
+hitl = true
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The questions with the most wrong results answer better"
+description = "The wordings of IM4, PF2, PF3, IM10, UP20 and UP3 change where an A/B shows fewer wrong results. Measured ground, on 44 wrong or minor findings of 3 documents: 4 where IM4 reads an example as breaking a rule, 5 where PF2 or PF3 holds a name against a condition, an instruction or a side remark, 1 where IM10 overlooks that a place stands under options, 3 where an owner and its own act or job count as 2 because the reading of the text stores no part between them, so IM7 and IM9 see 2 names, and 9 unnamed parts from the groups and new names of UP, with 14 more among 49 unjudged findings; with the fixes, 7 of 20 wrong findings on 2 designs were of UP and 7 of IM. It takes in backlog 258."
+verify = "Done when each of the 6 questions has its own A/B with 3 runs and its estimate and measured cost, each kept wording gives fewer wrong results than 4, 5, 3 and 9 for its cause on the stored documents and on the set of story 1 and loses no planted failure of the 25 eval documents, each other wording is set aside with its counts, and the effect of an UP3 answer that names the enclosing heading, which story 10.60 still counts as a vote, is counted on the stored answers of code and documents."
+covers = []
+invariants = ["INV-12"]
+after = [1]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md", "source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md", "related — _bmad-output/backlog/tickets.toml, entry 258", "related — _bmad-output/backlog/tickets.toml, entry 257, the grade per line, now story 7.9"]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The check of a misplaced inner part is kept, narrowed or left out"
+description = "The findings of PF/misplacedInnerPart are judged and the check is kept, narrowed or left out. Measured ground: all 13 of its findings on the 25 eval documents match no case line, 5 of them name the people who approve a document from a sign-off table, and 1 finding of the check on a test design was right for both readers."
+verify = "Done when 2 blind readers judged all 13 findings and each finding of the check on the set of story 1, a recorded ruling keeps, narrows or leaves out the check with these counts, and the change stands with a test."
+covers = []
+invariants = ["INV-12"]
+after = [1]
+hitl = true
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md", "source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md"]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The questions to the writer of a document are worth an answer"
+description = "The questions to the writer are judged as the findings are, and the review asks fewer that nobody needs. Measured ground: 1 document gets about 20 of them, 36 to 40 on 2 test designs in 1 run, nobody judged them there, and in 1 trial 1 or 2 of 18 were worth an answer."
+verify = "Done when 2 blind readers judged each question of 1 run on the set of story 1 as worth an answer or not, the record holds the counts for each check, and each check whose questions are mostly not worth an answer is changed, with the count before and after, or keeps them with a written reason."
+covers = []
+invariants = ["INV-12"]
+after = [1]
+hitl = false
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md", "source — local, not published — .workspace/reports/2026-12-30-second-look-at-document-findings.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The proof row by-failure is green or gone"
+description = "The row by-failure of prove-code-review.mjs compares with the former engine and stays red since the wanted fixes of story 10.60. A list of accepted differences or the removal of the row ends that."
+verify = "Done when a recorded ruling names 1 of the 2, prove-code-review.mjs ends with 0 rows red for a wanted difference, and a planted fault still fails each row that stays."
+covers = []
+invariants = ["INV-12"]
+after = []
+hitl = true
+risk = "low"
+references = ["related — story 2.3 of the initiative code-review-on-the-new-engine", "source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The reading of a document is measured on all 25 eval documents"
+description = "Each finding on a document rests on what the review read from it. The reading was measured on 18 documents with a former text question, so its result on all 25 with the present questions is not known."
+verify = "Done when the whole reading ran on each eval document, 3 times where a text question changed, the share found, the abstractions with no expected match and the stability are recorded against 90 percent found and 0 with no match, each miss is fixed or has its reason, and a reader compared each expected-abstractions.md with its document."
+after = []
+hitl = false
+risk = "medium"
+references = ["related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-extraction-measure-of-the-script-part-on-every-eval-docu.md, the older story 10.14 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-extractions-of-the-haiku-extractor-on-every-eval-docum.md, the older story 10.15 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-expected-abstractions-of-each-eval-document.md, the older story 5.4 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-extraction-measure-in-the-skill-run-eval.md, the older story 5.5 of epic-eval-documents"]
+notes = ["3 readings of 18 documents found 830, 826 and 828 of 832 names and 89, 95 and 92 of 113 relations.", "The script part alone finds 895 of 1190 expected abstractions on 25 documents, 33 have no expected match, and all are stable.", "api-design-of-a-bicycle-workshop has no expected row for the 200 of GET /v1/receipts."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The eval documents and their grade are complete"
+description = "The eval documents hold a line for each thing that the review of a document must find or leave alone, each read against the book, and the grade counts each line of a finding."
+verify = "Done when each planted failure and each simple form, those of the plan outside software included, is read against its book sentence, the price of 0 that is summed into an invoice stands as a line of a document, each of the 7 fixes of 2026-12-30 has a case in an invented shop, a finding that holds the expected line and 1 more counts as found with 1 unlisted line, and the stored runs are graded again with the old and the new counts side by side."
+after = []
+hitl = true
+risk = "low"
+references = ["related — docs/records/decisions.md, D524 (ggg)", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-fictional-architecture-documents-with-planted-failures.md, the older story 5.1 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-1-plan-outside-software.md, the older story 5.2 of epic-eval-documents", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-most-findings-of-the-review-by-failure-on-a-document-are-rig.md, the older story 10.60 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-settled-engine/tickets/story-the-eval-cases-of-the-added-checks-stand-carried-over-and-ne.md, the older story 15.29 of epic-settled-engine"]
+notes = ["The 7 fixes: the enclosing name is no missing part; 2 questions of UP no longer confirm each other; Elsewhere: X is read as X; the words of an arrow that leaves a state say nothing of its name; an id is no name; Fail Fast gives 1 finding for each source line; 1 sentence that names 2 deciders is a question to the writer.", "The grade reads all details of a finding on an unnamed part as 1 set today, which hides 5 expected lines in the run of 0.80.3. It takes in backlog 257."]
+refine = true
+
+[[entry]]
+id = 13
+type = "story"
+title = "Each eval document has 1 reviewed abstractions file that every run reads"
+description = "The reading of a document changes a little from run to run, so a changed finding can come from the reading or from a question. 1 reviewed file for each eval document takes the reading out of the measure."
+verify = "Done when each case folder holds its abstractions.json, a reviewer checked it against expected-abstractions.md, the lines of the case fit it, and the driver of the suite refuses a run of a case with no such file."
+after = [8]
+hitl = false
+risk = "medium"
+references = ["source — docs/records/decisions.md, D508", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-frozen-abstractions-file-of-each-eval-document.md, the older story 10.16 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-eval-documents/tickets/story-the-rule-and-the-guard-of-the-frozen-abstractions-file.md, the older story 5.7 of epic-eval-documents"]
+notes = ["The rule and the guard are built and tested, but no suite driver calls the guard and no case folder holds the file."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "Each check has its counts on the eval documents"
+description = "Each check of the document review runs 3 times on the reviewed abstractions files, so it is known what it finds, what it reports wrongly and how often its answer changes."
+verify = "Done when 3 runs on the eval documents stand with the planted failures found, the findings on simple forms, the invented names and the changed answers for each check, the wrong findings are read, the present form of the misleading name is compared with the same check as 1 question, and a ruling says how the work goes on for each check that misses its number."
+after = [8, 9, 13]
+hitl = false
+risk = "high"
+references = ["source — docs/records/decisions.md, D524 (w)", "related — stories 7.3 to 7.5, which change checks on the set of story 7.1", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-3-runs-of-the-checks-on-the-frozen-files-and-the-fix-of.md, the older story 10.17 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-parts-md-alone-then-the-setups-of-up1-and-pf1-on-the-same-frozen-files.md, the older story 10.24 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/tickets.toml, the older story 10.48 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-ff-li-ld-and-im-on-the-3-eval-documents-that-hold-their-line.md, the older story 10.53 of epic-test-evaluate-fix"]
+notes = ["In 1 run beside a stored one, 696 of 1,933 answers to equal questions changed in their text, and on 11 documents 27 results went from a finding to a pass and 13 the other way.", "The step that asks who changes data without its owner runs alone before a whole run of the checks on an incomplete mental model."]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "The findings on 1 real design document are read 1 by 1"
+description = "The maintainer reads the findings on 1 real design document a few at a time, each with its reason and its source lines, and comments on those that they choose. The read looks for causes and tunes nothing."
+verify = "Done when the maintainer read the findings that they chose, each comment is recorded as useful, arguable or useless, each cause stands in a story of this epic or as a ticket, and no tracked file names the project."
+after = []
+hitl = true
+risk = "medium"
+references = ["related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-first-run-on-real-samples-of-a-registered-project.md, the older story 10.25 of epic-test-evaluate-fix"]
+notes = ["The run and its record stay in the project folder.", "Best after story 7.2, so that nobody reads findings that a second look removes."]
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "The report names each file that the review could not read"
+description = "A file that cannot be read is listed nowhere today, so a reader takes a review with a gap for a whole one. The text of the reference no longer promises the list."
+verify = "Done when a script test with a file that cannot be read shows its path, its name and the reason in the report and in the coverage files, a run with nothing skipped says so, the review goes on after a skip, and the reference describes the list in the same words."
+after = []
+hitl = false
+risk = "low"
+references = ["context — plugins/laminar/skills/review/by-failure-reference.md", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-rulings-of-the-write-phase/tickets/story-the-list-of-what-the-code-run-way-in-skips.md, the older story 12.5 of epic-rulings-of-the-write-phase"]
+refine = true

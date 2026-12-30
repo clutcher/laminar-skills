@@ -3,7 +3,7 @@ id: 5
 type: story
 title: "A stable eval suite"
 parent: epic-stable-eval-suite
-after: [1, 2]
+after: [13, 14, 15, 16, 17, 18, 19]
 refined: false
 hitl: false
 ---
@@ -12,16 +12,18 @@ hitl: false
 
 ## Description
 
-Judges move on line order and on the folder path in their message.
+After the corrections and the repairs, 3 whole suites of the code review run on 1 version. They show whether the suite is stable, and they end this epic.
 
 ## Requirements
 
-Verify: Done when a fresh 3-run suite shows no unstable case.
+Verify: Done when 3 suites on 1 version show no case that fails and no case that changes, or the maintainer accepted a measured limit that names each case left with its count, and the new cases of the last releases passed in each of the 3 runs.
 
 ## References
 
 - parent — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/epic-stable-eval-suite.md
 - source — docs/records/decisions.md, D143
+- related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.24 of epic-release-0-81
+- related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.25 of epic-release-0-81
 
 ## Notes
 
@@ -30,3 +32,4 @@ Verify: Done when a fresh 3-run suite shows no unstable case.
 - 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-38: the skill record names neither method-judge line that sits on an edge; name both.
 - 2026-12-29: the cases that fail in the review suite of 2026-12-29 are story 3.12, by the book first; this story stays about a result that changes between runs.
 - 2026-12-30: left open. Missing: a fresh 3-run suite with no unstable case. The suite of release 0.80.3 ran 1 time for each case.
+- 2026-12-30 — Decision: rewritten by D526 (c); it takes in 6.24, 6.25.

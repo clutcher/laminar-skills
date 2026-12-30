@@ -4,7 +4,7 @@ title: "The review asks what each part belongs to with its siblings in view"
 sources: [docs/records/decisions.md]
 companions: []
 after: []
-status: in-progress
+status: dropped
 refined: true
 risk: high
 ---
@@ -109,3 +109,4 @@ A person who runs a review gets the unnamed part that the review misses today, a
 - Known gaps of the folders: the seat choice beside the ticket sale of a cinema, found in 3 of 12 calls; the files of the hive beside topbar/, 0 of 5 suite runs; remote/ beside service/ and the voucher command among the commands of a shop, 0 of 2 suite runs each; the remote insurance check, 2 of 12 calls; the crew and hull checks, 10 of 12 calls and 1 of 4 suite runs; the cart and the voucher, which the judge finds in 12 of 12 calls and the refuter and the verifier drop in 2 of 12; and some ordinary folders.
 - Repaired on 2026-12-24 after the first suite of story 8: the first folder judge, the evidence of the second folder judge and the rules of both class judges. Story 8 holds the counts, the closed refuter control and the known gaps.
 - Decision: 2026-12-24 — this epic is released as 0.80.1, before the work of epic-release-0-81, which keeps its number 0.81.0. The maintainer rules a patch number here, although `--judges` takes 2 new names, which the version rule counts as a minor version; a reader that reviews at whole scales is not affected. This replaces the order after 0.81.0 of the decision of 2026-12-22. Story 8 holds the results of the 2 suites, the contract row and what is still open. It goes out without the runs that the measure of 2026-12-24 names as not run, so the bar of 3 wrong findings on 60 ordinary folders is not shown for it.
+- 2026-12-30 — Dropped, replaced by D526 (a): both judges are released since 0.80.1. What is still wanted stands in the stories 3.20, 8.11 and 8.12 of the initiative one-shot, and backlog 273 holds the review that does not know the conversation.

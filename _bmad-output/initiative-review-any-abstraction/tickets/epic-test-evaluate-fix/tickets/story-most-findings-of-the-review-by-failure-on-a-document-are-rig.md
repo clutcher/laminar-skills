@@ -75,7 +75,7 @@ Verify: Done when each cause has its step, the simple fixes are in, the count of
 - related — _bmad-output/backlog/tickets.toml, entry 258: an answer of UP3 that names the enclosing heading counts as no detail
 - related — story 10.25, the findings on a real design document; stories 10.48 and 10.53, the measures of the checks on the eval documents
 
-- related — epic most-findings-of-a-document-are-right, stories 16.1 to 16.7: what these fixes leave
+- related — epic most-findings-of-a-document-are-right, stories 7.1 to 7.7 of the initiative one-shot (16.1 to 16.7 before 2026-12-30): what these fixes leave
 - source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md, 2026-12-30-second-look-at-document-findings.md and 2026-12-30-rerun-of-the-2-designs.md
 
 ## Notes
@@ -90,3 +90,4 @@ Verify: Done when each cause has its step, the simple fixes are in, the count of
 - Measured with the fixes on the answers of that 0.80.3 run: 32 findings to 24, 8 wrong ones gone and no right or minor one lost.
 - Reached in part only: 20 of the 26 findings are still wrong. The goal goes on in epic most-findings-of-a-document-are-right.
 - Open, 2026-12-30: the commit of the fixes is not landed, and no eval case of an invented shop covers the patterns (REQ-08).
+- 2026-12-30 — done: the 7 fixes landed as c883a118, the notes above hold the counts of the Verify line, and the other causes stand as stories 7.1 to 7.7. The eval cases of REQ-08 moved to epic-most-findings-of-a-document-are-right/story 7.9.
