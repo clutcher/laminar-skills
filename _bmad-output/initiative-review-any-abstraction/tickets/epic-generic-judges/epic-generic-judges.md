@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-5, INV-6, INV-7, INV-8, INV-9, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: dropped
 ---
 
 # The generic judges review any abstraction
@@ -81,3 +82,4 @@ The review holds 4 judges, PF1, UP1, IM1 and IM2, each with a short body, a decl
 - Retired: E03-REQ-10 — Compression gate, retired by D503; the gate `Minimum parts` only WM1 and CF1 used leaves with them (D492 no longer holds for this engine).
 - Decision: 2026-12-24 — D519 and D520: the 4 judge files are replaced by 4 check files, question files and, by the changed D519, 1 generated agent for each question; E03-REQ-11 no longer holds in its belonging answer of `part` or `detail`, because UP1 compares the inner abstractions by 1 choice (D520). A requirement marked as replaced holds only as the record of what phase 1 wrote first.
 - Decision: 2026-12-25 — by D522 (a): a decision that several places state with the same answer passes, also where the text names nobody who makes it. A second place alone is no failure of IM1 and no question to the writer.
+- Decision: 2026-12-30 — dropped, because D519 replaces its judges with small questions, and epic step-engine built them. Story 4.12, the removal of WM1 and CF1, is done and stays.
