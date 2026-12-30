@@ -1846,3 +1846,30 @@ notes = [
   "May ship before the folder release, within the freeze of release 0.81.",
 ]
 refine = true
+
+[[entry]]
+id = 274
+type = "story"
+title = "Decide the 12 proposals of the retrospectives of 2026-12-30"
+description = "The retrospectives of the finished epics propose 12 changes of the rules, the skills and the checks of the maintainer setup. They stand in the notes, ranked, the most useful first, each with the lesson behind it and the epic whose retrospective holds the facts. A person decides each one. No proposal asks for a new skill."
+verify = "Done when each of P1 to P12 has a yes or a no with its reason, and each yes is made or has its own ticket."
+after = []
+hitl = true
+risk = "low"
+references = ["source — the files `epic-<slug>-retrospective.md` of the initiatives review-any-abstraction, code-review-on-the-new-engine and one-shot and of epic-belonging-with-siblings", "related — ticket 259, the time of the commit gate"]
+notes = [
+  "P1, tickets close with their evidence. In `_bmad/custom/rules.toml` and the skill `show-status`: a Verify line names only what its own ticket can show, the builder writes the evidence when the step ends, and `show-status` lists each ticket in review with no evidence. Lesson: 56 tickets were closed on 2026-12-30 with a note on a record that nobody had made (epic-step-engine).",
+  "P2, a small run before more text. In `_bmad/custom/rules.toml`: the first story of a plan with a new engine or a new guide runs 1 small case from start to end, before other stories are written on it. Lesson: a phase that wrote and ran nothing lost 21 of 28 and 10 of 11 tickets to later designs (epic-thin-slice).",
+  "P3, a new eval case is confirmed before it counts. In the skill `run-eval` and its integrity check: a case names its book sentence or its ruling, and a reader who did not write it confirms it. Lesson: 12 of 28 always failing lines were wrong by the book, by 1 reader, and 7 of their 11 cases came on 1 day (epic-release-0-80-0).",
+  "P4, a repair of a script is proved on unread documents too. In the skill `improve-question`, steps 1, 3 and 8: the rule holds today for a question only, and the unread cases exist before the first paid run. Lesson: 7 script fixes were counted on the documents that shaped them (epic-test-evaluate-fix). Story 7.1 builds such a set.",
+  "P5, a replay before a paid run. The skill `run-eval`, sections 1 and 8, already confirms a script change at no agent cost, and it was not followed. Add there that the estimate of a paid run says what a replay on stored answers cannot answer. Lesson: the replay gave the cleanest proof of the fixes, beside a paid rerun of $4.11 (epic-test-evaluate-fix).",
+  "P6, no operator session types a path. In the skill `run-eval`: a script gives the session its commands with full paths, or `run-headless.mjs` takes Sonnet as its default in place of Haiku. Lesson: a mistyped path stopped 1 workflow of the release run (epic-test-evaluate-fix).",
+  "P7, a proposed description is unproved until the trigger eval ran with it and without it. In the skill `prepare-release`, `read-of-the-descriptions.md`. Lesson: a recommended sentence started the wrong skill or none in 11 of 12 runs (epic-skill-and-trigger).",
+  "P8, the time of the rules checks is watched. In `check.mjs`: print the time and warn at half of the budget of the commit gate. In the skill `commit-by-concern`: stage and commit in 2 commands. Lesson: 10 commits were refused for time and 16 for `git add` and `git commit` in 1 command (epic-code-review-moves). Backlog 259 holds the rest of the gate.",
+  "P9, an epic is named after its outcome and never after a version, and a measured outcome stands in an epic of its own. In `_bmad/custom/rules.toml`. Lesson: epic-release-0-81 gathered 28 tickets for a version that never came.",
+  "P10, a proposal of a retrospective or of a report on repeated work becomes a ticket on the same day. In `_bmad/custom/rules.toml`. Lesson: the line on `git add` and `git commit` was proposed on 2026-12-25 and not taken up (epic-code-review-moves).",
+  "P11, verdicts that only a person can give are put as 1 list with the code beside them. In `.claude/rules/decider.md`, section 2. Lesson: 4 tickets waited 18 days for a verdict (epic-reference-case).",
+  "P12, a ticket for a change of a project does not stand in this repository. In `.claude/rules/projects.md`. Lesson: 4 tickets that no session here could finish (epic-project-conventions-of-the-reference-case).",
+  "2026-12-30: filed by a headless retrospective, nothing is applied. Each change of a hook, a rule or a skill needs the yes of a person.",
+]
+refine = true
