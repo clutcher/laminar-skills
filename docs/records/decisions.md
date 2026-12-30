@@ -84,7 +84,6 @@ Every decision of this repository, decided or still open, so that no review or s
 | D479 | DECIDED / changed | The texts of the design and the code style rest on the book: a domain type holds its direct parts, a builder names its effects, a step words its own values |
 | D480 | DECIDED / changed | A wording or a script ships by a pass rule fixed before the run, and a failed bar allows no endless new wording |
 | D481 | DECIDED / changed | An input check stands at each entry of the application, and a validator of the input is never behind the api |
-| D482 | DECIDED / changed | Release 0.80.0 ships on its full eval suite and the replays, with the one-shot run as the test of 0.81 |
 | D483 | DECIDED / changed | The plugin and the fix loop of a project stay apart, and the loop takes the findings of later reviews by fixed rules |
 | D493 | OPEN / fix owed | The architect and the product manager of BMad rule the open points of the review of any abstraction, and the architecture holds the design details |
 | D495 | OPEN / fix owed | The review of any abstraction is written whole first with no run, on 1 branch the commit gate exempts, and tested and fixed after |
@@ -106,6 +105,7 @@ Every decision of this repository, decided or still open, so that no review or s
 | D523 | OPEN / fix owed | A document is read by scripts where it has a fixed form, and by small questions on Haiku where it is plain text |
 | D524 | OPEN / fix owed | Each question of the review of any abstraction carries its own id, 1 script stands for each failure, and generic questions run on every abstraction |
 | D525 | OPEN / fix owed | The guide teaches the design of any abstraction by the book, and it may ask more than the review checks |
+| D526 | OPEN / fix owed | The code review moves judge by judge to small questions, its evals are made stable first, and 4 epics hold the plan |
 
 ## Dropped ids
 
@@ -1084,20 +1084,6 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 
 ---
 
-## D482 Release 0.80.0 ships on its full eval suite and the replays, with the one-shot run as the test of 0.81
-
-- **Status:** DECIDED / changed
-- **Idea:** Prove release 0.80.0 by a passing fix cycle on a real project before any push, as D456 rules.
-- **Decision:** The first fix cycle on 0.80.0 failed its bar, which was written before the run: at most 7 valid open items in the change, at most 2 that escaped every check and at most 5 caught and left open, every valid open item attributed to a ticket, where a wrong finding or one outside the change never counts. It held 20 valid open items, 16 escaped and 4 caught and left open, so that build was not pushed. The work then went in this order: all changes at once with the new eval cases written in parallel, the new evals until stable, the full suite until stable, then a run on the code of the project. A later run held 8 valid open items against the bar of 7, a fail by either reading of caught, and 2 of its items were valid only by the ruling of D481. The ruling is that 0.80.0 is released without a full rerun: the evidence is the full eval suite, a later run against the first, and the $0 replays of each fix; a small design eval tests the input checks at the entries; the evals that later changes touched run again, which are the review cases of the prevention judge, the changed cases and 4 design cases, with a stop of $70; and the release notes say that the one-shot run is the test of 0.81. Story 2.27, the resume of a design run after a usage limit, moves to 0.81, and a run that meets a limit uses the operator workaround: wait for the reset, then resume by a fixed leg template with a script that reads the stored run and prints the next step. An intermediate release such as 0.79.3 stays an open idea. The pushed project skills run on 0.80.0 with no break and 4 degradations, which are the held exit 3 without last-plan, a self-check answer listed twice, the plan cap of 3 and self-check-not-run as a stop; the release goes first and the project commits after it, and contract rows 68, 71 and 88 name 0.80.0 where they named the release after 0.78.0 or 0.77.0. A run counts no weekly limit, because other projects use the same accounts; the dollar stops and the cost reports stay. A release is proven from a local install of its branch before any push, because a push cannot be taken back.
-- **Why:** The release suite passed its bar, with 301 of 322 shared cases against 297 and none of the 9 new failures from a changed body, and each fix was replayed at $0 on the stored runs, so the evidence covers the parts of the release that a rerun would test, and the one-shot run on a real project stays the measure of the next release.
-- **Decided:** 2026-12-18
-- **Change:** The earlier ruling no longer holds a passing fix cycle on a real project as the proof before the push: the push waits on the evidence above. D456 keeps its bar as the measure of 0.81.
-- **Refs:** .claude/skills/move-the-version/SKILL.md, .claude/skills/run-eval/SKILL.md
-- **Keywords:** release 0.80.0, one-shot, fix cycle, bar, full suite, replay, 0.81, usage limit, intermediate release, consumer contract, weekly limit
-- **Merged:** D455
-
----
-
 ## D483 The plugin and the fix loop of a project stay apart, and the loop takes the findings of later reviews by fixed rules
 
 - **Status:** DECIDED / changed
@@ -1356,3 +1342,15 @@ D3, D22, D27, D28, D29, D34, D36, D59, D69, D74, D92, D93, D98, D106, D112, D114
 - **Refs:** D107, D426, D439, D442, D479, D503, D509, D510, D521, D524
 - **Keywords:** abstraction-guide, not asked by the review, encapsulation, what a boundary hides, narrower than the book, layout, contract, batch, extension, guide test, size, references, software, boolean, category, closed set, known word, unnamed part, SLAP, data model, query, search, connection, page, total, count, picked part, same input, offer, header, union, result type, mutation result, outcome for each item, gap, errors beside data, reason of performance, good enough, Query, data class, compiler, missing source, log line, general error, own service, third party, own batch operation, order state, delete, not confirmed, timeout
 - **Merged:** D509
+
+---
+
+## D526 The code review moves judge by judge to small questions, its evals are made stable first, and 4 epics hold the plan
+
+- **Status:** OPEN / fix owed
+- **Idea:** The findings on the product code are fixed module by module before the judges change, and each epic of the engine stays open until its reads are recorded.
+- **Decision:** (a) The main goals are 3: the judges of the code review are split into small questions that hold for any abstraction, the eval suite gives the same answer in each run with no failing case, and a design passes the review in 1 round. 1 more epic makes most findings on a document right. Every other epic closes, and what is still wanted of it moves into one of these 4. (b) An epic whose work 0.80.3 released closes with that release as its proof, also where a ticket asks for a read or a comparison with a removed script that nobody recorded. A goal of clean results on documents stands only in the epic on document findings. (c) Stability comes first. A case that fails or changes its answer between runs is checked by the book before its judge is changed, because many cases were written with no review of the maintainer: a wrong case is corrected, a case where the book leaves the answer open becomes borderline, and only a right case counts against the judge. A case whose verdict the book does not settle goes to the maintainer. (d) 1 judge is moved at a time: its cases are checked, it is split, old and new run on the same cases several times, and the new form goes live only where it is at least as good. A question starts on Sonnet and moves to Haiku only where it is as good there (D335). The second look at findings stays until the questions are proven without it. (e) The fixes of the findings on the product code follow the split: a module is cleaned when its judge moves, because the split rewrites much of that code. This replaces the order of D524 (ccc).
+- **Why:** The measure of every other step is the suite, so a suite that changes its answer hides whether a step helped. Of 476 cases, 419 passed in 3 suites, 26 failed in all 3 and 31 changed. Fixes in code that the split rewrites are paid twice.
+- **Decided:** None
+- **Refs:** D335, D501, D519, D524
+- **Keywords:** main goals, split of the judges, stable eval suite, one-shot, borderline case, epics, Haiku, module fixes
