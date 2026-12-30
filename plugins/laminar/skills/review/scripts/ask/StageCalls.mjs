@@ -1,4 +1,4 @@
-import { isGivenAsContext, isListedByATemplate, isMentionedInPassing, isNamedByAStandard, isNamedInCode } from "../abstractions/Abstraction.mjs";
+import { isGivenAsContext, isListedByATemplate, isMentionedInPassing, isNamedByAnId, isNamedByAStandard, isNamedInCode } from "../abstractions/Abstraction.mjs";
 import { isARemoval } from "../abstractions/AbstractionChange.mjs";
 import { AbstractionsFile } from "../abstractions/file/AbstractionsFile.mjs";
 import { TargetAbstractionIds, createKeyOfTheQuestion } from "../abstractions/TargetAbstractionIds.mjs";
@@ -45,6 +45,7 @@ function findCauseAfterTheNarrowing(abstraction, fields, check, { enclosingChain
   if (isMentionedInPassing(abstraction) && leavesOutTheMention(check, fields)) return NotCheckedCause.MENTIONED_IN_PASSING;
   if (check.leavesOutAListOfATemplate && isListedByATemplate(abstraction)) return NotCheckedCause.LISTED_BY_A_TEMPLATE;
   if (check.leavesOutANameOfAStandard && isNamedByAStandard(abstraction)) return NotCheckedCause.NAMED_BY_A_STANDARD;
+  if (check.leavesOutAnId && isNamedByAnId(abstraction)) return NotCheckedCause.NAMED_BY_AN_ID;
   if (check.leavesOutANameInCode && !areChecksNamed && isNamedInCode(abstraction)) return NotCheckedCause.NAMED_IN_CODE;
   if (check.wholeOnly && fields.partial) return NotCheckedCause.STATED_ONLY_IN_PART;
   if (check.outermostNamesOnly && !enclosingChains.isAnOutermostName(abstraction.id)) return NotCheckedCause.NOT_AN_OUTERMOST_NAME;

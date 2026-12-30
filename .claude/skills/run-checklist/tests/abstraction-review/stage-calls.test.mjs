@@ -249,6 +249,17 @@ for (const [mark, namedByAStandard, expectedReason] of [["with", true, NotChecke
   });
 }
 
+for (const [name, isAnId] of [["R-12", true], ["REQ 7", true], ["KM3", true], ["Order 12", false], ["ORDER", false], ["ORDERS-12", false], ["R-12 refund", false]]) {
+  test(`should ${isAnId ? "not ask" : "ask"} PF/misleadingName about the name ${name}`, () => {
+    // when
+    const { pairs, unsent } = matchChecksToAbstractions(createAbstractionsFile([createOrder({ name })]), [MISLEADING_NAME], NO_NARROWINGS);
+
+    // then
+    assert.equal(pairs.length, isAnId ? 0 : 1);
+    assert.equal(unsent[0]?.notCheckedReason.cause, isAnId ? NotCheckedCause.NAMED_BY_AN_ID : undefined);
+  });
+}
+
 test("should still ask UP/detailsAmongParts about a name that a standard gives", () => {
   // given
   const { abstractions, ...file } = createPartyFile();

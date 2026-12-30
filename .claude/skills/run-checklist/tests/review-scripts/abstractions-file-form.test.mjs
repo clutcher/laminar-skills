@@ -281,7 +281,7 @@ for (const mark of ["mustBeOpened", "namesTheSubject", "mentionedInPassing", "no
   });
 }
 
-for (const mark of ["saysNothingOfTheName"]) {
+for (const mark of ["saysNothingOfTheName", "saysWhenTheStateEnds"]) {
   test(`should refuse the file and name the key when ${mark} of a stated text holds a text`, () => {
     // given
     const json = createAbstractionsFile([createAbstraction({ limits: [{ ...createStatedText("fee INT"), [mark]: "yes" }] })]);

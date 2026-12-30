@@ -32,6 +32,7 @@ export const PF = {
       needs: { name: 1, statements: 1 },
       leavesOutAPassingMention: true,
       leavesOutANameOfAStandard: true,
+      leavesOutAnId: true,
       leavesOutANameInCode: true,
       steps: {
         whatTheNamePredicts: {

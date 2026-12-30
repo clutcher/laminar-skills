@@ -69,3 +69,14 @@ test("should keep the order of the calls when 1 source line states several", () 
   // then
   assert.deepEqual(calls.map(({ to }) => to), ["Bank", "Stock"]);
 });
+
+test("should not show a text that says nothing when it stands in a column with no header", () => {
+  // given
+  const texts = [{ ...createStatedText("Cashier", createPlace(2, 2, "Payment")), saysNothingOfTheName: true }, createStatedText("refuses a torn note", createPlace(2, 2, "Payment"))];
+
+  // when
+  const shownTexts = listTextsInThePayment(createFileOfThePayment([createPayment(), createStep(texts)]), ["# Payment", "| Pay the order | Cashier | refuses a torn note |"]);
+
+  // then
+  assert.deepEqual(shownTexts, ["Pay the order | refuses a torn note"]);
+});

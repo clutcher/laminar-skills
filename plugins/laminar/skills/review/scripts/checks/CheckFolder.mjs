@@ -29,7 +29,7 @@ const OPTIONAL_REPORT_KEYS = Object.freeze(["keepsItsOwnEntry"]);
 
 const REQUIRED_CHECK_KEYS = Object.freeze(["guide", "guideSource", "decide"]);
 
-const FLAG_CHECK_KEYS = Object.freeze(["wholeOnly", "leavesOutAPassingMention", "leavesOutAListOfATemplate", "leavesOutANameOfAStandard", "leavesOutANameInCode", "outermostNamesOnly", "joinsFindings", "takesNoSecondLook", "asksAboutContextAndRemovals"]);
+const FLAG_CHECK_KEYS = Object.freeze(["wholeOnly", "leavesOutAPassingMention", "leavesOutAListOfATemplate", "leavesOutANameOfAStandard", "leavesOutAnId", "leavesOutANameInCode", "outermostNamesOnly", "joinsFindings", "takesNoSecondLook", "asksAboutContextAndRemovals"]);
 
 const OPTIONAL_CHECK_KEYS = Object.freeze([...FLAG_CHECK_KEYS, "steps", "needs", "listTargets", "needsOfAPassingMention", "joinsTheEntryOf"]);
 

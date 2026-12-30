@@ -22,6 +22,22 @@ test("should group the entries by their other place when some entries belong her
   assert.deepEqual(groups, [{ thing: "address", members: [2, 3] }]);
 });
 
+for (const [form, places] of [
+  ["starts with the word elsewhere", ["Elsewhere: the vet", "Elsewhere: the groomer"]],
+  ["says that the entry stands directly in it", ["directly in the vet", "the groomer directly"]],
+]) {
+  test(`should name each group by its own place when the answer ${form}`, () => {
+    // given
+    const answer = { entries: createEntries("place", ["here", ...places, "here"]) };
+
+    // when
+    const groups = readGroupsOfThePlaces(answer, KENNEL);
+
+    // then
+    assert.deepEqual(groups, [{ thing: "the vet", members: [2] }, { thing: "the groomer", members: [3] }]);
+  });
+}
+
 test("should leave out a group of 1 when no entry belongs here", () => {
   // given
   const answer = { entries: createEntries("place", ["owner", "map", "map", "post office"]) };

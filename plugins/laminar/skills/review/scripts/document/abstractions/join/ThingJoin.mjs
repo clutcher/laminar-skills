@@ -76,8 +76,8 @@ class DocumentPlaces {
 
   createStatedText(statedText) {
     if (statedText === undefined) return undefined;
-    const { text, fromLine, toLine = fromLine, columnName, textWithTheHeaders, isTheTypeOfAField, isABodyOfCode } = statedText;
-    return { text, ...(columnName === undefined ? {} : { columnName }), ...(textWithTheHeaders === undefined ? {} : { textWithTheHeaders }), ...(isTheTypeOfAField ? { isTheTypeOfAField } : {}), ...(isABodyOfCode ? { isABodyOfCode } : {}), place: this.headingLookup.createPlaceWithItsHeading({ source: this.source, fromLine, toLine }) };
+    const { text, fromLine, toLine = fromLine, columnName, textWithTheHeaders, isTheTypeOfAField, isABodyOfCode, saysWhenTheStateEnds } = statedText;
+    return { text, ...(columnName === undefined ? {} : { columnName }), ...(textWithTheHeaders === undefined ? {} : { textWithTheHeaders }), ...(isTheTypeOfAField ? { isTheTypeOfAField } : {}), ...(isABodyOfCode ? { isABodyOfCode } : {}), ...(saysWhenTheStateEnds ? { saysWhenTheStateEnds } : {}), place: this.headingLookup.createPlaceWithItsHeading({ source: this.source, fromLine, toLine }) };
   }
 }
 

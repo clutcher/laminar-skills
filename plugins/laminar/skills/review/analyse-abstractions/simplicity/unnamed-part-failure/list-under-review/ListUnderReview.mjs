@@ -1,10 +1,21 @@
-import { hasTheSameWords, normalizeWords } from "./WordsOfAName.mjs";
+import { cutBeforeThePunctuation, hasTheSameWords, normalizeWords } from "./WordsOfAName.mjs";
 
 const WORDS_FOR_THE_WHOLE = Object.freeze(["itself", "own", "self"]);
+
+const ENCLOSING_BEFORE_A_NAME = /^(?:the\s+)?enclosing\s+/i;
+
+const KIND_AFTER_AN_ENCLOSING_NAME = /(?:^|\s+)(?:abstraction|section|heading)$/i;
 
 const PATH_SEPARATOR = "/";
 
 const readLastName = path => path.replace(/\/+$/, "").split(PATH_SEPARATOR).at(-1);
+
+function listNamesInTheWordsOfAnEnclosingAbstraction(thing) {
+  if (!ENCLOSING_BEFORE_A_NAME.test(thing)) return [thing];
+
+  const nameWithItsKind = thing.replace(ENCLOSING_BEFORE_A_NAME, "");
+  return [thing, nameWithItsKind, nameWithItsKind.replace(KIND_AFTER_AN_ENCLOSING_NAME, "")];
+}
 
 const removeTheEnclosingPath = (name, enclosingName) => (name.startsWith(`${enclosingName}${PATH_SEPARATOR}`) ? name.slice(enclosingName.length + 1) : name);
 
@@ -54,6 +65,13 @@ export class ListUnderReview {
 
   isTheName(thing) {
     return [this.#name, readLastName(this.#name)].some(name => hasTheSameWords(name, thing));
+  }
+
+  isTheEnclosingAbstraction(thing) {
+    if (this.#enclosingName === undefined || this.isInCode() || normalizeWords(thing) === "") return false;
+    const enclosingNames = [this.#enclosingName, cutBeforeThePunctuation(this.#enclosingName)];
+    const statedNames = listNamesInTheWordsOfAnEnclosingAbstraction(thing);
+    return statedNames.includes("") || enclosingNames.some(name => statedNames.some(statedName => hasTheSameWords(name, statedName)));
   }
 
   isAWordForTheWhole(thing) {
