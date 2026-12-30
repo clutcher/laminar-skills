@@ -3,7 +3,7 @@ id: 5
 type: story
 title: "A stable eval suite"
 parent: epic-stable-eval-suite
-after: [13, 14, 15, 16, 17, 18, 19]
+after: ["8.10", "8.12", 18]
 refined: false
 hitl: false
 ---
@@ -12,7 +12,7 @@ hitl: false
 
 ## Description
 
-After the corrections and the repairs, 3 whole suites of the code review run on 1 version. They show whether the suite is stable, and they end this epic.
+After the last judge has moved, 3 whole suites of the code review run on 1 version. They show whether the suite is stable.
 
 ## Requirements
 
@@ -33,3 +33,4 @@ Verify: Done when 3 suites on 1 version show no case that fails and no case that
 - 2026-12-29: the cases that fail in the review suite of 2026-12-29 are story 3.12, by the book first; this story stays about a result that changes between runs.
 - 2026-12-30: left open. Missing: a fresh 3-run suite with no unstable case. The suite of release 0.80.3 ran 1 time for each case.
 - 2026-12-30 — Decision: rewritten by D526 (c); it takes in 6.24, 6.25.
+- 2026-12-30 — Decision: by D526 (c) this story waits for the last switches of epic 8, because the split replaces the judges that a suite of today measures.

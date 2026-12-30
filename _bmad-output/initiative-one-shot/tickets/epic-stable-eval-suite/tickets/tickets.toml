@@ -1,26 +1,52 @@
 [[entry]]
-id = 13
+id = 18
 type = "story"
-title = "It is known why the module judges cannot open files that they are shown by name"
-description = "In the suite of 0.80.3, 52 of 678 answers of the 2 module judges, in 43 cases, say that a file shown by name could not be opened. The judge then judges from the name alone, which can explain other cases that change, so this comes first."
-verify = "Done when the cause of the 52 answers is named from the stored runs at $0, each of the 43 cases is listed with whether it is among the 57 cases that fail or change, and the repair stands with a test, or a ruling says that the judge needs no such file."
-after = []
-hitl = false
-risk = "medium"
-references = ["source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md"]
-notes = ["The run of the new engine before it had 45 such answers. Whether they cause a changed answer is not proved."]
-refine = true
-
-[[entry]]
-id = 14
-type = "story"
-title = "The maintainer answers the 4 questions that the book leaves open"
-description = "The book does not settle 4 points on which 5 failing or changing cases rest. The maintainer rules each one, and the cases and the judge questions follow the ruling."
-verify = "Done when each of the 4 rulings stands in the decisions record, each named case follows its ruling, and each judge that must learn the ruling has a story or a test of its wording."
+title = "A run of the suite shows its bad runs, and every line can fail"
+description = "The suite check shows a run that hit a usage limit, a judge that did not read its code and a share of cache reads below its bar. The grader follows 1 ruling on items to consider, and no forbidden line passes only because it can never fail."
+verify = "Done when a stored run with a usage limit shows its bad runs, a judge call that read nothing counts as not run or the present check is shown to cover it, the failing gate on the share of cache reads has its cause and its ruling, a ruling says whether an item to consider is graded against a forbidden line and the grader and the README follow it, and each of the 3 forbidden lines that can never fail can fail or is gone."
 after = []
 hitl = true
 risk = "medium"
-references = ["source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md", "source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md"]
+references = ["source — docs/records/decisions.md, D350", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-show-usage-limit-signs-in-the-suite-checks.md, the older story 3.1 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-a-judge-that-did-not-read-its-code-returns-an-empty-result.md, the older story 3.2 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-grade-to-consider-items-against-forbidden-lines.md, the older story 3.3 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-the-cache-read-share-gate-fails-on-the-deployed-0-79-0-run.md, the older story 3.4 of epic-stable-eval-suite"]
+notes = ["The 3 lines stand in copies-across-two-deployable-applications, hop-schedule-arrives-beside-the-grain-bill-in-a-recipe-folder and mispredicting-names-inside-a-change. Whether they still can never fail was not read again.", "2026-12-30 — Decision: this story waits for nothing, because it changes the grader and the checks of a run and no judge."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "A stable eval suite"
+description = "After the last judge has moved, 3 whole suites of the code review run on 1 version. They show whether the suite is stable."
+verify = "Done when 3 suites on 1 version show no case that fails and no case that changes, or the maintainer accepted a measured limit that names each case left with its count, and the new cases of the last releases passed in each of the 3 runs."
+after = ["8.10", "8.12", 18]
+hitl = false
+references = ["source — docs/records/decisions.md, D143", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.24 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.25 of epic-release-0-81"]
+notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because it improves the review suite and its gates, which the one-shot measure does not read)", "2026-12-29: the cases that fail in the review suite of 2026-12-29 are story 3.12, by the book first; this story stays about a result that changes between runs.", "2026-12-30 — Decision: by D526 (c) this story waits for the last switches of epic 8, because the split replaces the judges that a suite of today measures."]
+refine = true
+
+[[entry]]
+id = 21
+type = "story"
+title = "The review gives the same findings on unchanged code"
+description = "In 1 graded fix cycle, 22 of 44 findings on code that nobody had changed were not reported again by the next review. A next review that keeps 0 findings can then be luck, so no fix cycle can be measured."
+verify = "Done when the stored reviews of the same unchanged code with the new questions are read for the findings that come back and that do not, for each question or judge, the step that causes the change is named, the review ran on 1 real input as often as the first stage of the goal asks and the spread of its kept findings is recorded, and a change that raises the share reported again is proven, or a limit is accepted."
+after = ["8.10", "8.12"]
+hitl = false
+risk = "high"
+references = ["related — story 9.2, the fix cycles that wait for this", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-measure-the-run-to-run-spread-of-the-review-on-a-real-case.md, the older story 3.7 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.7 of epic-release-0-81"]
+notes = ["The staged bar asks for 0 findings in 2 review runs or in 4 of 5.", "2026-12-30 — Decision: by D526 (c) this story waits for the last switches of epic 8, because a change that makes a judge of today steadier is thrown away by the split."]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Run the design suite and the check-conventions suite whole once"
+description = "The design suite and the check-conventions suite never ran whole. After the last judge has moved, both run whole once for a baseline, and each failing line is read by the book first."
+verify = "Done when each suite ran whole once with its estimate stated before, each failing line is read by the book and is a fault of the case or a ticket, the 3 code-style writer cases that always fail have their ruling, the repair case no longer forbids the finding that its task asks for, the lending smoke case ran once, the design case renewal-asked-by-a-member-at-the-web-entry has a ruling on whether its limit of 12 children counts new folders, and both baselines stand beside that of the code review."
+after = ["8.10", "8.12"]
+hitl = false
+risk = "medium"
+references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-4", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-read-the-code-style-writer-cases-that-fail-the-same-way-in-e.md, the older story 3.9 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.30 of epic-release-0-81"]
+notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-4; its sources: rec 3712, rep P21; size M).", "A full suite needs the go of the person who pays, by the spending rules of this repository.", "2026-12-30 — Decision: by D526 (c) this story waits for the last switches of epic 8, because the shape check of the design suite asks the judges that the split replaces."]
 refine = true
 
 [[entry]]
@@ -38,6 +64,32 @@ notes = ["The case is wrong, always failing, 12 lines: data-named-type-books-car
 refine = true
 
 [[entry]]
+id = 13
+type = "story"
+title = "It is known why the module judges cannot open files that they are shown by name"
+description = "In the suite of 0.80.3, 52 of 678 answers of the 2 module judges, in 43 cases, say that a file shown by name could not be opened. The judge then judges from the name alone, which can explain other cases that change, so this comes first."
+verify = "Done when the cause of the 52 answers is named from the stored runs at $0, each of the 43 cases is listed with whether it is among the 57 cases that fail or change, and the repair stands with a test, or a ruling says that the judge needs no such file."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md"]
+notes = ["The run of the new engine before it had 45 such answers. Whether they cause a changed answer is not proved.", "2026-12-30 — Dropped: moved to 8.11, by D526 (c)."]
+refine = true
+
+[[entry]]
+id = 14
+type = "story"
+title = "The maintainer answers the 4 questions that the book leaves open"
+description = "The book does not settle 4 points on which 5 failing or changing cases rest. The maintainer rules each one, and the cases and the judge questions follow the ruling."
+verify = "Done when each of the 4 rulings stands in the decisions record, each named case follows its ruling, and each judge that must learn the ruling has a story or a test of its wording."
+after = []
+hitl = true
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md", "source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md"]
+notes = ["2026-12-30 — Dropped: moved to 8.7, 8.11 and 8.12, by D526 (c)."]
+refine = true
+
+[[entry]]
 id = 16
 type = "story"
 title = "The facts that a script loses reach the judge"
@@ -47,7 +99,7 @@ after = []
 hitl = false
 risk = "medium"
 references = ["source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md", "source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md", "related — _bmad-output/backlog/story-the-kotlin-extractor-gives-a-companion-object-instance-the-w.md"]
-notes = ["boolean-names-one-value-of-a-category: the closed set that holds a value for what the boolean says.", "merged-discount-with-unused-selector: the classes that the change removed and whose method now stands in this class. The report also proposes to accept Incomplete Mental Model on this line.", "shared-instance-read-through-its-companion-in-kotlin: the shown name comes from the companion object and not from the function above it, and the lines that read the constant are shown.", "stock-data-status-beside-a-nullable-stock: 1 item shows both readers, that of the status and that of the stock.", "refund-guarded-inside-in-plain-javascript, the line on Exclude Illegal States: the check is not asked where no type checker runs on the file (D439).", "copied-payment-time-sorted-and-written-apart: the corrected fixture has no Order#isPaid, and the reminder decides in its own lines. In 3 of 3 runs the judge raises the finding on confirmPayment, which decides nothing, and the second look rejects it there. The judge says nothing on createPaymentReminders. So this case needs a look at the accepted place of its line and at what the decision judge is asked."]
+notes = ["boolean-names-one-value-of-a-category: the closed set that holds a value for what the boolean says.", "merged-discount-with-unused-selector: the classes that the change removed and whose method now stands in this class. The report also proposes to accept Incomplete Mental Model on this line.", "shared-instance-read-through-its-companion-in-kotlin: the shown name comes from the companion object and not from the function above it, and the lines that read the constant are shown.", "stock-data-status-beside-a-nullable-stock: 1 item shows both readers, that of the status and that of the stock.", "refund-guarded-inside-in-plain-javascript, the line on Exclude Illegal States: the check is not asked where no type checker runs on the file (D439).", "copied-payment-time-sorted-and-written-apart: the corrected fixture has no Order#isPaid, and the reminder decides in its own lines. In 3 of 3 runs the judge raises the finding on confirmPayment, which decides nothing, and the second look rejects it there. The judge says nothing on createPaymentReminders. So this case needs a look at the accepted place of its line and at what the decision judge is asked.", "2026-12-30 — Dropped: moved to 8.7, 8.10 and 8.12, by D526 (c)."]
 refine = true
 
 [[entry]]
@@ -60,20 +112,7 @@ after = []
 hitl = false
 risk = "low"
 references = ["source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.29 of epic-release-0-81"]
-notes = ["split-class-moves-a-method-of-another-purpose: the sentence on files that were already there says that each is still judged against the name of the folder.", "stored-record-beside-the-domain-record: each line inside the mapping method is a place of the pair of types, not only its first line.", "pickup-slots-matched-by-position-inside-one-method: a question whether a made-up key can go is never proved by a line. This repairs 1 of its 2 paths; story 19 holds the other."]
-refine = true
-
-[[entry]]
-id = 18
-type = "story"
-title = "A run of the suite shows its bad runs, and every line can fail"
-description = "The suite check shows a run that hit a usage limit, a judge that did not read its code and a share of cache reads below its bar. The grader follows 1 ruling on items to consider, and no forbidden line passes only because it can never fail."
-verify = "Done when a stored run with a usage limit shows its bad runs, a judge call that read nothing counts as not run or the present check is shown to cover it, the failing gate on the share of cache reads has its cause and its ruling, a ruling says whether an item to consider is graded against a forbidden line and the grader and the README follow it, and each of the 3 forbidden lines that can never fail can fail or is gone."
-after = []
-hitl = true
-risk = "medium"
-references = ["source — docs/records/decisions.md, D350", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-show-usage-limit-signs-in-the-suite-checks.md, the older story 3.1 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-a-judge-that-did-not-read-its-code-returns-an-empty-result.md, the older story 3.2 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-grade-to-consider-items-against-forbidden-lines.md, the older story 3.3 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-the-cache-read-share-gate-fails-on-the-deployed-0-79-0-run.md, the older story 3.4 of epic-stable-eval-suite"]
-notes = ["The 3 lines stand in copies-across-two-deployable-applications, hop-schedule-arrives-beside-the-grain-bill-in-a-recipe-folder and mispredicting-names-inside-a-change. Whether they still can never fail was not read again."]
+notes = ["split-class-moves-a-method-of-another-purpose: the sentence on files that were already there says that each is still judged against the name of the folder.", "stored-record-beside-the-domain-record: each line inside the mapping method is a place of the pair of types, not only its first line.", "pickup-slots-matched-by-position-inside-one-method: a question whether a made-up key can go is never proved by a line. This repairs 1 of its 2 paths; story 19 holds the other.", "2026-12-30 — Dropped: moved to 8.10, 8.11 and 8.12, by D526 (c)."]
 refine = true
 
 [[entry]]
@@ -82,24 +121,11 @@ type = "story"
 title = "The right cases that a judge still answers wrongly or differently are repaired or named in the limit"
 description = "7 right cases always fail by the answer of a judge, and 9 more lines change only because the model varies. Each is repaired by the smallest change that a measure proves, or it is named in the limit that the maintainer accepts."
 verify = "Done when each of the 7 cases and the 9 lines gives the right result in 3 runs, or stands in the limit with its count of runs, and no control case is lost by a repair."
-after = [13, 14, 15]
+after = []
 hitl = false
 risk = "high"
 references = ["source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md", "source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md", "related — _bmad-output/backlog/tickets.toml, entries 181, 193, 194, 195 and 218, older gaps of the same judges and of the refuter on folders", "related — story 8.12, 6 wrong findings of a graded fix cycle", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-read-the-9-forbidden-lines-where-the-judge-s-own-false-findi.md, the older story 3.11 of epic-stable-eval-suite"]
-notes = ["4 cases rest on an example of the book, and a rule of the judge that is narrower than the book raises them: caller-guard-before-the-premium-check, confirmation-built-from-private-helpers, mock-free-test-of-an-extracted-permission, query-name-that-also-saves. The refuter reads the same rule, so it cannot help.", "3 cases where the judge has the facts and answers wrongly: guest-read-from-a-missing-customer-id, join-beside-the-lookups-of-its-class, subfolder-that-names-a-kind-of-its-parent.", "9 lines where only the model varies: air-shipping-rule-on-the-product, availability-schema-with-misnamed-additions (the line on orderSchedules), cart-and-voucher-beside-the-checkout-service, four-nested-checks-around-an-action, http-client-arrives-among-the-utilities-of-a-web-module, pickup-slots-matched-by-position-inside-one-method (1 line), production-code-grouped-by-blank-lines, remote-address-check-beside-the-order-placement-service, remote-insurance-check-beside-the-rental-creation-service.", "The report names a smallest question for each of the 7 and a cheap thing to measure for some of the 9, such as showing the verifier the choice that the judge wrote. The 2 remote cases also depend on question 2 of story 14.", "The older 9 forbidden lines that the false finding of the judge itself reached are covered by this reading of the suite of 0.80.3."]
-refine = true
-
-[[entry]]
-id = 21
-type = "story"
-title = "The review gives the same findings on unchanged code"
-description = "In 1 graded fix cycle, 22 of 44 findings on code that nobody had changed were not reported again by the next review. A next review that keeps 0 findings can then be luck, so no fix cycle can be measured."
-verify = "Done when the stored reviews of the same unchanged code are read at $0 for the findings that come back and that do not, for each judge, the step that causes the change is named, the review ran on 1 real input as often as the first stage of the goal asks and the spread of its kept findings is recorded, and a change that raises the share reported again is proven, or a limit is accepted."
-after = [13]
-hitl = false
-risk = "high"
-references = ["related — story 9.2, the fix cycles that wait for this", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-measure-the-run-to-run-spread-of-the-review-on-a-real-case.md, the older story 3.7 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.7 of epic-release-0-81"]
-notes = ["The staged bar asks for 0 findings in 2 review runs or in 4 of 5."]
+notes = ["4 cases rest on an example of the book, and a rule of the judge that is narrower than the book raises them: caller-guard-before-the-premium-check, confirmation-built-from-private-helpers, mock-free-test-of-an-extracted-permission, query-name-that-also-saves. The refuter reads the same rule, so it cannot help.", "3 cases where the judge has the facts and answers wrongly: guest-read-from-a-missing-customer-id, join-beside-the-lookups-of-its-class, subfolder-that-names-a-kind-of-its-parent.", "9 lines where only the model varies: air-shipping-rule-on-the-product, availability-schema-with-misnamed-additions (the line on orderSchedules), cart-and-voucher-beside-the-checkout-service, four-nested-checks-around-an-action, http-client-arrives-among-the-utilities-of-a-web-module, pickup-slots-matched-by-position-inside-one-method (1 line), production-code-grouped-by-blank-lines, remote-address-check-beside-the-order-placement-service, remote-insurance-check-beside-the-rental-creation-service.", "The report names a smallest question for each of the 7 and a cheap thing to measure for some of the 9, such as showing the verifier the choice that the judge wrote. The 2 remote cases also depend on question 2 of story 14.", "The older 9 forbidden lines that the false finding of the judge itself reached are covered by this reading of the suite of 0.80.3.", "2026-12-30 — Dropped: moved to 8.7, 8.8, 8.11 and 8.12, by D526 (c)."]
 refine = true
 
 [[entry]]
@@ -112,32 +138,7 @@ after = []
 hitl = true
 risk = "medium"
 references = ["source — docs/records/decisions.md, D504", "related — story 8.5 and story 8.11, which read these cases", "related — _bmad-output/.archive/epic-belonging-with-siblings/tickets/story-the-folder-eval-cases.md, the older story 2 of epic-belonging-with-siblings", "related — _bmad-output/.archive/epic-belonging-with-siblings/tickets/story-the-class-eval-cases-methods-and-fields.md, the older story 6 of epic-belonging-with-siblings"]
-notes = ["109 folder cases and 25 class cases of the older epic stand in the suite. Only the held-back part and the confirmed answers were missing."]
-refine = true
-
-[[entry]]
-id = 8
-type = "story"
-title = "Run the design suite and the check-conventions suite whole once"
-description = "The design suite and the check-conventions suite never ran whole. Both run whole once for a baseline, and each failing line is read by the book first, as those of the code review were."
-verify = "Done when each suite ran whole once with its estimate stated before, each failing line is read by the book and is a fault of the case or a ticket, the 3 code-style writer cases that always fail have their ruling, the repair case no longer forbids the finding that its task asks for, the lending smoke case ran once, the design case renewal-asked-by-a-member-at-the-web-entry has a ruling on whether its limit of 12 children counts new folders, and both baselines stand beside that of the code review."
-after = []
-hitl = false
-risk = "medium"
-references = ["source — .workspace/reports/2026-12-12-audit-merged.md, item T2-4", "related — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/tickets/story-read-the-code-style-writer-cases-that-fail-the-same-way-in-e.md, the older story 3.9 of epic-stable-eval-suite", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.30 of epic-release-0-81"]
-notes = ["2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-4; its sources: rec 3712, rep P21; size M).", "A full suite needs the go of the person who pays, by the spending rules of this repository."]
-refine = true
-
-[[entry]]
-id = 5
-type = "story"
-title = "A stable eval suite"
-description = "After the corrections and the repairs, 3 whole suites of the code review run on 1 version. They show whether the suite is stable, and they end this epic."
-verify = "Done when 3 suites on 1 version show no case that fails and no case that changes, or the maintainer accepted a measured limit that names each case left with its count, and the new cases of the last releases passed in each of the 3 runs."
-after = [13, 14, 15, 16, 17, 18, 19]
-hitl = false
-references = ["source — docs/records/decisions.md, D143", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.24 of epic-release-0-81", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.25 of epic-release-0-81"]
-notes = ["Triage hint (void: no ticket is dropped by a triage hint, ruling of the maintainer of 2026-12-07; the Analyst's proposal was priority low, drop, because it improves the review suite and its gates, which the one-shot measure does not read)", "2026-12-29: the cases that fail in the review suite of 2026-12-29 are story 3.12, by the book first; this story stays about a result that changes between runs."]
+notes = ["109 folder cases and 25 class cases of the older epic stand in the suite. Only the held-back part and the confirmed answers were missing.", "2026-12-30 — Dropped: moved to 8.5 and 8.11, by D526 (c)."]
 refine = true
 
 [[entry]]

@@ -19,10 +19,11 @@ A person who runs the review gets the same right findings each time, on code and
 
 ## The order
 
-1. The stable eval suite comes first, because every other step is measured with it (D526 c).
-2. The judges move 1 at a time, each after its own cases are checked. The first judge has only stable cases, so its step and the trial beside it do not wait for the whole suite.
-3. The design goal is measured early on fictional briefs. Its fix cycle on real cases waits until the review gives the same findings on unchanged code.
-4. The findings on documents are a track of their own and wait for no other epic.
+1. The next epic is epic 8: the judges become small questions, 1 judge at a time.
+2. The evals of a judge are made right in its step, before old and new are compared on them. No judge of today is repaired only to make a case stable, because the split replaces it (D526 c).
+3. The measure of the whole suite comes after the last judge, in epic 3.
+4. The design goal is measured early on fictional briefs. Its fix cycle on real cases waits until the review gives the same findings on unchanged code, which is measured after the last judge.
+5. The findings on documents are a track of their own and wait for no other epic.
 
 ## Done when
 
@@ -50,7 +51,8 @@ A person who runs the review gets the same right findings each time, on code and
 ## Notes
 
 - Decision: 2026-12-30 — D526: 4 epics hold the plan. The initiatives review-any-abstraction and code-review-on-the-new-engine and the epic belonging-with-siblings close, and what is still wanted of them stands in these 4 epics or in the backlog. The older decisions of this file on releases 0.80.0 and 0.81 are history and stand in git.
-- Decision: 2026-12-30 — the 4 epics are epic 3 (stable eval suite), epic 8 (the judges become small questions), epic 9 (a design passes in 1 round) and epic 7 (findings on documents). The epics 1, 2, 4, 5 and 6 are closed.
+- Decision: 2026-12-30 — the 4 epics are epic 8 (the judges become small questions), epic 3 (stable eval suite, after the last judge), epic 9 (a design passes in 1 round) and epic 7 (findings on documents). The epics 1, 2, 4, 5 and 6 are closed.
+- Decision: 2026-12-30 — D526 (c): the stability of the evals becomes part of the split. The open stories of epic 3 on cases, facts and judges move into the stories of epic 8, and epic 3 keeps the checks of a run and the measures after the last judge.
 - Decision: 2026-12-12, still in force — the final code of a real case is the input of the fix cycle and never an oracle of 0 findings. A wrong finding, or one outside the change, in the first review never counts against the design.
 - Decision: 2026-12-12, still in force — the end goal is 0 kept findings after 1 redesign, and the staged bar of 2026-11-18 is its first stage.
 - Decision: 2026-12-12, still in force — a count never decides a design question at any scale. An unnamed part failure or a mixed level of abstraction decides.
