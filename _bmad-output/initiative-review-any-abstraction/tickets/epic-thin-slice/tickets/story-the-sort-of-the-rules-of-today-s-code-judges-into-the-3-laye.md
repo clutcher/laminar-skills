@@ -53,3 +53,4 @@ Verify: Count the rules of the method judge and the rows of the table, read that
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the sort of today's rules into the 3 layers stays as written (AD-19, D465).
 - 2026-12-30 — Open: no line records that the rules of the method judge and the rows of the table are equal and that each laminar row quotes a sentence of the book.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read that the rules of the method judge and the rows of the table are equal and that each laminar row quotes the book.

@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-4, INV-5, INV-6, INV-7, INV-9, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # The extraction by scripts and small questions
@@ -99,3 +100,4 @@ A document enters the model through readers and text questions that leave nothin
 
 - Decision: 2026-12-24 — D523: the extraction is rebuilt before phase 2 and replaces the extractor agent; the epic is sliced into 9 stories that each own their files. It replaces the extractor parts of epics 3, 12 and 13.
 - Risk: a small question over a group can miss what 2 groups say together, and the first paid measure of phase 2 shows it (story 10.15).
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The last 9 open tickets are done with a note on the record that falls away, and the goal of clean results on documents stands in epic most-findings-of-a-document-are-right.

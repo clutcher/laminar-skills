@@ -50,6 +50,7 @@ Verify: Read the scripts and their tests against each row; the tests are written
 - Files: under `scripts/extract/document/` of the skill, `DocumentOutline.mjs`, `ExtractedAbstractions.mjs` or `DocumentAbstractions.mjs`; tests `document-outline.test.mjs` and `document-abstractions.test.mjs`.
 - The eval tables already put the decision of a `Rule:` line on the heading (`plugins/laminar/evals/abstraction-review/README.md`, section on the expected abstractions), so no eval line changes.
 - 2026-12-30 — stays open: the read of the scripts and their tests against each row has no record. The tests pass.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the scripts and their tests against each row.
 
 ## References
 

@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-7, INV-9, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # A markdown document enters the model with a coverage report
@@ -87,3 +88,4 @@ Every part form of a markdown document enters the model as an abstraction with a
 - Decision: 2026-12-18 — E01-REQ-15 and E01-REQ-16 of epic E01 move here as E02-REQ-21 and E02-REQ-18, because the extraction split is written in this epic.
 - Decision: 2026-12-18 — the extraction measure, the expected abstractions and the frozen abstractions file are written in epic E04 and measured in epic E09; the batch size constant is measured there (AD-5).
 - Decision: 2026-12-24 — D519 and D520: the extraction stays; its workflow runs through stage files, and `wholeOnly` of a check replaces `!abstraction.partial`. A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The last 3 open tickets are done with a note on the record that falls away, and the goal of clean results on documents stands in epic most-findings-of-a-document-are-right.

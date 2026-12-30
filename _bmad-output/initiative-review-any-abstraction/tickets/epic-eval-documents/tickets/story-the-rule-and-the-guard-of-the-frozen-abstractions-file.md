@@ -7,7 +7,7 @@ covers: [E04-REQ-16]
 okrs: []
 invariants: [INV-1, INV-2, INV-5, INV-7]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [3, 5]
+after: [5]
 refined: true
 hitl: false
 risk: medium
@@ -58,3 +58,4 @@ Verify: Read the README and the guard script against the section The frozen abst
   - vocabulary rows frozen abstractions file and the identifiers
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.10 of epic step-engine replaces the guard of a judge run, which now asks steps. The text above stays as the record of what was written.
 - 2026-12-30 — stays open: story 10.16, the frozen abstractions files, is not done: no case folder holds `abstractions.json`. The tests pass.
+- 2026-12-30 — `after` no longer names story 5.3, which is dropped; story 13.11 of epic step-engine holds its work and is done.

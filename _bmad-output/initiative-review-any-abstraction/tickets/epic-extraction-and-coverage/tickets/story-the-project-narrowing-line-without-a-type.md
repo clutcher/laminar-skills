@@ -63,3 +63,4 @@ Verify: Read the reader and tests against AD-13; the builder runs no test (D495)
   - vocabulary rows: narrows line (drop the kind), left out by a narrowing (item words), the new identifiers
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.5 of epic step-engine replaces the place of the narrowing reader, and the check ids it knows, which now come from the check files. The text above stays as the record of what was written.
 - 2026-12-30 — stays open: the read of the reader against AD-13 has no record, and no test is found for E02-REQ-14, the headings of a decision template that go to no PF call.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the reader against AD-13. The test of E02-REQ-14 stands: .claude/skills/run-checklist/tests/abstraction-review/project-narrowing-plan.test.mjs, 6 of 6 pass with node --test on 2026-12-30.

@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7, INV-8, INV-9, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # Prediction Failure end to end on the smaller engine
@@ -115,3 +116,4 @@ The maintainer can read the files of the smaller engine for 1 check end to end: 
 - Retired: E01-REQ-15 — Extractor invents no owner or name, moved to epic E02 as E02-REQ-17 to E02-REQ-22, because the extraction split is written there (AD-5).
 - Retired: E01-REQ-16 — Coverage by script, moved to epic E02 as E02-REQ-18, where the coverage reads abstractions and relations.
 - Decision: 2026-12-24 — D519 and D520: the engine that this epic describes is rebuilt by epic step-engine: a check is a declaration of steps with 1 function that decides, with no `requires` expression, no `sends`, no judge file and no `why` by a judge. A requirement marked as replaced holds only as the record of what phase 1 wrote first.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The last 7 open tickets are done with a note on the record that falls away, and the goal of clean results on documents stands in epic most-findings-of-a-document-are-right.

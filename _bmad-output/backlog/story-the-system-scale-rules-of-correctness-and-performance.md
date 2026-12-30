@@ -1,9 +1,9 @@
 ---
-id: 1
+id: 262
 type: story
 title: "The system-scale rules of correctness and performance"
-parent: epic-system-scale-rules
-after: ["6.5", "10.12"]
+parent: backlog
+after: []
 okrs: ["OKR-1"]
 refined: false
 hitl: false
@@ -21,7 +21,6 @@ Verify: Done when each rule has a record that rests on a sentence of the book, a
 
 ## References
 
-- parent — _bmad-output/initiative-review-any-abstraction/tickets/epic-system-scale-rules/epic-system-scale-rules.md
 - prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, CAP-9, section Epic map and release slices, E08
 - related — _bmad-output/backlog/story-the-system-scale-rules-of-correctness-and-performance-in-the.md
 - source — docs/records/decisions.md, D426
@@ -30,3 +29,4 @@ Verify: Done when each rule has a record that rests on a sentence of the book, a
 
 - Open for the party review: AD-8 and AD-9 are PROPOSED, and a screen question may return for these rules where a presence question empties calls, with its own measure.
 - Open question: which of the rules reach a system and in which order, for the maintainer; the epic waits for the first release.
+- 2026-12-30 — moved from epic system-scale-rules, which is dropped by D526 (a). The wait on stories 6.5 (done) and 10.12 is removed, and it waits on a ruling; backlog story 111 holds the same open point.

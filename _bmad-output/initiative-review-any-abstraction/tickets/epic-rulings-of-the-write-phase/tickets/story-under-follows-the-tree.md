@@ -56,3 +56,4 @@ Verify: Read the scripts, the tests, `reference.md` and `SKILL.md` against each 
 
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.5 of epic step-engine replaces the code of `--under` and of a narrowing under an id; the rule of D517 (a) stays. The text above stays as the record of what was written.
 - 2026-12-30 — stays open: the read of the scripts, tests and skill texts against each row has no record. The refusal of the scope `item` has its test.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the scripts, tests and skill texts against each row.

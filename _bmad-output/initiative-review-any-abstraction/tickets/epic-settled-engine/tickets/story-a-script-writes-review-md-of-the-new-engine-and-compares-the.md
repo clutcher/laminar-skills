@@ -58,3 +58,4 @@ Verify: On stored results of both engines the command prints the 3 comparisons a
 - 2026-12-26: `write-engine-review.mjs` and `compare-engines.mjs` are written. They ran on no stored result of the new engine, because the old results have version 3; that run moved to phase 2, story 10.31.
 - 2026-12-26: story 10.45 is dropped (D524 t). Release 1 uses these scripts for the rough comparison with stored results, and the full run of both engines is backlog 209.
 - 2026-12-30 — Open: `.claude/skills/run-eval/tests/compare-engines.test.mjs` passes on made results, but no line records the command on stored results of the 2 real engines.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the run of the command on stored results of the 2 engines.

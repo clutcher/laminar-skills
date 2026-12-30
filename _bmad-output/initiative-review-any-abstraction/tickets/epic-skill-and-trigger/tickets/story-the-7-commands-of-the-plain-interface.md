@@ -66,3 +66,4 @@ Verify: Read the runner and its tests against AD-14 and the section The commands
   - hand 6.5 the list: commands, options, 3 source forms, results writes 3 files, workflow args model, effort and messageByCallId, drop of code-run and save-verify text
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.9 of epic step-engine replaces the 7 commands, which are now 5. The text above stays as the record of what was written.
 - 2026-12-30 — Open: the tests of the commands pass, but the acceptance also needs a clean trigger eval (story 10.9), and the trigger eval of release 0.80.3 passed 29 of 38 cases (local, not published).
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: none of its own. The clean trigger eval that its acceptance names is the run of story 10.9, which stays open; D519 and D520 make the 7 commands 5.

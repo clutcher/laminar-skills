@@ -64,3 +64,4 @@ Verify: Read each file against the table Maintainer setup and the word list of t
   - body-form, ruled-sentences and guide-records checks and their tests still read the old headings and the old record
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.1 of epic step-engine replaces the words, the settings and the body form. The text above stays as the record of what was written.
 - 2026-12-30 — Open: the full checklist ran clean on the released content of 0.80.3, but no line records the read of each file against the table Maintainer setup and the word list of the architecture.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of each file against the table Maintainer setup and the word list of the architecture.

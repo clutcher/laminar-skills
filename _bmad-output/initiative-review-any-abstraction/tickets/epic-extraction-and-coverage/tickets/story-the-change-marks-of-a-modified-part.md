@@ -59,3 +59,4 @@ Verify: Read the unit tests of the change marks and of the match on partial item
 - Kept: 2026-12-18 — the change marks stay as written (AD-6); the partial mark is checked in `requires` by `!abstraction.partial` (D511).
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.5 of epic step-engine replaces `!abstraction.partial` in a `requires` expression, which is now `wholeOnly`. The text above stays as the record of what was written.
 - 2026-12-30 — stays open: the read of the items that the fixture expects against its source lines has no record. The tests pass.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the items that the fixture expects against its source lines.

@@ -28,3 +28,4 @@ Verify: Done when the line stands under `.claude/rules/conventions/` of the refe
 - Details in the private notes of the project folder.
 - 2026-12-12: audit correction C-19 (same report): cite the author's line that the answer of a cancel is a *Result, and the decider's line that sends the name to the conventions of the project.
 - 2026-12-30: left open. Missing: the line in the conventions of the reference project, or a ruling that drops it. A search of its conventions folder found no such line.
+- 2026-12-30 — Dropped: the work belongs to another project and lands in its conventions; this plugin keeps no ticket for it.

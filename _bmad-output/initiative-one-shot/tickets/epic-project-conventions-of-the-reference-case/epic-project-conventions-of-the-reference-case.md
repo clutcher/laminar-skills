@@ -4,6 +4,7 @@ title: "Project conventions of the reference case"
 parent: initiative-one-shot
 sources: [docs/records/decisions.md]
 refined: false
+status: dropped
 ---
 
 # Project conventions of the reference case
@@ -29,3 +30,7 @@ The reference project holds every convention rule that the one-shot work ruled f
 
 - source — docs/records/decisions.md
 - parent — _bmad-output/initiative-one-shot/initiative-one-shot.md
+
+## Notes
+
+- 2026-12-30 — Dropped with its 4 tickets: the work belongs to another project.

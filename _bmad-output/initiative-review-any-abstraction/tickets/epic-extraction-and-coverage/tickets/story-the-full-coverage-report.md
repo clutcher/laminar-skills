@@ -56,3 +56,4 @@ Verify: Read the unit tests of the coverage script on hand-made returns and read
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the full coverage report stays as written; its read of items becomes a read of abstractions and relations in story 3.5 (AD-5).
 - 2026-12-30 — stays open: the read of the coverage report that each eval document is expected to give has no record. The tests pass.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of the coverage report that each eval document is expected to give.

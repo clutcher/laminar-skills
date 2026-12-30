@@ -60,3 +60,4 @@ Verify: Run the checklist on the final tree and read the classes `words` and `vo
 - Owed:
   - for review: `retired-words.test.mjs` keeps a name that holds an allowed sense of 2 or more words, and no test covers it
 - 2026-12-30 — stays open: the writer A/B of story 10.21 has not run, and no record shows the same-output gate of the renamed scripts. The checks are clean.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the same-output compare of the renamed scripts and the writer A/B of story 10.21, which stays open as its own ticket.

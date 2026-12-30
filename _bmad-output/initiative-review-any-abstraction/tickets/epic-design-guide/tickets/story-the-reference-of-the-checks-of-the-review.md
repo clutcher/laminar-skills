@@ -7,7 +7,7 @@ covers: [E07-REQ-01, E07-REQ-02, E07-REQ-04, E07-REQ-05, E07-REQ-06, E07-REQ-07,
 okrs: []
 invariants: [INV-1, INV-2, INV-7, INV-8]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [5]
+after: []
 refined: true
 hitl: false
 risk: medium
@@ -65,3 +65,4 @@ Verify: Read the reference against the 4 declarations and the manuscript; the bu
   - agent-bodies.md line 109 could name the checks reference
 - Decision: 2026-12-24 — D519 and D520 replace the result of this story in part or in full: story 13.6 of epic step-engine replaces the reference of the checks. The text above stays as the record of what was written.
 - 2026-12-30 — Open: the check guide-records reports 0 defects, but no line records the read of the reference against the check declarations and the manuscript.
+- 2026-12-30 — `after` no longer names story 2.5, which D525 (e) dropped with no replacement.

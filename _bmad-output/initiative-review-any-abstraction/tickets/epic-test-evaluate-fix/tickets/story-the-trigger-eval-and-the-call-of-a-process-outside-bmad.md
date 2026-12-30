@@ -7,7 +7,7 @@ covers: [E09-REQ-11, E09-REQ-12, E09-REQ-28, E09-REQ-29, E09-REQ-87, E09-REQ-94]
 okrs: []
 invariants: [INV-5, INV-12]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [3, "15.21", "6.1", "6.5"]
+after: [3]
 refined: true
 hitl: true
 risk: medium
@@ -62,3 +62,4 @@ Verify: Done when the skill starts on each should-start prompt and on no should-
 - Replanned: 2026-12-18 — the story stays for the smaller engine (D498, D501, D503 and D508 to D511); its text changes only where the requirements of its epic changed.
 - Decision: 2026-12-24 — D519: this story runs on the step engine of epic step-engine, with its 5 commands, and a judge here means a check.
 - Decision: 2026-12-25 — phase 1 writes the input from code with no paid run (story 15.21), so this story also runs it from a branch to the report (E09-REQ-94).
+- 2026-12-30 — `after` no longer names stories 15.21, 6.1 and 6.5, which D524 (yy) dropped with the skill abstraction-review; the trigger cases that this eval runs are those of the skill review.

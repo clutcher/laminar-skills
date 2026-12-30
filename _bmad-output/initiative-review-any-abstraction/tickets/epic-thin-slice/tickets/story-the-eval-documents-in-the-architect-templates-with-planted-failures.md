@@ -56,3 +56,4 @@ Verify: Read each planted failure and each simple form against the book sentence
 - written in phase 1, nothing run, awaits the maintainer's review and phase 2
 - Kept: 2026-12-18 — the eval documents stay as written; their expected and forbidden lines are rewritten by story 5.3 of epic E04 (D498, D501, D503 and D511).
 - 2026-12-30 — Open: the documents stand and ran in release 0.80.3, but no line records the read of each planted failure, simple form and expected line against the book and its check, or of the count of documents against the templates.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the read of each planted failure, simple form and expected line against the book and its check, and of the count of documents against the templates.

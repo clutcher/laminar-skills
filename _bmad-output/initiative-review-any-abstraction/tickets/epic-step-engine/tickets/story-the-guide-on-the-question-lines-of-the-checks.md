@@ -7,7 +7,7 @@ covers: [E13-REQ-13]
 okrs: []
 invariants: [INV-7, INV-8]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [2, 3, 4]
+after: [3, 4, 17]
 refined: true
 hitl: false
 risk: medium
@@ -59,3 +59,4 @@ Verify: Compare the question lines and `which-belong-to-the-same-part.md` with t
 - Decision: 2026-12-24 — each question stands only in its agent file, so the question files in the skill and the generator that this story names are gone (D519).
 - Decision: 2026-12-25 — by D521 (f): the questions of UP1 that this file names are replaced by the 5 questions that the epic step-engine lists in its notes; the text above stays as it was written.
 - 2026-12-30 — Open: the file `which-belong-to-the-same-part.md` no longer exists, so the compare of the Verify line cannot run, and no ruling names this story as replaced. No clean graded run is recorded either.
+- 2026-12-30 — `after` repointed: story 13.2 is dropped, and stories 13.16 and 13.17 replace its answering agent.
