@@ -22,6 +22,7 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 | D304 | DECIDED / no change | No build wrapper binary in the public tree |
 | DL-56 | DECIDED / no change | Totals is no accepted plural type name |
 | DL-62 | DECIDED / no change | A bare flag of a side effect beside a whole object in a result type stays a class finding |
+| D482 | DECIDED / no change | Release 0.80.0 ships on its full eval suite and the replays, with the one-shot run as the test of 0.81 |
 
 ## Details
 
@@ -212,3 +213,17 @@ Decisions that no longer stand as their own rule: retired, replaced or absorbed,
 - **Decided:** 2026-11-19
 - **Refs:** plugins/laminar/agents/review/simplicity/judge-class.md
 - **Keywords:** review, class judge, mail sent, sent mails
+
+---
+
+## D482 Release 0.80.0 ships on its full eval suite and the replays, with the one-shot run as the test of 0.81
+
+- **Status:** DECIDED / no change
+- **Idea:** Prove release 0.80.0 by a passing fix cycle on a real project before any push, as D456 rules.
+- **Decision:** The first fix cycle on 0.80.0 failed its bar, which was written before the run: at most 7 valid open items in the change, at most 2 that escaped every check and at most 5 caught and left open, every valid open item attributed to a ticket, where a wrong finding or one outside the change never counts. It held 20 valid open items, 16 escaped and 4 caught and left open, so that build was not pushed. The work then went in this order: all changes at once with the new eval cases written in parallel, the new evals until stable, the full suite until stable, then a run on the code of the project. A later run held 8 valid open items against the bar of 7, a fail by either reading of caught, and 2 of its items were valid only by the ruling of D481. The ruling is that 0.80.0 is released without a full rerun: the evidence is the full eval suite, a later run against the first, and the $0 replays of each fix; a small design eval tests the input checks at the entries; the evals that later changes touched run again, which are the review cases of the prevention judge, the changed cases and 4 design cases, with a stop of $70; and the release notes say that the one-shot run is the test of 0.81. Story 2.27, the resume of a design run after a usage limit, moves to 0.81, and a run that meets a limit uses the operator workaround: wait for the reset, then resume by a fixed leg template with a script that reads the stored run and prints the next step. An intermediate release such as 0.79.3 stays an open idea. The pushed project skills run on 0.80.0 with no break and 4 degradations, which are the held exit 3 without last-plan, a self-check answer listed twice, the plan cap of 3 and self-check-not-run as a stop; the release goes first and the project commits after it, and contract rows 68, 71 and 88 name 0.80.0 where they named the release after 0.78.0 or 0.77.0. A run counts no weekly limit, because other projects use the same accounts; the dollar stops and the cost reports stay. A release is proven from a local install of its branch before any push, because a push cannot be taken back.
+- **Why:** It ordered the work before the release 0.80.0, which is out with 3 later releases. The one-shot run that it leaves to 0.81 belongs to the one-shot epic of D526.
+- **Decided:** 2026-12-18
+- **Change:** The earlier ruling no longer holds a passing fix cycle on a real project as the proof before the push: the push waits on the evidence above. D456 keeps its bar as the measure of 0.81.
+- **Refs:** .claude/skills/move-the-version/SKILL.md, .claude/skills/run-eval/SKILL.md
+- **Keywords:** release 0.80.0, one-shot, fix cycle, bar, full suite, replay, 0.81, usage limit, intermediate release, consumer contract, weekly limit
+- **Merged:** D455
