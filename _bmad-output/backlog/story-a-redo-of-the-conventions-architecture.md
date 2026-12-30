@@ -19,7 +19,7 @@ Verify: Done when the go comes and the eval sets judge the rewrite.
 
 ## References
 
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-thin-slice/tickets/story-the-rules-of-form-the-check-record-and-the-prediction-failure-judge.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-thin-slice/tickets/story-the-rules-of-form-the-check-record-and-the-prediction-failure-judge.md
 
 ## Notes
 

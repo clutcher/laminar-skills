@@ -20,7 +20,7 @@ Verify: Done when a judge raises it on an eval case and stays silent on the shar
 ## References
 
 - source — docs/records/decisions.md, D23
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-generic-judges/tickets/story-the-incomplete-mental-model-judge.md
 
 ## Notes
 

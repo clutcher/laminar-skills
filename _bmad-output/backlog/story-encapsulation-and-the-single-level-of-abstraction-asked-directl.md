@@ -6,7 +6,7 @@ parent: backlog
 covers: [E09-REQ-11, E09-REQ-12, E09-REQ-48, E09-REQ-55, E09-REQ-71, E09-REQ-76]
 okrs: []
 invariants: [INV-7, INV-12]
-context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
+context: [_bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md]
 after: []
 refined: false
 hitl: true
@@ -48,8 +48,8 @@ Verify: Done when each new line has its verdict before the run, the question has
 ## References
 
 - parent — _bmad-output/backlog/backlog.md
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, parts 1, 5, 6, 9 and 10
-- analysis — _bmad-output/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md, sections 2 and 4: the text and the result of the single level of abstraction (P1), and why encapsulation has no rate
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, parts 1, 5, 6, 9 and 10
+- analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md, sections 2 and 4: the text and the result of the single level of abstraction (P1), and why encapsulation has no rate
 - source — docs/records/decisions.md, D521, D524
 
 ## Notes

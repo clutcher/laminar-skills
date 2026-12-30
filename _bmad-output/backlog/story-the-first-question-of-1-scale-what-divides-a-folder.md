@@ -21,7 +21,7 @@ Verify: Done when the maintainer has ruled on it: a decisions record entry says 
 ## References
 
 - source — docs/records/decisions.md, D504, D519, D524
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 1
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, section The step engine, part 1
 
 ## Notes
 
@@ -30,5 +30,5 @@ Verify: Done when the maintainer has ruled on it: a decisions record entry says 
 - The measure: 3 runs on folders divided by the business, folders divided by layers and mixed ones, with estimate, go and measured cost, each run with no conversation behind it and a copy of its prompts. The generic questions must give the same results as without it, and the new question gets its wording-test record.
 - A mix of business and technical names alone gives no finding (D519). No rule stands on a name ending, a kind of class or the name of 1 folder (D504).
 - Open question: the text of the question, its answer form, and what the answer *technical layers* changes. D519 rules that a mix is a sign and no finding by itself, and D504 that a folder may be divided by what its parts do or by what code they contain. The maintainer rules it with the first numbers, and the question names the book sentence that it rests on (INV-7).
-- Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/initiative-code-review-on-the-new-engine) because no new question and no new rule join before the switch.
+- Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/.archive/initiative-code-review-on-the-new-engine) because no new question and no new rule join before the switch.
 - 2026-12-30 — related: story 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in.

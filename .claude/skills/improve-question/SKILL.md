@@ -17,7 +17,7 @@ The questions of 1 failure and the script that joins their answers are 1 flow. A
 - A case line that a person judged changes only by a sentence of the book or by that person. A line that a ruling calls borderline counts neither way.
 - Read no held-out line, also not in a report or a grade. Name a line seen by accident in the report, and count its result as tuned.
 - Change no file of the repository before the ruling, except the evidence file.
-- After each run and each ruling, the architect of BMad (`bmad-method:bmad-agent-architect`) updates the evidence file, `_bmad-output/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md`, 1 row for each question.
+- After each run and each ruling, the architect of BMad (`bmad-method:bmad-agent-architect`) updates the evidence file, `_bmad-output/.archive/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md`, 1 row for each question.
 
 ## 2. The steps of a round
 

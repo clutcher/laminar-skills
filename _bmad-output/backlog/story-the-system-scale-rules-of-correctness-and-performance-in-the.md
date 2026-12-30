@@ -20,7 +20,7 @@ Verify: Reopens on a ruling.
 ## References
 
 - source — docs/records/decisions.md, D426
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-system-scale-rules/epic-system-scale-rules.md
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-system-scale-rules/epic-system-scale-rules.md
 
 ## Notes
 

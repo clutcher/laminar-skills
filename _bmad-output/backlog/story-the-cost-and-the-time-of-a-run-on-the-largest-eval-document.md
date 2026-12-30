@@ -6,7 +6,7 @@ parent: backlog
 covers: [E09-REQ-11, E09-REQ-12, E09-REQ-16, E09-REQ-37, E09-REQ-43]
 okrs: [OKR-6, OKR-7, OKR-14]
 invariants: [INV-12]
-context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
+context: [_bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md]
 after: []
 refined: true
 hitl: true
@@ -45,8 +45,8 @@ Verify: Done when the cost and the time of each graded run are recorded against 
 ## References
 
 - parent — _bmad-output/backlog/backlog.md
-- prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, section Epic map and release slices
-- architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-17
+- prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, section Epic map and release slices
+- architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-17
 - source — docs/records/decisions.md, D498, D501, D510
 
 ## Notes

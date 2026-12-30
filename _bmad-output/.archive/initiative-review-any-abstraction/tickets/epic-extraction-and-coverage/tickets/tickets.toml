@@ -1,0 +1,86 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Every part form of a markdown document enters both trees"
+description = "The extractor of the thin slice widens to every part form: headings, list items, table rows, fenced blocks and paragraphs, each into the design tree or the document tree with the limits its source states. A schema written in a document enters as table items and column items."
+verify = "Done when the unit tests of the outline and the items check are written and read, and the outline that each eval document is expected to give, read against its source lines, lists every stated part form; the builder runs no test (D495)."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05"]
+invariants = ["INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR3, FR5, FR6", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-3, AD-5", "related — _bmad-output/backlog/story-forms-the-design-model-does-not-hold.md", "source — docs/records/decisions.md, D426, D427, D467, D501"]
+notes = ["Paid runs: none; the paid extraction of the eval documents stands in epic 10 (D495).", "The part of backlog 66 about a schema written in a document is folded in here; the rest of backlog 66 stays in the backlog (analysis section 3).", "Decided by D493: the table and column kinds (AD-3), the outline form and the batches (AD-5) stand in the architecture, and the builder decides none of them; the batch limit is measured in phase 2."]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "The change marks of a modified part"
+description = "An item that changes an existing part shows which parts are unchanged, or is marked partial where its current contents are not known, and a check that needs the whole never reaches a partial item. The item id stays stable across an edit that renames nothing."
+verify = "Done when the unit tests of the change marks and of the match on partial items are written and read, and the items that the fixture expects of a modified part, read against its source lines, carry a change mark with its change text or the partial mark; the builder runs no test (D495)."
+covers = ["E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09"]
+invariants = ["INV-4", "INV-9"]
+after = [5, "7.22"]
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR7, FR21", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-4, AD-6, AD-8", "source — docs/records/decisions.md, D273, D467, D511"]
+notes = ["Paid runs: none; no test runs in this phase (D495).", "Decided by D493: the change and partial marks (AD-6, OQ-15) and the id across an edit (AD-4, OQ-10) stand in the architecture, and the builder decides none of them."]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "The full coverage report"
+description = "The coverage report of the thin slice grows to the full form: every stated part of every part form, each lookup that found nothing, such as a parent or a user with no item, and the count by status. An absence is no defect."
+verify = "Done when the unit tests of the coverage script are written on hand-made returns and read, and the report that each eval document is expected to give from its hand-made returns lists each stated part with its status and reports no absence as a finding; the builder runs no test (D495)."
+covers = ["E02-REQ-10", "E02-REQ-11", "E02-REQ-12"]
+invariants = ["INV-4", "INV-5"]
+after = [5]
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR8, NFR7", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-5", "source — docs/records/decisions.md, D426, D501"]
+notes = ["Paid runs: none; the 100% share of OKR-4 is read in epic 10 (D495).", "Settled by D501: the thin form of the report moves into E01, and this story keeps the full part forms, the empty lookups and the counts."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A project narrows a check by its id and scope"
+description = "A project leaves the headings of a fixed template out of 1 check by the id of the check and a scope, through a narrowing line in its conventions folder. The review lists each left-out item apart, and the skill holds no rule for the template."
+verify = "Done when the unit tests of the reader and the plan on a fixture conventions file are written and read, the left-out list that the render is written to produce for it names each left-out heading under its narrowing line, and the files of the skill hold no rule for a template; the builder runs no test (D495)."
+covers = ["E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16"]
+invariants = ["INV-7", "INV-10"]
+after = []
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR9, FR20", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-13", "source — docs/records/decisions.md, D273, D430, D465, D467"]
+notes = ["Paid runs: none; no test runs in this phase (D495).", "Decision: 2026-12-17 — the story follows D465 and AD-13 (RULED); the earlier Overrides wording is retired.", "Decided by D465: section 9 of authority.md names the narrowing of D465 in 1 sentence; the story never edits that file."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The script part of the extraction: heading abstractions, stated parts, spans and relations"
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-17", "E02-REQ-18", "E02-REQ-22"]
+after = ["7.18"]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 6
+type = "story"
+title = "The Haiku extractor, its workflow and the checked return"
+covers = ["E02-REQ-19", "E02-REQ-20", "E02-REQ-21"]
+after = [5]
+hitl = false
+risk = "high"
+
+[[entry]]
+id = 7
+type = "story"
+title = "The project narrowing line without a type"
+covers = ["E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16"]
+after = [5]
+hitl = false
+risk = "medium"

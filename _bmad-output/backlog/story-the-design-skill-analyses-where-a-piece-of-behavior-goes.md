@@ -48,7 +48,7 @@ Verify: Done when the analysis is recorded, the changed text of the design skill
 - context — plugins/laminar/skills/design/references/design-decisions.md, `owners`, key `placement`
 - context — docs/records/decisions.md, D339, D504
 - related — _bmad-output/backlog/spike-who-owns-a-check-on-part-of-a-domain-object-where-a-path-hol.md, the owner of 1 kind of check
-- after — _bmad-output/epic-belonging-with-siblings/tickets/tickets.toml, story 8, the release of the folder judge and the class judge
+- after — _bmad-output/.archive/epic-belonging-with-siblings/tickets/tickets.toml, story 8, the release of the folder judge and the class judge
 
 ## Notes
 

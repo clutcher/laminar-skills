@@ -1,0 +1,14 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The BMad hook text for the first place of the guide and the review"
+description = "The guide is read before an architecture document is written, and the review runs on the finished document after it closes, through entries in the customization folder of the project only. Phase 1 writes the text of the review entry for the first place and of the guide entry; it tries no place."
+verify = "Done when the entry texts in reference.md are read against AD-15, the review entry names its condition, its run, its reopen step and its findings path, and the list of changed files holds no path under _bmad/."
+covers = ["E06-REQ-01", "E06-REQ-02", "E06-REQ-03", "E06-REQ-04", "E06-REQ-05", "E06-REQ-06", "E06-REQ-07", "E06-REQ-08", "E06-REQ-09"]
+invariants = ["INV-1", "INV-2", "INV-11"]
+after = ["6.5"]
+hitl = false
+risk = "medium"
+references = ["prd — _bmad-output/.archive/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR23", "architecture — _bmad-output/.archive/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-15", "source — docs/records/decisions.md, D432, D467, D495"]
+notes = ["Paid runs: none; the trial of the 3 places is story 10.10 (D495).", "Decided by D493 (AD-15): the text of both entries stands in the architecture, phase 1 writes only the first place, and the builder decides none of it.", "D432 allows scoped trial entries under this repository's own _bmad/custom/ for the hook trial only; that gates story 10.10, and this story adds none."]
+refine = true

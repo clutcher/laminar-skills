@@ -58,7 +58,7 @@ Verify: Done when the check finds every expected line that `code-case-line-notes
 ## References
 
 - parent — _bmad-output/backlog/backlog.md
-- analysis — _bmad-output/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md, sections 1 and 4: how a question is measured, and which ways to ask fell
+- analysis — _bmad-output/.archive/initiative-review-any-abstraction/analysis-evidence-of-the-questions.md, sections 1 and 4: how a question is measured, and which ways to ask fell
 - source — docs/records/decisions.md, D521 (m), (q) and (r), D442, D465
 - source — the book, *The Common Pitfalls*, *Enums Over Boolean Flags*
 - source — plugins/laminar/skills/code-style/references/classes.md, section 6

@@ -61,7 +61,7 @@ Verify: Done when the first step lists what exists at $0, the design asks both q
 - source — docs/records/decisions.md, D438
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/story-writers-the-design-and-the-review-catch-a-second-type-of-1.md, story 2.32, which this story never pulls against
 - related — _bmad-output/backlog/story-forms-the-design-model-does-not-hold.md, ticket 66, whose schema-language part moves here
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-extraction-and-coverage/tickets/story-every-part-form-of-a-markdown-document-enters-both-trees.md, story 3.1, which holds a schema written in a document
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-extraction-and-coverage/tickets/story-every-part-form-of-a-markdown-document-enters-both-trees.md, story 3.1, which holds a schema written in a document
 - related — _bmad-output/initiative-one-shot/tickets/epic-release-0-80-0/tickets/spike-find-why-a-design-still-offers-a-type-per-state-where-no-bus.md, spike 2.33
 - background — .workspace/projects/<project>/notes/2026-12-16-second-type-and-schema/, conversation-1-schema.md, facts-code-and-reviews.md and analysis.md
 

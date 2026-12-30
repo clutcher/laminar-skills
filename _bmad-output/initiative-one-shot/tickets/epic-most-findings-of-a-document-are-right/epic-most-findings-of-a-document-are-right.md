@@ -41,8 +41,8 @@ A writer who reads the findings of the review of a document finds most of them r
 ## References
 
 - parent — _bmad-output/initiative-one-shot/initiative-one-shot.md
-- related — _bmad-output/initiative-review-any-abstraction/initiative-review-any-abstraction.md, where this epic started
-- related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-most-findings-of-the-review-by-failure-on-a-document-are-rig.md, story 10.60, the fixes made before this epic
+- related — _bmad-output/.archive/initiative-review-any-abstraction/initiative-review-any-abstraction.md, where this epic started
+- related — _bmad-output/.archive/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-most-findings-of-the-review-by-failure-on-a-document-are-rig.md, story 10.60, the fixes made before this epic
 - source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md
 - source — local, not published — .workspace/reports/2026-12-30-second-look-at-document-findings.md
 - source — local, not published — .workspace/reports/2026-12-30-rerun-of-the-2-designs.md

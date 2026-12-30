@@ -79,7 +79,7 @@ Verify: Done when each of REQ-01 to REQ-04, REQ-10 and REQ-11 has its eval case,
 
 ## Notes
 
-- Decision: 2026-12-27 — the work starts after the code review has switched to the new engine (epic code-review-moves of `_bmad-output/initiative-code-review-on-the-new-engine`). The move is proved by messages and reports that stay equal to the stored runs, and a new body text would mix 2 causes of a difference.
+- Decision: 2026-12-27 — the work starts after the code review has switched to the new engine (epic code-review-moves of `_bmad-output/.archive/initiative-code-review-on-the-new-engine`). The move is proved by messages and reports that stay equal to the stored runs, and a new body text would mix 2 causes of a difference.
 - Decision: 2026-12-27 — where a judge is split by its failures (epic split-judges-by-failure), the change goes into the new questions.
 - Rulings behind the requirements, as they stand for this ticket:
   - D525 (aa) and D107: the fields of `Query` are data and no methods, so no verb is asked of them, also where a field takes an input. `naming.md`, section 3, of code-style says the same of each schema type that holds data, and lets the method that a framework binds to a field keep its name.
