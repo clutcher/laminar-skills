@@ -22,6 +22,10 @@ const RUNS_THAT_ASK_THE_FINDER_ON_A_LOWERED_FINDING = Object.freeze(["suite/case
 
 const leaveOutTheLineOfTheFinder = text => text.split(LINE_BREAK).filter(line => line !== LINE_OF_NO_ANSWER_OF_THE_FINDER).join(LINE_BREAK);
 
+const VERSION_OF_THE_PLUGIN = /("name": "laminar-review",\s*"version": )"\d+\.\d+\.\d+"/;
+
+const leaveOutTheVersionOfThePlugin = text => text.replace(VERSION_OF_THE_PLUGIN, "$1\"\"");
+
 const NO_OWN_LINE = "E6 no own line stands in the abstraction";
 
 const LINES_OF_THE_PYTHON_PROPERTY = Object.freeze(["openConstructs A13"]);
@@ -45,7 +49,7 @@ const LIMIT_OF_THE_JUDGES = /^(- )?The (?:review does not ask yet|judges do not 
 
 const leaveOutTheLimitOfTheJudges = text => text.replace(LIMIT_OF_THE_JUDGES, "");
 
-// Each difference that the plan of the move names, with the row in which it can stand. Every other difference fails the proof.
+// Each difference that the plan of the move names, and the version of the plugin, which each release moves, with the row in which it can stand. Every other difference fails the proof.
 export const KNOWN_DIFFERENCES = Object.freeze([
   {
     name: "the refuter is not asked where the proving line does not stand",
@@ -61,6 +65,11 @@ export const KNOWN_DIFFERENCES = Object.freeze([
     name: "a place is the line in which the name stands",
     rows: ["by-failure"],
     holds: ({ expected, actual }) => differsOnlyIn(expected, actual, LINE_OF_A_PLACE, isTheNextNameLine),
+  },
+  {
+    name: "the report names the version of the plugin that wrote it",
+    rows: ["reports"],
+    holds: ({ what, expected, actual }) => what === "review.sarif" && expected !== undefined && actual !== undefined && leaveOutTheVersionOfThePlugin(expected) === leaveOutTheVersionOfThePlugin(actual),
   },
   {
     name: "the report of a document says that the review by failure asks what the judges do not, by D524 (aaa)",

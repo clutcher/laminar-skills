@@ -42,6 +42,23 @@ for (const { words, isKnown, difference } of [
   });
 }
 
+const writeSarif = ({ version = "0.80.2", formatVersion = "2.1.0", level = "warning" }) => JSON.stringify({ version: formatVersion, runs: [{ tool: { driver: { name: "laminar-review", version } }, results: [{ level }] }] }, null, 2);
+
+for (const { words, isKnown, actual, what = "review.sarif" } of [
+  { words: "know another version of the plugin", isKnown: true, actual: { version: "0.80.3" } },
+  { words: "not know another finding beside another version of the plugin", isKnown: false, actual: { version: "0.80.3", level: "note" } },
+  { words: "not know another version of the format of the report", isKnown: false, actual: { formatVersion: "2.2.0" } },
+  { words: "not know another version in another report file", isKnown: false, actual: { version: "0.80.3" }, what: "review.md" },
+]) {
+  test(`should ${words} as a difference of the review`, () => {
+    // when
+    const known = findKnownDifference("reports", { run: { name: "suite/case-001" }, what, expected: writeSarif({}), actual: writeSarif(actual) });
+
+    // then
+    assert.equal(known !== undefined, isKnown);
+  });
+}
+
 test("should read 2 messages as equal when they name files of another path with the same text", () => {
   // given
   const storedRun = writeRun({ "code-under-review/U1.md": "class Cart {}" });
