@@ -1,15 +1,15 @@
 [[epic]]
-id = 3
-slug = "epic-stable-eval-suite"
-title = "The eval suite gives the same answer in each run, with no failing case"
-description = "3 suites of the code review on 1 version show no case that fails and no case that changes, or at most the limit that the maintainer accepted."
-
-[[epic]]
 id = 8
 slug = "epic-judges-become-small-questions"
 title = "The judges of the code review are small questions that hold for any abstraction"
 description = "Each judge that moves is replaced by small questions that are at least as good on its cases, 1 judge at a time, and each other judge stays by a ruling."
-after = [{ epic = 3, needs = "the cases of a judge checked by the book before its step" }]
+
+[[epic]]
+id = 3
+slug = "epic-stable-eval-suite"
+title = "After the last judge has moved, the eval suite gives the same answer in each run, with no failing case"
+description = "After the last judge has moved, 3 suites of the code review on 1 version show no case that fails and no case that changes, or at most the limit that the maintainer accepted."
+after = [{ epic = 8, needs = "the last judge moved, before the whole suites are measured" }]
 
 [[epic]]
 id = 9

@@ -78,4 +78,4 @@ Verify: Done when the check finds every expected line that `code-case-line-notes
 - `thing-type-holds-whether-its-mail-was-sent` stays with the generic questions, because its line rests on whose field it is and not only on the boolean.
 - Its questions get their ids and their place in the script of a failure by D524. Which failure holds them is settled with the source conflicts above.
 - Decision: 2026-12-25 — phase 1 builds the engine without this check. It stays in phase 2, after the generic questions hold on the code cases, and its source conflicts wait for a ruling.
-- 2026-12-30 — moved from epic-test-evaluate-fix 29 by D526 (a), and its older waits are removed: the guide asks the question already; the check waits until the small questions hold on code (story 8.5). Story 3.16 repairs the 1 case of the code review.
+- 2026-12-30 — moved from epic-test-evaluate-fix 29 by D526 (a), and its older waits are removed: the guide asks the question already; the check waits until the small questions hold on code (story 8.5). Story 8.7 takes in the 1 case of the code review.

@@ -99,3 +99,7 @@ boolean isCustomerInformed = cancellation.sentMails().contains(SentMail.CUSTOMER
 - parent — _bmad-output/initiative-one-shot/tickets/epic-stable-eval-suite/epic-stable-eval-suite.md
 - source — local, not published — .workspace/reports/2026-12-30-always-failing-cases-by-the-book.md
 - source — local, not published — .workspace/reports/2026-12-30-changing-cases-by-the-book.md
+
+## Notes
+
+- 2026-12-30 — Dropped: moved to 8.7, 8.11 and 8.12, by D526 (c). The maintainer answers each question when its judge is moved: question 4 in story 8.7, questions 2 and 3 in story 8.11, question 1 in story 8.12. This file keeps the full text of the 4 questions for these stories.

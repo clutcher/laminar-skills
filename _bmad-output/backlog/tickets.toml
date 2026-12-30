@@ -869,7 +869,7 @@ description = "The class judge reports the copied paid time in an order in 14 of
 verify = "Done when the calls that miss the copy are read at $0 from the stored runs for the reason of each miss, a wording or a script fact that makes the judge report it in 10 or more of 12 calls is tested by the skill test-agent-wording with its clean twin, and the count before and after stands in the notes."
 risk = "medium"
 references = ["source — .workspace/rulings-pending/2026-12-11-release-0-80-0.md, the lines after the full review suite eval-r801, 2026-12-16", "related — story 2.32, the full suite eval-r801"]
-notes = ["2026-12-16: filed from the attribution A/B of the 3 failures on changed judges of eval-r801 (class judge, old and new body, 14 of 24 each). Proposed for release 0.81; the backlog has no release field, so it is set nowhere.", "2026-12-30 — related: story 3.19, the right cases that a judge answers differently of the initiative one-shot reads this ticket. It stays here and is not taken in."]
+notes = ["2026-12-16: filed from the attribution A/B of the 3 failures on changed judges of eval-r801 (class judge, old and new body, 14 of 24 each). Proposed for release 0.81; the backlog has no release field, so it is set nowhere.", "2026-12-30 — related: story 8.7, the unnamed part on classes, of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 
 [[entry]]
 id = 182
@@ -1216,7 +1216,7 @@ after = []
 hitl = true
 risk = "medium"
 references = ["source — docs/records/decisions.md, D504, D521", "local, not published — .workspace/reports/2026-12-25-a-second-step-that-checks.md, section 12", "related — _bmad-output/backlog/story-the-refuter-on-folders-split-by-the-kind-of-code.md, ticket 194"]
-notes = ["2026-12-25: filed; not scheduled.", "To reproduce: give the refuter the stored findings on the 4 folders of the report, whose lab numbers are a063, a080, a081 and a092.", "Cause hypothesis: the rules of the module judge that the refuter reads do not say that entries can be details of 1 part by what they are. On 1 of the 4 the cause is another one: a detail belongs inside the entry that already names its part.", "Open question: these 4 were seen in a trial of 1 call for each finding and not in a full review, where the verifier may still keep them. The first step is that proof.", "Ticket 194 holds a measured text for the same section on folders split by the kind of code. Work on both together.", "2026-12-30 — related: stories 3.19 and 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in."]
+notes = ["2026-12-25: filed; not scheduled.", "To reproduce: give the refuter the stored findings on the 4 folders of the report, whose lab numbers are a063, a080, a081 and a092.", "Cause hypothesis: the rules of the module judge that the refuter reads do not say that entries can be details of 1 part by what they are. On 1 of the 4 the cause is another one: a detail belongs inside the entry that already names its part.", "Open question: these 4 were seen in a trial of 1 call for each finding and not in a full review, where the verifier may still keep them. The first step is that proof.", "Ticket 194 holds a measured text for the same section on folders split by the kind of code. Work on both together.", "2026-12-30 — related: story 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in."]
 refine = true
 
 [[entry]]
