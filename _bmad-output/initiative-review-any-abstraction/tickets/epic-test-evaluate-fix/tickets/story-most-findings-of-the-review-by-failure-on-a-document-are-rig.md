@@ -75,8 +75,18 @@ Verify: Done when each cause has its step, the simple fixes are in, the count of
 - related — _bmad-output/backlog/tickets.toml, entry 258: an answer of UP3 that names the enclosing heading counts as no detail
 - related — story 10.25, the findings on a real design document; stories 10.48 and 10.53, the measures of the checks on the eval documents
 
+- related — epic most-findings-of-a-document-are-right, stories 16.1 to 16.7: what these fixes leave
+- source — local, not published — .workspace/reports/2026-12-30-why-document-findings-are-wrong.md, 2026-12-30-second-look-at-document-findings.md and 2026-12-30-rerun-of-the-2-designs.md
+
 ## Notes
 
 - 2026-12-30: filed on the request of the maintainer.
 - Open question: how large a fall of the wrong findings counts as clear?
 - Assumption: the baseline of REQ-05 is the stored run of 0.80.3, graded again after the fix of backlog 257 where that fix lands first.
+- Built, 2026-12-30, 7 fixes by script: the enclosing name is no missing part; 2 questions of UP no longer confirm each other; "Elsewhere: X" is read as X; the words of an arrow that leaves a state say nothing of its name; an id is no name; Fail Fast gives 1 finding for each source line; 1 sentence that names 2 deciders is a question to the writer.
+- Left out: a second question for a group that only UP4 names, because it removes 2 wrong findings on documents and loses 12 of 75 right ones on stored lists of code (D524 ggg). No list of section titles or column words.
+- Measured on the stored answers of 28 documents: 207 findings to 189, and planted failures found 75 to 78 of 113.
+- Measured on the 2 test designs run again, 1 run each version: 26 findings with the fixes and 32 with 0.80.3, of which 4 and 1 are right; 2 new blind readers.
+- Measured with the fixes on the answers of that 0.80.3 run: 32 findings to 24, 8 wrong ones gone and no right or minor one lost.
+- Reached in part only: 20 of the 26 findings are still wrong. The goal goes on in epic most-findings-of-a-document-are-right.
+- Open, 2026-12-30: the commit of the fixes is not landed, and no eval case of an invented shop covers the patterns (REQ-08).
