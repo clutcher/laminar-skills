@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-7, INV-8]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # The design guide for any abstraction
@@ -119,3 +120,4 @@ The architect can load only the file of the step at hand, write a document or a 
 - Dropped: E07-REQ-40, E07-REQ-41 — with story 2.14, because neither test can decide on the guide (D525 h).
 - Dropped: E07-REQ-08 — with story 2.7; story 13.7 holds the check.
 - Dropped: 2026-12-26 — story 2.14: a design with no guide missed 0 of 10 planted details, and blind readers found 0 of 6 known weaknesses, so a comparison cannot show a gain (D525 h).
+- 2026-12-30 — closed by D526 (b): the guide is released with 0.80.3, which is its proof. The 3 open rulings are story 9.8, the goal on fictional briefs is story 9.1, and the trigger test is backlog 270.

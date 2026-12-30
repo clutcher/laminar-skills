@@ -67,3 +67,4 @@ Verify: Done when the answers of the IM2 question asked alone are recorded, the 
 - Decision: 2026-12-25 — D524 (n) removes the old questions of UP1 from the flow that ships. They run here only as the kept setup, beside UP.mjs on the same frozen files. The flow on documents is story 10.48.
 - 2026-12-26: the arm of the old questions on a part with no name leaves, because they left the engine (D524 n). The single IM step (E09-REQ-50) runs before story 10.53, and its answers are read before any whole run of the IM checks on documents.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.10, by D526 (a).

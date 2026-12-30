@@ -29,3 +29,4 @@ Verify: Done when the case is renamed or retired by a ruling of the book's autho
 ## Notes
 
 - 2026-12-11: filed from story 2.19; status draft.
+- 2026-12-30 — related: story 3.15, the correction of wrong cases of the initiative one-shot reads this ticket. It stays here and is not taken in.

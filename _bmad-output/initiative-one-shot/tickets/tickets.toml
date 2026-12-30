@@ -1,4 +1,30 @@
 [[epic]]
+id = 3
+slug = "epic-stable-eval-suite"
+title = "The eval suite gives the same answer in each run, with no failing case"
+description = "3 suites of the code review on 1 version show no case that fails and no case that changes, or at most the limit that the maintainer accepted."
+
+[[epic]]
+id = 8
+slug = "epic-judges-become-small-questions"
+title = "The judges of the code review are small questions that hold for any abstraction"
+description = "Each judge that moves is replaced by small questions that are at least as good on its cases, 1 judge at a time, and each other judge stays by a ruling."
+after = [{ epic = 3, needs = "the cases of a judge checked by the book before its step" }]
+
+[[epic]]
+id = 9
+slug = "epic-a-design-passes-in-1-round"
+title = "A design passes the review in 1 round"
+description = "A design on a fictional brief passes the review in 1 round, and the fix cycles of the 2 real cases keep no finding that has no ticket."
+after = [{ epic = 3, needs = "the same findings on unchanged code, before the fix cycles run" }]
+
+[[epic]]
+id = 7
+slug = "epic-most-findings-of-a-document-are-right"
+title = "Most findings of the review of a document are right"
+description = "Most findings of the review by failure on a document are right, measured on documents that shaped no fix. After the fixes of 2026-12-30, 20 of 26 findings on 2 test designs are still wrong."
+
+[[epic]]
 id = 1
 slug = "epic-reference-case"
 title = "The reference case is measured"
@@ -10,12 +36,6 @@ slug = "epic-release-0-80-0"
 title = "Release 0.80.0 fixes the design-skill faults of the compare runs"
 description = "The design-skill and checking-stage faults found on the reference case are fixed and released as 0.80.0 with an attributed release suite, and the fix cycle of the db-scheduler case on 0.80.0, proven before any push, is clearly better than compare-10 item by item (story 2.22). The jobrunr fix cycle moved to release 0.81."
 after = [{ epic = 1, needs = "the diagnosis of the compare runs" }]
-
-[[epic]]
-id = 3
-slug = "epic-stable-eval-suite"
-title = "The eval suite gives a stable and trusted result"
-description = "A run of the eval suite shows its bad runs and its not-run judges, its gates are ruled, and a fresh 3-run suite shows no unstable case."
 
 [[epic]]
 id = 4

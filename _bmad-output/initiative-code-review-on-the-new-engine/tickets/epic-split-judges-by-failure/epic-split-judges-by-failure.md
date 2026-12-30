@@ -10,6 +10,7 @@ companions: []
 after: [epic-code-review-moves]
 refined: false
 risk: high
+status: dropped
 ---
 
 # The judges are split by failure
@@ -51,3 +52,4 @@ A person can have any abstraction judged by each failure, such as a class in cod
 - Assumption: each split has its own estimate, because a split makes a review cost more and must show its gain.
 - Open question: whether this plan or the epic judge-split of the initiative one-shot stays.
 - Decision: 2026-12-28 — when the judges are split, the 3 rules by which `--from-code-run` leaves records out or keeps them as context move to the checks that need them.
+- 2026-12-30 — Dropped, replaced by D526 (a): epic-judges-become-small-questions of the initiative one-shot holds the split of the judges. This epic had no story.

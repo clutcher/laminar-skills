@@ -50,3 +50,4 @@ Verify: Done when 3 runs stand with estimate, go and measured cost, and the wron
 - Open: the 3 documents are named when the lines of story 10.51 stand.
 - A miss goes to story 10.52.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.10, by D526 (a).

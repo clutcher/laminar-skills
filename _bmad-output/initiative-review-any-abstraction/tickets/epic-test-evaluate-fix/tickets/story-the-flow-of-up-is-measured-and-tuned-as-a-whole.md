@@ -74,3 +74,4 @@ Verify: Done when the runs stand with estimate and measured cost, the joins fixe
 - 2026-12-26: the maintainer gives a limit of $5 for the free checks, UP1 on classes, the built checks on the open code cases and their tuning. Every later paid step needs its own go. Each run still states its estimate before and its cost after.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: the measure is the first paid measure of _bmad-output/initiative-review-any-abstraction/architecture-flows-of-the-engine.md, section 17: all questions of UP on 120 lists, with a smoke first and a stop at $2.50. D524 (v) takes the place of UP1 alone.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.5, by D526 (a).

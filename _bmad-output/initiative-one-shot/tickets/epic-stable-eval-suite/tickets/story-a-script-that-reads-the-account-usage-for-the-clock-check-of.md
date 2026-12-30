@@ -26,3 +26,4 @@ Verify: Done when the script runs from its maintainer skill and the clock check 
 
 - Triage hint (not a decision): none; this ticket came after the keep-or-drop pass of the Analyst.
 - 2026-12-30: left open. Missing: a script that reads the usage of the account. `run-usage.mjs` reads the usage of a run.
+- 2026-12-30 — Dropped, by D526 (a): no usage budget is tracked, so no script needs the usage.

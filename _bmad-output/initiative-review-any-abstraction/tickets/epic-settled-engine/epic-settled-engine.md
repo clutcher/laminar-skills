@@ -9,7 +9,7 @@ sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstract
 companions: [_bmad-output/initiative-review-any-abstraction/architecture-flows-of-the-engine.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 after: []
 refined: true
-status: in-progress
+status: done
 risk: high
 ---
 
@@ -146,3 +146,4 @@ A requirement with an id of E09 moved here from epic test-evaluate-fix and keeps
 - Decision: 2026-12-25 — the architecture holds the design of the added checks (flows, sections 11 to 16), so stories 15.11 to 15.14 wait no longer, D524 (p) puts the readers of REST contracts into phase 1, and stories 15.25 to 15.29 are added.
 - Decision: 2026-12-25 — the building of the whole phase has started. Story 15.1 is written and not tested.
 - Decision: 2026-12-26 — stories 15.17, 15.18 and 15.22 moved to phase 2: the first 2 need verdicts of the maintainer, and D524 (r) moves the split of the questions there. The open points of 15.19 and 15.20 moved to the first real run, story 10.31. Phase 1 ends with 15.24.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The 1 eval line that is still owed moved to story 7.9.

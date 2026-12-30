@@ -1,3 +1,5 @@
+next_id = 11
+
 [[entry]]
 id = 1
 type = "story"
@@ -32,17 +34,6 @@ notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analy
 refine = true
 
 [[entry]]
-id = 4
-type = "story"
-title = "Measure a later version of the project's own review loop on the reference case"
-description = "The compare runs pinned the own review loop of the project at 1 version. Measure a later version of that loop on the same case, so the record shows whether the later version changes the comparison."
-verify = "Done when the measurement is stored in the project folder and the comparison records its effect."
-after = [2]
-hitl = false
-notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
-refine = true
-
-[[entry]]
 id = 6
 type = "story"
 title = "Decide the 3 module findings on business words that the one-shot runs keep"
@@ -57,15 +48,6 @@ type = "story"
 title = "Decide 2 findings of the shape runs that no check flagged"
 description = "2 findings of the shape runs on the reference case were not flagged by any check. Decide for each whether a check of the plugin should flag it."
 verify = "Done when each of the 2 findings has a ruling, and a check that should flag it stands as a ticket."
-notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
-refine = true
-
-[[entry]]
-id = 8
-type = "story"
-title = "Measure the time of a phase of a design round, and replay a carry commit"
-description = "On the reference case, measure how long 1 phase of a design round takes, and replay a commit that carries decisions from an earlier round, so the time and the carry of a round are known."
-verify = "Done when the time measure and the result of the replay are stored in the project folder."
 notes = ["Triage hint (not a decision): none; the keep-or-drop pass of the Analyst held no ticket for this work, because it read the run data as local."]
 refine = true
 

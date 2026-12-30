@@ -31,3 +31,4 @@ Verify: Done when the maintainer has ruled on it: a decisions record entry says 
 - A mix of business and technical names alone gives no finding (D519). No rule stands on a name ending, a kind of class or the name of 1 folder (D504).
 - Open question: the text of the question, its answer form, and what the answer *technical layers* changes. D519 rules that a mix is a sign and no finding by itself, and D504 that a folder may be divided by what its parts do or by what code they contain. The maintainer rules it with the first numbers, and the question names the book sentence that it rests on (INV-7).
 - Waits on the switch of the code review to the new engine (story 2.3 of _bmad-output/initiative-code-review-on-the-new-engine) because no new question and no new rule join before the switch.
+- 2026-12-30 — related: story 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in.

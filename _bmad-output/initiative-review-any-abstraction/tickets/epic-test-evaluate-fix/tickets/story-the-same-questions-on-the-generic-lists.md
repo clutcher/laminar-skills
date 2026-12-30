@@ -60,3 +60,4 @@ Verify: Done when 3 runs stand with estimate, go and measured cost, the numbers 
 - The script of story 15.19 that checks the transcripts does not stand yet. Until it does, the session reads by hand that each run started with no conversation behind it (E09-REQ-48).
 - Open question: the bar of this stage in numbers (OQ-23 of the PRD).
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.5, by D526 (a).

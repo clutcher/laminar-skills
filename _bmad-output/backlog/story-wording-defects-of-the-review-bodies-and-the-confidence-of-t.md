@@ -28,3 +28,4 @@ Verify: Done when each line has 1 reading by the test of 2 readings of the prose
 
 - 2026-12-12: filed from the audit of the sources of the one-shot work (report .workspace/reports/2026-12-12-audit-merged.md, item T2-30; its sources: rep A26, rep A27; size M).
 - N27 stays in backlog 125.
+- 2026-12-30 — related: story 8.12 of the initiative one-shot reads this ticket. It stays here and is not taken in.

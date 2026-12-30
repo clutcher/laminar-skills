@@ -7,7 +7,7 @@ covers: [E09-REQ-11, E09-REQ-12, E09-REQ-30, E09-REQ-31]
 okrs: [OKR-11]
 invariants: [INV-11, INV-12]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [9, "8.1"]
+after: ["8.1"]
 refined: true
 hitl: true
 risk: high
@@ -58,3 +58,4 @@ Verify: Done when the architect calls the review on 1 fictional brief and reopen
 - The guide entry is tried only where the guide ships (the guide ships, D501).
 - Replanned: 2026-12-18 — the story stays for the smaller engine (D498, D501, D503 and D508 to D511); its text changes only where the requirements of its epic changed.
 - Decision: 2026-12-24 — D519: this story runs on the step engine of epic step-engine, with its 5 commands, and a judge here means a check.
+- 2026-12-30 — Dropped: moved to epic-a-design-passes-in-1-round/story 9.1, by D526 (a).

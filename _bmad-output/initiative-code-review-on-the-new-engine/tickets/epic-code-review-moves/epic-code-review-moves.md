@@ -10,6 +10,7 @@ companions: []
 after: [epic-engine-is-ready]
 refined: false
 risk: high
+status: done
 ---
 
 # The code review runs on the new engine
@@ -104,3 +105,4 @@ Stories 2.2, 2.4 to 2.8 and 2.13 are dropped, and each names the stories that to
 - Decision: 2026-12-29 — D524 (ccc): the engine becomes the main local version before the findings inside the modules are fixed, so story 2.10 moves to the end of the build order and holds the fixes module by module; story 2.20 waits on story 2.9. The build order ends 2.9, 2.20, 2.21, 2.3, 2.10.
 - Decision: 2026-12-29 — D524 (eee): the release 0.80.3 comes before the fixes by module of story 2.10, so the build order ends 2.9, 2.20, 2.21, 2.3, the release, 2.10.
 - 2026-12-29: stories 2.9, 2.11 and 2.12 are done; story 2.3 stays open on the 2 conditions in its notes.
+- 2026-12-30 — closed by D526 (b): the code review runs on the new engine since 0.80.3, which is its proof. The fixes of the product code follow the split of the judges (D526 e), by INV-3 of epic-judges-become-small-questions.

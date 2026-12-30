@@ -66,3 +66,4 @@ Verify: Done when 13 method cases and 3 field cases exist, and beside them 2 met
 - New on 2026-12-24, 2 cases in 1 pair: `address-check-that-callers-of-an-order-service-reach`, a finding on a public method that only answers whether an address is complete, and `address-check-that-an-order-service-hides`, its clean twin with the check private. The author confirmed both answers: the public check offers a detail of another thing in the visible part of the class. A class of its own is clean too, and a method on the address is an open choice, so no case holds either.
 - Count on 2026-12-24: 25 new class cases, the 22 of the 11 pairs, the case of the retry and the pair of the address check.
 - 2026-12-30: left open. Missing: 13 method cases, 3 field cases, 2 and 2 cases of the same thing shown as such, the 4 held-back cases by name, and the confirmed answers.
+- 2026-12-30 — Dropped: moved to epic-stable-eval-suite/story 3.20, by D526 (a).

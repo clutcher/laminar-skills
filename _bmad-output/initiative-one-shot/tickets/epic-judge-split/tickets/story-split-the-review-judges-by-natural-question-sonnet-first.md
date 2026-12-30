@@ -30,3 +30,4 @@ Verify: Done when a run of the evals on a fresh held-out set meets the maintaine
 - 2026-12-12: audit of 2026-12-12 (report .workspace/reports/2026-12-12-audit-merged.md), item T2-36: the open points of D335 are: a full redo or step by step, and what the gate reads for a new body with no old body.
 - 2026-12-12: audit correction C-5 (same report): the drop hint went against D400 and D335 ("Basically we must go with splitting."); it is void.
 - 2026-12-30: left open. Missing: a run on a fresh held-out set that meets the bars. The rulings on the bars, the order and the gate are open, and so is the question of the initiative code review on the new engine, which of the 2 split plans stays.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.1, by D526 (a).

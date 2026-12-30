@@ -4,7 +4,7 @@ title: "Review any abstraction by the simplicity rules of the book"
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/analysis-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/analysis-smaller-engine.md]
 companions: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 okrs: [OKR-1, OKR-2, OKR-3, OKR-4, OKR-5, OKR-6, OKR-7, OKR-8, OKR-10, OKR-11, OKR-13, OKR-14]
-status: in-progress
+status: done
 ---
 
 # Review any abstraction by the simplicity rules of the book
@@ -144,3 +144,4 @@ The epics of the PRD map E01 to E08 stand in `tickets/`: E01 epic thin-slice (no
 - Decision: 2026-12-26 — the maintainer gave the go for the whole of release 1. D524 (w) rules the release number (OQ-23): where an older line here asks 0 flips or a band as a gate of release 1, D524 (w) holds, and the stricter gates stay the goal of a later full release.
 - Decision: 2026-12-26 — 1 limit of $25 holds for all paid runs of release 1. The maintainer keeps the push and the pull request, a look at the findings on the real document, the confirming of new eval lines and every rule narrower than the book.
 - Decision: 2026-12-27 — D524 (tt) and (yy): the code review takes this engine over in stages, and the initiative code-review-on-the-new-engine holds that work. Where an older line of this file says that the move is decided later or stands as backlog 209, this note holds.
+- 2026-12-30 — closed by D526 (b): the review of any abstraction and the guide are released with 0.80.3. Every epic is done or dropped. The epic most-findings-of-a-document-are-right, once epic 16 here, moved to the initiative one-shot, where the goal of right findings on documents stands. CAP-9 is backlog 262.

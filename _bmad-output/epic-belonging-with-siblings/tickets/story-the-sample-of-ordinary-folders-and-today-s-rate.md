@@ -51,3 +51,4 @@ Verify: Done when 60 folders from 12 public repositories with an open licence, 3
 - Run every measurement call from a headless session, which copies no session message into the agents.
 - Handoff: story 10 needs a verdict for the ordinary folders that today's judge does not report too, a real problem or clean, because it measures both what is found and what stays clean.
 - 2026-12-30: left open. Missing: the list of the 60 folders, the verdicts and the counts in this ticket. No report of the counts was found.
+- 2026-12-30 — Dropped, by D526 (a): it measures the folder judge from before 0.80.1, which no longer runs.

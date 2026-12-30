@@ -7,7 +7,7 @@ covers: [E09-REQ-01, E09-REQ-09, E09-REQ-33, E09-REQ-38, E09-REQ-56]
 okrs: []
 invariants: [INV-1, INV-2]
 context: [_bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md]
-after: [9, 10, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 29, 31, 40, 42, 46, 48, "epic-settled-engine", 49, 52, 53, 54, 55, 56, 57, 50, 51, 58, 59]
+after: [10, 14, 15, 16, 17, 20, 21, 22, 24, 25, 31, 40, 42, 46, 48, "epic-settled-engine", 49, 52, 53, 54, 55, 56, 57, 50, 51, 58, 59]
 refined: true
 hitl: true
 risk: high
@@ -64,3 +64,4 @@ Verify: Done when the whole output of a clean checklist run on the final tree is
 - The laminar review of story 10.2 is owed again for each script that the stories 15.2 to 15.7, 10.39 and 10.44 changed after it.
 - Decision: 2026-12-25 — this story ends phase 2, and the approving review of the pull request is the review of the maintainer. It waits for epic settled-engine.
 - 2026-12-26: the review of phase 1 by the maintainer happens at this pull request. The push and the pull request are the maintainer's.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the gates of release 1 that the branch did not show 1 by 1.

@@ -9,6 +9,7 @@ sources: [docs/records/decisions.md]
 after: []
 refined: true
 risk: high
+status: done
 ---
 
 # The rulings on the open points of the write phase
@@ -81,6 +82,7 @@ The rulings below settle the points of the critical review that move an id or a 
 - **1 name in 2 batches:** 2 extracted abstractions with 1 name, no stated owner and different headings stay 2 where each states a visible part of the abstraction or internals of the abstraction. They join only where 1 of them states neither.
 - **`Rule:` line that is not whole:** a `Rule:` item with nested items stays with the extractor, because its first line is only a part of the rule. In a quoted list, the rule ends before the next list marker, and the rest stays a stated part.
 - **Order:** the abstractions of a file stand in the order of the line of their name, and a heading comes first on a tie.
+- 2026-12-30 — closed by D526 (b): released with 0.80.3, which is its proof. The list of unread files moved to story 7.12.
 
 ## References
 

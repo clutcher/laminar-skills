@@ -68,3 +68,4 @@ Verify: Done when the hash file is older than the run, the run stands with estim
 - 2026-12-26: the closed half runs once, and it also asks the list of the cart and the voucher (E09-REQ-54). Whether this run stays before the alpha (D524 i) is open.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: it stays in release 1 as 1 run at the end (D524 t).
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.5, by D526 (a).

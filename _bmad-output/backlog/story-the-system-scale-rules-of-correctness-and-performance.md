@@ -13,7 +13,7 @@ hitl: false
 
 ## Description
 
-Each rule of the book that reaches a system, such as Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services, gets a rule record and a judge. Backlog story 111 is its source.
+Each rule of the book that reaches a system, such as Have a Single Owner across modules, Validate at the Boundary at the edge of a system, Fail Fast per request, the threshold set by the business, and loops of calls between services, gets a rule record and a judge. It holds the older story 111 too, and it starts with a ruling whether the review judges these rules at all.
 
 ## Requirements
 
@@ -30,3 +30,4 @@ Verify: Done when each rule has a record that rests on a sentence of the book, a
 - Open for the party review: AD-8 and AD-9 are PROPOSED, and a screen question may return for these rules where a presence question empties calls, with its own measure.
 - Open question: which of the rules reach a system and in which order, for the maintainer; the epic waits for the first release.
 - 2026-12-30 — moved from epic system-scale-rules, which is dropped by D526 (a). The wait on stories 6.5 (done) and 10.12 is removed, and it waits on a ruling; backlog story 111 holds the same open point.
+- 2026-12-30 — merged with backlog 111: first a ruling says whether the review of any abstraction judges these rules at all, and then which of them reach a system and in which order.

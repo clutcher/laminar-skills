@@ -58,3 +58,4 @@ Verify: Read each list against its document; the builder runs no extraction (D49
   - vocabulary rows expected abstractions, extraction measure, stated rule; the README 'Abstraction items' wording is retired
 - Decision: 2026-12-24 — D523: story 14.8 adds the relations, the checking texts, the possible pairs and the not-read lines to the expected files, and reviews their rows against the new heading rule.
 - 2026-12-30 — stays open: stories 10.14 and 10.16 of epic test-evaluate-fix are not done, and the read of each list against its document has no record.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. What is still open moved to epic-most-findings-of-a-document-are-right/story 7.8.

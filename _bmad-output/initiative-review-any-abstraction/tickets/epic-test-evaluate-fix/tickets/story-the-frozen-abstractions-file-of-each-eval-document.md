@@ -52,3 +52,4 @@ Verify: Done when each case folder holds its reviewed `abstractions.json` of ver
 - Decision: 2026-12-24 — D519: this story runs on the step engine of epic step-engine, with its 5 commands, and a judge here means a check.
 - Decision: 2026-12-24 — D523: the frozen file is of version 4, not 3, and comes from the measure of story 10.15; where this story says version 3, read version 4.
 - 2026-12-26: the frozen file is of version 4, also where the text above says 3.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.13, by D526 (a).

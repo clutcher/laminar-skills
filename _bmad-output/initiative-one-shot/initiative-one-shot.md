@@ -1,46 +1,57 @@
 ---
 type: initiative
-title: "The design skill fix cycle reaches 0 kept findings on the reference cases"
+title: "The judges are small questions, the evals are stable, and a design passes the review in 1 round"
 sources: [docs/records/decisions.md]
+status: in-progress
 ---
 
-# The design skill fix cycle reaches 0 kept findings on the reference cases
+# The judges are small questions, the evals are stable, and a design passes the review in 1 round
 
 ## Description
 
-The one-shot work: the design plans the fix of every finding that the review raises on existing code, the writers apply it, and the next review keeps 0 findings, on the reference cases, with the review as it is now. It holds the measurement of the reference case, the release 0.80.0 with the design-skill faults, a stable eval suite, and the split of the review judges.
+This initiative holds the whole plan of the plugin (D526). It has 3 main goals. The eval suite gives the same answer in each run, with no failing case. The judges of the code review become small questions that hold for any abstraction. A design passes the review in 1 round. 1 more goal stands beside them: most findings on a document are right.
 
-## Goal
-
-The goal is a fix cycle: the review finds issues on existing code, the design plans the fix of all of them, the writers apply it, and the next review keeps 0 findings. The end goal is 0 kept findings after 1 redesign; the first stage is the staged bar of 2026-11-18, which the done-when below holds. The final code of a real case is the input of the cycle and never an oracle of 0 findings. A wrong finding, or one outside the change, in the first review never counts against the design.
+What stands today: release 0.80.3 is out, and the review of code and the review of documents run on 1 engine. The code review still asks its 20 judges. The suite of the code review has 476 cases. In 3 suites 419 cases passed each time, 26 failed each time and 31 changed their answer. On 2 test designs, 20 of 26 findings of the document review are still wrong after the fixes of 2026-12-30.
 
 ## Outcome
 
-The design skill fixes what the review finds on existing code, so that the next review keeps 0 findings on the reference cases; the end goal is reached in stages.
+A person who runs the review gets the same right findings each time, on code and on documents, and a design that follows the guide passes that review in 1 round.
+
+## The order
+
+1. The stable eval suite comes first, because every other step is measured with it (D526 c).
+2. The judges move 1 at a time, each after its own cases are checked. The first judge has only stable cases, so its step and the trial beside it do not wait for the whole suite.
+3. The design goal is measured early on fictional briefs. Its fix cycle on real cases waits until the review gives the same findings on unchanged code.
+4. The findings on documents are a track of their own and wait for no other epic.
 
 ## Done when
 
-- End goal: the fix cycle of each real case gives 0 kept findings in the next review after 1 redesign.
-- First stage, the staged bar of 2026-11-18: 0 to 10 method or variable findings after the first redesign, a second design round, then a stable 0, which is 0 in 2 review runs or in 4 of 5.
-- Release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 on 0.79.0 (22 open items, 4 escaped misses, 11 caught and left open), item by item.
+- 3 suites on 1 version show no case that fails and no case that changes, or show at most the limit that the maintainer accepted.
+- Each judge of the code review is replaced by small questions that are at least as good on its cases, or stays by a ruling with its reason.
+- End goal: the fix cycle of each real case gives 0 kept findings in the next review after 1 redesign, and a design on a fictional brief passes the review in 1 round.
+- First stage of the end goal: 0 to 10 method or variable findings after the first redesign, a second design round, then a stable 0, which is 0 in 2 review runs or in 4 of 5.
+- More than half of the findings on documents that shaped no fix are right, in each of 3 runs of 1 version.
 
 ## Boundaries
 
-- Non-goal: the triage of each ticket; every ticket here stays `refined: false` until the triage refines it.
+- Non-goal: the findings on the product code of the plugin as a program of its own. A module is cleaned when its judge moves (D526 e).
+- Non-goal: the system-scale rules of correctness and performance, which are backlog 262.
+- Non-goal: the conventions of a project, which belong to that project.
+- Touch point: the skill `design`, whose shape check asks the same judges as the code review; owner: epic-judges-become-small-questions for the judges, epic-a-design-passes-in-1-round for the design.
 
 ## References
 
-- source — docs/records/decisions.md
+- source — docs/records/decisions.md, D526, D524, D335
+- architecture — _bmad-output/initiative-code-review-on-the-new-engine/architecture-code-review-on-the-new-engine.md
+- architecture — _bmad-output/initiative-review-any-abstraction/architecture-flows-of-the-engine.md
+- source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md
+- source — local, not published — .workspace/reports/2026-12-30-new-home-of-each-open-ticket.md
 
 ## Notes
 
-- Decision: 2026-12-07 — the reference-case epic comes first in the build order, because the release epic waits on the diagnosis of its compare runs. Only its full one-shot runs wait on the release 0.80.0, so the reference-case epic also declares the release epic; the order conflict this reports is accepted, because the 2 epics wait on each other only through different tickets.
-- Decision: 2026-12-07 — the full one-shot runs of the reference case come after the release 0.80.0, which itself comes after the diagnosis of the compare runs.
-- Decision: 2026-12-09 — the full one-shot runs of the reference case move from the reference-case epic to the release epic as its last story (id 22), waiting on the version move (2.9), so the reference-case epic no longer waits on the release epic; this replaces the 2026-12-07 declaration and accepted order conflict above.
-- Decision: 2026-12-07 — the stable eval suite and the judge split have no `after` link between them.
-- Decision: 2026-12-12 — the goal of the one-shot work is the fix cycle (review finds issues on existing code; the design plans the fix of all of them; the writers apply it; the next review keeps 0). The first-stage bar is 0 kept findings, or every kept finding attributed to a ticket. The final code of a real case is the input and never an oracle; a wrong finding or one outside the change in the first review never counts against the design. The 2 design-only reruns are dropped, because they test a feature design and not the fix cycle.
-- Decision: 2026-12-12 — release 0.80.0 is proven before any push, loaded from the epic worktree and never published first; the release suite (story 2.8) and the fix cycles (story 2.22) run there, and the branch is pushed only after they pass.
-- Decision: 2026-12-12 — the end goal stays 0 kept findings after 1 redesign; the staged bar of 2026-11-18 is its first stage, and release 0.80.0 passes where its db-scheduler fix cycle is clearly better than compare-10 item by item (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 27). This replaces the first-stage bar of the earlier decision of the same date.
-- Decision: 2026-12-12 — the jobrunr fix cycle moves to release 0.81, a new epic of this initiative (epic-release-0-81), by the maintainer's go (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, line 34); the effort A/Bs and the track C redo stay in the backlog until the one-shot bar holds (same file, line 30).
-- Decision: 2026-12-12 — the audit of the sources of the one-shot work (.workspace/reports/2026-12-12-audit-merged.md) is filed: T1 items as stories 2.25 to 2.29 of epic-release-0-80-0, T2 items into epic-release-0-81, epic-stable-eval-suite, epic-reference-case or the backlog by the audit's proposal, T3 items into the backlog; the ticket corrections C-1 to C-25 are applied to the tickets, and no ticket is dropped by a triage hint (ruling of 2026-12-07).
-- Decision: 2026-12-12 — a count never decides a design question at any scale; an Unnamed Part failure or a mixed level of abstraction decides, and the words of 2026-11-12 on counts bind nothing beyond that (.workspace/rulings-pending/2026-12-11-release-0-80-0.md, lines 28 and 31 to 32).
+- Decision: 2026-12-30 — D526: 4 epics hold the plan. The initiatives review-any-abstraction and code-review-on-the-new-engine and the epic belonging-with-siblings close, and what is still wanted of them stands in these 4 epics or in the backlog. The older decisions of this file on releases 0.80.0 and 0.81 are history and stand in git.
+- Decision: 2026-12-30 — the 4 epics are epic 3 (stable eval suite), epic 8 (the judges become small questions), epic 9 (a design passes in 1 round) and epic 7 (findings on documents). The epics 1, 2, 4, 5 and 6 are closed.
+- Decision: 2026-12-12, still in force — the final code of a real case is the input of the fix cycle and never an oracle of 0 findings. A wrong finding, or one outside the change, in the first review never counts against the design.
+- Decision: 2026-12-12, still in force — the end goal is 0 kept findings after 1 redesign, and the staged bar of 2026-11-18 is its first stage.
+- Decision: 2026-12-12, still in force — a count never decides a design question at any scale. An unnamed part failure or a mixed level of abstraction decides.
+- Decision: 2026-12-07, still in force — no ticket is dropped by a triage hint.

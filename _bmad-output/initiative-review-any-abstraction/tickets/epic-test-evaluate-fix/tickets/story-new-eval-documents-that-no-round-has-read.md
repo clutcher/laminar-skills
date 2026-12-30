@@ -56,3 +56,4 @@ Verify: Done when the new documents stand with lines fixed before any run and th
 - 2026-12-26: moved from phase 1, because a person confirms the lines of the 2 blind documents. Story 10.17 is the first that needs it.
 - 2026-12-26: the new documents also hold lines for `PF/misplacedInnerPart`, `FF/failureToldAsSuccess`, `LI/oneRequestForEachItem` and the check on a rule in the wrong part (LD); story 10.53 needs them.
 - 2026-12-26: the maintainer confirms the new lines; results on them count as provisional until then, so no story waits for the confirming.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.1, by D526 (a).

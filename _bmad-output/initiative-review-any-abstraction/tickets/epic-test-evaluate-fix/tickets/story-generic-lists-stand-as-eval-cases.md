@@ -56,3 +56,4 @@ Verify: Done when the cases stand in the tree with a verdict on each line, and n
 - The number of lists is chosen with the person who gives the verdicts. At least 1 list has a single detail, and at least 1 has 2 of 1 kind beside other parts (D521 x).
 - 2026-12-26: moved from phase 1, because each list needs the verdict of the maintainer. Story 10.42 is the first that needs it.
 - 2026-12-26: the maintainer confirms the new lines; results on them count as provisional until then, so no story waits for the confirming.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.5, by D526 (a).

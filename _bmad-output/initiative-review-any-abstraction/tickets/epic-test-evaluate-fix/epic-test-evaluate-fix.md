@@ -8,7 +8,7 @@ invariants: [INV-1, INV-2, INV-5, INV-6, INV-7, INV-10, INV-11, INV-12]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 after: []
 refined: true
-status: in-progress
+status: done
 ---
 
 # Phase 2: measure, improve and release
@@ -233,3 +233,4 @@ The written engine passes the free checks and the unit tests, the review of its 
 - Decision: 2026-12-26 — the release takes the version 0.80.3. Story 10.2 runs now as the focused form: the parts report, checks and ask with the judges of methods, classes, decisions, prevention and boundaries, planned at about $58 with a stop to ask above $70. Nothing is pushed before the maintainer says so.
 - Decision: 2026-12-26 — story 10.2 fixes every right finding of the code review before the release, also one that only makes a method easier to read, because a structure that people and agents can maintain is the purpose of that review. A finding that is wrong stays out with its reason. The messages to the models stay the same byte for byte.
 - Decision: 2026-12-26 — story 10.2 plans the repairs with the skill design from the run of the code review, 1 small part at a time: the person sees the design, the writers build it, and the code review reads the part again. The first part is the joining of the results, and its place of a finding in the source is named Citation. The limit of story 10.2 is $80.
+- 2026-12-30 — closed by D526 (b): release 1 is out with 0.80.3, which is its proof. The measures on documents moved to epic 7, those on code to epic 8, the goal of the architect to story 9.1, and 5 tickets to the backlog (265 to 269).

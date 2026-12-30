@@ -36,3 +36,4 @@ Verify: Done when each fix stands in its commit, the guide exists and the user s
 
 - Decision: 2026-12-28 — a draft, not refined (D524 (zz)).
 - 2026-12-30: left open. Missing: the word of the user that the change is read. The fixes are folded and the guide of 1 page was given on 2026-12-29; the user answered on parts of the change and did not say that it is read.
+- 2026-12-30 — done by D526 (b): released with 0.80.3. The missing record that falls away: the word of the user that the whole change is read.

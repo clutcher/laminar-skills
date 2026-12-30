@@ -55,3 +55,4 @@ Verify: Done when each case that section 15 names for a document stands with its
 - The lines are written by the model of the kind evalCases and confirmed by a person in the review that ends phase 1.
 - Script tests are written in story 15.23 and run in story 15.24; this story writes and runs no test (E15-REQ-19).
 - 2026-12-30 — Open: 3 document cases stand and passed the publish check, but no line of them carries over the case `zero-price-summed-into-an-invoice`, which section 15 names.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.9, by D526 (a).

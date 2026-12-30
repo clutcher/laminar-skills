@@ -1,4 +1,4 @@
-next_id = 60
+next_id = 61
 
 [[entry]]
 id = 22
@@ -168,7 +168,7 @@ invariants = ["INV-7", "INV-12"]
 after = [31, 55, 56, 57]
 hitl = true
 risk = "high"
-notes = ["No question of FF, LI or LD was asked of a model before this story (flows, sections 11 to 13).", "A miss goes to a round of the skill improve-question.", "2026-12-26: on code, 1 method gave LI1 56 calls, most of them in memory.", "2026-12-26: the maintainer gives a limit of $5 for the free checks, UP1 on classes, the built checks on the open code cases and their tuning. Every later paid step needs its own go. Each run still states its estimate before and its cost after.", "2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after."]
+notes = ["No question of FF, LI or LD was asked of a model before this story (flows, sections 11 to 13).", "A miss goes to a round of the skill improve-question.", "2026-12-26: on code, 1 method gave LI1 56 calls, most of them in memory.", "2026-12-26: the maintainer gives a limit of $5 for the free checks, UP1 on classes, the built checks on the open code cases and their tuning. Every later paid step needs its own go. Each run still states its estimate before and its cost after.", "2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.", "2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.9, by D526 (a)."]
 refine = true
 
 [[entry]]
@@ -261,7 +261,7 @@ invariants = ["INV-7", "INV-12"]
 after = [16]
 hitl = true
 risk = "high"
-notes = ["No question of UP has run on a document or a generic list (flows, sections 4 and 10).", "No paid run on a document starts before the generic lists are read (D521 m).", "2026-12-26: the 3 final runs of stories 10.17 and 10.48 are 1 joined run, and story 10.18 reads its time and cost.", "2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after."]
+notes = ["No question of UP has run on a document or a generic list (flows, sections 4 and 10).", "No paid run on a document starts before the generic lists are read (D521 m).", "2026-12-26: the 3 final runs of stories 10.17 and 10.48 are 1 joined run, and story 10.18 reads its time and cost.", "2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.", "2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.10, by D526 (a)."]
 refine = true
 
 [[entry]]
@@ -272,15 +272,6 @@ covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-13", "E09-REQ-14", "E09-REQ-15", 
 after = [2, 16, 24, 48, 49, 51, "15.19"]
 hitl = true
 risk = "high"
-
-[[entry]]
-id = 18
-type = "story"
-title = "The cost and the time of a run on the largest eval document"
-covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-16", "E09-REQ-37", "E09-REQ-43"]
-after = [17]
-hitl = true
-risk = "medium"
 
 [[entry]]
 id = 40
@@ -350,22 +341,7 @@ after = []
 hitl = true
 risk = "high"
 references = ["source — .claude/rules/agent-bodies.md, section 16", "source — .claude/rules/code-style-text.md, section 13", "source — .claude/skills/test-agent-wording/references/writer-ab.md", "source — docs/records/decisions.md, D512"]
-notes = ["Paid run: needs the go of the person who runs the session, with its estimate stated before (skill run-eval, section 8) and its measured cost after (INV-12); no estimate is built yet. writer-ab.md lets code-style cases and writer A/Bs run without asking only where spending.codeStyleEvalsWithoutAsking is true.", "Files measured: plugins/laminar/agents/design/design-writer.md, and SKILL.md, references/naming.md, references/methods.md, references/correctness.md, references/classes.md and conventions/spring.md under plugins/laminar/skills/code-style/.", "Size for the estimate: writer-ab.md asks at least 3 writers per arm on every case that a changed file touches, and SKILL.md changed, so up to every case under plugins/laminar/evals/code-style/; the story that runs it picks the cases by the changed lines. The writer body is read on design cases, with a plugin copy per arm."]
-refine = true
-
-[[entry]]
-id = 9
-type = "story"
-title = "The trigger eval and the call of a process outside BMad"
-description = "The trigger eval of the review skill runs on its written prompts, and a process outside BMad calls the review on a fictional document, once as a file and once as text in the request, and reads its findings file."
-verify = "Done when the skill starts on each should-start prompt and on no should-not-start prompt, and a process outside BMad reads the findings file of a run on a file source and of a run on a text source."
-covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-28", "E09-REQ-29", "E09-REQ-87", "E09-REQ-94"]
-invariants = ["INV-5", "INV-12"]
-after = [3]
-hitl = true
-risk = "medium"
-references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR22, CAP-6", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-14", "source — docs/records/decisions.md, D426, D432, D495"]
-notes = ["Paid runs, each under the spending limits of the person who runs the session (INV-12): the trigger eval and 2 calls of the review on a fictional document.", "The trigger eval stays in the first release (D510, OQ-12). The call of the review with a file of decided findings (D465) is read here too.", "Decision: 2026-12-25 — by D524 (h) the review also takes code, so this eval waits for story 15.21, which writes the prompts on code, and it also reads that no prompt starts both reviews."]
+notes = ["Paid run: needs the go of the person who runs the session, with its estimate stated before (skill run-eval, section 8) and its measured cost after (INV-12); no estimate is built yet. writer-ab.md lets code-style cases and writer A/Bs run without asking only where spending.codeStyleEvalsWithoutAsking is true.", "Files measured: plugins/laminar/agents/design/design-writer.md, and SKILL.md, references/naming.md, references/methods.md, references/correctness.md, references/classes.md and conventions/spring.md under plugins/laminar/skills/code-style/.", "Size for the estimate: writer-ab.md asks at least 3 writers per arm on every case that a changed file touches, and SKILL.md changed, so up to every case under plugins/laminar/evals/code-style/; the story that runs it picks the cases by the changed lines. The writer body is read on design cases, with a plugin copy per arm.", "2026-12-30 — Dropped: moved to epic-a-design-passes-in-1-round/story 9.7, by D526 (a)."]
 refine = true
 
 [[entry]]
@@ -377,7 +353,7 @@ verify = "Done when the architect calls the review on 1 fictional brief and reop
 covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-30", "E09-REQ-31"]
 okrs = ["OKR-11"]
 invariants = ["INV-11", "INV-12"]
-after = [9, "8.1"]
+after = ["8.1"]
 hitl = true
 risk = "high"
 references = ["prd — _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, FR23, OKR-11", "architecture — _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md, AD-15", "source — docs/records/decisions.md, D432, D495"]
@@ -401,51 +377,11 @@ description = "The branch of phase 1 gets a clean checklist run and the publish 
 verify = "Done when the whole output of a clean checklist run on the final tree is read, every eval case of the 2 new skills is written fresh in an invented shop, the publish check of the skill check-before-push passes, OKR-1 to OKR-4 stand at passable or better with the hook tried (D510), each agent body has its wording-test record, and the pull request is open."
 covers = ["E09-REQ-01", "E09-REQ-09", "E09-REQ-33", "E09-REQ-38", "E09-REQ-56"]
 invariants = ["INV-1", "INV-2"]
-after = [9, 10, 14, 15, 16, 17, 18, 20, 21, 22, 24, 25, 29, 31, 40, 42, 46, 48, "epic-settled-engine", 49, 52, 53, 54, 55, 56, 57, 50, 51, 58, 59]
+after = [10, 14, 15, 16, 17, 20, 21, 22, 24, 25, 31, 40, 42, 46, 48, "epic-settled-engine", 49, 52, 53, 54, 55, 56, 57, 50, 51, 58, 59]
 hitl = true
 risk = "high"
 references = ["source — docs/records/decisions.md, D495"]
 notes = ["Paid runs: none; a push runs only on the yes of the person who runs the session, and a landing on main needs the approving review of the code owner (.claude/rules/decider.md, section 3).", "Run the publish check of the skill check-before-push before the pull request opens (AGENTS.md, section Commits and pull requests).", "Every commit of the pull request lands as it stands, with no merge commit and no squash."]
-refine = true
-
-[[entry]]
-id = 37
-type = "story"
-title = "2 generic questions that no test has asked"
-description = "It is known whether 2 more generic questions find what the chosen questions miss: does a value describe the thing itself or another thing, and which 1 choice do the entries of a list make."
-verify = "Done when both questions have their 3 runs with estimate, go and measured cost, and a line in the decisions record says of each whether it stays, leaves or gets another form."
-covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-48", "E09-REQ-55", "E09-REQ-71", "E09-REQ-75"]
-invariants = ["INV-7", "INV-12"]
-after = [31]
-hitl = true
-risk = "medium"
-refine = true
-
-[[entry]]
-id = 38
-type = "story"
-title = "Encapsulation asked directly"
-description = "It is known whether the question on encapsulation, asked directly on any abstraction, stays beside the questions of the failures."
-verify = "Done when each new line has its verdict before the run, the question has its 3 runs with estimate, go and measured cost, and a line in the decisions record says whether it stays, leaves or gets another form."
-covers = ["E09-REQ-11", "E09-REQ-12", "E09-REQ-48", "E09-REQ-55", "E09-REQ-71", "E09-REQ-76"]
-invariants = ["INV-7", "INV-12"]
-after = [31]
-hitl = true
-risk = "medium"
-refine = true
-
-[[entry]]
-id = 29
-type = "story"
-title = "A boolean in place of a category is found by the review and named in the guide"
-description = "The review of any abstraction finds a boolean that stands where the business has a category, or that says what happened, where a named value or a set of named values belongs, and the guide gives a writer of a design the same rule. It comes after the generic questions hold on the code cases (D521 q)."
-verify = "Done when the check finds every expected line that code-case-line-notes.json leaves out for it and the boolean of cancel-answer-holds-a-sent-mail-flag, reports nothing on their clean twins and on the clean lines left out for it, and the guide holds the rule with its book sentence and the mark of the review's own where the book is silent."
-covers = ["E09-REQ-10", "E09-REQ-11", "E09-REQ-12", "E09-REQ-59", "E09-REQ-60", "E09-REQ-61"]
-after = ["15.15", 40]
-hitl = true
-risk = "high"
-references = ["source — docs/records/decisions.md, D521, D442, D465", "related — _bmad-output/backlog/tickets.toml, ticket 125, the texts of the code review and of code-style on a single boolean"]
-notes = ["Starts when the generic questions and the decision hold on the code cases (D521 m), which story 10.40 shows.", "Its questions get their ids and their place in the script of a failure by D524. Which failure holds them is settled with the open rulings of the story.", "It also waits for story 15.15, because its questions take their ids and their place in the new scripts."]
 refine = true
 
 [[entry]]

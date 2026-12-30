@@ -58,3 +58,4 @@ Verify: Done when the run is made on the go of the person who runs the session, 
 - Decision: 2026-12-26 — D524 (t): 1 real design document is read early to look for causes and never to tune on it. The older notes that put this run after the code cases and the generic lists are history. The run needs its own go.
 - 2026-12-26: this paid step falls under the 1 limit of $25 for release 1 (E09-REQ-106) and needs no go of its own; it states its estimate before and its cost after.
 - 2026-12-26: the maintainer looks at the findings on the real document.
+- 2026-12-30 — Dropped: moved to epic-most-findings-of-a-document-are-right/story 7.11, by D526 (a).

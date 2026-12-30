@@ -4,7 +4,7 @@ type: story
 title: "The release of the folder judge and the class judge"
 parent: epic-belonging-with-siblings
 covers: [REQ-09, REQ-17]
-after: [4, 5, 7]
+after: [5, 7]
 refined: true
 hitl: true
 risk: high
@@ -65,3 +65,4 @@ Verify: Done when 1 version holds the folder judge and the class judge, every ca
 - Known wrong reports on clean cases: the planetarium folder show-narration-and-projector-in-folders-of-their-own, which the first folder judge reports in 5 of 12 calls, where the old body did in 9; held-order-status-in-business-words, which the class judge reports in 2 of 5 suite runs, where the old body did in 3 of 12 calls; order-summary-that-the-order-implements, which the second class judge reports in 2 of 4 suite runs on the text before its last change.
 - Known gaps of the classes: the join of LessonService; reservePickup of Shipment, 1 of 12 calls; the approval on Vessel; the retry fields of a polling state, which each class judge finds in 0 of 12 calls; and the air shipping rule on Product, which each class judge finds in 5 of 12 calls. The 6 class cases of backlog 193, the pickup of Shipment among them, fail with the released body too and are no loss of this change.
 - 2026-12-30: left open. Missing: the check of the method judge and its result in the release note, and the A/B at 12 calls of each newly failing line. Release 0.80.1 holds both judges, and every case ran end to end.
+- 2026-12-30 — done by D526 (b): released with 0.80.1. What is still open moved to epic-judges-become-small-questions/story 8.12.

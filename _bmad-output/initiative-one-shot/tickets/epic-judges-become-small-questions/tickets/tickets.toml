@@ -1,0 +1,151 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The suite runs 2 frozen plugins on 1 stored extract"
+description = "The old and the new form of a check run side by side on the same stored files, several times, so a different result comes only from the questions. Today the driver runs the scripts of the working tree for both sides."
+verify = "Done when 1 command runs the cases of 1 judge on 2 frozen copies of the plugin with the same abstractions, enrichments and facts, 3 times each, and shows for each case the raw results and the results after the second look, and a run of 2 equal copies shows only the changes of the model."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "related — _bmad-output/initiative-one-shot/tickets/epic-judge-split/tickets/story-split-the-review-judges-by-natural-question-sonnet-first.md, the older story 4.1 of epic-judge-split"]
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Small questions can stand in the place of a judge"
+description = "A check of the code review can be asked by small questions whose answers a script turns into the present answer of the judge, so the place, the refuter, the verifier and the report stay as they are."
+verify = "Done when a check built from small questions gives a finding in the answer form of the judge with place, line and evidence written by the script, the rules that the refuter reads stand beside the script of the failure, the cost plan knows the price of a small Sonnet question, no case file and no option changes its name, and every stored run gives the same report as before where no check moved."
+after = []
+hitl = false
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "related — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/tickets/story-the-data-of-the-code-review-takes-the-new-data-structures.md, the older story 2.1 of epic-code-review-moves", "related — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/tickets/story-the-full-suite-runs-on-the-new-engine-and-the-code-review-sw.md, the older story 2.3 of epic-code-review-moves"]
+notes = ["The converter of the stored runs still stands in .claude/skills/run-eval/scripts/version-5/. It leaves when no story of this epic reads a stored run of the older form."]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "12 unread relations measure Type per Variant"
+description = "12 relations of types that differ by 1 word, 6 with a finding and 6 clean, are written by an author who has not seen the questions. The present cases shaped the judge, so only unread ones are fair to both sides."
+verify = "Done when 6 failing and 6 clean relations stand with their lines fixed before any run, 3 of them are no code, such as 2 tables or 2 sections, 1 holds types that exclude each other with no common parent type, and the publish check passes."
+after = []
+hitl = false
+risk = "low"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md"]
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Type per Variant is asked by 3 small questions"
+description = "3 small questions and a script take the place of the judge Type per Variant, the first judge that moves. It proves the factory, the 2 sides and the switch."
+verify = "Done when, in 3 runs of each side, the new form finds each of the 8 expected lines in 3 of 3 and raises each of the 12 forbidden lines in 0 of 3 before the second look, is at least as good as the judge on the 12 unread relations, and then the switch stands as 1 commit with the wording-test records, the shape cases of the skill design ran, and the module that changed is clean with its row in the ledger; or the story stops after 2 rounds of wording with its counts."
+after = [1, 2, 3]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "source — local, not published — .workspace/reports/2026-12-29-module-fixes-ledger.md", "related — _bmad-output/initiative-code-review-on-the-new-engine/tickets/epic-code-review-moves/tickets/story-the-product-code-is-fixed-module-by-module-after-the-switch.md, the older story 2.10 of epic-code-review-moves", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-laminar-review-of-the-new-code-and-its-fixes.md, the older story 10.2 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-wording-test-record-of-every-new-agent-body.md, the older story 10.3 of epic-test-evaluate-fix"]
+notes = ["The findings on the product code, 647 at the start, stand in the ledger. They are fixed only with the judge that changes their module (D526 e), so the older program over all modules ends here.", "Each new or changed question gets its wording-test record at its switch, in place of 1 pass over all agent files."]
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "A trial shows whether small questions find an unnamed part on classes as well as the 2 judges"
+description = "The small questions on an unnamed part and the 2 class judges answer the same lists, 3 runs each, with no switch. The result says go or stop for the unnamed part on classes, folders and methods."
+verify = "Done when both sides ran 3 times on the known lists, the best flow was chosen before the unread lists were opened, both sides ran on 40 unread lists of classes, the changed answers of both sides are counted, the generic lists of daily life, half failing and half clean with verdicts of the maintainer, ran with the same words of the questions, and a ruling says go or stop."
+after = []
+hitl = true
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "related — _bmad-output/backlog/tickets.toml, entry 211, the code lines of these questions as a standing test", "related — _bmad-output/backlog/tickets.toml, entry 253, a ruling that UP1 to UP4 wait for", "related — story 3.20, the held-back class cases", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-flow-of-up-is-measured-and-tuned-as-a-whole.md, the older story 10.31 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-1-frozen-run-on-the-closed-half-beside-the-present-judges.md, the older story 10.40 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-generic-lists-stand-as-eval-cases.md, the older story 10.50 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-same-questions-on-the-generic-lists.md, the older story 10.42 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-questions-with-steps-exceptions-or-a-word-for-a-form-are.md, the older story 10.52 of epic-test-evaluate-fix", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-faults-of-the-check-of-the-38-questions-against-the-book.md, the older story 10.59 of epic-test-evaluate-fix"]
+notes = ["The idea holds where the flow finds no fewer failing lists than the judges and reports no more clean ones on the unread lists. It is wrong for now where it misses 2 or more of 12 lists that the judges find, after 2 rounds.", "The number to beat: the judges have 11 of 12 failing lists and 1 of 28 clean ones in 1 run. The best small question, which read the source, has 8.3 of 12 and 0 of 28 as the mean of 3 runs.", "Estimate of the plan: $6 to $11 for the known lists, with a stop at $15, and the same again for the unread lists. The run needs its go.", "Before the first paid call, each fault that the check of the 38 questions against the book found is fixed or set aside by a ruling. 3 faults of the IM script are fixed. A question with steps, exceptions or a word for a form is split only where it misses (D524 r).", "The closed half of the code cases answers once, so the form and the border are written down before it is opened."]
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "A count shows whether the second class judge is needed"
+description = "On classes, the second judge alone finds 1 or 2 of 44 cases with an expected unnamed part. If the review can do without it, the review gets cheaper with no new question."
+verify = "Done when the count on the stored answers names each case that only the second class judge finds, whether the first one can find it, and what the refuter and the verifier did with it, and a ruling keeps the judge or takes it out."
+after = []
+hitl = true
+risk = "low"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md"]
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "The unnamed part on classes is asked by small questions"
+description = "After a go of the trial, the small questions take the unnamed part from the 2 class judges. The 2 move together, because each hides a loss of the other."
+verify = "Done when the new form is at least as good as both judges together on their cases and on the unread lists in 3 runs of each side, and the switch stands by INV-2 and INV-3."
+after = [4, 5, 6, "3.15"]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md"]
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "A test method is judged by small questions, 1 failure at a time"
+description = "The judge of a test method loses its 4 failures 1 after the other, the name of the test first. This proves the way of a judge that keeps its other failures while 1 moves."
+verify = "Done when each of the 4 failures is moved with a result at least as good in 3 runs of each side, or stays with its counts, and the body of the judge stayed word for word until its last failure moved."
+after = [4]
+hitl = false
+risk = "medium"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md"]
+notes = ["A question on the outcome of a test name found 4 of 5 failing names and 0 of 52 others on Haiku, in 1 run."]
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Leaked Details, Fail Fast and Looped I/O on code are asked by the questions of the documents"
+description = "The document review already asks questions on these 3 failures. They are measured on the code cases, and each takes its check from the judge where it is as good."
+verify = "Done when each of the 3 has 3 runs beside its judge on the code cases with its wrong findings read, and each is switched or stays with its measured reason."
+after = [4]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/tickets.toml, the older story 10.49 of epic-test-evaluate-fix"]
+notes = ["On code, 1 method gave the question LI1 56 calls, most of them in memory, so a script must first gather each call and the loop that reaches it."]
+refine = true
+
+[[entry]]
+id = 10
+type = "story"
+title = "The other 4 failures of the prevention judge are asked by small questions"
+description = "Remove Edge Cases, Remove Hidden Dependencies, Protect the State and Exclude Illegal States leave the prevention judge 1 after the other, after their cases are settled by the book."
+verify = "Done when each of the 4 is moved with a result at least as good in 3 runs of each side, or stays with its counts."
+after = [9, "3.15", "3.16"]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md"]
+notes = ["All 5 cases of this judge that always fail are on Protect the State or on Exclude Illegal States beside it."]
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "Folders are judged by small questions that tell a direct part from a detail"
+description = "Both folder judges are replaced by small questions that see the imports and the content of the subfolders. A child that is about the same thing as its folder and is no direct part of it, such as a cart in a checkout folder, is found as surely as a child about another thing."
+verify = "Done when the new form is at least as good as both folder judges in 3 runs of each side, on their cases and on the held-back folder cases, each target folder of the older search is found in 10 or more of 12 calls or is a gap that the maintainer named, and no clean folder is reported in more than 1 of 12."
+after = [7, "3.13", "3.14", "3.15", "3.20"]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "source — docs/records/decisions.md, D504 and D521", "related — _bmad-output/backlog/tickets.toml, entries 194, 195, 218 and 228", "related — _bmad-output/epic-belonging-with-siblings/tickets/story-the-folder-judge-tells-a-direct-part-from-a-detail.md, the older story 10 of epic-belonging-with-siblings"]
+notes = ["The search on folders ended on 2026-12-24 with a pair of questions, each in a call of its own. It found 50 of 57 folders and reported no clean one, by most calls of 2 or 3.", "Known misses: a remote folder beside a service folder, a command for vouchers among the commands of a shop, and 5 ordinary folders."]
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "Repeated decisions, methods and names are asked by small questions, names last"
+description = "The decision judge, the method judge, the comment judge and what is left of the names move last. Names need a new kind of question, because 53 small questions on Haiku found about a third of the misleading names at best."
+verify = "Done when each of these judges is moved with a result at least as good in 3 runs of each side, or stays with its counts; each ruled change of the method judge (D150, D151, D152 and D155) is taken into a question or ruled out; the method question ran on a step that is only about the thing, with its clean twin; and each of the 5 wrong findings L5, L9, L12, CC4 and R2 of a graded fix cycle has its cause, its verdict and, where the cause is general, an eval case."
+after = [8, 11]
+hitl = false
+risk = "high"
+references = ["source — local, not published — .workspace/reports/2026-12-30-plan-of-the-judge-split.md", "source — docs/records/decisions.md, D524 (hh)", "related — _bmad-output/backlog/tickets.toml, entries 142 and 182", "related — _bmad-output/initiative-one-shot/tickets/epic-judge-split/tickets/story-apply-the-ruled-method-judge-changes-one-at-a-time.md, the older story 4.2 of epic-judge-split", "related — _bmad-output/initiative-review-any-abstraction/tickets/epic-test-evaluate-fix/tickets/story-the-questions-on-a-prediction-failure-on-the-code-cases.md, the older story 10.46 of epic-test-evaluate-fix", "related — _bmad-output/initiative-one-shot/tickets/epic-release-0-81/tickets/tickets.toml, the older story 6.23 of epic-release-0-81", "related — _bmad-output/epic-belonging-with-siblings/tickets/story-the-release-of-the-folder-judge-and-the-class-judge.md, the older story 8 of epic-belonging-with-siblings"]
+notes = ["The judges find 64 of 70 misleading names.", "The wrong finding L13, on a settings key filled by a store id, ended with no wording that helps: 3 variants gave no gain. R2 is a fact of the project and needs no change of the plugin."]
+refine = true

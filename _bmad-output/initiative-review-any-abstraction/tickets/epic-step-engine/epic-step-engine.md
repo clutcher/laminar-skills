@@ -7,6 +7,7 @@ okrs: []
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7, INV-8, INV-9, INV-10]
 sources: [docs/records/decisions.md, _bmad-output/initiative-review-any-abstraction/prd-review-any-abstraction.md, _bmad-output/initiative-review-any-abstraction/architecture-review-any-abstraction.md]
 refined: true
+status: done
 ---
 
 # The step engine of the review of any abstraction
@@ -112,3 +113,4 @@ The 4 checks run as declarations on the step engine, another way to ask is anoth
 - Decision: 2026-12-25 — by D521 (f): UP1 asks 5 other questions, `which-a-reader-remembers-as-one`, `which-a-reader-would-not-look-for`, `under-which-entry-each-stands`, `whether-another-system-sends-it` and `whether-name-is-the-smaller-thing`, and a script reports what 2 of the first 3 agree on. The 4 questions of UP1 that this file names are gone, and their agent files with them; the text above stays as it was written.
 - Decision: 2026-12-25 — by D524 and D521 (z): the stories 10.30 and 10.32 to 10.35 of epic test-evaluate-fix give a class 2 lists, make 1 script for each failure, give each question its own id and build 5 empty slots. The stories of this epic stay as they were written.
 - Decision: 2026-12-25 — by D522 (a): where several places state 1 decision with the same answer and nobody is named, IM1 passes and does not ask the writer.
+- 2026-12-30 — closed by D526 (b): the engine is released with 0.80.3, which is its proof.

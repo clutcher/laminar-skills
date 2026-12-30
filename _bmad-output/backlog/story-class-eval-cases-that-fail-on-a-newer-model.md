@@ -70,3 +70,4 @@ Verify: Done when a run of each listed case on the older and the newer model on 
 - 2026-12-24: filed; not scheduled.
 - Open question: does every judge type need a suite on a new model before a release names it.
 - Cost: the runs are paid and need the go of the person who runs the session.
+- 2026-12-30 — related: story 3.19 of the initiative one-shot reads this ticket. It stays here and is not taken in.

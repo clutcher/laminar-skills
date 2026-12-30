@@ -59,3 +59,4 @@ Verify: Done when the report of the laminar review is read, each finding stands 
 - Decision: 2026-12-25 — the free checks that this story waits for are story 15.24, which ends phase 1.
 - 2026-12-26: this review comes before story 10.17 and blocks no other measure.
 - Decision: 2026-12-27 — D524 (yy): story 1.3 of _bmad-output/initiative-code-review-on-the-new-engine reviews the code that becomes the engine of the code review, after it is extended. This story leaves that code out, so no code is paid for twice, and its stored findings on that code count there.
+- 2026-12-30 — Dropped: moved to epic-judges-become-small-questions/story 8.4, by D526 (a).

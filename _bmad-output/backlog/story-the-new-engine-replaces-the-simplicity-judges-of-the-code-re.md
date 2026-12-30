@@ -59,3 +59,4 @@ Verify: Done when the maintainer has ruled the open questions and the goal is an
 - Open question: the condition of 0 flips is met by no check today, so does it stay the condition of a move?
 - Risk: a finding lost in silence, and the design skill, whose shape check runs the same judges.
 - Decision: 2026-12-27 — D524 (tt) and (yy) replace the plan of this ticket, which moves 1 judge or 1 group at a time and measures each. The move of all judges and then their split stand in _bmad-output/initiative-code-review-on-the-new-engine; the split is its epic split-judges-by-failure. The text above stays as it was written, and no work starts from this ticket.
+- 2026-12-30 — Dropped, by D526 (a): epic-judges-become-small-questions holds the whole split of the judges, by D526.

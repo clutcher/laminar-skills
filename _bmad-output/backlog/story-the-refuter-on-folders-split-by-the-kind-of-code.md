@@ -72,3 +72,4 @@ Verify: Done when a changed text of the rules that the refuter and the verifier 
 - What brings it back: a real review that loses a true finding on a folder split by the kind of code, or a suite that loses the cart, the patient, the order line, the consignment or the app folder at the verify stage in 3 or more of 12 calls after the module judge raised it.
 - The judge reads the measured text as well as the refuter. On the 5 folders it raises 58 of 60 calls with it, and on 5 clean folders it raises only the planetarium, 3 of 12 calls.
 - Cost: the measurement of 2026-12-24 took $18.99. A new one is paid and needs the go of the person who runs the session.
+- 2026-12-30 — related: stories 3.19 and 8.11 of the initiative one-shot reads this ticket. It stays here and is not taken in.
