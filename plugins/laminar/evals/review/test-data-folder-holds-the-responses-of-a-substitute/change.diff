@@ -102,15 +102,6 @@ new file mode 100644
 +  "rightAscension": 83.82,
 +  "declination": -5.39
 +}
-diff --git a/observatory/src/test/java/com/example/observatory/telescope/testdata/pointing-request.json b/observatory/src/test/java/com/example/observatory/telescope/testdata/pointing-request.json
-new file mode 100644
---- /dev/null
-+++ b/observatory/src/test/java/com/example/observatory/telescope/testdata/pointing-request.json
-@@ -0,0 +1,4 @@
-+{
-+  "rightAscension": 83.82,
-+  "declination": -5.39
-+}
 diff --git a/observatory/src/test/java/com/example/observatory/telescope/testdata/star-catalog-sample.csv b/observatory/src/test/java/com/example/observatory/telescope/testdata/star-catalog-sample.csv
 new file mode 100644
 --- /dev/null
@@ -119,3 +110,11 @@ new file mode 100644
 +name,rightAscension,declination
 +Betelgeuse,88.79,7.41
 +Rigel,78.63,-8.20
+diff --git a/observatory/src/test/java/com/example/observatory/telescope/testdata/weather-forecast-sample.csv b/observatory/src/test/java/com/example/observatory/telescope/testdata/weather-forecast-sample.csv
+new file mode 100644
+--- /dev/null
++++ b/observatory/src/test/java/com/example/observatory/telescope/testdata/weather-forecast-sample.csv
+@@ -0,0 +1,3 @@
++hour,cloudCoverPercent,windMetresPerSecond
++21:00,10,3.5
++22:00,35,4.1

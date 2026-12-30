@@ -24,7 +24,7 @@ new file mode 100644
 +public record Region(String code, String country) {
 +    private static final String UNKNOWN_CODE = "UNKNOWN";
 +
-+    public static Region unknown(String country) {
++    public static Region createUnknown(String country) {
 +        return new Region(UNKNOWN_CODE, country);
 +    }
 +
@@ -51,7 +51,7 @@ new file mode 100644
 +    public Region findRegion(String country, String postalCode) {
 +        Region region = regionsByPostalPrefix.get(postalCode.substring(0, 2));
 +        if (region == null) {
-+            return Region.unknown(country);
++            return Region.createUnknown(country);
 +        }
 +        return region;
 +    }

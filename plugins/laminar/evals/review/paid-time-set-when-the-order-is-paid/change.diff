@@ -2,7 +2,7 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
 new file mode 100644
 --- /dev/null
 +++ b/shop/src/main/java/com/example/shop/order/Order.java
-@@ -0,0 +1,27 @@
+@@ -0,0 +1,30 @@
 +package com.example.shop.order;
 +
 +import java.time.Instant;
@@ -26,6 +26,9 @@ new file mode 100644
 +    public void markPaid(Instant paidAt) {
 +        if (this.paidAt != null) {
 +            throw new IllegalStateException("Order " + id + " is already paid");
++        }
++        if (paidAt == null) {
++            throw new IllegalArgumentException("Order " + id + " needs the time of its payment");
 +        }
 +        this.paidAt = paidAt;
 +    }

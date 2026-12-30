@@ -1,13 +1,12 @@
 diff --git a/bakery/src/preorder/in/http/preorder-controller.ts b/bakery/src/preorder/in/http/preorder-controller.ts
-index 97bcb46..385506a 100644
 --- a/bakery/src/preorder/in/http/preorder-controller.ts
 +++ b/bakery/src/preorder/in/http/preorder-controller.ts
 @@ -1,11 +1,19 @@
  import { Request, Response } from "express";
  import { PlacePreorder } from "../../app/api/place-preorder";
- 
-+const PICKUP_SLOT_FORMAT = /^\d{4}-\d{2}-\d{2}T(?:0[7-9]|1[0-7]):00$/;
 +
++const PICKUP_SLOT_FORMAT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+ 
  export class PreorderController {
    constructor(private readonly placePreorder: PlacePreorder) {}
  
@@ -15,7 +14,7 @@ index 97bcb46..385506a 100644
 -    const preorder = await this.placePreorder.place(request.body.customerId, request.body.items, request.body.pickupSlot);
 +    const pickupSlot = String(request.body.pickupSlot ?? "");
 +    if (!PICKUP_SLOT_FORMAT.test(pickupSlot)) {
-+      response.status(400).json({ error: "pickupSlot must be a full hour between 07:00 and 17:00" });
++      response.status(400).json({ error: "pickupSlot must be a date and a time" });
 +      return;
 +    }
 +    const items = Array.isArray(request.body.items) ? request.body.items.map(String) : [];

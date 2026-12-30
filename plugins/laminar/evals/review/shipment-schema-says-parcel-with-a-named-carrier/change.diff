@@ -2,7 +2,7 @@ diff --git a/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentQue
 new file mode 100644
 --- /dev/null
 +++ b/shop-orders-api/src/main/java/com/example/shop/shipping/ShipmentQueryController.java
-@@ -0,0 +1,26 @@
+@@ -0,0 +1,21 @@
 +package com.example.shop.shipping;
 +
 +import com.example.shop.order.Order;
@@ -23,16 +23,11 @@ new file mode 100644
 +    public List<Shipment> findShipments(Order order) {
 +        return shipmentRepository.findShipmentsOfOrder(order.id());
 +    }
-+
-+    @SchemaMapping(typeName = "Shipment", field = "heaviestParcel")
-+    public Parcel findHeaviestParcel(Shipment shipment) {
-+        return shipment.findHeaviestParcel();
-+    }
 +}
 diff --git a/shop-orders-api/src/main/resources/graphql/shop.graphqls b/shop-orders-api/src/main/resources/graphql/shop.graphqls
 --- a/shop-orders-api/src/main/resources/graphql/shop.graphqls
 +++ b/shop-orders-api/src/main/resources/graphql/shop.graphqls
-@@ -5,9 +5,30 @@
+@@ -5,9 +5,29 @@
  type Order {
      id: ID!
      placedOn: String!
@@ -48,7 +43,6 @@ diff --git a/shop-orders-api/src/main/resources/graphql/shop.graphqls b/shop-ord
 +    id: ID!
 +    status: ShipmentStatus!
 +    parcels: [Parcel!]!
-+    heaviestParcel: Parcel
 +    carrier: Carrier!
 +}
 +

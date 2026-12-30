@@ -27,29 +27,28 @@ new file mode 100644
 +
 +    void save(CarrierScanPollingState pollingState);
 +}
-diff --git a/src/main/java/com/example/shop/carrier/CarrierScanReader.java b/src/main/java/com/example/shop/carrier/CarrierScanReader.java
+diff --git a/src/main/java/com/example/shop/carrier/ShipmentStatusReader.java b/src/main/java/com/example/shop/carrier/ShipmentStatusReader.java
 new file mode 100644
 --- /dev/null
-+++ b/src/main/java/com/example/shop/carrier/CarrierScanReader.java
-@@ -0,0 +1,24 @@
++++ b/src/main/java/com/example/shop/carrier/ShipmentStatusReader.java
+@@ -0,0 +1,23 @@
 +package com.example.shop.carrier;
 +
-+import com.example.shop.shipping.Shipment;
 +import com.example.shop.shipping.ShipmentStatus;
 +import com.parcelwire.client.ScanClient;
 +import com.parcelwire.client.ScanPage;
 +
-+public class CarrierScanReader {
++public class ShipmentStatusReader {
 +
 +    private final ScanClient scanClient;
 +
-+    public CarrierScanReader(ScanClient scanClient) {
++    public ShipmentStatusReader(ScanClient scanClient) {
 +        this.scanClient = scanClient;
 +    }
 +
-+    public Shipment readScannedShipment(Shipment shipment, CarrierScanPollingState pollingState) {
++    public ShipmentStatus readShipmentStatus(CarrierScanPollingState pollingState) {
 +        ScanPage page = scanClient.readPage(pollingState.scanKey(), pollingState.pageToken());
-+        return shipment.withStatus(mapToShipmentStatus(page));
++        return mapToShipmentStatus(page);
 +    }
 +
 +    private ShipmentStatus mapToShipmentStatus(ScanPage page) {

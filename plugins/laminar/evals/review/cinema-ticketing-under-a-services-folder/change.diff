@@ -17,20 +17,20 @@ new file mode 100644
 +        return paidCents;
 +    }
 +}
-diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java
+diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SaleSeatChoice.java b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SaleSeatChoice.java
 new file mode 100644
 --- /dev/null
-+++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SeatChoice.java
++++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/SaleSeatChoice.java
 @@ -0,0 +1,18 @@
 +package com.example.cinema.services.ticketing.sale;
 +
 +import java.util.Set;
 +
-+public class SeatChoice {
++public class SaleSeatChoice {
 +
 +    private final Set<String> freeSeats;
 +
-+    public SeatChoice(Set<String> freeSeats) {
++    public SaleSeatChoice(Set<String> freeSeats) {
 +        this.freeSeats = freeSeats;
 +    }
 +
@@ -44,20 +44,26 @@ diff --git a/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sal
 new file mode 100644
 --- /dev/null
 +++ b/cinema-desk/src/main/java/com/example/cinema/services/ticketing/sale/TicketSale.java
-@@ -0,0 +1,16 @@
+@@ -0,0 +1,22 @@
 +package com.example.cinema.services.ticketing.sale;
++
++import java.util.List;
 +
 +public class TicketSale {
 +
-+    private final int adultPriceCents;
-+    private final int childPriceCents;
++    private final SaleSeatChoice seatChoice;
++    private final int ticketPriceCents;
 +
-+    public TicketSale(int adultPriceCents, int childPriceCents) {
-+        this.adultPriceCents = adultPriceCents;
-+        this.childPriceCents = childPriceCents;
++    public TicketSale(SaleSeatChoice seatChoice, int ticketPriceCents) {
++        this.seatChoice = seatChoice;
++        this.ticketPriceCents = ticketPriceCents;
 +    }
 +
-+    public int calculatePriceCents(int adults, int children) {
-+        return adults * adultPriceCents + children * childPriceCents;
++    public int sellTickets(List<String> seatNumbers) {
++        for (String seatNumber : seatNumbers) {
++            seatChoice.chooseSeat(seatNumber);
++        }
++
++        return seatNumbers.size() * ticketPriceCents;
 +    }
 +}

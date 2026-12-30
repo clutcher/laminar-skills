@@ -21,7 +21,7 @@ new file mode 100644
 +    }
 +
 +    public static Order createWithCurrentDate(String id, List<OrderLine> lines) {
-+        return new Order(id, lines, LocalDate.now());
++        return new Order(id, lines, ShopClock.readCurrentDate());
 +    }
 +
 +    public String id() {
@@ -44,4 +44,40 @@ new file mode 100644
 +package com.example.shop.order;
 +
 +public record OrderLine(String productId, int quantity) {
++}
+diff --git a/shop/src/main/java/com/example/shop/order/ShopClock.java b/shop/src/main/java/com/example/shop/order/ShopClock.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/ShopClock.java
+@@ -0,0 +1,16 @@
++package com.example.shop.order;
++
++import java.time.LocalDate;
++
++public class ShopClock {
++
++    private static LocalDate currentDate;
++
++    public static LocalDate readCurrentDate() {
++        return currentDate;
++    }
++
++    public static void changeCurrentDate(LocalDate newDate) {
++        currentDate = newDate;
++    }
++}
+diff --git a/shop/src/main/java/com/example/shop/order/SalesDayOpening.java b/shop/src/main/java/com/example/shop/order/SalesDayOpening.java
+new file mode 100644
+--- /dev/null
++++ b/shop/src/main/java/com/example/shop/order/SalesDayOpening.java
+@@ -0,0 +1,10 @@
++package com.example.shop.order;
++
++import java.time.LocalDate;
++
++public class SalesDayOpening {
++
++    public void openSalesDay(LocalDate salesDay) {
++        ShopClock.changeCurrentDate(salesDay);
++    }
 +}

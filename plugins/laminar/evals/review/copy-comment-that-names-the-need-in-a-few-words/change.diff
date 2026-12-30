@@ -2,7 +2,7 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
 new file mode 100644
 --- /dev/null
 +++ b/shop/src/main/java/com/example/shop/order/Order.java
-@@ -0,0 +1,43 @@
+@@ -0,0 +1,47 @@
 +package com.example.shop.order;
 +
 +import java.time.Instant;
@@ -25,8 +25,8 @@ new file mode 100644
 +    // Performance improvement for sorting, under 100 ms on 2 million orders.
 +    public void recordPayment(PaymentTransaction transaction) {
 +        paymentTransactions.add(transaction);
-+        if (transaction.status() == TransactionStatus.SUCCEEDED) {
-+            paidAt = transaction.settledAt();
++        if (transaction.hasSucceeded()) {
++            markPaid(transaction.settledAt());
 +        }
 +    }
 +
@@ -44,6 +44,10 @@ new file mode 100644
 +
 +    public Instant paidAt() {
 +        return paidAt;
++    }
++
++    private void markPaid(Instant settledAt) {
++        paidAt = settledAt;
 +    }
 +}
 diff --git a/shop/src/main/java/com/example/shop/order/OrderLine.java b/shop/src/main/java/com/example/shop/order/OrderLine.java
@@ -78,12 +82,16 @@ diff --git a/shop/src/main/java/com/example/shop/order/PaymentTransaction.java b
 new file mode 100644
 --- /dev/null
 +++ b/shop/src/main/java/com/example/shop/order/PaymentTransaction.java
-@@ -0,0 +1,6 @@
+@@ -0,0 +1,10 @@
 +package com.example.shop.order;
 +
 +import java.time.Instant;
 +
 +public record PaymentTransaction(String transactionId, TransactionStatus status, Instant settledAt) {
++
++    public boolean hasSucceeded() {
++        return status == TransactionStatus.SUCCEEDED;
++    }
 +}
 diff --git a/shop/src/main/java/com/example/shop/order/TransactionStatus.java b/shop/src/main/java/com/example/shop/order/TransactionStatus.java
 new file mode 100644

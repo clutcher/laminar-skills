@@ -44,10 +44,10 @@ new file mode 100644
 +  local vessel_draught_metres="$2"
 +  awk -v height="$tide_height_metres" -v draught="$vessel_draught_metres" 'BEGIN { exit !(height > draught + 0.5) }'
 +}
-diff --git a/pilot-station/scripts/schedule-boarding.sh b/pilot-station/scripts/schedule-boarding.sh
+diff --git a/pilot-station/scripts/list-boarding-windows.sh b/pilot-station/scripts/list-boarding-windows.sh
 new file mode 100644
 --- /dev/null
-+++ b/pilot-station/scripts/schedule-boarding.sh
++++ b/pilot-station/scripts/list-boarding-windows.sh
 @@ -0,0 +1,14 @@
 +#!/usr/bin/env bash
 +set -euo pipefail

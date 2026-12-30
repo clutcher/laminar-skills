@@ -1,19 +1,17 @@
 diff --git a/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java b/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java
-index 7d172b5..9e350cf 100644
 --- a/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java
 +++ b/lockers/src/main/java/org/lockerpost/lockers/assignment/LockerAssignmentService.java
-@@ -1,5 +1,8 @@
+@@ -1,4 +1,7 @@
  package org.lockerpost.lockers.assignment;
- 
++
 +import java.util.ArrayList;
 +import java.util.List;
-+
+ 
  import org.lockerpost.lockers.slot.SlotReservation;
  
- public class LockerAssignmentService {
-@@ -13,4 +16,12 @@ public class LockerAssignmentService {
+@@ -13,4 +16,12 @@
      public Assignment assign(Parcel parcel) {
-         return slotReservation.reserve(parcel);
+         return slotReservation.assignReservedSlot(parcel);
      }
 +
 +    public List<Assignment> assignAll(List<Parcel> parcels) {

@@ -6,4 +6,4 @@
 
 1. Method `PaymentReminderService#createPaymentReminders`
    - Incomplete Mental Model
-   - Also accepted on: Method `PaymentConfirmationService#confirmPayment` or Method `PaymentConfirmationService#recordTransaction`
+   - Also accepted on: Method `PaymentConfirmationService#confirmPayment`

@@ -16,29 +16,18 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
  
      public Order(String id, List<OrderLine> lines) {
          this.id = id;
-@@ -19,6 +21,10 @@
-         paymentTransactions.add(transaction);
-     }
+@@ -17,6 +19,10 @@
  
+     public void recordPayment(PaymentTransaction transaction) {
+         paymentTransactions.add(transaction);
++    }
++
 +    public void markPaid(Instant paidAt) {
 +        this.paidAt = paidAt;
-+    }
-+
-     public boolean hasSucceededPayment() {
-         for (PaymentTransaction transaction : paymentTransactions) {
-             if (transaction.status() == TransactionStatus.SUCCEEDED) {
-@@ -28,6 +34,10 @@
-         return false;
      }
  
-+    public boolean isPaid() {
-+        return paidAt != null;
-+    }
-+
-     public String id() {
-         return id;
-     }
-@@ -39,4 +49,8 @@
+     public boolean hasSucceededPayment() {
+@@ -39,4 +45,8 @@
      public List<PaymentTransaction> paymentTransactions() {
          return List.copyOf(paymentTransactions);
      }
@@ -106,7 +95,7 @@ new file mode 100644
 +    public List<String> createPaymentReminders() {
 +        List<String> reminders = new ArrayList<>();
 +        for (Order order : orderRepository.findOpenOrders()) {
-+            if (!order.isPaid()) {
++            if (order.paidAt() == null) {
 +                reminders.add("Order " + order.id() + " is waiting for payment");
 +            }
 +        }

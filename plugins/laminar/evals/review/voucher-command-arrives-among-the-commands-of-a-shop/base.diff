@@ -48,39 +48,6 @@ new file mode 100644
 +        return Command::SUCCESS;
 +    }
 +}
-diff --git a/tea-shop/src/Command/CancelUnpaidOrdersCommand.php b/tea-shop/src/Command/CancelUnpaidOrdersCommand.php
-new file mode 100644
---- /dev/null
-+++ b/tea-shop/src/Command/CancelUnpaidOrdersCommand.php
-@@ -0,0 +1,28 @@
-+<?php
-+
-+declare(strict_types=1);
-+
-+namespace TeaShop\Command;
-+
-+use PDO;
-+use Symfony\Component\Console\Attribute\AsCommand;
-+use Symfony\Component\Console\Command\Command;
-+use Symfony\Component\Console\Input\InputInterface;
-+use Symfony\Component\Console\Output\OutputInterface;
-+
-+#[AsCommand(name: 'orders:cancel-unpaid')]
-+final class CancelUnpaidOrdersCommand extends Command
-+{
-+    public function __construct(private readonly PDO $connection)
-+    {
-+        parent::__construct();
-+    }
-+
-+    protected function execute(InputInterface $input, OutputInterface $output): int
-+    {
-+        $cancelledCount = $this->connection->exec("UPDATE tea_order SET status = 'CANCELLED' WHERE status = 'UNPAID' AND placed_on < CURRENT_DATE - 7");
-+        $output->writeln("Cancelled orders: $cancelledCount");
-+
-+        return Command::SUCCESS;
-+    }
-+}
 diff --git a/tea-shop/src/Command/CollectTranslationsCommand.php b/tea-shop/src/Command/CollectTranslationsCommand.php
 new file mode 100644
 --- /dev/null

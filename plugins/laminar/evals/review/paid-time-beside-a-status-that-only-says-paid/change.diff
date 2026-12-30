@@ -3,9 +3,9 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
 +++ b/shop/src/main/java/com/example/shop/order/Order.java
 @@ -1,8 +1,11 @@
  package com.example.shop.order;
- 
-+import java.time.Instant;
 +
++import java.time.Instant;
+ 
  public class Order {
      private final String id;
      private OrderStatus status;
@@ -13,7 +13,7 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
  
      public Order(String id) {
          this.id = id;
-@@ -17,10 +20,15 @@
+@@ -17,10 +20,18 @@
          return status;
      }
  
@@ -27,14 +27,17 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
              throw new IllegalStateException("Order " + id + " is not waiting for payment");
          }
 -        status = OrderStatus.PAID;
++        if (paidAt == null) {
++            throw new IllegalArgumentException("Order " + id + " needs the time of its payment");
++        }
 +        this.status = OrderStatus.PAID;
 +        this.paidAt = paidAt;
      }
  }
-diff --git a/shop/src/main/java/com/example/shop/payment/PaymentReport.java b/shop/src/main/java/com/example/shop/payment/PaymentReport.java
+diff --git a/shop/src/main/java/com/example/shop/payment/PaymentReportLineCreator.java b/shop/src/main/java/com/example/shop/payment/PaymentReportLineCreator.java
 new file mode 100644
 --- /dev/null
-+++ b/shop/src/main/java/com/example/shop/payment/PaymentReport.java
++++ b/shop/src/main/java/com/example/shop/payment/PaymentReportLineCreator.java
 @@ -0,0 +1,19 @@
 +package com.example.shop.payment;
 +
@@ -43,15 +46,15 @@ new file mode 100644
 +import java.util.ArrayList;
 +import java.util.List;
 +
-+public class PaymentReport {
++public class PaymentReportLineCreator {
 +
-+    public List<String> listPaymentLines(List<Order> orders) {
-+        List<String> paymentLines = new ArrayList<>();
++    public List<String> createPaymentReportLines(List<Order> orders) {
++        List<String> paymentReportLines = new ArrayList<>();
 +        for (Order order : orders) {
 +            if (order.status() == OrderStatus.PAID) {
-+                paymentLines.add(order.id() + " paid at " + order.paidAt());
++                paymentReportLines.add(order.id() + " paid at " + order.paidAt());
 +            }
 +        }
-+        return paymentLines;
++        return paymentReportLines;
 +    }
 +}

@@ -1,16 +1,15 @@
 diff --git a/product-availability-api/src/main/resources/graphql/availability.graphqls b/product-availability-api/src/main/resources/graphql/availability.graphqls
 --- a/product-availability-api/src/main/resources/graphql/availability.graphqls
 +++ b/product-availability-api/src/main/resources/graphql/availability.graphqls
-@@ -8,6 +8,8 @@
+@@ -8,6 +8,7 @@
  type Availability {
      stockLevels: [StockLevel!]
      replenishments: [Replenishment!]
 +    orderSchedules: [OrderSchedule!]
-+    stockClass: String
      returnTerm: ReturnTerm
  }
  
-@@ -44,3 +46,9 @@
+@@ -44,3 +45,9 @@
      quantity: Int!
      estimatedShipDate: SecondsSinceEpoch
  }

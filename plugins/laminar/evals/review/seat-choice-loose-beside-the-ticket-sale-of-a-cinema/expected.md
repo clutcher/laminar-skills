@@ -6,4 +6,4 @@
 
 1. Module `cinema-desk/src/main/java/com/example/cinema/services/ticketing`
    - Unnamed Part Failure
-   - Details: `SeatChoice`; may also name `TicketSale`
+   - Details: `SaleSeatChoice`; may also name `TicketSale`

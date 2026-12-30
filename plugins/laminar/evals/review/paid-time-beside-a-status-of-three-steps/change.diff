@@ -3,9 +3,9 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
 +++ b/shop/src/main/java/com/example/shop/order/Order.java
 @@ -1,8 +1,11 @@
  package com.example.shop.order;
- 
-+import java.time.Instant;
 +
++import java.time.Instant;
+ 
  public class Order {
      private final String id;
      private OrderStatus status;
@@ -13,7 +13,7 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
  
      public Order(String id) {
          this.id = id;
-@@ -17,11 +20,16 @@
+@@ -17,11 +20,19 @@
          return status;
      }
  
@@ -27,6 +27,9 @@ diff --git a/shop/src/main/java/com/example/shop/order/Order.java b/shop/src/mai
              throw new IllegalStateException("Order " + id + " is not waiting for payment");
          }
 -        status = OrderStatus.PAID;
++        if (paidAt == null) {
++            throw new IllegalArgumentException("Order " + id + " needs the time of its payment");
++        }
 +        this.status = OrderStatus.PAID;
 +        this.paidAt = paidAt;
      }

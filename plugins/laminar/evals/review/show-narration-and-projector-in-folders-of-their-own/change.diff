@@ -21,24 +21,27 @@ new file mode 100644
 +        return Files.write(recordingFolder.resolve(showId + ".wav"), narration);
 +    }
 +}
-diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java
+diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/projection/SkyProjectionService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/projection/SkyProjectionService.java
 new file mode 100644
 --- /dev/null
-+++ b/planetarium/src/main/java/com/example/planetarium/show/internal/projector/ProjectorCalibrationService.java
-@@ -0,0 +1,15 @@
-+package com.example.planetarium.show.internal.projector;
++++ b/planetarium/src/main/java/com/example/planetarium/show/internal/projection/SkyProjectionService.java
+@@ -0,0 +1,18 @@
++package com.example.planetarium.show.internal.projection;
 +
-+public class ProjectorCalibrationService {
++import java.time.LocalDate;
++import java.time.Month;
++import java.util.Map;
 +
-+    private final double largestTiltStepInDegrees;
++public class SkyProjectionService {
 +
-+    public ProjectorCalibrationService(double largestTiltStepInDegrees) {
-+        this.largestTiltStepInDegrees = largestTiltStepInDegrees;
++    private final Map<Month, String> skyImagesByMonth;
++
++    public SkyProjectionService(Map<Month, String> skyImagesByMonth) {
++        this.skyImagesByMonth = Map.copyOf(skyImagesByMonth);
 +    }
 +
-+    public double calculateTiltStep(double measuredPoleStarAltitude, double expectedPoleStarAltitude) {
-+        double missingTilt = expectedPoleStarAltitude - measuredPoleStarAltitude;
-+        return Math.clamp(missingTilt, -largestTiltStepInDegrees, largestTiltStepInDegrees);
++    public String chooseSkyImage(LocalDate showDate) {
++        return skyImagesByMonth.get(showDate.getMonth());
 +    }
 +}
 diff --git a/planetarium/src/main/java/com/example/planetarium/show/internal/show/ShowSchedulingService.java b/planetarium/src/main/java/com/example/planetarium/show/internal/show/ShowSchedulingService.java
