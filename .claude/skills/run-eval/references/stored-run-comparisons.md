@@ -30,7 +30,7 @@ node .claude/skills/run-eval/scripts/prove-code-review.mjs --out <new folder>
 - `--plant` plants 1 fault in each row, and fails where a row stays green. Run it after a change of the command.
 - `--plugin <folder>` proves the plugin of another tree.
 
-The command prints 1 line for each row, with how many are equal, and each difference under it. A difference that the plan of the move names is counted as known, from `scripts/proof/KnownDifferences.mjs`, and every other one fails the row. A row that compared nothing fails too. All differences stand in `differences.json` of the new folder. The row `parity` runs the test of each thing that the former skill `abstraction-review` could do, and 3 pairs of runs in which that skill and `review --by-failure` get the same input and the same answers.
+The command prints 1 line for each row, with how many are equal, and each difference under it. A difference that the plan of the move names is counted as known, from `scripts/proof/KnownDifferences.mjs`, and every other one fails the row. The version of the plugin in `review.sarif` is counted as known too, so a move of the version keeps the row green. A row that compared nothing fails too. All differences stand in `differences.json` of the new folder. The row `parity` runs the test of each thing that the former skill `abstraction-review` could do, and 3 pairs of runs in which that skill and `review --by-failure` get the same input and the same answers.
 
 The proof shows that the messages, the settling and the reports are equal under the stored answers. It does not show what an agent answers, and an equal message is no measure of the quality of a review.
 
