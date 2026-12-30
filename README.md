@@ -218,6 +218,12 @@ It is not a review, and the designer writes no production code itself. In Claude
 
 ## Release notes
 
+### 0.80.4
+
+**What you will see.** The review of a document or of a text reports fewer wrong findings. 7 fixes in its scripts leave out findings that nobody could act on, such as one on a name that is only an id, like `R-12`. A decision that only 1 sentence gives to 2 abstractions is now a question to the writer and no finding. The review of code by the judges is unchanged.
+
+On the same stored answers for the 25 eval documents, the fixes find 77 of 113 planted failures and 75 without them, report 7 forbidden results and 9 without them, and lose no planted failure. The gain is small, and the fixes were chosen on these same documents. Most findings on a document are still wrong, so read each one as a hint.
+
 ### 0.80.3
 
 **What you will see.** The review now also takes a design in text: a Markdown document, a folder of documents, or a text in your request, such as a name with what stands behind it. For 1 document or a text, it asks many small questions. They look for names that mislead, parts with no name, decisions in several places, details that belong inside, failures told as success, and requests for each item of a list. It writes `report.md` with the failure and the lines, and it gives no fix. For a folder, or where you say `by the judges`, the judges of the code review read the text.
